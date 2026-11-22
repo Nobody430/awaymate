@@ -59,8 +59,19 @@ The app is available in German, English, French, Italian and Spanish.
 - Conditions at the departure airport: weather at departure time; reported delays at the airport (minor / major, with reason).
 - Destination info: local time, time difference, weather on arrival, exchange rate, power sockets.
 - Train and bus from and to your home stop (Switzerland).
-- AI trip plan day by day and a personal packing list (optionally with notes from an Obsidian vault). The packing
-  list has its own page.
+- AI trip plan day by day (optionally with notes from an Obsidian vault).
+- **Travel profile:** ten questions about medication, allergies, devices and what must never be missing, answered
+  by typing or by voice (speech recognition on the device). The AI derives what belongs on every packing list.
+- **Packing list** grouped by category, with progress, per-day items counted for the length of the trip, "all
+  packed" in one tap and a printable PDF with boxes to tick.
+- **Before leaving:** a checklist for home (mail, plants, freezer, standing orders …) that grows with the length of
+  the trip and with trips abroad; also as a PDF.
+- **Hints per trip:** nights without a stay, overlapping stays, another airport for the next flight, very late or
+  early arrivals, a passport that runs out within six months.
+- **When to leave** for the airport from the stay, with a reminder 20 minutes before.
+- Per stay: the forecast for its days, and the address in large letters to show a driver (works offline).
+- **Country info** per trip: emergency numbers, power sockets, currency and rate, time difference, tipping.
+- A trip as a calendar file (.ics) to share with people who do not use the app.
 - Documents per flight (boarding pass, booking); on the travel day they appear on top as "Open boarding pass".
   PDFs, images and Wallet passes can be shared to Awaymate from other apps; a shared PDF can also be read as a booking.
 - Calendar sync for flights and hotels (optional).
@@ -79,6 +90,10 @@ The app is available in German, English, French, Italian and Spanish.
   the traveller is right now, and the live page for every flight the server is watching.
 - **Sync between your own devices** (with your own push server): flights, trips and bookings stay the same on
   iPhone and iPad. Documents and keys are not transferred.
+- **Connector for AI assistants** (with your own push server): a read-only MCP endpoint so that Claude, ChatGPT
+  or another assistant can look up your flights, trips, bookings and lists. Off until you switch it on; the address
+  can be replaced at any time, and booking codes are only included on request. See
+  [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
 - Export and import of all flights as JSON.
 - **Diagnostic log** (Settings → Data): what the app asked last and what the sources answered, to share when
   something goes wrong. Contains no keys, passwords or email content.
@@ -169,6 +184,10 @@ queries. With your own push server, the server checks every minute.
 - With "sync devices", flights, trips and bookings are also stored on your own server.
 - A status link shows the flight to anyone who has the link; a trip link shows all flights and the names of the
   stays of that trip. The map loads map tiles from OpenStreetMap and the map library from unpkg.com.
+- The answers of the travel profile stay on the iPhone (and in its keychain backup). Speech is turned into text
+  on the device. The answers are sent to the AI provider only when a packing list or trip plan is created.
+- With the connector for AI assistants switched on, the assistant you connect reads flights, trips, bookings and
+  lists from your server; whoever knows the address can do the same. It is off by default.
 - The data is part of the normal iPhone backup; there is also the JSON export.
 
 ## Building it yourself
@@ -205,6 +224,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |
 | `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift`, `TripPlanner.swift` | trips, bookings, way to the hotel, AI trip plan |
+| `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | trip hints, country facts, calendar file; checklist before leaving, checklist PDF, connector address; travel profile and dictation |
 | `Skylog/Views/` | all views; `TripTimeline.swift` (trip timeline, legs, trip link), `BookingManage.swift` (booking editor, manage links), `KeyGuides.swift` (the guides in the app) |
 | `Skylog/*.lproj/` | translations (key = German text) |
 | `l10n/` | translations as JSON, a checker and the generator for the `.lproj` files |
@@ -214,6 +234,10 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
 
 ## Limits
 
+- **Country info:** emergency numbers and tipping habits are a rough guide, not checked against an official source.
+- **Hints per trip:** the app does not know reception hours; it points out arrivals after 22:00 and before 10:00.
+- **Connector for AI assistants:** there is no login beyond the secret address, and the steps to add a custom
+  connector differ between assistants and change over time.
 - **Boarding status:** with an AeroDataBox key, "Boarding" and "Gate closed" come from the airport feed in the last
   hour before departure (every 6 min), where the airport publishes them. Otherwise "Boarding (est.)" is an
   estimate from the departure time.
