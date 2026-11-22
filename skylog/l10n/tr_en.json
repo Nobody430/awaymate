@@ -1118,7 +1118,10 @@
   "%lld bis %lld Grad": "%lld to %lld degrees",
   "kaum Regen": "hardly any rain",
   "Regen an %lld von %lld Tagen": "rain on %lld of %lld days",
-  "Notizen": "Notes"
+  "Notizen": "Notes",
+  "Über mich": "About me",
+  "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast.": "What your assistant should know about you: habits, health, hobbies, devices … It can read and extend the text through the connector when “share personal details” is switched on.",
+  "Reisepass & Über mich": "Passport & about me"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

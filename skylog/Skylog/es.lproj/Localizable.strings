@@ -851,6 +851,7 @@
 "Reisen" = "Viajes";
 "Reisender" = "Viajero";
 "Reisepass" = "Pasaporte";
+"Reisepass & Über mich" = "Pasaporte y sobre mí";
 "Reiseplan" = "Plan de viaje";
 "Reiseplan entfernen?" = "¿Quitar el plan de viaje?";
 "Reiseplan und Packliste gehen verloren. Die Flüge bleiben erhalten." = "Se perderán el plan de viaje y la lista de equipaje. Los vuelos se conservan.";
@@ -1013,6 +1014,7 @@
 "Wartezeiten & Infos" = "Tiempos de espera e información";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "¿Qué necesitas para dormir bien de viaje?";
 "Was darf auf keiner Reise fehlen?" = "¿Qué no puede faltar en ningún viaje?";
+"Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast." = "Lo que tu asistente debe saber de ti: hábitos, salud, aficiones, dispositivos … Puede leer y completar el texto a través del conector si «compartir datos personales» está activado.";
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Lo que puedes configurar, lo que aporta y lo que cuesta – en el orden lógico.";
 "Was hast du schon einmal vergessen?" = "¿Qué has olvidado alguna vez?";
 "Was machst du unterwegs gern?" = "¿Qué te gusta hacer de viaje?";
@@ -1107,6 +1109,7 @@
 "ÖV-Route in Apple Karten" = "Ruta en transporte público en Mapas de Apple";
 "Öffnen" = "Abrir";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Abre LiveATC en el navegador: la radio entre el control aéreo y los pilotos en el aeropuerto. No todos los aeropuertos tienen emisión y en algunos países no está permitido escucharla.";
+"Über mich" = "Sobre mí";
 "Über mich / KI-Erinnerungen" = "Sobre mí / memorias de IA";
 "Übernehmen" = "Añadir";
 "„%@“ ablegen bei" = "Guardar «%@» en";

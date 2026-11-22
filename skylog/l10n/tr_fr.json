@@ -1118,7 +1118,10 @@
   "%lld bis %lld Grad": "%lld à %lld degrés",
   "kaum Regen": "presque pas de pluie",
   "Regen an %lld von %lld Tagen": "pluie %lld jours sur %lld",
-  "Notizen": "Notes"
+  "Notizen": "Notes",
+  "Über mich": "À propos de moi",
+  "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast.": "Ce que ton assistant doit savoir sur toi : habitudes, santé, loisirs, appareils … Il peut lire et compléter ce texte via le connecteur si « partager les informations personnelles » est activé.",
+  "Reisepass & Über mich": "Passeport et à propos de moi"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

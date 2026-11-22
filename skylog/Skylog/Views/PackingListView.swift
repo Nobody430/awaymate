@@ -9,7 +9,6 @@ struct PackingListView: View {
     @AppStorage("packHideDone") private var hideDone = false
     @State private var newItem = ""
     @State private var newCategory = PackCategory.other
-    @State private var message: String?
     @State private var confirmReset = false
     @AppStorage(AppMode.key) private var nerd = false
     @State private var sharedPDF: SharedFile?
@@ -71,15 +70,6 @@ struct PackingListView: View {
                             change { $0.packing += missing }
                         } label: { Label("Meine \(missing.count) persönlichen Dinge ergänzen", systemImage: "person.badge.plus") }
                     }
-                    if ObsidianVault.isConnected {
-                        Button {
-                            do {
-                                let path = try ObsidianVault.write(name: "\(trip.name) – Packliste", markdown: PackingAI.markdown(trip: trip))
-                                message = String(localized: "In Obsidian gespeichert: \(path)")
-                            } catch { message = error.localizedDescription }
-                        } label: { Label("Packliste in Obsidian speichern", systemImage: "square.and.arrow.down") }
-                    }
-                    if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
                 } footer: {
                     if nerd, AssistantConnector.enabled {
                         Text("Zum Löschen eines Punkts nach links wischen. Dein Assistent im Chat kann die Liste passend zu Ziel, Wetter und Dauer dieser Reise ergänzen.")

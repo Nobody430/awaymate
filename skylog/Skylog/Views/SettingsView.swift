@@ -100,7 +100,7 @@ struct SettingsView: View {
                         }
                     }
                     NavigationLink { ProfileSettingsView() } label: {
-                        Label(nerd ? String(localized: "Pass, Notizen & Obsidian") : String(localized: "Reisepass"), systemImage: "person.text.rectangle")
+                        Label(nerd ? String(localized: "Reisepass & Über mich") : String(localized: "Reisepass"), systemImage: "person.text.rectangle")
                     }
                 } header: {
                     Text("Reisender")

@@ -851,6 +851,7 @@
 "Reisen" = "Voyages";
 "Reisender" = "Voyageur";
 "Reisepass" = "Passeport";
+"Reisepass & Über mich" = "Passeport et à propos de moi";
 "Reiseplan" = "Plan de voyage";
 "Reiseplan entfernen?" = "Supprimer le plan de voyage ?";
 "Reiseplan und Packliste gehen verloren. Die Flüge bleiben erhalten." = "Le plan de voyage et la liste de bagages seront perdus. Les vols sont conservés.";
@@ -1013,6 +1014,7 @@
 "Wartezeiten & Infos" = "Temps d'attente et infos";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "De quoi as-tu besoin pour bien dormir en voyage ?";
 "Was darf auf keiner Reise fehlen?" = "Qu’est-ce qui ne doit manquer à aucun voyage ?";
+"Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast." = "Ce que ton assistant doit savoir sur toi : habitudes, santé, loisirs, appareils … Il peut lire et compléter ce texte via le connecteur si « partager les informations personnelles » est activé.";
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Ce que tu peux configurer, ce que ça apporte et ce que ça coûte – dans l’ordre logique.";
 "Was hast du schon einmal vergessen?" = "Qu’as-tu déjà oublié une fois ?";
 "Was machst du unterwegs gern?" = "Qu’aimes-tu faire en voyage ?";
@@ -1107,6 +1109,7 @@
 "ÖV-Route in Apple Karten" = "Itinéraire en transports dans Plans";
 "Öffnen" = "Ouvrir";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Ouvre LiveATC dans le navigateur : la radio entre le contrôle aérien et les pilotes à l’aéroport. Tous les aéroports n’ont pas de flux, et dans certains pays l’écoute n’est pas autorisée.";
+"Über mich" = "À propos de moi";
 "Über mich / KI-Erinnerungen" = "À propos de moi / souvenirs IA";
 "Übernehmen" = "Reprendre";
 "„%@“ ablegen bei" = "Classer « %@ » sous";

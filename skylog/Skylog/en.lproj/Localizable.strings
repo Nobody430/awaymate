@@ -851,6 +851,7 @@
 "Reisen" = "Trips";
 "Reisender" = "Traveller";
 "Reisepass" = "Passport";
+"Reisepass & Über mich" = "Passport & about me";
 "Reiseplan" = "Trip plan";
 "Reiseplan entfernen?" = "Remove the trip plan?";
 "Reiseplan und Packliste gehen verloren. Die Flüge bleiben erhalten." = "The trip plan and packing list will be lost. The flights are kept.";
@@ -1013,6 +1014,7 @@
 "Wartezeiten & Infos" = "Wait times & info";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "What do you need to sleep well on the road?";
 "Was darf auf keiner Reise fehlen?" = "What must never be missing on a trip?";
+"Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast." = "What your assistant should know about you: habits, health, hobbies, devices … It can read and extend the text through the connector when “share personal details” is switched on.";
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "What you can set up, what it brings and what it costs – in the order that makes sense.";
 "Was hast du schon einmal vergessen?" = "What have you forgotten before?";
 "Was machst du unterwegs gern?" = "What do you like doing on trips?";
@@ -1107,6 +1109,7 @@
 "ÖV-Route in Apple Karten" = "Transit route in Apple Maps";
 "Öffnen" = "Open";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Opens LiveATC in the browser: the radio between air traffic control and pilots at the airport. Not every airport has a stream, and in some countries listening is not allowed.";
+"Über mich" = "About me";
 "Über mich / KI-Erinnerungen" = "About me / AI memories";
 "Übernehmen" = "Add";
 "„%@“ ablegen bei" = "File “%@” under";
