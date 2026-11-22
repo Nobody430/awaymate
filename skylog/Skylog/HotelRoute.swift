@@ -158,10 +158,39 @@ enum HotelRoute {
                      body: String(localized: "Tippe in Awaymate auf \(f.number) für den Weg vom Flughafen zum Hotel."))
         }
         if let h = hotel(before: f, flights: flights), let dep = f.departure.best {
-            let leave = dep.addingTimeInterval(-Double(AirportBuffer.minutes(for: f) + 60) * 60)
-            schedule(ids[1], at: leave.addingTimeInterval(-30 * 60), title: String(localized: "\(f.number): Bald zum Flughafen"),
-                     body: String(localized: "Von \(h.name) zum Flughafen \(f.departure.code) – in Awaymate siehst du, wann du los musst."))
+            if let travel = travelToAirport[f.id.uuidString], let leave = leaveTime(f, travel: travel) {
+                // the way is known: remind 20 minutes before it is time to go
+                schedule(ids[1], at: leave.addingTimeInterval(-20 * 60), title: String(localized: "\(f.number): In 20 Min. los zum Flughafen"),
+                         body: String(localized: "Spätestens um \(Fmt.time(leave, f.departure.tz)) bei \(h.name) aufbrechen (\(Fmt.duration(Int(travel / 60))) bis \(f.departure.code))."))
+            } else {
+                let leave = dep.addingTimeInterval(-Double(AirportBuffer.minutes(for: f) + 60) * 60)
+                schedule(ids[1], at: leave.addingTimeInterval(-30 * 60), title: String(localized: "\(f.number): Bald zum Flughafen"),
+                         body: String(localized: "Von \(h.name) zum Flughafen \(f.departure.code) – in Awaymate siehst du, wann du los musst."))
+            }
         }
+    }
+
+    // MARK: When to leave
+
+    /// Travel time from the stay to the airport per flight, known once the way has been looked up.
+    private static var travelToAirport: [String: Double] {
+        get { UserDefaults.standard.dictionary(forKey: "travelToAirport") as? [String: Double] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "travelToAirport") }
+    }
+
+    /// Latest moment to leave: at the airport with the chosen buffer, plus 10 minutes in reserve.
+    static func leaveTime(_ f: Flight, travel: TimeInterval) -> Date? {
+        f.departure.best.map { $0.addingTimeInterval(-Double(AirportBuffer.minutes(for: f)) * 60 - travel - 10 * 60) }
+    }
+
+    /// Remembers how long the way to the airport takes and sets the reminder to the exact time.
+    static func noteTravel(_ travel: TimeInterval, for f: Flight, flights: [Flight]) {
+        var all = travelToAirport
+        guard abs((all[f.id.uuidString] ?? 0) - travel) > 120 else { return }
+        if all.count > 60 { all = [:] }
+        all[f.id.uuidString] = travel
+        travelToAirport = all
+        scheduleReminders(for: f, flights: flights)
     }
 
     private static func schedule(_ id: String, at date: Date, title: String, body: String) {

@@ -54,6 +54,8 @@ struct TripLeg: Identifiable {
     let near: CLLocationCoordinate2D?
     var departAt: Date? = nil
     var arriveBy: Date? = nil
+    /// The flight you leave for (way from a stay to the airport)
+    var flight: Flight? = nil
 
     private static func key(_ p: Place) -> String {
         switch p {
@@ -95,7 +97,7 @@ enum TripRow: Identifiable {
                 if case .stay? = last, let from = last {
                     let buffer = Double(AirportBuffer.minutes(for: f)) * 60
                     rows.append(.leg(TripLeg(from: from, to: .airport(f.departure), near: f.departure.coordinate,
-                                             arriveBy: f.departure.best.map { $0.addingTimeInterval(-buffer) })))
+                                             arriveBy: f.departure.best.map { $0.addingTimeInterval(-buffer) }, flight: f)))
                 }
                 last = .airport(f.arrival)
                 lastArrival = (f.arrival.coordinate, f.arrival.best)
@@ -117,6 +119,7 @@ enum TripRow: Identifiable {
 /// A booking drawn like the flight cards.
 struct StayCard: View {
     let booking: TravelBooking
+    @State private var weather: Weather.Stay?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -131,8 +134,15 @@ struct StayCard: View {
                 if !booking.bookingReference.isEmpty {
                     Text("Code \(booking.bookingReference)").font(.caption).foregroundStyle(.secondary)
                 }
+                if let w = weather {
+                    Label("\(Int(w.low.rounded()))–\(Int(w.high.rounded()))°" + (w.rainChance.map { " · \($0) % 💧" } ?? ""), systemImage: w.symbol)
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
+        }
+        .task(id: booking.id) {
+            if booking.kind == .hotel, !booking.cancelled { weather = await Weather.stay(booking) }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,6 +177,7 @@ private enum TripLegCache {
 
 struct TripLegRow: View {
     let leg: TripLeg
+    @Environment(FlightStore.self) private var flights
     @State private var entry: TripLegCache.Entry?
     @State private var done = false
 
@@ -205,6 +216,11 @@ struct TripLegRow: View {
                         .minimumScaleFactor(0.8)
                     } else if !done {
                         ProgressView().controlSize(.mini)
+                    }
+                    if let f = leg.flight, !f.isPast, let travel = entry?.times.transit ?? entry?.times.car,
+                       let leave = HotelRoute.leaveTime(f, travel: travel) {
+                        Text("Los spätestens um \(Fmt.time(leave, f.departure.tz))")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
                     }
                 }
                 Spacer(minLength: 0)
@@ -264,6 +280,9 @@ struct TripLegRow: View {
             let e = TripLegCache.Entry(times: times, from: a, to: b)
             TripLegCache.entries[leg.id] = e
             entry = e
+            if let f = leg.flight, !f.isPast, let travel = times.transit ?? times.car {
+                HotelRoute.noteTravel(travel, for: f, flights: flights.flights)
+            }
         } else {
             TripLegCache.failed.insert(leg.id)
         }
@@ -298,6 +317,7 @@ struct RideApp: Identifiable {
 /// Public page for a whole trip on the user's own server: all flights and stays, and where the traveller is right now.
 struct TripShareSection: View {
     let trip: Trip
+    let calendar: TripCalendarFile
     @State private var store = TripStore.shared
 
     private var link: URL? { trip.shareToken.flatMap { PushClient.endpoint("/t/" + $0) } }
@@ -324,11 +344,16 @@ struct TripShareSection: View {
                     setToken(String((0..<32).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] }))
                 } label: { Label("Live-Link für die Reise erstellen", systemImage: "link") }
             }
+            ShareLink(item: calendar, preview: SharePreview(trip.name)) {
+                Label("Reise als Kalenderdatei teilen", systemImage: "calendar.badge.plus")
+            }
         } header: {
             Text("Familie & Freunde")
         } footer: {
             if PushClient.isConfigured {
-                Text("Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen.")
+                Text("Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender.")
+            } else {
+                Text("Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender.")
             }
         }
     }

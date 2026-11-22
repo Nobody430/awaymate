@@ -350,6 +350,7 @@ struct TripDetailView: View {
     @State private var bookingStore = BookingStore.shared
     @State private var editingBooking: TravelBooking?
     @State private var addingBooking = false
+    @State private var showingAddress: TravelBooking?
 
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
@@ -367,6 +368,9 @@ struct TripDetailView: View {
                     Text("Erster und letzter Reisetag mitgezählt.")
                 }
                 if !trip.notes.isEmpty { Section { Text(trip.notes) } }
+                let tripFlights = store.flights(for: trip, in: flights)
+                let tripBookings = bookingStore.bookings(for: trip)
+                TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
                 Section("Reiseplan") {
                     if trip.plan != nil {
                         NavigationLink { TripPlanView(tripID: trip.id) } label: {
@@ -378,7 +382,7 @@ struct TripDetailView: View {
                     }
                 }
                 Section("Ablauf") {
-                    let rows = TripRow.rows(TripStep.timeline(flights: store.flights(for: trip, in: flights), bookings: bookingStore.bookings(for: trip)))
+                    let rows = TripRow.rows(TripStep.timeline(flights: tripFlights, bookings: tripBookings))
                     if rows.isEmpty { Text("Keine Flüge in diesem Zeitraum.").foregroundStyle(.secondary) }
                     ForEach(rows) { row in
                         Group {
@@ -396,6 +400,10 @@ struct TripDetailView: View {
                                         Button(role: .destructive) { bookingStore.delete([b.id]) } label: {
                                             Label("Löschen", systemImage: "trash")
                                         }
+                                    }
+                                    .swipeActions(edge: .leading) {
+                                        Button { showingAddress = b } label: { Label("Adresse zeigen", systemImage: "textformat.size") }
+                                            .tint(Theme.accent)
                                     }
                             }
                         }
@@ -417,8 +425,21 @@ struct TripDetailView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                 }
-                TripShareSection(trip: trip)
+                TripShareSection(trip: trip, calendar: TripCalendarFile.make(trip: trip, flights: tripFlights, bookings: tripBookings))
                 Section {
+                    let countries = CountryInfoView.countries(of: tripFlights)
+                    if !countries.isEmpty {
+                        NavigationLink {
+                            CountryInfoView(countries: countries, homeTZ: tripFlights.first?.departure.tz ?? .current)
+                        } label: {
+                            HStack {
+                                Label("Landesinfo", systemImage: "globe.europe.africa")
+                                Spacer()
+                                Text(countries.map { CountryInfo.name($0.code) }.joined(separator: ", "))
+                                    .foregroundStyle(.secondary).lineLimit(1)
+                            }
+                        }
+                    }
                     NavigationLink { PackingListView(tripID: trip.id) } label: {
                         HStack {
                             Label("Packliste", systemImage: "checklist")
@@ -434,6 +455,7 @@ struct TripDetailView: View {
             .sheet(isPresented: $editing) { TripEditor(trip: trip) }
             .sheet(isPresented: $planning) { TripPlannerView(trip: trip) }
             .sheet(item: $editingBooking) { BookingEditor(booking: $0) }
+            .sheet(item: $showingAddress) { AddressCardView(booking: $0) }
             .sheet(isPresented: $addingBooking) { BookingEditor(start: max(trip.start, Date()) > trip.end ? trip.start : max(trip.start, Date())) }
         }
     }

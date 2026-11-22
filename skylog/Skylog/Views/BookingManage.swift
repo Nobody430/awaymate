@@ -79,6 +79,7 @@ struct BookingEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var booking: TravelBooking
+    @State private var showingAddress = false
     private let isNew: Bool
 
     init(booking: TravelBooking? = nil, start: Date = Date(), end: Date? = nil) {
@@ -106,6 +107,15 @@ struct BookingEditor: View {
                         }
                     } footer: {
                         if !booking.bookingReference.isEmpty { Text("Der Buchungscode wird dabei kopiert.") }
+                    }
+                }
+                if !isNew, booking.kind == .hotel {
+                    Section {
+                        Button { showingAddress = true } label: {
+                            Label("Adresse gross anzeigen", systemImage: "textformat.size")
+                        }
+                    } footer: {
+                        Text("Zum Zeigen im Taxi. Funktioniert auch ohne Internet.")
                     }
                 }
                 Section {
@@ -139,6 +149,7 @@ struct BookingEditor: View {
                     }
                 }
             }
+            .sheet(isPresented: $showingAddress) { AddressCardView(booking: booking) }
             .navigationTitle(isNew ? String(localized: "Buchung hinzufügen") : booking.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

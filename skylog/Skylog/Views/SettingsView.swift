@@ -84,13 +84,16 @@ struct SettingsView: View {
                 Section {
                     TextField("Dein Name wie auf dem Ticket (z.B. Max Muster)", text: $passengerName)
                         .textContentType(.name)
+                    NavigationLink { TravelQuizView() } label: {
+                        Label("Reiseprofil: 10 Fragen", systemImage: "checklist")
+                    }
                     NavigationLink { ProfileSettingsView() } label: {
-                        Label("Persönliches Profil & Obsidian", systemImage: "person.text.rectangle")
+                        Label("Pass, Notizen & Obsidian", systemImage: "person.text.rectangle")
                     }
                 } header: {
                     Text("Reisender")
                 } footer: {
-                    Text("Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht.")
+                    Text("Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste.")
                 }
 
                 Section {

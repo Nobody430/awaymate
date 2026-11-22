@@ -95,6 +95,9 @@ struct HotelRouteCard: View {
             }
             fromHotel = item == nil && flight.departure.coordinate != nil ? nil : Leg(hotel: h, item: item, times: times)
         } else { fromHotel = nil }
+        if let travel = fromHotel?.times.transit ?? fromHotel?.times.car {
+            HotelRoute.noteTravel(travel, for: flight, flights: store.flights)
+        }
         HotelRoute.scheduleReminders(for: flight, flights: store.flights)
     }
 

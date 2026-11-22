@@ -96,6 +96,8 @@ enum PersonalProfile {
     static var text: String {
         var parts: [String] = []
         if !aboutMe.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append("Über mich / KI-Erinnerungen:\n\(aboutMe)") }
+        let quiz = TravelProfile.text
+        if !quiz.isEmpty { parts.append("Reiseprofil (Antworten der Person):\n\(quiz)") }
         let vault = ObsidianVault.selectedText()
         if !vault.isEmpty { parts.append("Aus meinen Obsidian-Notizen:\n\(vault)") }
         return parts.joined(separator: "\n\n")
@@ -105,13 +107,14 @@ enum PersonalProfile {
 /// Personal packing list with the AI.
 @MainActor
 enum PackingAI {
-    struct Item: Codable, Hashable { let name: String; let category: String; let reason: String }
+    struct Item: Codable, Hashable { let name: String; let category: String; let reason: String; let perDay: Bool }
     private struct Response: Codable { let items: [Item] }
 
     static let schema: [String: Any] = {
         let item: [String: Any] = [
-            "type": "object", "additionalProperties": false, "required": ["name", "category", "reason"],
-            "properties": ["name": ["type": "string"], "category": ["type": "string"], "reason": ["type": "string"]],
+            "type": "object", "additionalProperties": false, "required": ["name", "category", "reason", "perDay"],
+            "properties": ["name": ["type": "string"], "category": ["type": "string", "enum": PackCategory.allCases.map(\.rawValue)],
+                           "reason": ["type": "string"], "perDay": ["type": "boolean"]],
         ]
         return ["type": "object", "additionalProperties": false, "required": ["items"],
                 "properties": ["items": ["type": "array", "items": item]]]
@@ -139,7 +142,8 @@ enum PackingAI {
         let system = """
         Du erstellst eine persönliche Packliste. Schreibe alle Texte auf \(AIClient.outputLanguage).
         Nutze die persönlichen Infos (Gewohnheiten, Gesundheit, Hobbys, Geräte, frühere Learnings) und die Reise (Ziel, Klima zur Reisezeit, Dauer, Aktivitäten, Unterkunft).
-        Liste \(compact ? "höchstens 15" : "15–30") Dinge, die NICHT schon auf der Packliste stehen. Kategorie z.B. Dokumente, Kleidung, Hygiene, Gesundheit, Technik, Aktivitäten, Sonstiges.
+        Liste \(compact ? "höchstens 15" : "15–30") Dinge, die NICHT schon auf der Packliste stehen. category: documents, health, tech, clothes, hygiene oder other.
+        perDay = true, wenn es pro Reisetag gebraucht und abgezählt wird (Medikamente, Tageslinsen); die Anzahl Tage ergänzt die App selbst.
         reason: kurz, warum (z.B. „du trägst Kontaktlinsen“, „Regenzeit in Salta“). Keine sensiblen Details wörtlich wiederholen.
         """
         do {

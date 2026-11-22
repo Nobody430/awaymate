@@ -5,7 +5,8 @@ import Foundation
 enum SettingsBackup {
     private static let account = "settingsBackup"
     private static let strings = ["apiKey", "flightawareKey", "anthropicKey", "openaiKey", "openaiModel", "aiProvider", "provider",
-                                  "outlookClientID", "passengerName", "pushServerURL", "pushServerToken", "homeStation", "homeAirport"]
+                                  "outlookClientID", "passengerName", "pushServerURL", "pushServerToken", "homeStation", "homeAirport",
+                                  "passportExpiry", "travelQuiz", "personalPacking", "aboutMe"]
     private static let flags = ["autoRefresh", "notifyChanges", "reminders", "liveActivities", "mailWatch", "mailAutoAdd",
                                 "travelMode", "deviceSync"]
 

@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The packing list of a trip on its own page.
+/// The packing list of a trip on its own page, grouped by category.
 struct PackingListView: View {
     let tripID: UUID
     @Environment(FlightStore.self) private var flights
     @State private var store = TripStore.shared
     @State private var bookingStore = BookingStore.shared
+    @AppStorage("packHideDone") private var hideDone = false
     @State private var newItem = ""
+    @State private var newCategory = PackCategory.other
     @State private var busy = false
     @State private var message: String?
     @State private var confirmReset = false
@@ -20,34 +22,61 @@ struct PackingListView: View {
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
             let done = trip.packing.filter(\.done).count
+            let missing = missingEssentials(trip)
             List {
                 Section {
-                    ForEach(trip.packing) { item in
-                        Button {
-                            change { t in
-                                if let i = t.packing.firstIndex(where: { $0.id == item.id }) { t.packing[i].done.toggle() }
+                    VStack(alignment: .leading, spacing: 8) {
+                        ProgressView(value: Double(done), total: Double(max(trip.packing.count, 1))).tint(Theme.accent)
+                        Text("\(done) von \(trip.packing.count) eingepackt") + Text(verbatim: " · ") + Text("Reise: \(trip.days) Tage")
+                    }
+                    .font(.subheadline)
+                    HStack {
+                        Menu {
+                            Picker("Kategorie", selection: $newCategory) {
+                                ForEach(PackCategory.allCases) { Label($0.label, systemImage: $0.icon).tag($0) }
                             }
                         } label: {
-                            Label(item.name, systemImage: item.done ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(item.done ? .secondary : .primary)
+                            Image(systemName: newCategory.icon).frame(width: 24)
+                        }
+                        TextField("Hinzufügen …", text: $newItem).onSubmit(addItem)
+                        Button("Hinzufügen", action: addItem).disabled(newItem.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                    Toggle("Eingepacktes ausblenden", isOn: $hideDone)
+                }
+                ForEach(PackCategory.allCases) { category in
+                    let all = trip.packing.filter { $0.group == category }
+                    let shown = hideDone ? all.filter { !$0.done } : all
+                    if !all.isEmpty {
+                        Section {
+                            ForEach(shown) { item in row(item, days: trip.days) }
+                                .onDelete { idx in
+                                    let ids = Set(idx.map { shown[$0].id })
+                                    change { $0.packing.removeAll { ids.contains($0.id) } }
+                                }
+                            if shown.isEmpty { Label("Alles eingepackt", systemImage: "checkmark").foregroundStyle(.secondary).font(.subheadline) }
+                        } header: {
+                            HStack {
+                                Label(category.label, systemImage: category.icon)
+                                Spacer()
+                                Text(verbatim: "\(all.filter(\.done).count)/\(all.count)")
+                            }
                         }
                     }
-                    .onDelete { idx in change { $0.packing.remove(atOffsets: idx) } }
-                    HStack {
-                        TextField("Hinzufügen …", text: $newItem).onSubmit(addItem)
-                        Button("Hinzufügen", action: addItem).disabled(newItem.isEmpty)
-                    }
-                } header: {
-                    Text("\(done)/\(trip.packing.count) eingepackt") + Text(verbatim: " · ") + Text("Reise: \(trip.days) Tage")
-                } footer: {
-                    Text("Zum Löschen eines Punkts nach links wischen.")
                 }
                 Section {
+                    if !missing.isEmpty {
+                        Button {
+                            change { $0.packing += missing }
+                        } label: { Label("Meine \(missing.count) persönlichen Dinge ergänzen", systemImage: "person.badge.plus") }
+                    }
+                    if TravelProfile.isEmpty {
+                        NavigationLink { TravelQuizView() } label: { Label("Reiseprofil ausfüllen", systemImage: "person.text.rectangle") }
+                    }
                     Button {
                         Task { await personalPacking(trip) }
                     } label: {
                         HStack {
-                            Label("Persönliche Packliste mit KI", systemImage: "sparkles")
+                            Label("Passend zu dieser Reise ergänzen (KI)", systemImage: "sparkles")
                             if busy { Spacer(); ProgressView() }
                         }
                     }
@@ -61,6 +90,8 @@ struct PackingListView: View {
                         } label: { Label("Packliste in Obsidian speichern", systemImage: "square.and.arrow.down") }
                     }
                     if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
+                } footer: {
+                    Text("Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen.")
                 }
                 Section {
                     Button("Alle Häkchen entfernen") {
@@ -81,6 +112,34 @@ struct PackingListView: View {
         }
     }
 
+    private func row(_ item: PackItem, days: Int) -> some View {
+        Button {
+            change { t in
+                if let i = t.packing.firstIndex(where: { $0.id == item.id }) { t.packing[i].done.toggle() }
+            }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(item.done ? Color.secondary : Theme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.name).strikethrough(item.done).foregroundStyle(item.done ? .secondary : .primary)
+                    let detail = [item.perDay == true ? String(localized: "für \(days) Tage") : nil, item.note].compactMap { $0 }.filter { !$0.isEmpty }
+                    if !detail.isEmpty {
+                        Text(detail.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                if item.personal == true { Image(systemName: "person.fill").font(.caption2).foregroundStyle(.tertiary) }
+            }
+        }
+    }
+
+    /// Things from the travel profile that are not on this list yet.
+    private func missingEssentials(_ trip: Trip) -> [PackItem] {
+        let existing = Set(trip.packing.map { $0.name.lowercased() })
+        return TravelProfile.packItems.filter { !existing.contains($0.name.lowercased()) }
+    }
+
     private func personalPacking(_ trip: Trip) async {
         busy = true
         defer { busy = false }
@@ -91,18 +150,19 @@ struct PackingListView: View {
             change { t in
                 let existing = Set(t.packing.map { $0.name.lowercased() })
                 let new = items.filter { !existing.contains($0.name.lowercased()) }
-                t.packing += new.map { PackItem(name: $0.name) }
+                t.packing += new.map { PackItem(name: $0.name, category: $0.category, note: $0.reason, perDay: $0.perDay ? true : nil) }
                 added = new.count
             }
-            message = String(localized: "\(added) persönliche Punkte hinzugefügt") + (PersonalProfile.text.isEmpty ? String(localized: " (Tipp: Profil/Obsidian in den Einstellungen ergänzen).") : ".")
+            message = String(localized: "\(added) Punkte hinzugefügt") + (PersonalProfile.text.isEmpty ? String(localized: " (Tipp: Reiseprofil in den Einstellungen ausfüllen).") : ".")
         } catch {
             message = error.localizedDescription
         }
     }
 
     private func addItem() {
-        guard !newItem.isEmpty else { return }
-        change { $0.packing.append(PackItem(name: newItem)) }
+        let name = newItem.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        change { $0.packing.append(PackItem(name: name, category: newCategory.rawValue)) }
         newItem = ""
     }
 }
