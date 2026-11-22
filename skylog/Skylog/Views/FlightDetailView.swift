@@ -70,6 +70,8 @@ struct FlightDetailView: View {
                         .padding(12)
                         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                 }
+                times(f)
+                gates(f)
                 // What matters in the current phase of the flight first; everything else behind "more"
                 let now = DetailCard.now(for: FlightPhase.of(f))
                 ForEach(DetailCard.allCases.filter { now.contains($0) }) { card($0, f) }
