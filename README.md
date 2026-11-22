@@ -94,6 +94,9 @@ The app is available in German, English, French, Italian and Spanish.
   the traveller is right now, and the live page for every flight the server is watching.
 - **Sync between your own devices** (with your own push server): flights, trips and bookings stay the same on
   iPhone and iPad. Documents and keys are not transferred.
+- **Invitations** (with your own push server): invite family and friends with a link. Their app then searches
+  flights, shows live status and gets notifications through your server and your keys, with nothing to set up on
+  their side; a monthly limit per person keeps your allowance safe.
 - **Connector for AI assistants** (with your own push server): a read-only MCP endpoint so that Claude, ChatGPT
   or another assistant can look up your flights, trips, bookings and lists. Off until you switch it on; the address
   can be replaced at any time, and booking codes, notes and the day plan are only included on request. See
@@ -111,7 +114,7 @@ The app has two modes.
 **Simple mode** (what a fresh install starts in): nothing to set up. A welcome page asks for your name and the
 city you usually fly from. Flights are entered by hand – type the city, pick the airport – or taken over from the
 iPhone calendar. Take-off, position and landing come from the free ADS-B networks; trips, packing list, checklist
-for home, country info, weather and reminders work as well. Gates, delays and the email import need the nerd mode.
+for home, country info, weather and reminders work as well. Gates and delays come with an invitation (see below) or the nerd mode; the email import needs the nerd mode.
 
 **Nerd mode** (Settings → Nerd mode; on by itself once keys were entered):
 
@@ -121,6 +124,9 @@ for home, country info, weather and reminders work as well. Gates, delays and th
 3. **Settings → Traveller:** your name as on the ticket (so that only your own flights are taken from emails).
 4. Add a flight: tap **+** in the flight list.
 5. Optional: AI key for the email import, connect Outlook, switch on the calendar, your own push server.
+
+Settings → "Setup step by step" lists these in order, with what each brings and costs; every guide lets you paste
+the key on its own page.
 
 All guides are also in the app, right next to the field they belong to.
 
@@ -200,6 +206,7 @@ queries. With your own push server, the server checks every minute.
   on the device where the iPhone supports that for the language; otherwise Apple's speech recognition is used and
   the recording goes to Apple. The answers are sent to the AI provider only when a packing list or trip plan is
   created.
+- A guest's flights and lookups go through the server of the person who invited them, and that person's keys.
 - With the connector for AI assistants switched on, the assistant you connect reads flights, trips, bookings and
   lists from your server; whoever knows the address can do the same. It is off by default.
 - The data is part of the normal iPhone backup; there is also the JSON export.

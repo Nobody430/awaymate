@@ -51,6 +51,13 @@ struct SettingsView: View {
             Form {
                 if nerd {
                 Section {
+                    NavigationLink { SetupOverviewView() } label: {
+                        Label("Einrichtung Schritt für Schritt", systemImage: "list.number")
+                    }
+                } footer: {
+                    Text("Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge.")
+                }
+                Section {
                     Picker("Datenquelle", selection: $provider) {
                         ForEach(FlightProvider.allCases) { Text($0.label).tag($0.rawValue) }
                     }
@@ -204,6 +211,10 @@ struct SettingsView: View {
                     NavigationLink { KeyGuideView(guide: .pushServer) } label: {
                         Label("So richtest du den Server ein", systemImage: "questionmark.circle")
                     }
+                    NavigationLink { GuestsView() } label: {
+                        Label("Familie & Freunde einladen", systemImage: "person.badge.plus")
+                    }
+                    .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
                     NavigationLink { AssistantConnectorView() } label: {
                         Label("Mit Claude oder ChatGPT verbinden", systemImage: "bubble.left.and.text.bubble.right")
                     }
@@ -281,6 +292,8 @@ struct SettingsView: View {
                     }
                 }
                 }
+
+                if !nerd || Invite.active { InviteSection() }
 
                 Section {
                     Toggle("Nerd-Modus", isOn: $nerd)

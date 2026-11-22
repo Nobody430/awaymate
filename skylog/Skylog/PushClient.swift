@@ -4,9 +4,15 @@ import UIKit
 /// Connection to the Awaymate push server: registers the device and syncs upcoming flights.
 @MainActor
 enum PushClient {
-    static var serverURL: String { (UserDefaults.standard.string(forKey: "pushServerURL") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
-    static var serverToken: String { (UserDefaults.standard.string(forKey: "pushServerToken") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+    private static var ownURL: String { (UserDefaults.standard.string(forKey: "pushServerURL") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+    private static var ownToken: String { (UserDefaults.standard.string(forKey: "pushServerToken") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// The user's own server – or, for a guest, the server of whoever invited them (with the invitation code as password).
+    static var isGuest: Bool { Invite.active }
+    static var serverURL: String { isGuest ? Invite.server : ownURL }
+    static var serverToken: String { isGuest ? Invite.code : ownToken }
     static var isConfigured: Bool { !serverURL.isEmpty && !serverToken.isEmpty }
+    /// Things only the owner of a server can use: sync between devices, the connector, invitations.
+    static var isOwner: Bool { isConfigured && !isGuest }
 
     /// Language the app is shown in ("de", "en" …) – the server writes its notifications in it.
     static var appLanguage: String { String((Bundle.main.preferredLocalizations.first ?? "de").prefix(2)) }
@@ -120,7 +126,7 @@ enum PushClient {
     }
 
     static func sync() async {
-        guard isConfigured, let token = deviceToken, let url = endpoint("/sync") else { return }
+        guard isConfigured, let token = deviceToken, let url = endpoint(isGuest ? "/g/sync" : "/sync") else { return }
         let horizon = Date().addingTimeInterval(7 * 86400)
         let flights = FlightStore.shared.upcoming
             .filter { !$0.normalizedStatus.isFinal && ($0.departure.best ?? .distantFuture) < horizon }
@@ -128,11 +134,11 @@ enum PushClient {
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "trips": sharedTrips()]
         // Your own server uses your own FlightAware key (sent only to the server you entered, over HTTPS)
-        if FlightAware.hasKey, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }
+        if !isGuest, !FlightAware.apiKey.isEmpty, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }
         // … and your AeroDataBox key for the real boarding status in the last hour before departure
-        if Settings.hasKey, FlightProvider.current != .flightaware { body["aerodataboxKey"] = Settings.apiKey }
+        if !isGuest, !Settings.apiKey.isEmpty, FlightProvider.current != .flightaware { body["aerodataboxKey"] = Settings.apiKey }
         // Connector for AI assistants: only a device where it was switched on or off says anything about it
-        if let state = AssistantConnector.serverState { body["mcp"] = state }
+        if !isGuest, let state = AssistantConnector.serverState { body["mcp"] = state }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
@@ -153,7 +159,7 @@ enum PushClient {
         guard isConfigured else { return String(localized: "Server-Adresse und Token eintragen.") }
         guard let token = deviceToken else { return String(localized: "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen.") }
         await sync()
-        guard let url = endpoint("/test") else { return String(localized: "Ungültige Adresse.") }
+        guard let url = endpoint(isGuest ? "/g/test" : "/test") else { return String(localized: "Ungültige Adresse.") }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("Bearer \(serverToken)", forHTTPHeaderField: "Authorization")

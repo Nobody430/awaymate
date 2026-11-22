@@ -6,7 +6,7 @@ import UIKit
 /// deletions are remembered so a deleted entry doesn't come back from another device.
 @MainActor
 enum DeviceSync {
-    static var enabled: Bool { UserDefaults.standard.bool(forKey: "deviceSync") && PushClient.isConfigured }
+    static var enabled: Bool { UserDefaults.standard.bool(forKey: "deviceSync") && PushClient.isOwner }
 
     static var lastStatus: String? {
         get { UserDefaults.standard.string(forKey: "deviceSyncStatus") }

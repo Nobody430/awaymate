@@ -19,6 +19,23 @@ enum APIError: LocalizedError {
 enum AeroDataBox {
     static let host = "aerodatabox.p.rapidapi.com"
 
+    /// A request with the user's own key – or, for a guest, through the server that invited them.
+    static func request(path: String, query: [URLQueryItem] = []) -> URLRequest? {
+        let key = Settings.apiKey
+        if key.isEmpty { return Invite.request("adb", path: path, query: query) }
+        var comps = URLComponents()
+        comps.scheme = "https"
+        comps.host = host
+        comps.path = path.removingPercentEncoding ?? path
+        if !query.isEmpty { comps.queryItems = query }
+        guard let url = comps.url else { return nil }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.setValue(key, forHTTPHeaderField: "X-RapidAPI-Key")
+        request.setValue(host, forHTTPHeaderField: "X-RapidAPI-Host")
+        return request
+    }
+
     static func search(number: String, date: Date) async throws -> [Flight] {
         let num = number.replacingOccurrences(of: " ", with: "").uppercased()
         let dateString = Fmt.apiDate.string(from: date)
@@ -38,18 +55,10 @@ enum AeroDataBox {
     }
 
     private static func fetch(_ path: String, extra: [URLQueryItem]) async throws -> [ADBFlight] {
-        let key = Settings.apiKey
-        guard !key.isEmpty else { throw APIError.noKey }
-        var comps = URLComponents()
-        comps.scheme = "https"
-        comps.host = host
-        comps.path = path
-        comps.queryItems = [URLQueryItem(name: "withAircraftImage", value: "false")] + extra
-        guard let url = comps.url else { throw APIError.notFound }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 20
-        request.setValue(key, forHTTPHeaderField: "X-RapidAPI-Key")
-        request.setValue(host, forHTTPHeaderField: "X-RapidAPI-Host")
+        guard Settings.hasKey else { throw APIError.noKey }
+        guard let request = request(path: path, query: [URLQueryItem(name: "withAircraftImage", value: "false")] + extra) else {
+            throw APIError.notFound
+        }
 
         let (data, response) = try await URLSession.shared.data(for: request)
         Usage.increment()
@@ -212,7 +221,8 @@ enum Settings {
     static var apiKey: String {
         (UserDefaults.standard.string(forKey: "apiKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
-    static var hasKey: Bool { !apiKey.isEmpty }
+    /// A key of one's own, or an invitation whose server has one
+    static var hasKey: Bool { !apiKey.isEmpty || Invite.hasAeroDataBox }
     static var autoRefresh: Bool { bool("autoRefresh") }
     static var notifyChanges: Bool { bool("notifyChanges") }
     static var reminders: Bool { bool("reminders") }

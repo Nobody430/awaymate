@@ -43,11 +43,12 @@ export class SkylogState extends DurableObject {
     const engine = await this.engine();
     const url = new URL(request.url);
     if (url.pathname === "/__tick") { await engine.loop(); return new Response("ok"); }
-    const r = await engine.handle({ method: request.method, path: url.pathname,
+    const r = await engine.handle({ method: request.method, path: url.pathname, query: url.search,
                                     authorization: request.headers.get("authorization") || "",
                                     language: request.headers.get("accept-language") || "", body: await request.text() });
     if (r.after) this.ctx.waitUntil(r.after());
     if (r.empty) return new Response(null, { status: r.status });
+    if (r.text !== undefined) return new Response(r.text, { status: r.status, headers: { "content-type": "application/json" } });
     if (r.html) {
       return new Response(r.html, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" } });
     }

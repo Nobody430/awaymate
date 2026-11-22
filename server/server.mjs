@@ -67,12 +67,17 @@ http.createServer(async (req, res) => {
   let body = "";
   req.setEncoding("utf8");   // decode across chunk borders: a split umlaut must not turn into a replacement character
   for await (const chunk of req) { body += chunk; if (body.length > 4_500_000) break; }
-  const r = await engine.handle({ method: req.method, path: (req.url || "/").split("?")[0], authorization: req.headers.authorization,
+  const r = await engine.handle({ method: req.method, path: (req.url || "/").split("?")[0],
+                                  query: (req.url || "").includes("?") ? "?" + (req.url || "").split("?").slice(1).join("?") : "",
+                                  authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })
     .catch((e) => ({ status: 500, json: { error: e.message } }));
   if (r.empty) {
     res.writeHead(r.status);
     res.end();
+  } else if (r.text !== undefined) {
+    res.writeHead(r.status, { "content-type": "application/json" });
+    res.end(r.text);
   } else if (r.html) {
     res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
     res.end(r.html);

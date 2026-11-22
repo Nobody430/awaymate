@@ -96,6 +96,8 @@
 "%lld persönliche Punkte hinzugefügt" = "%lld voci personali aggiunte";
 "%lld unvollständige Flüge entfernt." = "%lld voli incompleti rimossi.";
 "%lld unvollständige Flüge löschen?" = "Eliminare %lld voli incompleti?";
+"%lld von %lld Abfragen" = "%lld di %lld richieste";
+"%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld di %lld richieste questo mese · %lld dispositivi";
 "%lld von %lld eingepackt" = "%lld di %lld in valigia";
 "%lld von %lld erledigt" = "%lld di %lld fatti";
 "%lld%%" = "%lld%%";
@@ -238,6 +240,7 @@
 "Aus Zwischenablage" = "Dagli appunti";
 "Aus dem Kalender" = "Dal calendario";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Dalle risposte non emerge nulla di particolare.";
+"Aus der Zwischenablage einfügen" = "Incolla dagli appunti";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Disattivata: l’app mostra solo ciò che funziona senza configurazione. Le chiavi inserite restano salvate.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. I codici di prenotazione restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. Codici di prenotazione, note e piano di viaggio restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.";
@@ -266,6 +269,7 @@
 "Bin gut in %@ gelandet ✈️😊" = "Sono a %@, atterraggio perfetto ✈️😊";
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "Sono in volo ✈️ %@ per %@, atterraggio verso le %@ ora locale.";
 "Bis" = "A";
+"Bis zu %lld Abfragen pro Monat" = "Fino a %lld richieste al mese";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Elimina prima i voli esistenti (reimportazione pulita)";
 "Boarding" = "Imbarco";
 "Boarding hat begonnen" = "L’imbarco è iniziato";
@@ -279,6 +283,7 @@
 "Buchung hinzufügen" = "Aggiungi prenotazione";
 "Buchung löschen" = "Elimina prenotazione";
 "Buchung verwalten" = "Gestisci prenotazione";
+"Buchungen aus Mails und PDFs lesen, Reiseplan, persönliche Packliste." = "Leggere prenotazioni da e-mail e PDF, piano di viaggio, lista bagagli personale.";
 "Buchungscode" = "Codice di prenotazione";
 "Buchungscode: %@" = "Codice di prenotazione: %@";
 "Buchungscodes mitgeben" = "Includi i codici di prenotazione";
@@ -306,6 +311,8 @@
 "Damit es nicht nochmals passiert" = "Perché non succeda di nuovo";
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Poi: elenco voli → + → “Importa dalle e-mail” → cerca nella casella di posta → “Avvia analisi IA”.";
 "Das Gate ist geschlossen." = "Il gate è chiuso.";
+"Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Cercare da sola nella casella nuovi voli e hotel.";
+"Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Non è un codice d’invito. Incolla l’intero invito così come l’hai ricevuto.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Tempi strettissimi – avvisa subito l’equipaggio.";
 "Datei (PDF, Wallet-Pass, …)" = "File (PDF, pass di Wallet, …)";
 "Datei konnte nicht gelesen werden: %@" = "Impossibile leggere il file: %@";
@@ -330,6 +337,7 @@
 "Dein Platz ist auf der Schattenseite 👍" = "Il tuo posto è sul lato in ombra 👍";
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Il tuo posto è sul lato al sole – metti in valigia gli occhiali da sole 😎";
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Il tuo server non conosce ancora il connettore. Va prima aggiornato.";
+"Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Il tuo server non conosce ancora una chiave di accesso per i dati di volo. Apri l’app una volta con le chiavi inserite perché vengano trasmesse.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Il tuo link di stato mostra sempre orari, gate e ritardo aggiornati – senza app, nella lingua di chi lo riceve.";
 "Deine Angaben" = "I tuoi dati";
 "Deine Antworten" = "Le tue risposte";
@@ -341,7 +349,10 @@
 "Der Buchungscode wird dabei kopiert." = "Il codice di prenotazione viene copiato all’apertura.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Il volo %@, che doveva portare il tuo aereo, è stato cancellato. Possibile ritardo o cambio di aereo.";
 "Der Flug wurde umgeleitet." = "Il volo è stato dirottato.";
+"Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "La chiave resta sul tuo iPhone. Dopo non devi cambiare altro.";
+"Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "Il server dell’invito non risponde come previsto (errore %lld).";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Il server non ha accettato l’impostazione (errore %lld).";
+"Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Il server non ha risposto (%@). Deve essere aggiornato.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll teilen" = "Condividi registro diagnostico";
 "Die Anfrage wurde abgelehnt." = "La richiesta è stata rifiutata.";
@@ -365,6 +376,8 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Scegli il livello “Personal” e accetta le condizioni.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "L’alloggio non è stato trovato sulla mappa. Inserisci un indirizzo.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Questi link funzionano nel browser – non serve nessuna app:";
+"Diesen Monat genutzt" = "Usato questo mese";
+"Dieser Einladungscode ist nicht (mehr) gültig." = "Questo codice d’invito non è (più) valido.";
 "Dinge, ohne die du nicht losgehst" = "Le cose senza cui non parti";
 "Distanz" = "Distanza";
 "Distanz %@ → %lld €." = "Distanza %@ → %lld €.";
@@ -372,6 +385,7 @@
 "Dokumente" = "Documenti";
 "Dokumente & Geld" = "Documenti e denaro";
 "Du bist diese Strecke noch nie geflogen." = "Non hai mai volato su questa tratta.";
+"Du brauchst nicht alles. Schritt 1 reicht für den Anfang; jeder weitere Schritt schaltet etwas dazu. Jede Anleitung führt dich Tipp für Tipp durch und lässt dich den Schlüssel am Ende direkt einfügen." = "Non ti serve tutto. Il passo 1 basta per iniziare; ogni passo successivo aggiunge qualcosa. Ogni guida ti accompagna tocco per tocco e alla fine ti fa incollare direttamente la chiave.";
 "Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt." = "Puoi lasciare vuota qualsiasi domanda. Le risposte restano sul tuo iPhone e vanno all’IA solo quando fai creare una lista bagagli o un piano di viaggio.";
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "Atterri a %@, ma %@ parte da %@. Prevedi il trasferimento tra gli aeroporti.";
 "Duplikate entfernen (%lld)" = "Rimuovi duplicati (%lld)";
@@ -382,8 +396,22 @@
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L’importazione di una casella di posta con un modello mini costa di solito pochi centesimi.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Un’altra fonte indica il gate %@. Controlla sui tabelloni in aeroporto.";
 "Eingefügter Text" = "Testo incollato";
+"Eingeladen" = "Invitati";
+"Eingeladen von" = "Invitato da";
+"Eingeladene nutzen Flugsuche, Live-Status und Mitteilungen über deinen Server und deine Zugangsschlüssel. Jede Abfrage zählt gegen dein eigenes Kontingent beim Datendienst; mit dem Limit begrenzt du das pro Person. Ein verfolgter Flug braucht am Reisetag etwa 15 bis 40 Abfragen." = "Gli invitati usano ricerca voli, stato in tempo reale e notifiche tramite il tuo server e le tue chiavi di accesso. Ogni richiesta conta sul tuo contingente presso il servizio dati; il limite lo contiene per persona. Un volo seguito richiede circa 15–40 richieste nel giorno del viaggio.";
 "Eingepacktes ausblenden" = "Nascondi ciò che è in valigia";
+"Einladung" = "Invito";
+"Einladung einfügen" = "Incolla l’invito";
+"Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet." = "Invito riscattato. Ricerca voli e stato in tempo reale sono ora attivi.";
+"Einladung entfernen" = "Rimuovi invito";
+"Einladung erstellen" = "Crea invito";
+"Einladung senden" = "Invia invito";
+"Einladung zu Awaymate: Installiere die App und tippe dann auf diesen Link oder füge ihn in der App unter Einstellungen → Einladung ein:\n%@" = "Invito ad Awaymate: installa l’app, poi tocca questo link o incollalo nell’app in Impostazioni → Invito:\n%@";
+"Einladungen" = "Inviti";
+"Einlösen" = "Riscatta";
 "Einmalig: App registrieren → Kontotyp „Beliebiges Verzeichnis + persönliche Microsoft-Konten“ → Plattform „iOS/macOS“ mit Bundle-ID com.nobody430.skylog → Anwendungs-ID (Client-ID) hier einfügen. Details im README." = "Una tantum: registra l’app → tipo di account “Qualsiasi directory + account Microsoft personali” → piattaforma “iOS/macOS” con ID bundle com.nobody430.skylog → incolla qui l’ID applicazione (ID client). Dettagli nel README.";
+"Einrichtung" = "Configurazione";
+"Einrichtung Schritt für Schritt" = "Configurazione passo per passo";
 "Einstellungen" = "Impostazioni";
 "English" = "English";
 "Entfernen" = "Rimuovi";
@@ -400,6 +428,7 @@
 "Erwartet" = "Previsto";
 "Export teilen …" = "Condividi esportazione …";
 "Familie & Freunde" = "Famiglia e amici";
+"Familie & Freunde einladen" = "Invita famiglia e amici";
 "Familie & Freunde informieren" = "Informa famiglia e amici";
 "Fast nur im Dunkeln – Seite egal 🌙" = "Quasi tutto al buio – il lato è indifferente 🌙";
 "Fehler %lld: %@" = "Errore %lld: %@";
@@ -426,6 +455,7 @@
 "Flughäfen" = "Aeroporti";
 "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch." = "Elenco voli → + → “Importa dalle e-mail” → “Accedi con Outlook e cerca”. Awaymate esamina l’intera casella di posta.";
 "Flugnummer, z.B. LX1612" = "Numero di volo, ad es. LX1612";
+"Flugsuche, Live-Status und Mitteilungen laufen über den Server der Person, die dich eingeladen hat. Deine Flüge werden dafür dorthin übermittelt." = "Ricerca voli, stato in tempo reale e notifiche passano dal server di chi ti ha invitato. I tuoi voli vengono inviati lì a questo scopo.";
 "Flugzeit" = "Durata del volo";
 "Flugzeug" = "Aereo";
 "Flugzeug & Sitz" = "Aereo e posto";
@@ -438,6 +468,7 @@
 "Flüge (%lld)" = "Voli (%lld)";
 "Flüge exportieren (JSON)" = "Esporta voli (JSON)";
 "Flüge importieren" = "Importa voli";
+"Flüge per Flugnummer suchen, Status und Gates." = "Cercare voli per numero, stato e gate.";
 "Flüge pro Monat" = "Voli al mese";
 "Formular der Airline suchen" = "Cerca il modulo della compagnia aerea";
 "Foto / Screenshot" = "Foto / screenshot";
@@ -472,6 +503,7 @@
 "Gelandet" = "Atterrato";
 "Gelandet %@" = "Atterrato %@";
 "Gelandet (Live-Position)" = "Atterrato (posizione live)";
+"Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1." = "Orari più precisi, nastro bagagli, aereo in arrivo. Completa il passo 1.";
 "Geplant" = "Programmato";
 "Geplant %@ %@" = "Programmato %@ %@";
 "Geplant waren %@. " = "Previsti: %@. ";
@@ -484,6 +516,7 @@
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Staccare gli apparecchi (TV, caricatori, macchina del caffè)";
 "Gesamt" = "Totale";
 "Geschwindigkeit" = "Velocità";
+"Gespeichert" = "Salvato";
 "Gespeicherte Flüge" = "Voli salvati";
 "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple." = "L’iPhone converte da solo il parlato in testo quando può farlo per la tua lingua. Altrimenti interviene il riconoscimento vocale di Apple e la registrazione viene inviata ad Apple.";
 "Gestartet" = "Decollato";
@@ -492,7 +525,12 @@
 "Gl. %@" = "Bin. %@";
 "Gleiche Flugnummer – in der Regel dasselbe Flugzeug. Der Weiterflug kann nicht ohne diese Maschine starten." = "Stesso numero di volo – di norma lo stesso aereo. Il proseguimento non può partire senza questo aeromobile.";
 "Google Maps" = "Google Maps";
+"Gratis · ca. 10 Minuten, der umständlichste Schritt" = "Gratis · circa 10 minuti, il passo più macchinoso";
+"Gratis · ca. 20 Minuten, am Computer einfacher" = "Gratis · circa 20 minuti, più facile al computer";
+"Gratis · ca. 5 Minuten" = "Gratis · circa 5 minuti";
+"Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten" = "Credito gratuito, eventualmente carta di credito · circa 5 minuti";
 "Grössere Verspätungen gemeldet" = "Segnalati forti ritardi";
+"Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten" = "Credito da 5 $, di solito centesimi per uso · circa 5 minuti";
 "Gültig bis" = "Valido fino al";
 "Günstig" = "Economico";
 "Haiku kostet für einen kompletten Postfach-Import meist nur Rappen. Opus ist genauer, aber etwa 40× teurer." = "Con Haiku l’importazione di un’intera casella di posta costa di solito pochi centesimi. Opus è più preciso, ma circa 40 volte più caro.";
@@ -500,6 +538,7 @@
 "Handy-Ladekabel" = "Cavo di ricarica del telefono";
 "Handy-Modell, Uhr, Laptop, Kamera, Kopfhörer …" = "Modello di telefono, orologio, portatile, fotocamera, cuffie …";
 "Hast du Allergien oder Unverträglichkeiten?" = "Hai allergie o intolleranze?";
+"Hat dich jemand zu Awaymate eingeladen? Mit der Einladung bekommst du Flugsuche, Gates, Verspätungen und Mitteilungen, ohne etwas einzurichten." = "Qualcuno ti ha invitato su Awaymate? Con l’invito hai ricerca voli, gate, ritardi e notifiche senza configurare nulla.";
 "Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)" = "Stazione / fermata di casa (ad es. Frauenfeld)";
 "Heimat-Flughafen (Code, z.B. ZRH)" = "Aeroporto di casa (codice, ad es. ZRH)";
 "Heizung herunterdrehen" = "Abbassare il riscaldamento";
@@ -529,6 +568,7 @@
 "Innenplan (Karten)" = "Mappa interna (Mappe)";
 "Interessen" = "Interessi";
 "Jahr" = "Anno";
+"Jemanden einladen" = "Invita qualcuno";
 "Jetzt abgleichen" = "Sincronizza ora";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "L’IA legge le e-mail … %lld/%lld · %lld tratte di volo";
@@ -649,6 +689,7 @@
 "Mitteilung bei Gate-/Zeitänderung" = "Notifica per cambi di gate/orario";
 "Mitteilungen eingerichtet" = "Notifiche configurate";
 "Mitteilungen erlauben" = "Consenti le notifiche";
+"Mitteilungen sofort, Live-Links für die Familie, Abgleich zwischen Geräten, Einladungen." = "Notifiche immediate, link in tempo reale per la famiglia, sincronizzazione tra dispositivi, inviti.";
 "Mittel" = "Medio";
 "Modell" = "Modello";
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Modello: quello predefinito è “gpt-5-mini” (economico). Nomi dei modelli aggiornati su platform.openai.com/docs/models.";
@@ -660,6 +701,7 @@
 "Name" = "Nome";
 "Name (z.B. Buenos Aires)" = "Nome (ad es. Buenos Aires)";
 "Name und wie oft am Tag, z.B. «Blutdrucktablette, 1× morgens»" = "Nome e quante volte al giorno, ad es. «compressa per la pressione, 1× al mattino»";
+"Name, z.B. Papa" = "Nome, ad es. Papà";
 "Nerd-Modus" = "Modalità nerd";
 "Neu ableiten" = "Ricava di nuovo";
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "Novità dalle tue e-mail: %lld voli, %lld prenotazioni (nuove o modificate).";
@@ -776,6 +818,8 @@
 "Rufzeichen" = "Nominativo";
 "Rückblick" = "Riepilogo";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interruttore spento = non volato o da non importare.";
+"Schlüssel" = "Chiave";
+"Schlüssel hier einfügen" = "Incolla qui la chiave";
 "Schritte" = "Passaggi";
 "Secret 1 – Name: CLOUDFLARE_API_TOKEN · Inhalt: der Token aus Teil 2." = "Secret 1 – Nome: CLOUDFLARE_API_TOKEN · Contenuto: il token della parte 2.";
 "Secret 2 – Name: CLOUDFLARE_ACCOUNT_ID · Inhalt: die Account ID aus Teil 2." = "Secret 2 – Nome: CLOUDFLARE_ACCOUNT_ID · Contenuto: l’Account ID della parte 2.";
@@ -810,6 +854,7 @@
 "Sonne meist RECHTS ☀️ – für Aussicht ohne Blendung links sitzen" = "Sole per lo più a DESTRA ☀️ – siediti a sinistra per una vista senza riflessi";
 "Sonne wechselt die Seite – beide Seiten ähnlich" = "Il sole cambia lato – i due lati sono simili";
 "Sonstiges" = "Altro";
+"Speichern und verwenden" = "Salva e usa";
 "Sport, Wandern, Schwimmen, Fotografieren, Arbeiten …" = "Sport, escursioni, nuoto, fotografia, lavoro …";
 "Sprache" = "Lingua";
 "Spätestens um %@ bei %@ aufbrechen (%@ bis %@)." = "Parti da %2$@ al più tardi alle %1$@ (%3$@ fino a %4$@).";
@@ -911,6 +956,7 @@
 "Wartezeiten & Infos" = "Tempi di attesa e info";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "Cosa ti serve per dormire bene in viaggio?";
 "Was darf auf keiner Reise fehlen?" = "Cosa non deve mai mancare in viaggio?";
+"Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Cosa puoi configurare, cosa offre e quanto costa – nell’ordine sensato.";
 "Was hast du schon einmal vergessen?" = "Cosa hai già dimenticato una volta?";
 "Was machst du unterwegs gern?" = "Cosa ti piace fare in viaggio?";
 "Was sollte die App sonst über dich wissen?" = "Cos’altro dovrebbe sapere l’app su di te?";
@@ -967,6 +1013,7 @@
 "Zurück in Awaymate: Einstellungen → KI-Erkennung → Key einfügen." = "Di nuovo in Awaymate: Impostazioni → Riconoscimento IA → incolla la chiave.";
 "Zurück in Awaymate: Einstellungen → KI-Erkennung → „OpenAI“ wählen → Key einfügen." = "Di nuovo in Awaymate: Impostazioni → Riconoscimento IA → scegli “OpenAI” → incolla la chiave.";
 "Zurück: %@ → %@, ab %@" = "Ritorno: %@ → %@, dalle %@";
+"Zurücknehmen" = "Revoca";
 "Zurücksetzen" = "Ripristina";
 "Zusätzlich: Recht auf Erstattung des Tickets oder Ersatzflug sowie Verpflegung/Hotel." = "Inoltre: diritto al rimborso del biglietto o a un volo alternativo, oltre a pasti/hotel.";
 "Zwischenstopp" = "scalo";

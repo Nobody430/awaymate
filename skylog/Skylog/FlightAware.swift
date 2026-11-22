@@ -13,7 +13,11 @@ enum FlightProvider: String, CaseIterable, Identifiable {
     }
 
     static var current: FlightProvider {
-        FlightProvider(rawValue: UserDefaults.standard.string(forKey: "provider") ?? "") ?? .aerodatabox
+        // a guest uses whatever the inviting server offers
+        if Invite.active, Settings.apiKey.isEmpty, FlightAware.apiKey.isEmpty {
+            return Invite.hasAeroDataBox && Invite.hasFlightAware ? .both : Invite.hasFlightAware ? .flightaware : .aerodatabox
+        }
+        return FlightProvider(rawValue: UserDefaults.standard.string(forKey: "provider") ?? "") ?? .aerodatabox
     }
 }
 
@@ -242,15 +246,23 @@ enum FlightAware {
     static var apiKey: String {
         (UserDefaults.standard.string(forKey: "flightawareKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
-    static var hasKey: Bool { !apiKey.isEmpty }
+    /// A key of one's own, or an invitation whose server has one
+    static var hasKey: Bool { !apiKey.isEmpty || Invite.hasFlightAware }
 
     private static func get(_ path: String, query: [URLQueryItem] = []) async throws -> Data {
         guard hasKey else { throw APIError.noKey }
-        var c = URLComponents(string: base + path)!
-        if !query.isEmpty { c.queryItems = query }
-        var request = URLRequest(url: c.url!)
-        request.timeoutInterval = 20
-        request.setValue(apiKey, forHTTPHeaderField: "x-apikey")
+        var request: URLRequest
+        if apiKey.isEmpty {
+            // a guest: the server that invited them asks FlightAware
+            guard let r = Invite.request("fa", path: path, query: query) else { throw APIError.noKey }
+            request = r
+        } else {
+            var c = URLComponents(string: base + path)!
+            if !query.isEmpty { c.queryItems = query }
+            request = URLRequest(url: c.url!)
+            request.timeoutInterval = 20
+            request.setValue(apiKey, forHTTPHeaderField: "x-apikey")
+        }
         let (data, response) = try await URLSession.shared.data(for: request)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0

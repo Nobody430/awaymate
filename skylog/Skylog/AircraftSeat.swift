@@ -38,12 +38,8 @@ enum AircraftService {
 
     static func load(_ reg: String) async throws -> AircraftDetails {
         if let c = cached(reg) { return c }
-        let key = Settings.apiKey
-        guard !key.isEmpty else { throw APIError.noKey }
         let r = reg.uppercased().addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? reg
-        var request = URLRequest(url: URL(string: "https://\(AeroDataBox.host)/aircrafts/reg/\(r)")!)
-        request.setValue(key, forHTTPHeaderField: "X-RapidAPI-Key")
-        request.setValue(AeroDataBox.host, forHTTPHeaderField: "X-RapidAPI-Host")
+        guard Settings.hasKey, let request = AeroDataBox.request(path: "/aircrafts/reg/\(r)") else { throw APIError.noKey }
         let (data, response) = try await URLSession.shared.data(for: request)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0

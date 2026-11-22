@@ -80,6 +80,7 @@ struct RootView: View {
     @State private var importFile: ImportFile?
     @State private var attachFile: ImportFile?
     @State private var welcome = !AppMode.welcomed
+    @State private var inviteMessage: String?
 
     var body: some View {
         TabView {
@@ -96,7 +97,18 @@ struct RootView: View {
         }
         .tint(Theme.accent)
         .fullScreenCover(isPresented: $welcome) { WelcomeView().preferredColorScheme(.dark) }
+        .alert(inviteMessage ?? "", isPresented: Binding(get: { inviteMessage != nil }, set: { if !$0 { inviteMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
         .onOpenURL { url in
+            // an invitation link: awaymate://invite?s=server&c=code
+            if url.scheme?.lowercased() == "awaymate" {
+                Task {
+                    inviteMessage = await Invite.accept(url.absoluteString) ?? String(localized: "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet.")
+                    if Invite.active { PushClient.scheduleSync() }
+                }
+                return
+            }
             guard url.isFileURL else { return }
             // PDFs, images and Wallet passes are documents for a flight; everything else goes to the import
             if ["pdf", "png", "jpg", "jpeg", "heic", "pkpass"].contains(url.pathExtension.lowercased()) {

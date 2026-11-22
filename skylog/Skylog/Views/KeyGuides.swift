@@ -95,8 +95,86 @@ struct KeyGuide: Identifiable {
         note: String(localized: "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Die Mails werden nur auf deinem iPhone ausgewertet."))
 }
 
+extension KeyGuide {
+    /// Where the key this guide leads to is stored – so it can be pasted right on the guide's page.
+    var storageKey: String? {
+        ["adb": "apiKey", "fa": "flightawareKey", "claude": "anthropicKey", "openai": "openaiKey", "ms": "outlookClientID"][id]
+    }
+
+    var isDone: Bool {
+        let d = UserDefaults.standard
+        if id == "push" { return !(d.string(forKey: "pushServerToken") ?? "").isEmpty && !(d.string(forKey: "pushServerURL") ?? "").isEmpty }
+        return storageKey.map { !(d.string(forKey: $0) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
+    }
+
+    /// Stores a pasted key and switches the app over to use it.
+    func store(_ value: String) {
+        guard let storageKey else { return }
+        let d = UserDefaults.standard
+        d.set(value.trimmingCharacters(in: .whitespacesAndNewlines), forKey: storageKey)
+        let adb = !(d.string(forKey: "apiKey") ?? "").isEmpty, fa = !(d.string(forKey: "flightawareKey") ?? "").isEmpty
+        if id == "adb" || id == "fa" {
+            d.set((adb && fa ? FlightProvider.both : fa ? .flightaware : .aerodatabox).rawValue, forKey: "provider")
+        }
+        if id == "claude", !value.isEmpty { d.set(AIClient.Provider.claudeFast.rawValue, forKey: "aiProvider") }
+        if id == "openai", !value.isEmpty { d.set(AIClient.Provider.openai.rawValue, forKey: "aiProvider") }
+    }
+}
+
+/// What can be set up in the nerd mode, in the order that makes sense, with what each step brings and costs.
+struct SetupOverviewView: View {
+    private struct Step: Identifiable {
+        let guide: KeyGuide
+        let gain: String
+        let cost: String
+        var id: String { guide.id }
+    }
+
+    private var steps: [Step] {
+        [Step(guide: .aerodatabox, gain: String(localized: "Flüge per Flugnummer suchen, Status und Gates."),
+              cost: String(localized: "Gratis · ca. 5 Minuten")),
+         Step(guide: .flightaware, gain: String(localized: "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1."),
+              cost: String(localized: "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten")),
+         Step(guide: .claude, gain: String(localized: "Buchungen aus Mails und PDFs lesen, Reiseplan, persönliche Packliste."),
+              cost: String(localized: "Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten")),
+         Step(guide: .outlook, gain: String(localized: "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen."),
+              cost: String(localized: "Gratis · ca. 10 Minuten, der umständlichste Schritt")),
+         Step(guide: .pushServer, gain: String(localized: "Mitteilungen sofort, Live-Links für die Familie, Abgleich zwischen Geräten, Einladungen."),
+              cost: String(localized: "Gratis · ca. 20 Minuten, am Computer einfacher"))]
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Text("Du brauchst nicht alles. Schritt 1 reicht für den Anfang; jeder weitere Schritt schaltet etwas dazu. Jede Anleitung führt dich Tipp für Tipp durch und lässt dich den Schlüssel am Ende direkt einfügen.")
+            }
+            Section {
+                ForEach(Array(steps.enumerated()), id: \.element.id) { pair in
+                    let step = pair.element
+                    NavigationLink { KeyGuideView(guide: step.guide) } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: step.guide.isDone ? "checkmark.circle.fill" : "\(pair.offset + 1).circle")
+                                .font(.title2).foregroundStyle(step.guide.isDone ? Color.green : Theme.accent)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(step.guide.title).font(.headline)
+                                Text(step.gain).font(.subheadline)
+                                Text(step.cost).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Einrichtung")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 struct KeyGuideView: View {
     let guide: KeyGuide
+    @State private var value = ""
+    @State private var saved = false
 
     var body: some View {
         List {
@@ -120,6 +198,29 @@ struct KeyGuideView: View {
                     }
                     .padding(.vertical, 2)
                 }
+            }
+            if let key = guide.storageKey {
+                Section {
+                    TextField("Schlüssel", text: $value, axis: .vertical)
+                        .autocorrectionDisabled().textInputAutocapitalization(.never).font(.footnote.monospaced())
+                    Button {
+                        if let pasted = UIPasteboard.general.string { value = pasted.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    } label: { Label("Aus der Zwischenablage einfügen", systemImage: "doc.on.clipboard") }
+                    Button {
+                        guide.store(value)
+                        saved = true
+                    } label: {
+                        Label(saved ? String(localized: "Gespeichert") : String(localized: "Speichern und verwenden"),
+                              systemImage: saved ? "checkmark.circle.fill" : "square.and.arrow.down")
+                    }
+                    .disabled(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                } header: {
+                    Text("Schlüssel hier einfügen")
+                } footer: {
+                    Text("Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen.")
+                }
+                .onAppear { value = UserDefaults.standard.string(forKey: key) ?? "" }
+                .onChange(of: value) { _, _ in saved = false }
             }
             if let note = guide.note {
                 Section { Text(note).font(.footnote).foregroundStyle(.secondary) }

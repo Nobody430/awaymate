@@ -37,6 +37,9 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, it, es]
         UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nobody430.skylog.invite
+            CFBundleURLSchemes: [awaymate]
         UIBackgroundModes: [fetch, remote-notification, location]
         NSLocationWhenInUseUsageDescription: Awaymate nutzt deinen ungefähren Standort am Reisetag, um Flugdaten im Hintergrund aktuell zu halten.
         NSLocationAlwaysAndWhenInUseUsageDescription: Am Reisetag hält Awaymate die App über deinen ungefähren Standort wach und aktualisiert Gate, Verspätungen und Landung – auch wenn die App geschlossen ist. Am Flughafen wird automatisch aktualisiert.

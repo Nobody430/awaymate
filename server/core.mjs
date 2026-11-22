@@ -277,6 +277,45 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     catch { return new Date(iso).toISOString().slice(11, 16); }
   }
 
+  // ---------- guests ----------
+  // The owner can invite people (family, friends). A guest's app asks this server instead of the data services;
+  // the server answers with the owner's keys and counts every paid lookup against the guest's monthly limit.
+  const thisMonth = () => new Date().toISOString().slice(0, 7);
+  function guest(code) {
+    const g = state.guests && Object.hasOwn(state.guests, code) ? state.guests[code] : null;
+    if (!g) return null;
+    if (g.month !== thisMonth()) { g.month = thisMonth(); g.used = 0; }
+    return g;
+  }
+  function ownerKey(kind) {
+    for (const d of Object.values(state.devices)) {
+      const k = d.guest ? "" : kind === "fa" ? d.faKey : d.adbKey;
+      if (k) return k;
+    }
+    return kind === "fa" ? (cfg.faKey || "") : "";
+  }
+  /** The key a device's flights are checked with: its own, or – for a guest within the limit – the owner's. */
+  function keyFor(dev, kind) {
+    if (!dev.guest) return kind === "fa" ? (dev.faKey || cfg.faKey) : dev.adbKey;
+    const g = guest(dev.guest);
+    return g && g.used < g.limit ? ownerKey(kind) : "";
+  }
+  function spend(dev) {
+    const g = dev.guest ? guest(dev.guest) : null;
+    if (g) g.used += 1;
+  }
+  function newCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => alphabet[b % alphabet.length]).join("");
+  }
+  const guestView = (code, g) => ({ code, name: g.name, limit: g.limit, used: g.month === thisMonth() ? g.used : 0,
+                                    devices: Object.values(state.devices).filter((d) => d.guest === code).length });
+  const PROXY = {
+    adb: { base: "https://aerodatabox.p.rapidapi.com", allow: ["/flights/number/", "/flights/reg/", "/airports/iata/", "/aircrafts/reg/"],
+           headers: (k) => ({ "X-RapidAPI-Key": k, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" }) },
+    fa: { base: "https://aeroapi.flightaware.com/aeroapi", allow: ["/flights/", "/airports/"], headers: (k) => ({ "x-apikey": k }) },
+  };
+
   // ---------- per-flight logic ----------
   /** Returns true if something worth storing changed. */
   async function checkFlight(deviceToken, dev, f) {
@@ -294,11 +333,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
 
     // FlightAware (the device's own key, sent by the app; or the server's): 24–4 h before every 2 h,
     // then every 10 min until landing, after landing a few times (belt)
-    const faKey = dev.faKey || cfg.faKey;
+    const faKey = keyFor(dev, "fa"), adbKey = keyFor(dev, "adb");
     const sinceFA = now - (prev.faAt || 0);
     const faEvery = now < dep - 4 * 3600_000 ? 120 * MIN : snap.landed ? 20 * MIN : 10 * MIN;
     if (faKey && sinceFA > faEvery && !(snap.landed && snap.belt)) {
       const x = await flightAware(f, faKey);
+      spend(dev);
       snap.faAt = now;
       fetched = true;
       if (x) {
@@ -353,6 +393,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (f.share && faKey && f.faFlightID && snap.inAir && !snap.landed &&
         !(snap.pos && now - snap.pos.t < 5 * MIN) && now - (snap.faPosAt || 0) > 5 * MIN) {
       snap.faPosAt = now;
+      spend(dev);
       try {
         const r = await fetch(`https://aeroapi.flightaware.com/aeroapi/flights/${encodeURIComponent(f.faFlightID)}/position`,
                               { headers: { "x-apikey": faKey }, signal: AbortSignal.timeout(15000) });
@@ -387,11 +428,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     // Real boarding status from the airport feed, if the app sent an AeroDataBox key: asked every 6 min from
     // 70 min before departure until the plane has left the gate (about 10 queries per flight).
     const depNow = Date.parse(snap.dep);
-    if (dev.adbKey && !snap.leftGate && !snap.inAir && !snap.landed && snap.statusKey !== "cancelled" &&
+    if (adbKey && !snap.leftGate && !snap.inAir && !snap.landed && snap.statusKey !== "cancelled" &&
         now > depNow - 70 * MIN && now < depNow + 45 * MIN && now - (prev.adbAt || 0) >= 6 * MIN) {
       snap.adbAt = now;
       fetched = true;
-      const a = await airportStatus(f, dev.adbKey);
+      const a = await airportStatus(f, adbKey);
+      spend(dev);
       const st = (a?.status || "").toLowerCase();
       const key = st === "boarding" ? "boardingNow" : st === "gateclosed" ? "gateClosed" : null;
       if (key) {
@@ -410,7 +452,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
 
     // Estimated boarding (only without the airport feed: airlines don't publish boarding status in open data)
     const boardingAt = Date.parse(snap.dep) - (f.longHaul ? 50 : 35) * MIN;
-    if (!dev.adbKey && !prev.boardingNotified && now >= boardingAt && now < Date.parse(snap.dep) && !snap.inAir) {
+    if (!adbKey && !prev.boardingNotified && now >= boardingAt && now < Date.parse(snap.dep) && !snap.inAir) {
       snap.boardingNotified = true;
       if (!snap.leftGate) snap.statusKey = "boarding";
       const when = fmtTime(snap.dep, f.depTz, lang);
@@ -483,6 +525,41 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       if (!answers.length) return { status: 202, empty: true };
       return { status: 200, json: Array.isArray(message) ? answers : answers[0] };
     }
+    // Guests: the invitation code is their password, and it only opens what is under /g/
+    if (req.path.startsWith("/g/")) {
+      const code = (req.authorization || "").replace(/^Bearer\s+/i, "");
+      const g = /^[A-Za-z0-9]{12,32}$/.test(code) ? guest(code) : null;
+      if (!g) return { status: 401, json: { error: "unauthorized" } };
+      if (req.method === "GET" && req.path === "/g/hello") {
+        return { status: 200, json: { ok: true, name: g.name, limit: g.limit, used: g.used, fa: !!ownerKey("fa"), adb: !!ownerKey("adb") } };
+      }
+      const m = req.method === "GET" ? req.path.match(/^\/g\/(adb|fa)(\/[A-Za-z0-9\/_.:+%-]{1,200})$/) : null;
+      if (m) {
+        const target = PROXY[m[1]], path = m[2], query = String(req.query || "");
+        if (path.includes("..") || !target.allow.some((p) => path.startsWith(p)) || query.length > 400) return { status: 404, json: { error: "not found" } };
+        const key = ownerKey(m[1]);
+        if (!key) return { status: 503, json: { error: "no key" } };
+        if (g.used >= g.limit) return { status: 429, json: { error: "limit reached" } };
+        g.used += 1;
+        await save();
+        try {
+          const r = await fetch(target.base + path + query, { headers: target.headers(key), signal: AbortSignal.timeout(20000) });
+          return { status: r.status, text: await r.text() };
+        } catch (e) {
+          return { status: 502, json: { error: "upstream" } };
+        }
+      }
+      if (req.method === "POST" && (req.path === "/g/sync" || req.path === "/g/test")) {
+        let gb = {};
+        try { gb = req.body ? JSON.parse(req.body) : {}; } catch { return { status: 400, json: { error: "json" } }; }
+        if (req.path === "/g/sync") return syncDevice(gb, code);
+        if (!gb.deviceToken || state.devices[gb.deviceToken]?.guest !== code) return { status: 400, json: { error: "deviceToken" } };
+        const lang = String(gb.lang || state.devices[gb.deviceToken].lang || "de").slice(0, 2).toLowerCase();
+        const r = await sendPush(gb.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
+        return { status: r.ok ? 200 : 502, json: { ok: r.ok, status: r.status, reason: r.reason || undefined } };
+      }
+      return { status: 404, json: { error: "not found" } };
+    }
     if (!cfg.token || !safeEqual(req.authorization || "", `Bearer ${cfg.token}`)) return { status: 401, json: { error: "unauthorized" } };
 
     // Device sync: one opaque document per server, merged by the apps (the server only stores it)
@@ -506,13 +583,15 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     let body = {};
     try { body = req.body ? JSON.parse(req.body) : {}; } catch { return { status: 400, json: { error: "json" } }; }
 
-    if (req.method === "POST" && req.path === "/sync") {
+    async function syncDevice(body, guestCode) {
       if (!body.deviceToken || !/^[0-9a-f]{32,200}$/i.test(body.deviceToken)) return { status: 400, json: { error: "deviceToken" } };
       if (!state.devices[body.deviceToken] && Object.keys(state.devices).length >= (cfg.maxDevices || 20)) {
         return { status: 429, json: { error: "too many devices" } };
       }
       const dev = state.devices[body.deviceToken] || { flights: [], live: {}, last: {} };
-      dev.flights = (body.flights || []).slice(0, 50).map((f) =>
+      // a device belongs to whoever synced it last: the owner (server password) or a guest (invitation code)
+      dev.guest = guestCode || undefined;
+      dev.flights = (body.flights || []).slice(0, guestCode ? 10 : 50).map((f) =>
         typeof f.share === "string" && !/^[A-Za-z0-9_-]{20,64}$/.test(f.share) ? { ...f, share: undefined } : f);
       if (Array.isArray(body.trips)) {
         dev.trips = body.trips.slice(0, 5)
@@ -520,10 +599,15 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
           .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), items: (Array.isArray(x.items) ? x.items : []).slice(0, 60) }));
       }
       dev.live = { ...dev.live, ...(body.liveTokens || {}) };
-      if (typeof body.flightawareKey === "string") dev.faKey = body.flightawareKey || undefined;
-      if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
+      if (guestCode) {
+        dev.faKey = undefined;
+        dev.adbKey = undefined;
+      } else {
+        if (typeof body.flightawareKey === "string") dev.faKey = body.flightawareKey || undefined;
+        if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
+      }
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
-      setConnector(body.mcp);
+      if (!guestCode) setConnector(body.mcp);
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];
@@ -531,6 +615,37 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       state.devices[body.deviceToken] = dev;
       await save();
       return { status: 200, json: { ok: true, tracking: dev.flights.length }, after: loop };
+    }
+    if (req.method === "POST" && req.path === "/sync") return syncDevice(body, null);
+
+    // Invitations (owner only)
+    if (req.path === "/guests" && req.method === "GET") {
+      return { status: 200, json: { guests: Object.entries(state.guests || {}).map(([code, g]) => guestView(code, g)),
+                                    fa: !!ownerKey("fa"), adb: !!ownerKey("adb") } };
+    }
+    if (req.path === "/guests" && req.method === "POST") {
+      state.guests ||= {};
+      if (Object.keys(state.guests).length >= 30) return { status: 429, json: { error: "too many guests" } };
+      const code = newCode();
+      state.guests[code] = { name: String(body.name || "").slice(0, 60), limit: Math.max(0, Math.min(Number(body.limit) || 300, 5000)),
+                             used: 0, month: thisMonth() };
+      await save();
+      return { status: 200, json: guestView(code, state.guests[code]) };
+    }
+    if (req.path.startsWith("/guests/") && req.method === "POST") {
+      const code = req.path.slice(8), g = guest(code);
+      if (!g) return { status: 404, json: { error: "not found" } };
+      if (body.remove === true) {
+        delete state.guests[code];
+        // their devices are no longer watched
+        for (const [token, d] of Object.entries(state.devices)) if (d.guest === code) delete state.devices[token];
+        await save();
+        return { status: 200, json: { ok: true } };
+      }
+      if (typeof body.name === "string") g.name = body.name.slice(0, 60);
+      if (body.limit !== undefined) g.limit = Math.max(0, Math.min(Number(body.limit) || 0, 5000));
+      await save();
+      return { status: 200, json: guestView(code, g) };
     }
     // Connector setting on its own, so it does not depend on push notifications being allowed on the phone
     if (req.method === "POST" && req.path === "/mcp-config") {

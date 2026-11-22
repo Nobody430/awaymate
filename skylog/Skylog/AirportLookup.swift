@@ -66,9 +66,7 @@ enum AirportLookup {
     }
 
     private static func aeroDataBox(_ code: String) async throws -> Info? {
-        var request = URLRequest(url: URL(string: "https://\(AeroDataBox.host)/airports/iata/\(code.uppercased())")!)
-        request.setValue(Settings.apiKey, forHTTPHeaderField: "X-RapidAPI-Key")
-        request.setValue(AeroDataBox.host, forHTTPHeaderField: "X-RapidAPI-Host")
+        guard let request = AeroDataBox.request(path: "/airports/iata/\(code.uppercased())") else { return nil }
         let (data, response) = try await URLSession.shared.data(for: request)
         Usage.increment()
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }

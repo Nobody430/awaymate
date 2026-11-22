@@ -136,6 +136,7 @@ struct WelcomeView: View {
                 } footer: {
                     Text("Wird beim Eintragen eines Flugs vorgeschlagen. Du kannst es später ändern.")
                 }
+                InviteSection()
                 Section {
                     Button {
                         Task {
