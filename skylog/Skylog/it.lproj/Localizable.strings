@@ -238,6 +238,7 @@
 "Auf Sperrbildschirm verfolgen" = "Segui sulla schermata di blocco";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "Su claude.ai: Impostazioni → Connettori → «Aggiungi connettore personalizzato». Nome «Awaymate», poi incolla l’indirizzo copiato. Quindi attiva il connettore nella chat.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Su claude.ai: Impostazioni → Connettori → «Aggiungi connettore personalizzato». Nome «Awaymate», poi incolla l’indirizzo copiato. Quindi scegli «Connetti» e inserisci la password del connettore nella pagina di accesso.";
+"Auf der Karte" = "Sulla mappa";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Il connettore è stato modificato più tardi su un altro dispositivo. Cambialo di nuovo qui perché valga questa impostazione.";
 "Aufnahme beenden" = "Termina registrazione";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Pulizia: elimina %lld voli incompleti";
@@ -256,6 +257,7 @@
 "Ausgewählt (%lld)" = "Selezionati (%lld)";
 "Ausschalten nochmals an den Server senden" = "Invia di nuovo la disattivazione al server";
 "Auto-Route in Apple Karten" = "Percorso in auto in Mappe di Apple";
+"Auto-Route öffnen" = "Apri percorso in auto";
 "Auto: Batterie abklemmen oder jemanden fahren lassen" = "Auto: scollegare la batteria o farla guidare da qualcuno";
 "Automatik" = "Auto";
 "Automatisch" = "Automatico";
@@ -616,6 +618,7 @@
 "Kalender wird durchsucht …" = "Ricerca nel calendario …";
 "Kalender: %@" = "Calendario: %@";
 "Karte" = "Mappa";
+"Karten-App" = "App di mappe";
 "Kategorie" = "Categoria";
 "Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen." = "Nessuna chiave API salvata. Inseriscila nelle Impostazioni.";
 "Kein Anspruch bei aussergewöhnlichen Umständen (z.B. Unwetter, Fluglotsenstreik, Sicherheitsrisiko). Streiks des eigenen Airline-Personals zählen in der Regel nicht dazu." = "Nessun diritto in caso di circostanze eccezionali (ad es. maltempo, sciopero dei controllori di volo, rischi per la sicurezza). Gli scioperi del personale della compagnia aerea di norma non rientrano tra queste.";
@@ -861,6 +864,7 @@
 "Reiseprofil: 10 Fragen" = "Profilo di viaggio: 10 domande";
 "Reisetag" = "Giorno del viaggio";
 "Reiseversicherung" = "Assicurazione di viaggio";
+"Reisezeiten geschätzt, ohne Gewähr." = "Tempi di percorrenza stimati, senza garanzia.";
 "Reisezeiten von Apple Karten, ohne Gewähr." = "Tempi di percorrenza di Mappe di Apple, senza garanzia.";
 "Rezepte und Medikamentenvorrat mit dem Arzt klären" = "Chiarire ricette e scorta di farmaci con il medico";
 "Richtwerte ohne Gewähr. Der Wechselkurs wird bei Verbindung aktualisiert, alles andere ist auch offline da." = "Valori indicativi senza garanzia. Il cambio viene aggiornato quando sei online; tutto il resto è disponibile anche offline.";
@@ -869,6 +873,7 @@
 "Rollt zum Start" = "In rullaggio verso la pista";
 "Rollt zur Startbahn." = "In rullaggio verso la pista.";
 "Route von meinem Standort" = "Percorso dalla mia posizione";
+"Route öffnen" = "Apri percorso";
 "Rufzeichen" = "Nominativo";
 "Rückblick" = "Riepilogo";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interruttore spento = non volato o da non importare.";
@@ -1107,6 +1112,7 @@
 "Änderungen" = "Modifiche";
 "ÖV %@" = "Mezzi %@";
 "ÖV-Route in Apple Karten" = "Percorso con i mezzi in Mappe di Apple";
+"ÖV-Route öffnen" = "Apri percorso con i mezzi";
 "Öffnen" = "Apri";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Apre LiveATC nel browser: la radio tra il controllo del traffico aereo e i piloti in aeroporto. Non tutti gli aeroporti hanno uno stream e in alcuni Paesi l’ascolto non è consentito.";
 "Über mich" = "Su di me";

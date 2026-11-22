@@ -1121,7 +1121,13 @@
   "Notizen": "Notes",
   "Über mich": "À propos de moi",
   "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast.": "Ce que ton assistant doit savoir sur toi : habitudes, santé, loisirs, appareils … Il peut lire et compléter ce texte via le connecteur si « partager les informations personnelles » est activé.",
-  "Reisepass & Über mich": "Passeport et à propos de moi"
+  "Reisepass & Über mich": "Passeport et à propos de moi",
+  "ÖV-Route öffnen": "Ouvrir l’itinéraire en transports",
+  "Auto-Route öffnen": "Ouvrir l’itinéraire en voiture",
+  "Route öffnen": "Ouvrir l’itinéraire",
+  "Auf der Karte": "Sur la carte",
+  "Reisezeiten geschätzt, ohne Gewähr.": "Temps de trajet estimés, sans garantie.",
+  "Karten-App": "App de cartes"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

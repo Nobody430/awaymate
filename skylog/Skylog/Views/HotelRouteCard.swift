@@ -23,7 +23,7 @@ struct HotelRouteCard: View {
                     Label("Unterkunft", systemImage: "bed.double.fill").font(.headline)
                     if let fromHotel { legView(fromHotel, outbound: true) }
                     if let toHotel { legView(toHotel, outbound: false) }
-                    Text("Reisezeiten von Apple Karten, ohne Gewähr.")
+                    Text("Reisezeiten geschätzt, ohne Gewähr.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 .padding()
@@ -60,11 +60,8 @@ struct HotelRouteCard: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             HStack {
-                Button { openAppleMaps(leg, outbound: outbound) } label: {
-                    Label("Apple Karten", systemImage: "map")
-                }
-                Button { openGoogle(leg, outbound: outbound) } label: {
-                    Label("Google Maps", systemImage: "arrow.triangle.turn.up.right.diamond")
+                Button { openRoute(leg, outbound: outbound) } label: {
+                    Label("Route öffnen", systemImage: "arrow.triangle.turn.up.right.diamond")
                 }
             }
             .buttonStyle(.bordered).font(.caption)
@@ -101,24 +98,16 @@ struct HotelRouteCard: View {
         HotelRoute.scheduleReminders(for: flight, flights: store.flights)
     }
 
-    private func openAppleMaps(_ leg: Leg, outbound: Bool) {
-        let airport = HotelRoute.airportItem(outbound ? flight.departure : flight.arrival)
-        guard let hotel = leg.item, let airport else {
-            openGoogle(leg, outbound: outbound)
-            return
-        }
-        let items = outbound ? [hotel, airport] : [airport, hotel]
-        MKMapItem.openMaps(with: items, launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeTransit])
-    }
-
-    private func openGoogle(_ leg: Leg, outbound: Bool) {
-        let query = [leg.hotel.name, leg.hotel.address.isEmpty ? leg.hotel.city : leg.hotel.address].joined(separator: ", ")
-        let url: URL?
-        if outbound, let ap = flight.departure.coordinate {
-            url = HotelRoute.googleURL(fromQuery: query, to: ap)
-        } else if let ap = flight.arrival.coordinate {
-            url = HotelRoute.googleURL(from: ap, to: query)
-        } else { url = nil }
-        if let url { openURL(url) }
+    /// The route between hotel and airport in the map app the user chose.
+    private func openRoute(_ leg: Leg, outbound: Bool) {
+        guard let airport = HotelRoute.airportItem(outbound ? flight.departure : flight.arrival) else { return }
+        // a hotel that was not found on the map still has a name and an address to search for
+        let hotel = leg.item ?? {
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: airport.placemark.coordinate,
+                                                        addressDictionary: ["Street": leg.hotel.address.isEmpty ? leg.hotel.city : leg.hotel.address]))
+            item.name = leg.hotel.name
+            return item
+        }()
+        if outbound { Maps.route(from: hotel, to: airport, mode: .transit) } else { Maps.route(from: airport, to: hotel, mode: .transit) }
     }
 }

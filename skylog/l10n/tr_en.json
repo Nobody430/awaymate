@@ -1121,7 +1121,13 @@
   "Notizen": "Notes",
   "Über mich": "About me",
   "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast.": "What your assistant should know about you: habits, health, hobbies, devices … It can read and extend the text through the connector when “share personal details” is switched on.",
-  "Reisepass & Über mich": "Passport & about me"
+  "Reisepass & Über mich": "Passport & about me",
+  "ÖV-Route öffnen": "Open transit route",
+  "Auto-Route öffnen": "Open driving route",
+  "Route öffnen": "Open route",
+  "Auf der Karte": "On the map",
+  "Reisezeiten geschätzt, ohne Gewähr.": "Travel times are estimates, no guarantee.",
+  "Karten-App": "Map app"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

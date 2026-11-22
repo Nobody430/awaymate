@@ -24,6 +24,7 @@ struct SettingsView: View {
     @AppStorage("mailAutoAdd") private var mailAutoAdd = false
     @AppStorage("homeStation") private var homeStation = ""
     @AppStorage("homeAirport") private var homeAirport = ""
+    @AppStorage(Maps.key) private var mapsApp = Maps.app.rawValue
     @AppStorage(AirportBuffer.key) private var airportBuffer = 0
 
     @State private var importing = false
@@ -120,6 +121,9 @@ struct SettingsView: View {
                         if homeAirport.count == 3, let info = AirportLookup.bundledInfo(homeAirport) {
                             Text(info.city ?? info.name ?? "").font(.caption).foregroundStyle(.secondary)
                         }
+                    }
+                    Picker("Karten-App", selection: $mapsApp) {
+                        ForEach(Maps.App.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                     Picker("Am Flughafen sein", selection: $airportBuffer) {
                         ForEach(AirportBuffer.choices, id: \.self) { Text(AirportBuffer.label($0)).tag($0) }

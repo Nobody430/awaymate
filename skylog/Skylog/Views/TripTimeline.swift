@@ -201,11 +201,11 @@ struct TripLegRow: View {
     var body: some View {
         Menu {
             if let entry {
-                Button { openMaps(entry, mode: MKLaunchOptionsDirectionsModeTransit) } label: {
-                    Label("ÖV-Route in Apple Karten", systemImage: "tram.fill")
+                Button { Maps.route(from: entry.from, to: entry.to, mode: .transit) } label: {
+                    Label("ÖV-Route öffnen", systemImage: "tram.fill")
                 }
-                Button { openMaps(entry, mode: MKLaunchOptionsDirectionsModeDriving) } label: {
-                    Label("Auto-Route in Apple Karten", systemImage: "car.fill")
+                Button { Maps.route(from: entry.from, to: entry.to, mode: .driving) } label: {
+                    Label("Auto-Route öffnen", systemImage: "car.fill")
                 }
                 Divider()
                 Button { Ride.uber(to: entry.to) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
@@ -251,9 +251,6 @@ struct TripLegRow: View {
         .task(id: leg.id) { await load() }
     }
 
-    private func openMaps(_ entry: TripLegCache.Entry, mode: String) {
-        MKMapItem.openMaps(with: [entry.from, entry.to], launchOptions: [MKLaunchOptionsDirectionsModeKey: mode])
-    }
 
     private static func address(_ item: MKMapItem) -> String {
         [item.name, item.placemark.title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
@@ -394,6 +391,6 @@ enum Ride {
 
     /// Route in Apple Maps from the phone's position.
     static func route(to item: MKMapItem) {
-        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
+        Maps.route(to: item)
     }
 }

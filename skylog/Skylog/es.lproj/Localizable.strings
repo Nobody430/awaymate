@@ -238,6 +238,7 @@
 "Auf Sperrbildschirm verfolgen" = "Seguir en la pantalla de bloqueo";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "En claude.ai: Ajustes → Conectores → «Añadir conector personalizado». Nombre «Awaymate» y pega la dirección copiada. Después activa el conector en el chat.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "En claude.ai: Ajustes → Conectores → «Añadir conector personalizado». Nombre «Awaymate» y pega la dirección copiada. Luego elige «Conectar» e introduce la contraseña del conector en la página de inicio de sesión.";
+"Auf der Karte" = "En el mapa";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "El conector se cambió más tarde en otro dispositivo. Vuelve a cambiarlo aquí para que valga este ajuste.";
 "Aufnahme beenden" = "Detener grabación";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Limpiar: eliminar %lld vuelos incompletos";
@@ -256,6 +257,7 @@
 "Ausgewählt (%lld)" = "Seleccionados (%lld)";
 "Ausschalten nochmals an den Server senden" = "Enviar de nuevo la desactivación al servidor";
 "Auto-Route in Apple Karten" = "Ruta en coche en Mapas de Apple";
+"Auto-Route öffnen" = "Abrir ruta en coche";
 "Auto: Batterie abklemmen oder jemanden fahren lassen" = "Coche: desconectar la batería o que alguien lo conduzca";
 "Automatik" = "Auto";
 "Automatisch" = "Automático";
@@ -616,6 +618,7 @@
 "Kalender wird durchsucht …" = "Buscando en el calendario …";
 "Kalender: %@" = "Calendario: %@";
 "Karte" = "Mapa";
+"Karten-App" = "App de mapas";
 "Kategorie" = "Categoría";
 "Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen." = "No hay ninguna clave de API guardada. Introdúcela en Ajustes.";
 "Kein Anspruch bei aussergewöhnlichen Umständen (z.B. Unwetter, Fluglotsenstreik, Sicherheitsrisiko). Streiks des eigenen Airline-Personals zählen in der Regel nicht dazu." = "No hay derecho en caso de circunstancias extraordinarias (p. ej. temporal, huelga de controladores aéreos, riesgo de seguridad). Las huelgas del personal de la propia aerolínea no suelen contar como tales.";
@@ -861,6 +864,7 @@
 "Reiseprofil: 10 Fragen" = "Perfil de viaje: 10 preguntas";
 "Reisetag" = "Día de viaje";
 "Reiseversicherung" = "Seguro de viaje";
+"Reisezeiten geschätzt, ohne Gewähr." = "Tiempos de viaje estimados, sin garantía.";
 "Reisezeiten von Apple Karten, ohne Gewähr." = "Tiempos de trayecto de Mapas de Apple, sin garantía.";
 "Rezepte und Medikamentenvorrat mit dem Arzt klären" = "Aclarar recetas y reserva de medicamentos con el médico";
 "Richtwerte ohne Gewähr. Der Wechselkurs wird bei Verbindung aktualisiert, alles andere ist auch offline da." = "Valores orientativos sin garantía. El tipo de cambio se actualiza con conexión; todo lo demás también está disponible sin conexión.";
@@ -869,6 +873,7 @@
 "Rollt zum Start" = "Rodando hacia la pista";
 "Rollt zur Startbahn." = "Rodando hacia la pista.";
 "Route von meinem Standort" = "Ruta desde mi ubicación";
+"Route öffnen" = "Abrir ruta";
 "Rufzeichen" = "Indicativo";
 "Rückblick" = "Resumen";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interruptor apagado = no volado / no importar.";
@@ -1107,6 +1112,7 @@
 "Änderungen" = "Cambios";
 "ÖV %@" = "Transporte público %@";
 "ÖV-Route in Apple Karten" = "Ruta en transporte público en Mapas de Apple";
+"ÖV-Route öffnen" = "Abrir ruta en transporte público";
 "Öffnen" = "Abrir";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Abre LiveATC en el navegador: la radio entre el control aéreo y los pilotos en el aeropuerto. No todos los aeropuertos tienen emisión y en algunos países no está permitido escucharla.";
 "Über mich" = "Sobre mí";

@@ -238,6 +238,7 @@
 "Auf Sperrbildschirm verfolgen" = "Track on Lock Screen";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "On claude.ai: Settings → Connectors → “Add custom connector”. Name it “Awaymate” and paste the copied address. Then switch the connector on in the chat.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "On claude.ai: Settings → Connectors → “Add custom connector”. Name it “Awaymate” and paste the copied address. Then choose “Connect” and enter the connector password on the sign-in page.";
+"Auf der Karte" = "On the map";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "The connector was changed later on another device. Switch it once more here to make this setting count.";
 "Aufnahme beenden" = "Stop recording";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Clean up: delete %lld incomplete flights";
@@ -256,6 +257,7 @@
 "Ausgewählt (%lld)" = "Selected (%lld)";
 "Ausschalten nochmals an den Server senden" = "Send “off” to the server again";
 "Auto-Route in Apple Karten" = "Driving route in Apple Maps";
+"Auto-Route öffnen" = "Open driving route";
 "Auto: Batterie abklemmen oder jemanden fahren lassen" = "Car: disconnect the battery or have someone drive it";
 "Automatik" = "Auto";
 "Automatisch" = "Automatic";
@@ -616,6 +618,7 @@
 "Kalender wird durchsucht …" = "Searching the calendar …";
 "Kalender: %@" = "Calendar: %@";
 "Karte" = "Map";
+"Karten-App" = "Map app";
 "Kategorie" = "Category";
 "Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen." = "No API key stored. Please enter one in Settings.";
 "Kein Anspruch bei aussergewöhnlichen Umständen (z.B. Unwetter, Fluglotsenstreik, Sicherheitsrisiko). Streiks des eigenen Airline-Personals zählen in der Regel nicht dazu." = "No entitlement in extraordinary circumstances (e.g. severe weather, air traffic control strikes, security risks). Strikes by the airline's own staff generally don't count.";
@@ -861,6 +864,7 @@
 "Reiseprofil: 10 Fragen" = "Travel profile: 10 questions";
 "Reisetag" = "Travel day";
 "Reiseversicherung" = "Travel insurance";
+"Reisezeiten geschätzt, ohne Gewähr." = "Travel times are estimates, no guarantee.";
 "Reisezeiten von Apple Karten, ohne Gewähr." = "Travel times from Apple Maps, no guarantee.";
 "Rezepte und Medikamentenvorrat mit dem Arzt klären" = "Sort out prescriptions and medication supply with your doctor";
 "Richtwerte ohne Gewähr. Der Wechselkurs wird bei Verbindung aktualisiert, alles andere ist auch offline da." = "Rough guide, no guarantee. The exchange rate is updated when you are online; everything else is also available offline.";
@@ -869,6 +873,7 @@
 "Rollt zum Start" = "Taxiing to the runway";
 "Rollt zur Startbahn." = "Taxiing to the runway.";
 "Route von meinem Standort" = "Route from my location";
+"Route öffnen" = "Open route";
 "Rufzeichen" = "Callsign";
 "Rückblick" = "Recap";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Switch off = not flown / don't import.";
@@ -1107,6 +1112,7 @@
 "Änderungen" = "Changes";
 "ÖV %@" = "Transit %@";
 "ÖV-Route in Apple Karten" = "Transit route in Apple Maps";
+"ÖV-Route öffnen" = "Open transit route";
 "Öffnen" = "Open";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Opens LiveATC in the browser: the radio between air traffic control and pilots at the airport. Not every airport has a stream, and in some countries listening is not allowed.";
 "Über mich" = "About me";

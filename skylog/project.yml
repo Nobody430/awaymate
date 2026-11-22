@@ -37,6 +37,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, it, es]
         UILaunchScreen: {}
+        LSApplicationQueriesSchemes: [comgooglemaps]
         CFBundleURLTypes:
           - CFBundleURLName: com.nobody430.skylog.invite
             CFBundleURLSchemes: [awaymate]

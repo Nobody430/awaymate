@@ -200,8 +200,8 @@ struct AirportCard: View {
                     Button {
                         let item = MKMapItem(placemark: MKPlacemark(coordinate: c))
                         item.name = endpoint.name ?? endpoint.code
-                        item.openInMaps(launchOptions: [MKLaunchOptionsMapSpanKey: NSValue(mkCoordinateSpan: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01))])
-                    } label: { Label("Innenplan (Karten)", systemImage: "map") }
+                        Maps.show(item)
+                    } label: { Label("Auf der Karte", systemImage: "map") }
                         .buttonStyle(.bordered)
                 }
                 ForEach(Self.officialLinks[endpoint.code] ?? [], id: \.0) { name, link in
@@ -220,7 +220,7 @@ struct AirportCard: View {
                         Text(LocalizedStringKey(group)).font(.subheadline.weight(.semibold)).padding(.top, 4)
                         ForEach(items.prefix(6)) { p in
                             Button {
-                                p.item.openInMaps()
+                                Maps.show(p.item)
                             } label: {
                                 HStack {
                                     Text(p.item.name ?? "–").lineLimit(1)

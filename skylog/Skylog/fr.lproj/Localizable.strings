@@ -238,6 +238,7 @@
 "Auf Sperrbildschirm verfolgen" = "Suivre sur l'écran verrouillé";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Active ensuite le connecteur dans la conversation.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Choisis ensuite « Connecter » et saisis le mot de passe du connecteur sur la page de connexion.";
+"Auf der Karte" = "Sur la carte";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique.";
 "Aufnahme beenden" = "Arrêter l’enregistrement";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Nettoyer : supprimer %lld vols incomplets";
@@ -256,6 +257,7 @@
 "Ausgewählt (%lld)" = "Sélectionnés (%lld)";
 "Ausschalten nochmals an den Server senden" = "Renvoyer la désactivation au serveur";
 "Auto-Route in Apple Karten" = "Itinéraire en voiture dans Plans";
+"Auto-Route öffnen" = "Ouvrir l’itinéraire en voiture";
 "Auto: Batterie abklemmen oder jemanden fahren lassen" = "Voiture : débrancher la batterie ou la faire rouler par quelqu’un";
 "Automatik" = "Automatique";
 "Automatisch" = "Automatique";
@@ -616,6 +618,7 @@
 "Kalender wird durchsucht …" = "Recherche dans le calendrier …";
 "Kalender: %@" = "Calendrier : %@";
 "Karte" = "Carte";
+"Karten-App" = "App de cartes";
 "Kategorie" = "Catégorie";
 "Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen." = "Aucune clé API enregistrée. Saisis-la dans les Réglages.";
 "Kein Anspruch bei aussergewöhnlichen Umständen (z.B. Unwetter, Fluglotsenstreik, Sicherheitsrisiko). Streiks des eigenen Airline-Personals zählen in der Regel nicht dazu." = "Aucun droit en cas de circonstances extraordinaires (p. ex. intempéries, grève des contrôleurs aériens, risque pour la sécurité). Les grèves du personnel de la compagnie elle-même n'en font en principe pas partie.";
@@ -861,6 +864,7 @@
 "Reiseprofil: 10 Fragen" = "Profil de voyage : 10 questions";
 "Reisetag" = "Jour du voyage";
 "Reiseversicherung" = "Assurance voyage";
+"Reisezeiten geschätzt, ohne Gewähr." = "Temps de trajet estimés, sans garantie.";
 "Reisezeiten von Apple Karten, ohne Gewähr." = "Temps de trajet d'Apple Plans, sans garantie.";
 "Rezepte und Medikamentenvorrat mit dem Arzt klären" = "Régler ordonnances et réserve de médicaments avec le médecin";
 "Richtwerte ohne Gewähr. Der Wechselkurs wird bei Verbindung aktualisiert, alles andere ist auch offline da." = "Valeurs indicatives sans garantie. Le taux de change est mis à jour en ligne ; tout le reste est aussi disponible hors ligne.";
@@ -869,6 +873,7 @@
 "Rollt zum Start" = "Roule vers la piste";
 "Rollt zur Startbahn." = "Roule vers la piste.";
 "Route von meinem Standort" = "Itinéraire depuis ma position";
+"Route öffnen" = "Ouvrir l’itinéraire";
 "Rufzeichen" = "Indicatif";
 "Rückblick" = "Rétrospective";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interrupteur désactivé = vol non effectué ou à ne pas importer.";
@@ -1107,6 +1112,7 @@
 "Änderungen" = "Modifications";
 "ÖV %@" = "TP %@";
 "ÖV-Route in Apple Karten" = "Itinéraire en transports dans Plans";
+"ÖV-Route öffnen" = "Ouvrir l’itinéraire en transports";
 "Öffnen" = "Ouvrir";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Ouvre LiveATC dans le navigateur : la radio entre le contrôle aérien et les pilotes à l’aéroport. Tous les aéroports n’ont pas de flux, et dans certains pays l’écoute n’est pas autorisée.";
 "Über mich" = "À propos de moi";
