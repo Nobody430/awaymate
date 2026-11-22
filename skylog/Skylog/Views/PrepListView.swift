@@ -116,24 +116,27 @@ struct PrepListView: View {
     }
 }
 
-/// How to connect Claude, ChatGPT or another assistant to the user's own server (read-only).
+/// How to connect Claude, ChatGPT or another assistant to the user's own server.
 struct AssistantConnectorView: View {
     @State private var on = AssistantConnector.enabled
+    @State private var write = AssistantConnector.mayWrite
     @State private var codes = AssistantConnector.shareCodes
+    @State private var password = AssistantConnector.password
     @State private var url = AssistantConnector.url
     @State private var confirmed = AssistantConnector.confirmed
     @State private var problem: String?
     @State private var busy = false
     @State private var copied = false
-    @State private var confirmNew = false
+    @State private var confirmRevoke = false
+
+    private var passwordOK: Bool { password.count >= AssistantConnector.minimumLength }
 
     /// Applies a change and shows the address only once the server has confirmed it.
-    private func apply(_ change: @escaping () async -> String?) {
+    private func apply(newPassword: String? = nil, revoke: Bool = false) {
         busy = true
         Task {
-            problem = await change()
+            problem = await AssistantConnector.set(on: on, write: write, codes: codes, password: newPassword, revoke: revoke)
             on = AssistantConnector.enabled
-            codes = AssistantConnector.shareCodes
             url = AssistantConnector.url
             confirmed = AssistantConnector.confirmed
             copied = false
@@ -149,25 +152,30 @@ struct AssistantConnectorView: View {
                 }
             } else {
                 Section {
-                    Toggle("Connector einschalten", isOn: Binding(get: { on }, set: { new in
-                        on = new
-                        apply { await AssistantConnector.set(on: new, codes: codes) }
-                    }))
+                    SecureField("Connector-Passwort (mind. 10 Zeichen)", text: $password)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    if password != AssistantConnector.password {
+                        Button("Passwort speichern") { apply(newPassword: password) }.disabled(!passwordOK || busy)
+                    }
+                } header: {
+                    Text("Anmeldung")
+                } footer: {
+                    Text("Dieses Passwort gibt der Assistent beim Verbinden ein – nur wer es kennt, bekommt Zugriff. Nimm eines, das du sonst nirgends verwendest. Änderst du es, müssen sich alle Assistenten neu anmelden.")
+                }
+                Section {
+                    Toggle("Connector einschalten", isOn: Binding(get: { on }, set: { on = $0; apply() }))
+                        .disabled(!passwordOK || password != AssistantConnector.password)
                     if on {
-                        Toggle("Buchungscodes und Notizen mitgeben", isOn: Binding(get: { codes }, set: { new in
-                            codes = new
-                            apply { await AssistantConnector.set(on: true, codes: new) }
-                        }))
+                        Toggle("Der Assistent darf ändern", isOn: Binding(get: { write }, set: { write = $0; apply() }))
+                        Toggle("Buchungscodes und Notizen mitgeben", isOn: Binding(get: { codes }, set: { codes = $0; apply() }))
                     }
                     if busy { ProgressView() }
                     if let problem {
                         Text(problem).font(.caption).foregroundStyle(.orange)
-                        Button("Nochmals senden") { apply { await AssistantConnector.send() } }
-                    } else if !on, !busy, !confirmed, AssistantConnector.serverState != nil {
-                        Button("Ausschalten nochmals an den Server senden") { apply { await AssistantConnector.send() } }
+                        Button("Nochmals senden") { apply() }
                     }
                 } footer: {
-                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.")
+                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Schlüssel und Einstellungen erreicht er nie.")
                 }
                 if on, confirmed, problem == nil, let url {
                     Section {
@@ -178,20 +186,20 @@ struct AssistantConnectorView: View {
                         } label: {
                             Label(copied ? String(localized: "Kopiert") : String(localized: "Adresse kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
                         }
-                        Button("Neue Adresse erzeugen", role: .destructive) { confirmNew = true }
+                        Button("Alle Assistenten abmelden", role: .destructive) { confirmRevoke = true }
                     } header: {
                         Text("Adresse des Connectors")
                     } footer: {
-                        Text("Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig.")
+                        Text("Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird.")
                     }
                     Section("Claude") {
-                        Text("Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten.")
+                        Text("Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben.")
                     }
                     Section("ChatGPT") {
-                        Text("In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo.")
+                        Text("In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „OAuth“ wählen. Die Funktion gibt es nicht in jedem Abo.")
                     }
                     Section {} footer: {
-                        Text("Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen.")
+                        Text("Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu.")
                     }
                 }
             }
@@ -200,14 +208,12 @@ struct AssistantConnectorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .disabled(busy)
         .task {
-            // a setting the server has not confirmed yet (no connection last time) is sent again
-            if DeviceSync.enabled, AssistantConnector.serverState != nil, !AssistantConnector.confirmed {
-                apply { await AssistantConnector.send() }
-            }
+            // a setting the server has not confirmed yet (no connection last time, or an update of the app) is sent again
+            if DeviceSync.enabled, AssistantConnector.serverState != nil, !AssistantConnector.confirmed { apply() }
         }
-        .confirmationDialog("Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.",
-                            isPresented: $confirmNew, titleVisibility: .visible) {
-            Button("Neue Adresse erzeugen", role: .destructive) { apply { await AssistantConnector.renew() } }
+        .confirmationDialog("Alle Assistenten abmelden? Sie müssen sich danach mit dem Connector-Passwort neu anmelden.",
+                            isPresented: $confirmRevoke, titleVisibility: .visible) {
+            Button("Alle abmelden", role: .destructive) { apply(revoke: true) }
             Button("Abbrechen", role: .cancel) {}
         }
     }

@@ -488,14 +488,152 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (dirty) await save();
   }
 
+  // ---------- connector for AI assistants (MCP) with sign-in ----------
+  const sha256 = async (text) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const randomToken = (n = 32) => base64url(crypto.getRandomValues(new Uint8Array(n)));
+  const oauth = () => (state.oauth ||= { clients: {}, codes: {}, access: {}, refresh: {} });
+
   /** Takes over the connector setting of a device – but only the newest one: a device where it was switched off
    *  long ago must not undo what another device set later. Returns whether it was taken. */
-  function setConnector(m) {
-    if (!m || typeof m.secret !== "string") return false;
+  async function setConnector(m) {
+    // older app versions sent a secret address instead of on/off; that way of connecting no longer exists
+    if (!m || typeof m.on !== "boolean") return false;
     const at = Number(m.changedAt) || 0;
     if (state.mcp && at < (state.mcp.changedAt || 0)) return false;
-    state.mcp = { secret: /^[A-Za-z0-9]{32,64}$/.test(m.secret) ? m.secret : "", codes: m.codes === true, changedAt: at };
+    const next = { on: m.on, write: m.write === true, codes: m.codes === true, changedAt: at, salt: state.mcp?.salt, hash: state.mcp?.hash };
+    // the app sends the password along whenever the connector is on; only a different one counts as a change
+    if (typeof m.password === "string" && m.password.length >= 8 && m.password.length <= 200 &&
+        !(next.salt && hex(await sha256(next.salt + m.password)) === next.hash)) {
+      next.salt = randomToken(12);
+      next.hash = hex(await sha256(next.salt + m.password));
+    }
+    // off, a new password or "sign everyone out": every assistant has to sign in again
+    if (!next.on || !next.hash || next.hash !== state.mcp?.hash || m.revoke === true) state.oauth = { clients: {}, codes: {}, access: {}, refresh: {} };
+    state.mcp = next;
     return true;
+  }
+  const connectorOn = () => !!(state.mcp?.on && state.mcp.hash && store);
+
+  function tidyOAuth() {
+    const o = oauth(), now = Date.now();
+    for (const [k, v] of Object.entries(o.codes)) if (v.exp < now) delete o.codes[k];
+    for (const [k, v] of Object.entries(o.access)) if (v.exp < now) delete o.access[k];
+    for (const [k, v] of Object.entries(o.refresh)) if (v.exp < now) delete o.refresh[k];
+    const clients = Object.entries(o.clients);
+    if (clients.length > 40) for (const [k] of clients.sort((a, b) => a[1].at - b[1].at).slice(0, clients.length - 40)) delete o.clients[k];
+  }
+
+  function loginPage(q, lang, wrong) {
+    const de = lang === "de", client = oauth().clients[q.client_id];
+    const T = de
+      ? { title: "Awaymate – Anmelden", lead: "möchte auf deine Reisedaten in Awaymate zugreifen.", read: "Lesen: Flüge, Reisen, Buchungen, Listen",
+          write: "Ändern: eintragen, bearbeiten und löschen", pw: "Connector-Passwort", go: "Zugriff erlauben", wrong: "Das Passwort stimmt nicht.",
+          hint: "Das Passwort hast du in der App unter „Mit Claude oder ChatGPT verbinden“ festgelegt." }
+      : { title: "Awaymate – Sign in", lead: "wants to access your travel data in Awaymate.", read: "Read: flights, trips, bookings, lists",
+          write: "Change: add, edit and delete", pw: "Connector password", go: "Allow access", wrong: "That password is not right.",
+          hint: "You set the password in the app under “Connect to Claude or ChatGPT”." };
+    const hidden = ["response_type", "client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method", "scope", "resource"]
+      .map((k) => `<input type="hidden" name="${k}" value="${esc(q[k] || "")}">`).join("");
+    return `<!doctype html><html lang="${de ? "de" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>${T.title}</title><style>
+body{font:17px -apple-system,system-ui,sans-serif;background:#0b1020;color:#eef;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+main{max-width:22rem;padding:1.5rem}h1{font-size:1.4rem}ul{padding-left:1.1rem;color:#b9c3e6}
+input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:.8rem;border-radius:.8rem;border:1px solid #334;background:#141b33;color:#fff;margin:.6rem 0}
+button{width:100%;font:inherit;font-weight:600;padding:.8rem;border:0;border-radius:.8rem;background:#5c9eff;color:#001}
+.e{color:#ff9d7a}.h{color:#8f9ac0;font-size:.85rem}</style></head><body><main>
+<h1>${T.title}</h1><p><b>${esc(client?.name || "An assistant")}</b> ${T.lead}</p>
+<ul><li>${T.read}</li>${state.mcp?.write ? `<li>${T.write}</li>` : ""}</ul>
+${wrong ? `<p class="e">${T.wrong}</p>` : ""}
+<form method="post" action="/oauth/authorize">${hidden}<input type="password" name="password" placeholder="${T.pw}" autocomplete="current-password" autofocus required>
+<button type="submit">${T.go}</button></form><p class="h">${T.hint}</p></main></body></html>`;
+  }
+
+  /** Sign-in for assistants: OAuth 2.1 with PKCE and dynamic client registration, as MCP clients expect it. */
+  async function oauthRoute(req) {
+    const origin = req.origin || "";
+    const form = () => Object.fromEntries(new URLSearchParams(req.body || ""));
+    const query = () => Object.fromEntries(new URLSearchParams(String(req.query || "").replace(/^\?/, "")));
+    if (req.path.startsWith("/.well-known/oauth-protected-resource")) {
+      return { status: 200, json: { resource: origin + "/mcp", authorization_servers: [origin], bearer_methods_supported: ["header"] } };
+    }
+    if (req.path.startsWith("/.well-known/oauth-authorization-server") || req.path.startsWith("/.well-known/openid-configuration")) {
+      return { status: 200, json: { issuer: origin, authorization_endpoint: origin + "/oauth/authorize", token_endpoint: origin + "/oauth/token",
+                                    registration_endpoint: origin + "/oauth/register", response_types_supported: ["code"],
+                                    grant_types_supported: ["authorization_code", "refresh_token"], code_challenge_methods_supported: ["S256"],
+                                    token_endpoint_auth_methods_supported: ["none"], scopes_supported: ["awaymate"] } };
+    }
+    if (req.path === "/oauth/register" && req.method === "POST") {
+      let b;
+      try { b = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "invalid_client_metadata" } }; }
+      const uris = (Array.isArray(b.redirect_uris) ? b.redirect_uris : []).filter((u) => typeof u === "string" && u.length < 500 &&
+        (/^https:\/\//.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u))).slice(0, 5);
+      if (!uris.length) return { status: 400, json: { error: "invalid_redirect_uri" } };
+      tidyOAuth();
+      const id = randomToken(16);
+      oauth().clients[id] = { redirect_uris: uris, name: String(b.client_name || "").slice(0, 80), at: Date.now() };
+      await save();
+      return { status: 201, json: { client_id: id, redirect_uris: uris, client_name: oauth().clients[id].name, token_endpoint_auth_method: "none",
+                                    grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] } };
+    }
+    if (req.path === "/oauth/authorize") {
+      const q = req.method === "POST" ? form() : query();
+      const client = oauth().clients[q.client_id];
+      // an unknown client or a redirect address it did not register: never send anyone there
+      if (!client || !client.redirect_uris.includes(q.redirect_uri)) return { status: 400, json: { error: "invalid_client" } };
+      if (q.response_type !== "code" || q.code_challenge_method !== "S256" || !/^[A-Za-z0-9_-]{43,128}$/.test(q.code_challenge || "")) {
+        return { status: 400, json: { error: "invalid_request", error_description: "PKCE with S256 is required" } };
+      }
+      const lang = (req.language || "").slice(0, 2).toLowerCase();
+      if (req.method !== "POST") return { status: 200, html: loginPage(q, lang, false) };
+      // guessing the password: ten wrong tries, then a quarter of an hour's pause
+      const fails = (state.mcpFails ||= { n: 0, until: 0 });
+      if (Date.now() < fails.until) return { status: 429, html: loginPage(q, lang, true) };
+      const good = safeEqual(hex(await sha256(state.mcp.salt + String(q.password || ""))), state.mcp.hash);
+      if (!good) {
+        fails.n += 1;
+        if (fails.n >= 10) { fails.n = 0; fails.until = Date.now() + 15 * 60_000; }
+        await save();
+        return { status: 401, html: loginPage(q, lang, true) };
+      }
+      fails.n = 0;
+      tidyOAuth();
+      const code = randomToken(24);
+      oauth().codes[code] = { client: q.client_id, redirect: q.redirect_uri, challenge: q.code_challenge, exp: Date.now() + 5 * 60_000 };
+      await save();
+      const back = new URL(q.redirect_uri);
+      back.searchParams.set("code", code);
+      if (q.state) back.searchParams.set("state", q.state);
+      return { status: 302, redirect: back.toString() };
+    }
+    if (req.path === "/oauth/token" && req.method === "POST") {
+      const q = form(), o = oauth();
+      let client = null;
+      if (q.grant_type === "authorization_code") {
+        const c = o.codes[q.code];
+        delete o.codes[q.code];
+        const ok = c && c.exp > Date.now() && c.client === q.client_id && c.redirect === q.redirect_uri &&
+          base64url(await sha256(String(q.code_verifier || ""))) === c.challenge;
+        if (!ok) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
+        client = c.client;
+      } else if (q.grant_type === "refresh_token") {
+        const r = o.refresh[q.refresh_token];
+        delete o.refresh[q.refresh_token];
+        if (!r || r.exp < Date.now() || (q.client_id && r.client !== q.client_id)) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
+        client = r.client;
+      } else {
+        return { status: 400, json: { error: "unsupported_grant_type" } };
+      }
+      tidyOAuth();
+      const access = randomToken(32), refresh = randomToken(32);
+      o.access[access] = { client, exp: Date.now() + 3600_000 };
+      o.refresh[refresh] = { client, exp: Date.now() + 60 * 86400_000 };
+      await save();
+      return { status: 200, json: { access_token: access, token_type: "Bearer", expires_in: 3600, refresh_token: refresh, scope: "awaymate" },
+               headers: { "cache-control": "no-store" } };
+    }
+    return { status: 404, json: { error: "not found" } };
   }
 
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
@@ -510,18 +648,35 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       const [token, flightId] = req.path.slice(3).split("/");
       return tripPage(token, flightId, req.language);
     }
-    // Probes for OAuth metadata and the like: there is none (a 401 here makes some clients start a login flow)
-    if (req.path.startsWith("/.well-known/")) return { status: 404, json: { error: "not found" } };
-    // Connector for AI assistants (MCP, read-only). Off until the owner switches it on in the app, which also
-    // chooses the random secret in the address; a new secret or switching it off makes the old address useless.
-    if (req.path.startsWith("/mcp/")) {
-      const secret = state.mcp?.secret;
-      if (!secret || !store || !safeEqual(req.path.slice(5), secret)) return { status: 404, json: { error: "not found" } };
+    // Connector for AI assistants (MCP). Off until the owner switches it on in the app and sets a password there.
+    // An assistant signs in with that password (OAuth); without a valid sign-in the address answers nothing.
+    if (req.path.startsWith("/.well-known/") || req.path.startsWith("/oauth/")) {
+      if (!connectorOn()) return { status: 404, json: { error: "not found" } };
+      return oauthRoute(req);
+    }
+    if (req.path === "/mcp" || req.path.startsWith("/mcp/")) {
+      if (!connectorOn() || req.path !== "/mcp") return { status: 404, json: { error: "not found" } };
+      const token = (req.authorization || "").replace(/^Bearer\s+/i, "");
+      const grant = token ? oauth().access[token] : null;
+      if (!grant || grant.exp < Date.now()) {
+        return { status: 401, json: { error: "unauthorized" },
+                 headers: { "www-authenticate": `Bearer resource_metadata="${req.origin || ""}/.well-known/oauth-protected-resource"` } };
+      }
       if (req.method !== "POST") return { status: 405, json: { error: "POST only" } };
       let message;
       try { message = JSON.parse(req.body || ""); } catch { return { status: 400, json: { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } } }; }
-      const load = async () => { try { return JSON.parse((await store.get())?.data || "null"); } catch { return null; } };
-      const answers = (await Promise.all((Array.isArray(message) ? message : [message]).slice(0, 20).map((m) => mcp(m, load, !!state.mcp.codes)))).filter(Boolean);
+      const ctx = {
+        codes: !!state.mcp.codes, write: !!state.mcp.write,
+        load: async () => { try { return JSON.parse((await store.get())?.data || "null"); } catch { return null; } },
+        // a change is a new revision of the sync document: the phone merges it at its next sync
+        save: async (doc) => { const cur = await store.get(); await store.put({ rev: (cur?.rev || 0) + 1, data: JSON.stringify(doc) }); },
+      };
+      // one after the other: two changes in one batch must not overwrite each other
+      const answers = [];
+      for (const m of (Array.isArray(message) ? message : [message]).slice(0, 20)) {
+        const a = await mcp(m, ctx);
+        if (a) answers.push(a);
+      }
       if (!answers.length) return { status: 202, empty: true };
       return { status: 200, json: Array.isArray(message) ? answers : answers[0] };
     }
@@ -607,7 +762,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
       }
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
-      if (!guestCode) setConnector(body.mcp);
+      if (!guestCode) await setConnector(body.mcp);
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];
@@ -649,10 +804,10 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     }
     // Connector setting on its own, so it does not depend on push notifications being allowed on the phone
     if (req.method === "POST" && req.path === "/mcp-config") {
-      if (!body || typeof body.secret !== "string") return { status: 400, json: { error: "secret" } };
-      const applied = setConnector(body);
+      if (!body || typeof body.on !== "boolean") return { status: 400, json: { error: "on" } };
+      const applied = await setConnector(body);
       await save();
-      return { status: 200, json: { ok: true, applied, on: !!state.mcp?.secret } };
+      return { status: 200, json: { ok: true, applied, on: connectorOn(), needsPassword: !!state.mcp?.on && !state.mcp?.hash } };
     }
     if (req.method === "POST" && req.path === "/test") {
       if (!body.deviceToken) return { status: 400, json: { error: "deviceToken" } };

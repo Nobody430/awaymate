@@ -97,9 +97,10 @@ The app is available in German, English, French, Italian and Spanish.
 - **Invitations** (with your own push server): invite family and friends with a link. Their app then searches
   flights, shows live status and gets notifications through your server and your keys, with nothing to set up on
   their side; a monthly limit per person keeps your allowance safe.
-- **Connector for AI assistants** (with your own push server): a read-only MCP endpoint so that Claude, ChatGPT
-  or another assistant can look up your flights, trips, bookings and lists. Off until you switch it on; the address
-  can be replaced at any time, and booking codes, notes and the day plan are only included on request. See
+- **Connector for AI assistants** (with your own push server): an MCP endpoint so that Claude, ChatGPT or
+  another assistant can look up your flights, trips, bookings and lists – and, if you allow it, add, edit and
+  delete them. Off until you switch it on; an assistant signs in with a connector password you set in the app,
+  and you can sign all of them out at any time. See
   [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
 - Export and import of all flights as JSON.
 - **Diagnostic log** (Settings → Data): what the app asked last and what the sources answered, to share when
@@ -138,7 +139,7 @@ All guides are also in the app, right next to the field they belong to.
 | Flight status, gates, flights far in the future | [AeroDataBox](https://rapidapi.com/aedbx-aedbx/api/aerodatabox) via RapidAPI | free plan with few queries | one of the two sources |
 | Live position, take-off, landing | adsb.lol, airplanes.live, OpenSky | free, no key | automatic |
 | Email recognition, trip plan, packing list | Claude (Anthropic) or OpenAI | per use, usually cents | optional |
-| Searching the mailbox | any mailbox over IMAP (address and password; Gmail, iCloud, Yahoo with an app password), or a Microsoft account (your own app registration) | free | optional |
+| Searching the mailbox | any mailbox over IMAP (address and password; Gmail, iCloud, Yahoo with an app password), or sign in with a Microsoft account | free | optional |
 | Weather, exchange rate, public transport | Open-Meteo, Coinbase, transport.opendata.ch | free, no key | automatic |
 
 **"Both combined"** uses FlightAware for the next two days and the live status, AeroDataBox for flights further
@@ -209,8 +210,8 @@ queries. With your own push server, the server checks every minute.
   the recording goes to Apple. The answers are sent to the AI provider only when a packing list or trip plan is
   created.
 - A guest's flights and lookups go through the server of the person who invited them, and that person's keys.
-- With the connector for AI assistants switched on, the assistant you connect reads flights, trips, bookings and
-  lists from your server; whoever knows the address can do the same. It is off by default.
+- With the connector for AI assistants switched on, an assistant that signed in with the connector password reads
+  flights, trips, bookings and lists from your server, and changes them if you allowed that. It is off by default.
 - The data is part of the normal iPhone backup; there is also the JSON export.
 
 ## Building it yourself
@@ -259,8 +260,8 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
 
 - **Country info:** emergency numbers and tipping habits are a rough guide, not checked against an official source.
 - **Hints per trip:** the app does not know reception hours; it points out arrivals after 22:00 and before 10:00.
-- **Connector for AI assistants:** there is no login beyond the secret address, and the steps to add a custom
-  connector differ between assistants and change over time.
+- **Connector for AI assistants:** the steps to add a custom connector differ between assistants and change
+  over time; what an assistant changes reaches the phone only at its next sync.
 - **Boarding status:** with an AeroDataBox key, "Boarding" and "Gate closed" come from the airport feed in the last
   hour before departure (every 6 min), where the airport publishes them. Otherwise "Boarding (est.)" is an
   estimate from the departure time.

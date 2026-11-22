@@ -170,10 +170,13 @@
 "Aktuell" = "En cours";
 "Alle" = "Tous";
 "Alle %lld anzeigen" = "Afficher les %lld";
+"Alle Assistenten abmelden" = "Déconnecter tous les assistants";
+"Alle Assistenten abmelden? Sie müssen sich danach mit dem Connector-Passwort neu anmelden." = "Déconnecter tous les assistants ? Ils devront ensuite se reconnecter avec le mot de passe du connecteur.";
 "Alle Flüge löschen" = "Supprimer tous les vols";
 "Alle Häkchen entfernen" = "Tout décocher";
 "Alle Notizen" = "Toutes les notes";
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "Toutes les heures sont en heure locale de l'aéroport concerné. État : %@ · créé avec Awaymate";
+"Alle abmelden" = "Tout déconnecter";
 "Alle anzeigen" = "Tout afficher";
 "Alle löschen" = "Tout supprimer";
 "Alle zurücksetzen" = "Tout réinitialiser";
@@ -209,6 +212,7 @@
 "Ankunft über 3 Stunden zu spät – in Awaymate den Antrag erstellen." = "Arrivée avec plus de 3 heures de retard – crée la demande dans Awaymate.";
 "Ankunft: %@ (%@)" = "Arrivée : %@ (%@)";
 "Ankunftszeit unbekannt" = "Heure d'arrivée inconnue";
+"Anmeldung" = "Connexion";
 "Anmeldung abgebrochen." = "Connexion annulée.";
 "Anmeldung fehlgeschlagen: %@" = "Échec de la connexion : %@";
 "Anmeldung …" = "Connexion…";
@@ -232,6 +236,7 @@
 "Auch dein AeroDataBox-Key geht an deinen Server, damit er in der letzten Stunde vor Abflug den echten Boarding-Status abfragen kann." = "Ta clé AeroDataBox est aussi envoyée à ton serveur, afin qu’il puisse demander le vrai statut d’embarquement dans la dernière heure avant le départ.";
 "Auf Sperrbildschirm verfolgen" = "Suivre sur l'écran verrouillé";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Active ensuite le connecteur dans la conversation.";
+"Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Choisis ensuite « Connecter » et saisis le mot de passe du connecteur sur la page de connexion.";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique.";
 "Aufnahme beenden" = "Arrêter l’enregistrement";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Nettoyer : supprimer %lld vols incomplets";
@@ -244,6 +249,7 @@
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Désactivé : l’app ne montre que ce qui fonctionne sans configuration. Les clés saisies restent enregistrées.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation, les notes et le plan de voyage restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.";
+"Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Schlüssel und Einstellungen erreicht er nie." = "Désactivé, le serveur ne communique rien. Activé, un assistant connecté peut lire tes vols, voyages, hébergements et listes. Avec « peut modifier », il peut aussi ajouter, modifier et supprimer des réservations, voyages, vols et éléments de liste ; les changements arrivent sur l’iPhone à la prochaine synchronisation. Il n’atteint jamais les clés ni les réglages.";
 "Ausgewogen" = "Équilibré";
 "Ausgewählt (%lld)" = "Sélectionnés (%lld)";
 "Ausschalten nochmals an den Server senden" = "Renvoyer la désactivation au serveur";
@@ -305,6 +311,7 @@
 "Code %@" = "Code %@";
 "Code %@ kopiert" = "Code %@ copié";
 "Connector einschalten" = "Activer le connecteur";
+"Connector-Passwort (mind. 10 Zeichen)" = "Mot de passe du connecteur (10 caractères min.)";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Il te faut ton propre serveur et la synchronisation des appareils activée (les deux dans les réglages sous « Push en temps réel »). L’assistant lit les données sur ton serveur, pas sur l’iPhone.";
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "Il faut pour cela une clé IA (Réglages → Reconnaissance IA). Tes réponses sont enregistrées et servent à la liste de bagages personnelle même sans cette liste.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "Pour que Awaymate détecte de façon fiable les vols dans tes e-mails. Tu ne paies que ce que tu utilises – avec le modèle économique (Haiku), l'import complet d'une boîte mail ne coûte en général que quelques centimes. Tu peux utiliser la même clé que dans Vital.";
@@ -349,6 +356,8 @@
 "Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Tes vols et voyages au même endroit. Trois informations et c’est parti.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Ton arrêt de domicile (p. ex. Frauenfeld)";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "Tu trouveras le lien dans l’e-mail de confirmation (« Gérer la réservation »). Sans lien, l’app ouvre la page des réservations du prestataire.";
+"Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "L’assistant travaille avec l’état de la dernière synchronisation. Les menus de Claude et ChatGPT changent souvent et peuvent porter d’autres noms. Si tu avais connecté le connecteur avec l’ancienne adresse secrète, ajoute-le à nouveau avec cette adresse.";
+"Der Assistent darf ändern" = "L’assistant peut modifier";
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "L’assistant voit l’état de la dernière synchronisation : vols, voyages, réservations, liste de bagages et liste « Avant le départ ». Il ne voit ni les clés ni les documents. Les menus de Claude et ChatGPT changent souvent et peuvent porter d’autres noms.";
 "Der Buchungscode wird dabei kopiert." = "Le code de réservation est copié à l’ouverture.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Le vol %@, qui devait amener ton avion, est annulé. Retard ou changement d'avion possible.";
@@ -361,6 +370,7 @@
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Le serveur n’a pas répondu (%@). Il doit être à jour.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll teilen" = "Partager le journal de diagnostic";
+"Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "L’adresse seule ne sert à personne : à l’ajout, une page de connexion de ton serveur s’ouvre, où l’on saisit le mot de passe du connecteur.";
 "Die Anfrage wurde abgelehnt." = "La demande a été refusée.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "L’app consulte les nouveaux e-mails à l’ouverture et de temps en temps en arrière-plan, et propose les vols trouvés. Rien n’est marqué comme lu ni modifié.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "Pour un voyage à l’étranger, l’app t’avertit si ton passeport est alors valable moins de 6 mois.";
@@ -387,6 +397,7 @@
 "Diesen Monat genutzt" = "Utilisé ce mois-ci";
 "Dieser Anbieter verlangt ein eigenes „App-Passwort“ statt deines normalen Passworts. Du erzeugst es in den Sicherheits-Einstellungen deines Kontos (bei Google und Apple nur mit eingeschalteter Zwei-Faktor-Anmeldung) und fügst es hier ein." = "Ce fournisseur exige un « mot de passe d’application » distinct à la place de ton mot de passe habituel. Tu le crées dans les réglages de sécurité de ton compte (chez Google et Apple uniquement avec la validation en deux étapes) et tu le colles ici.";
 "Dieser Einladungscode ist nicht (mehr) gültig." = "Ce code d’invitation n’est pas (plus) valable.";
+"Dieses Passwort gibt der Assistent beim Verbinden ein – nur wer es kennt, bekommt Zugriff. Nimm eines, das du sonst nirgends verwendest. Änderst du es, müssen sich alle Assistenten neu anmelden." = "Ce mot de passe est saisi lorsque l’assistant se connecte – seul celui qui le connaît obtient l’accès. Choisis-en un que tu n’utilises nulle part ailleurs. Si tu le changes, tous les assistants doivent se reconnecter.";
 "Dinge, ohne die du nicht losgehst" = "Ce sans quoi tu ne pars pas";
 "Distanz" = "Distance";
 "Distanz %@ → %lld €." = "Distance %@ → %lld €.";
@@ -402,6 +413,7 @@
 "E-Mail-Adresse" = "Adresse e-mail";
 "E-Mail-Import" = "Import d'e-mails";
 "Echtzeit-Pushs (eigener Server)" = "Push en temps réel (serveur perso)";
+"Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Propre ID client Outlook (uniquement pour une app compilée soi-même)";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Une autre source indique la porte %@. Vérifie sur les écrans de l'aéroport.";
@@ -492,6 +504,7 @@
 "Für Bastler. Mit einem eigenen kleinen Server kommen Gate-Wechsel, Verspätungen, Start und Landung sofort – auch wenn das iPhone gesperrt ist – und die Live-Aktivität aktualisiert sich von selbst. Der Server läuft gratis bei Cloudflare und nutzt deine eigenen Flugdaten-Keys. Einmalig ca. 20 Minuten, am besten am Computer. Ohne Server funktioniert Awaymate ganz normal weiter." = "Pour les bricoleurs. Avec ton propre petit serveur, changements de porte, retards, décollage et atterrissage arrivent immédiatement – même quand l'iPhone est verrouillé – et l'Activité en direct se met à jour toute seule. Le serveur tourne gratuitement chez Cloudflare et utilise tes propres clés de données de vol. Une seule fois, env. 20 minutes, de préférence sur ordinateur. Sans serveur, Awaymate continue de fonctionner tout à fait normalement.";
 "Für Buchungsbestätigungen von Hotels, Mietwagen oder Flügen." = "Pour les confirmations de réservation d’hôtels, de voitures de location ou de vols.";
 "Für Grossbritannien gelten ähnliche Regeln (UK261) – prüfe diese separat." = "Des règles similaires s'appliquent au Royaume-Uni (UK261) – vérifie-les séparément.";
+"Für Microsoft-Postfächer: Du meldest dich direkt bei Microsoft an, ein Passwort gibst du hier nicht ein. Ist beides verbunden, liest die App das Postfach oben." = "Pour les boîtes Microsoft : tu te connectes directement chez Microsoft, sans saisir de mot de passe ici. Si les deux sont connectées, l’app lit la boîte ci-dessus.";
 "Für Zugverbindungen zum/vom Flughafen und als Vorschlag beim manuellen Eintragen. Unterwegs erkennt Awaymate gebuchte Hotels und zeigt den Weg Flughafen ↔ Hotel." = "Pour les liaisons en train vers/depuis l'aéroport et comme suggestion lors de la saisie manuelle. En déplacement, Awaymate reconnaît les hôtels réservés et affiche le trajet aéroport ↔ hôtel.";
 "Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt." = "Pour ceux qui veulent tout : tes propres clés d’accès pour les données de vol en direct, import des e-mails avec IA, ton propre serveur et plus. Chaque étape est expliquée dans l’app.";
 "Für alte Flüge oder wenn das API-Kontingent leer ist – braucht keine Abfrage." = "Pour les anciens vols ou quand le quota API est épuisé – ne consomme aucune requête.";
@@ -572,6 +585,7 @@
 "Importiere %lld/%lld: %@ …" = "Import %lld/%lld : %@…";
 "In %@" = "À %@";
 "In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo." = "Dans ChatGPT : Réglages → Connecteurs → activer le mode développeur → créer un connecteur. Colle l’adresse et choisis « Aucune » comme authentification. Tous les abonnements n’ont pas cette fonction.";
+"In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „OAuth“ wählen. Die Funktion gibt es nicht in jedem Abo." = "Dans ChatGPT : Réglages → Connecteurs → activer le mode développeur → créer un connecteur. Colle l’adresse et choisis « OAuth » comme authentification. Tous les abonnements n’ont pas cette fonction.";
 "In Obsidian gespeichert: %@" = "Enregistré dans Obsidian : %@";
 "In der Luft" = "En vol";
 "In der Luft · Landung %@" = "En vol · Atterrissage %@";
@@ -696,7 +710,9 @@
 "Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "Avec adresse et mot de passe (Gmail, iCloud, GMX, Bluewin, Yahoo …). L’app trouve alors d’elle-même les nouveaux vols dans tes e-mails.";
 "Mit Claude oder ChatGPT verbinden" = "Connecter à Claude ou ChatGPT";
 "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos)." = "Avec la détection IA : l'IA lit les e-mails trouvés et ne reprend que les vraies réservations (y compris modifications et annulations).";
+"Mit Outlook anmelden" = "Se connecter avec Outlook";
 "Mit Outlook anmelden & durchsuchen" = "Se connecter à Outlook et rechercher";
+"Mit Outlook verbunden" = "Connecté à Outlook";
 "Mit dem Server kannst du ausserdem einen Status-Link pro Flug und einen Live-Link für eine ganze Reise mit Familie & Freunden teilen." = "Avec le serveur, tu peux aussi partager avec ta famille et tes amis un lien de statut par vol et un lien en direct pour tout un voyage.";
 "Mit einem eigenen Push-Server (Einstellungen) kannst du einen Live-Link für die ganze Reise teilen." = "Avec ton propre serveur push (Réglages), tu peux partager un lien en direct pour tout le voyage.";
 "Mitte" = "Milieu";
@@ -763,6 +779,9 @@
 "Outlook abmelden" = "Se déconnecter d'Outlook";
 "Outlook antwortet gerade nicht (Fehler %lld). Die App versucht es später wieder." = "Outlook ne répond pas pour le moment (erreur %lld). L’app réessaiera plus tard.";
 "Outlook ist nicht verbunden. Verbinde dein Postfach unter Flüge → + → Aus E-Mails importieren." = "Outlook n’est pas connecté. Connecte ta boîte mail sous Vols → + → Importer depuis les e-mails.";
+"Outlook trennen" = "Déconnecter Outlook";
+"Outlook, Hotmail, MSN" = "Outlook, Hotmail, MSN";
+"Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“." = "Les boîtes Outlook, Hotmail et MSN n’autorisent plus cet accès par mot de passe. Utilise « Se connecter avec Outlook » ci-dessous.";
 "Outlook-, Hotmail- und MSN-Postfächer lassen diesen einfachen Zugang nicht mehr zu. Dafür gibt es im Nerd-Modus den Outlook-Zugang." = "Les boîtes Outlook, Hotmail et MSN n’autorisent plus cet accès simple. Le mode nerd propose l’accès Outlook pour elles.";
 "Outlook-Client-ID (Azure)" = "ID client Outlook (Azure)";
 "Outlook-Fehler (%lld). Evtl. neu verbinden." = "Erreur Outlook (%lld). Reconnecte-toi si nécessaire.";
@@ -779,6 +798,7 @@
 "Pass, Notizen & Obsidian" = "Passeport, notes et Obsidian";
 "Passend zu dieser Reise ergänzen (KI)" = "Compléter selon ce voyage (IA)";
 "Passwort" = "Mot de passe";
+"Passwort speichern" = "Enregistrer le mot de passe";
 "Personen: %lld" = "Personnes : %lld";
 "Persönlich" = "Personnel";
 "Persönliche Packliste mit KI" = "Liste de bagages personnalisée par IA";

@@ -59,8 +59,14 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
     private var expiry: Date = .distantPast
     private var session: ASWebAuthenticationSession?
 
+    /// The publisher's app registration at Microsoft (a public identifier, not a secret): with it "sign in with
+    /// Outlook" works for everyone without registering anything. Whoever builds the app themselves under another
+    /// bundle id enters their own in the settings.
+    static let builtInClientID = "ffcfeb33-d694-44e0-a1cc-61bc7f9bcc06"
+
     var clientID: String {
-        (UserDefaults.standard.string(forKey: "outlookClientID") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let own = (UserDefaults.standard.string(forKey: "outlookClientID") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return own.isEmpty ? Self.builtInClientID : own
     }
     var isConnected: Bool { Keychain.get(Self.refreshKey) != nil }
 

@@ -69,10 +69,14 @@ http.createServer(async (req, res) => {
   for await (const chunk of req) { body += chunk; if (body.length > 4_500_000) break; }
   const r = await engine.handle({ method: req.method, path: (req.url || "/").split("?")[0],
                                   query: (req.url || "").includes("?") ? "?" + (req.url || "").split("?").slice(1).join("?") : "",
+                                  origin: `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host || ""}`,
                                   authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })
     .catch((e) => ({ status: 500, json: { error: e.message } }));
-  if (r.empty) {
+  if (r.redirect) {
+    res.writeHead(r.status, { location: r.redirect, "cache-control": "no-store" });
+    res.end();
+  } else if (r.empty) {
     res.writeHead(r.status);
     res.end();
   } else if (r.text !== undefined) {
@@ -82,7 +86,7 @@ http.createServer(async (req, res) => {
     res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
     res.end(r.html);
   } else {
-    res.writeHead(r.status, { "content-type": "application/json" });
+    res.writeHead(r.status, { "content-type": "application/json", ...(r.headers || {}) });
     res.end(JSON.stringify(r.json));
   }
   if (r.after) r.after().catch((e) => log("loop", e.message));

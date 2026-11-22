@@ -10,6 +10,7 @@ struct IMAPSetupView: View {
     @State private var busy = false
     @State private var message: String?
     @State private var failed = false
+    @State private var outlook = OutlookAuth.shared.isConnected
 
     private var provider: (host: String, kind: IMAPAccount.Kind)? { IMAPAccount.provider(for: user) }
 
@@ -62,6 +63,37 @@ struct IMAPSetupView: View {
                     .disabled(busy || user.isEmpty || password.isEmpty || host.isEmpty)
                 }
             }
+            Section {
+                if outlook {
+                    Label("Mit Outlook verbunden", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Button("Outlook trennen", role: .destructive) {
+                        OutlookAuth.shared.signOut()
+                        outlook = false
+                    }
+                } else {
+                    Button {
+                        busy = true
+                        message = nil
+                        Task {
+                            do {
+                                try await OutlookAuth.shared.signIn()
+                                outlook = true
+                                failed = false
+                                await MailWatcher.check(store: FlightStore.shared, force: true)
+                            } catch {
+                                failed = true
+                                message = String(localized: "Verbinden hat nicht geklappt: \(error.localizedDescription)")
+                            }
+                            busy = false
+                        }
+                    } label: { Label("Mit Outlook anmelden", systemImage: "person.badge.key") }
+                    .disabled(busy)
+                }
+            } header: {
+                Text("Outlook, Hotmail, MSN")
+            } footer: {
+                Text("Für Microsoft-Postfächer: Du meldest dich direkt bei Microsoft an, ein Passwort gibst du hier nicht ein. Ist beides verbunden, liest die App das Postfach oben.")
+            }
             if let message {
                 Section { Text(message).foregroundStyle(failed ? Color.orange : Color.secondary) }
             }
@@ -82,7 +114,7 @@ struct IMAPSetupView: View {
         case .enableFirst:
             Text("Bei diesem Anbieter musst du den Abruf über IMAP zuerst in den Einstellungen des Postfachs einschalten (unter „POP3/IMAP“). Danach gilt dein normales Passwort.")
         case .microsoft:
-            Text("Outlook-, Hotmail- und MSN-Postfächer lassen diesen einfachen Zugang nicht mehr zu. Dafür gibt es im Nerd-Modus den Outlook-Zugang.")
+            Text("Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.")
         case .plain:
             Text("Hier gilt dein normales Passwort für das Postfach.")
         case nil:

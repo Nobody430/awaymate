@@ -24,7 +24,7 @@ struct ImportView: View {
         NavigationStack {
             Form {
                 Section {
-                    if clientID.trimmingCharacters(in: .whitespaces).isEmpty {
+                    if OutlookAuth.shared.clientID.isEmpty {
                         Text("Zuerst unter Einstellungen → E-Mail-Import die Outlook-Client-ID eintragen.")
                             .foregroundStyle(.secondary)
                     } else {

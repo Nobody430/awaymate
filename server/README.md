@@ -14,7 +14,7 @@ the Live Activity.
 | File | Purpose |
 |---|---|
 | `core.mjs` | all the logic, platform-independent |
-| `mcp.mjs` | read-only connector for AI assistants |
+| `mcp.mjs` | connector for AI assistants: the tools that read and change the data |
 | `apns.mjs` | signing and sending notifications (directly or via the relay) |
 | `worker.mjs` + `wrangler.toml` | Cloudflare Workers (free; cron every minute, state in a Durable Object) |
 | `server.mjs` + `Dockerfile` | Node 20 / Docker (Fly.io, VPS, Raspberry Pi …), state in `/data/state.json` |
@@ -87,22 +87,22 @@ limit; after that only the free ADS-B data is used.
 
 ## Connector for AI assistants (MCP)
 
-`POST /mcp/<secret>` is a read-only [Model Context Protocol](https://modelcontextprotocol.io) endpoint (streamable HTTP,
-no sessions). It lets Claude, ChatGPT or another assistant look up the traveller's flights, trips, bookings, packing
-list and preparation checklist. The data is the device-sync document, so the sync between devices must be switched on.
+`POST /mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) endpoint (streamable HTTP, no sessions). It
+lets Claude, ChatGPT or another assistant look up the traveller's flights, trips, bookings, packing list and
+preparation checklist – and change them, if the owner allows it. The data is the device-sync document, so the sync
+between devices must be switched on; a change is stored as a new revision and reaches the phone at its next sync.
 
-The endpoint is off until the owner switches it on in the app (Settings → "Connect to Claude or ChatGPT"). The app
-then picks a random secret and reports it with the authenticated `POST /mcp-config {secret, codes, changedAt}` (and
-again with every `/sync`). The server keeps the setting with the newest `changedAt`; a new secret or an empty one makes
-the old address useless at once. Anyone who knows the address can read the data. Booking codes, notes and the day plan
-are left out unless `codes` is true. Tools: `list_trips`, `get_trip`, `list_flights`, `list_bookings`.
+**Switching it on:** the app sends the authenticated `POST /mcp-config {on, write, codes, password, changedAt, revoke?}`
+(the same object without the password travels with every `/sync`). The server keeps the setting with the newest
+`changedAt` and stores the password only as a salted hash. Off, a new password or `revoke` signs every assistant out.
 
-Live position for the status page, in this order: ADS-B by callsign, by transponder code (`icao24`), by
-registration (`reg`; in the air only once the flight has left the gate or is past its departure time), the
-position sent by the app (`pos` in the flight), and, only for shared flights and at most every 5 min,
-`GET /flights/{id}/position` at FlightAware. Positions at 0°/0° or far off the route are discarded; altitude and
-speed without a position are still shown (the plane is then drawn at its estimated place).
+**Signing in:** OAuth 2.1 with PKCE and dynamic client registration, as MCP clients expect it:
+`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `POST /oauth/register`,
+`GET|POST /oauth/authorize` (a page that asks for the connector password; ten wrong tries pause it for 15 minutes) and
+`POST /oauth/token` (authorization code and rotating refresh tokens; access tokens last an hour). Without a valid
+token `/mcp` answers 401 and points to the metadata. While the connector is off, all of these answer 404.
 
-Notifications and pages are available in German, English, French, Italian and Spanish (`core.mjs`, `TEXTS` and `PAGE`).
-
-Relay: `GET /health` · `POST /push` with `{deviceToken, payload, type}`; it only sends to the Awaymate app.
+**Tools:** `list_trips`, `get_trip`, `list_flights`, `list_bookings`; with `write` also `add_booking`,
+`update_booking`, `delete_booking`, `add_trip`, `update_trip`, `delete_trip`, `update_checklist`, `add_flight`,
+`update_flight`, `delete_flight`. Booking codes, notes and the day plan are left out of the answers unless `codes` is
+true. Keys, tokens and settings are never reachable.

@@ -1,9 +1,10 @@
-// Read-only MCP endpoint (Model Context Protocol, streamable HTTP without sessions): lets an AI assistant such as
-// Claude or ChatGPT look up the traveller's flights, trips, bookings and lists. The data is the device-sync document.
+// MCP endpoint (Model Context Protocol, streamable HTTP without sessions): lets an AI assistant such as Claude or
+// ChatGPT look up – and, if the owner allows it, change – the traveller's flights, trips, bookings and lists.
+// The data is the device-sync document; a change reaches the phone at its next sync.
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
-const TOOLS = [
+const READ_TOOLS = [
   { name: "list_trips", description: "All trips of the traveller with dates, newest first. Use get_trip for the details of one.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "get_trip", description: "One trip in full: its flights and bookings (hotels, cars, trains …) in order, notes, packing list, preparation checklist and the day-by-day plan if there is one.",
@@ -43,6 +44,42 @@ const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.a
 
 const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined }));
 
+const DAY = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Calendar day, YYYY-MM-DD" };
+const KINDS = ["hotel", "car", "train", "bus", "ferry", "activity", "other"];
+const PACK_GROUPS = ["documents", "health", "tech", "clothes", "hygiene", "other"];
+const PREP_GROUPS = ["early", "week", "day"];
+const obj = (properties, required = []) => ({ type: "object", properties, required, additionalProperties: false });
+const TRIP = { type: "string", description: "Name or id of the trip (part of the name is enough)" };
+const WRITE_TOOLS = [
+  { name: "add_booking", description: "Adds a booking (hotel stay, rental car, train, bus, ferry, activity). For a hotel, `from` is the check-in day and `to` the check-out day.",
+    inputSchema: obj({ kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" }, address: { type: "string" },
+                       from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" } }, ["kind", "name", "from"]) },
+  { name: "update_booking", description: "Changes a booking. Only the fields given are changed. Find the id with list_bookings or get_trip.",
+    inputSchema: obj({ id: { type: "string" }, kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" },
+                       address: { type: "string" }, from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
+                       cancelled: { type: "boolean" } }, ["id"]) },
+  { name: "delete_booking", description: "Deletes a booking for good. Ask the traveller before deleting.", inputSchema: obj({ id: { type: "string" } }, ["id"]) },
+  { name: "add_trip", description: "Creates a trip. Flights and bookings whose dates fall into it belong to it automatically.",
+    inputSchema: obj({ name: { type: "string" }, from: DAY, to: DAY, notes: { type: "string" } }, ["name", "from", "to"]) },
+  { name: "update_trip", description: "Changes name, dates or notes of a trip. Only the fields given are changed.",
+    inputSchema: obj({ trip: TRIP, name: { type: "string" }, from: DAY, to: DAY, notes: { type: "string" } }, ["trip"]) },
+  { name: "delete_trip", description: "Deletes a trip with its lists and plan (its flights and bookings stay). Ask the traveller before deleting.",
+    inputSchema: obj({ trip: TRIP }, ["trip"]) },
+  { name: "update_checklist", description: "Changes the packing list (list: packing) or the checklist for home before leaving (list: preparation) of a trip: add items, tick them off, untick or remove them. Items are named as they appear in get_trip.",
+    inputSchema: obj({ trip: TRIP, list: { type: "string", enum: ["packing", "preparation"] },
+                       add: { type: "array", items: obj({ item: { type: "string" }, group: { type: "string", description: "packing: documents, health, tech, clothes, hygiene, other. preparation: early, week, day." } }, ["item"]) },
+                       check: { type: "array", items: { type: "string" } }, uncheck: { type: "array", items: { type: "string" } },
+                       remove: { type: "array", items: { type: "string" } } }, ["trip", "list"]) },
+  { name: "add_flight", description: "Adds a flight by hand. The app fills in times, gate and aircraft itself when it can look the flight up. Times are optional and in UTC.",
+    inputSchema: obj({ number: { type: "string", description: "Flight number, e.g. LX 92" }, date: DAY,
+                       from: { type: "string", description: "IATA code of the departure airport, e.g. ZRH" }, to: { type: "string", description: "IATA code of the arrival airport" },
+                       departureUtc: { type: "string", description: "Scheduled departure, ISO 8601 in UTC" }, arrivalUtc: { type: "string", description: "Scheduled arrival, ISO 8601 in UTC" },
+                       seat: { type: "string" }, bookingReference: { type: "string" }, notes: { type: "string" } }, ["number", "date", "from", "to"]) },
+  { name: "update_flight", description: "Changes seat, notes or booking code of a flight. Times and status come from the flight data services and cannot be set.",
+    inputSchema: obj({ id: { type: "string" }, seat: { type: "string" }, notes: { type: "string" }, bookingReference: { type: "string" } }, ["id"]) },
+  { name: "delete_flight", description: "Deletes a flight for good. Ask the traveller before deleting.", inputSchema: obj({ id: { type: "string" } }, ["id"]) },
+];
+
 function scoped(list, scope, time) {
   const now = Date.now() - 6 * 3600e3;
   const sorted = [...list].sort((a, b) => time(a) - time(b));
@@ -50,26 +87,30 @@ function scoped(list, scope, time) {
   return scope === "past" ? sorted.filter((x) => time(x) < now).reverse() : sorted.filter((x) => time(x) >= now);
 }
 
-function call(name, args, doc, codes) {
+const findTrip = (trips, q0) => {
+  const q = String(q0 || "").trim().toLowerCase();
+  if (!q) return null;
+  return trips.find((x) => String(x.id).toLowerCase() === q) || trips.find((x) => String(x.name || "").toLowerCase() === q)
+    || trips.find((x) => String(x.name || "").toLowerCase().includes(q));
+};
+
+function read(name, args, doc, codes) {
   // Booking codes open the airline's and hotel's "manage booking" pages, and free text (notes, the day plan) may
   // contain them as well – both are only handed out when the owner allowed it.
   const strip = (x) => (codes ? x : { ...x, bookingReference: undefined, notes: undefined, plan: undefined });
-  const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
-  const flights = list(doc.flights).map(strip), trips = list(doc.trips).map(strip), bookings = list(doc.bookings).map(strip);
+  const flights = doc.flights.map(strip), trips = doc.trips.map(strip), bookings = doc.bookings.map(strip);
   if (name === "list_trips") {
     return [...trips].sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
       .map((t) => ({ id: t.id, name: t.name, from: day(t.start), to: day(t.end) }));
   }
   if (name === "get_trip") {
-    const q = String(args.trip || "").trim().toLowerCase();
-    const t = !q ? null : trips.find((x) => String(x.id).toLowerCase() === q) || trips.find((x) => String(x.name || "").toLowerCase() === q)
-      || trips.find((x) => q && String(x.name || "").toLowerCase().includes(q));
+    const t = findTrip(trips, args.trip);
     if (!t) return { error: "No trip with that name.", trips: trips.map((x) => x.name) };
     const from = Date.parse(t.start) - 86400e3, to = Date.parse(t.end) + 2 * 86400e3;
     const inside = (ms) => ms >= from && ms <= to;
     return { id: t.id, name: t.name, from: day(t.start), to: day(t.end), notes: t.notes || undefined,
              flights: scoped(flights.filter((f) => inside(flightTime(f))), "all", flightTime).map(flight),
-             bookings: scoped(bookings.filter((b) => Date.parse(b.end) >= from && Date.parse(b.start) <= to), "all", (b) => Date.parse(b.start)).map(booking),
+             bookings: scoped(bookings.filter((b) => Date.parse(b.end) >= from && Date.parse(b.start) <= to), "all", (b) => Date.parse(b.start)).map((b) => ({ id: b.id, ...booking(b) })),
              packingList: checklist(t.packing), preparation: checklist(t.prep),
              plan: t.plan ? { summary: t.plan.summary, days: t.plan.days, tips: t.plan.tips } : undefined };
   }
@@ -77,33 +118,183 @@ function call(name, args, doc, codes) {
     return scoped(flights, args.scope || "upcoming", flightTime).slice(0, Math.min(Number(args.limit) || 50, 200)).map(flight);
   }
   if (name === "list_bookings") {
-    return scoped(bookings, args.scope || "upcoming", (b) => Date.parse(b.end)).slice(0, 200).map(booking);
+    return scoped(bookings, args.scope || "upcoming", (b) => Date.parse(b.end)).slice(0, 200).map((b) => ({ id: b.id, ...booking(b) }));
   }
   return null;
 }
 
-/** One JSON-RPC message in, one answer out (null = nothing to answer, e.g. a notification). `load` returns the sync document. */
-export async function mcp(message, load, codes = false) {
+// ---- writing: the document must stay readable for the app (Swift Codable: every non-optional field present,
+// dates as ISO 8601 without fractions, ids as upper-case UUIDs)
+const stamp = (d = new Date()) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
+const uuid = () => crypto.randomUUID().toUpperCase();
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + "T00:00:00Z"));
+const text = (v, max = 200) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max);
+// a booking's day is stored as midnight (the app counts days with +12 h); a trip's as noon, which is the same
+// calendar day in every time zone the phone may be in
+const bookingDay = (d) => d + "T00:00:00Z";
+const tripDay = (d) => d + "T12:00:00Z";
+const sameId = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const fail = (message) => ({ error: message });
+
+function write(name, args, doc) {
+  const now = stamp();
+  const gone = (id) => { doc.deleted[String(id).toUpperCase()] = Date.now() / 1000; };
+
+  if (name === "add_booking") {
+    if (!KINDS.includes(args.kind) || !text(args.name) || !isDay(args.from)) return fail("kind, name and from (YYYY-MM-DD) are needed.");
+    const to = isDay(args.to) && args.to >= args.from ? args.to : args.from;
+    const b = { id: uuid(), kind: args.kind, name: text(args.name), city: text(args.city, 80), address: text(args.address, 300),
+                start: bookingDay(args.from), end: bookingDay(to), bookingReference: text(args.bookingReference, 40),
+                provider: text(args.provider, 80), cancelled: false, modified: now };
+    doc.bookings.push(b);
+    return { added: { id: b.id, ...booking(b) } };
+  }
+  if (name === "update_booking" || name === "delete_booking") {
+    const i = doc.bookings.findIndex((b) => sameId(b.id, args.id));
+    if (i < 0) return fail("No booking with that id. Use list_bookings.");
+    if (name === "delete_booking") {
+      const [b] = doc.bookings.splice(i, 1);
+      gone(b.id);
+      return { deleted: b.name };
+    }
+    const b = doc.bookings[i];
+    if (args.kind !== undefined) { if (!KINDS.includes(args.kind)) return fail("Unknown kind."); b.kind = args.kind; }
+    for (const [key, max] of [["name", 200], ["city", 80], ["address", 300], ["bookingReference", 40], ["provider", 80]]) {
+      if (args[key] !== undefined) b[key] = text(args[key], max);
+    }
+    if (!b.name) return fail("A booking needs a name.");
+    if (args.from !== undefined) { if (!isDay(args.from)) return fail("from must be YYYY-MM-DD."); b.start = bookingDay(args.from); }
+    if (args.to !== undefined) { if (!isDay(args.to)) return fail("to must be YYYY-MM-DD."); b.end = bookingDay(args.to); }
+    if (Date.parse(b.end) < Date.parse(b.start)) b.end = b.start;
+    if (typeof args.cancelled === "boolean") b.cancelled = args.cancelled;
+    b.modified = now;
+    return { updated: { id: b.id, ...booking(b) } };
+  }
+
+  if (name === "add_trip") {
+    if (!text(args.name) || !isDay(args.from) || !isDay(args.to) || args.to < args.from) return fail("name, from and to (YYYY-MM-DD, to not before from) are needed.");
+    const t = { id: uuid(), name: text(args.name, 80), start: tripDay(args.from), end: tripDay(args.to), notes: text(args.notes, 2000), packing: [], modified: now };
+    doc.trips.push(t);
+    return { added: { id: t.id, name: t.name, from: day(t.start), to: day(t.end) } };
+  }
+  if (name === "update_trip" || name === "delete_trip" || name === "update_checklist") {
+    const t = findTrip(doc.trips, args.trip);
+    if (!t) return fail("No trip with that name. Use list_trips.");
+    if (name === "delete_trip") {
+      doc.trips = doc.trips.filter((x) => x !== t);
+      gone(t.id);
+      return { deleted: t.name };
+    }
+    if (name === "update_trip") {
+      if (args.name !== undefined) { if (!text(args.name)) return fail("A trip needs a name."); t.name = text(args.name, 80); }
+      if (args.from !== undefined) { if (!isDay(args.from)) return fail("from must be YYYY-MM-DD."); t.start = tripDay(args.from); }
+      if (args.to !== undefined) { if (!isDay(args.to)) return fail("to must be YYYY-MM-DD."); t.end = tripDay(args.to); }
+      if (Date.parse(t.end) < Date.parse(t.start)) return fail("The trip would end before it starts.");
+      if (args.notes !== undefined) t.notes = text(args.notes, 2000);
+      t.modified = now;
+      return { updated: { id: t.id, name: t.name, from: day(t.start), to: day(t.end), notes: t.notes || undefined } };
+    }
+    const prep = args.list === "preparation";
+    if (!prep && args.list !== "packing") return fail("list must be packing or preparation.");
+    const groups = prep ? PREP_GROUPS : PACK_GROUPS;
+    const list = Array.isArray(prep ? t.prep : t.packing) ? (prep ? t.prep : t.packing) : [];
+    const find = (n) => list.find((i) => String(i.name).toLowerCase() === text(n).toLowerCase());
+    const names = (v) => (Array.isArray(v) ? v : []).slice(0, 100);
+    const done = { added: [], checked: [], unchecked: [], removed: [], notFound: [] };
+    for (const a of names(args.add)) {
+      const item = text(a?.item);
+      if (!item || find(item)) continue;
+      list.push({ id: uuid(), name: item, done: false, category: groups.includes(a.group) ? a.group : groups[groups.length - (prep ? 2 : 1)] });
+      done.added.push(item);
+    }
+    for (const [key, value, bucket] of [["check", true, "checked"], ["uncheck", false, "unchecked"]]) {
+      for (const n of names(args[key])) {
+        const i = find(n);
+        if (i) { i.done = value; done[bucket].push(i.name); } else done.notFound.push(text(n));
+      }
+    }
+    for (const n of names(args.remove)) {
+      const i = find(n);
+      if (i) { list.splice(list.indexOf(i), 1); done.removed.push(i.name); } else done.notFound.push(text(n));
+    }
+    if (list.length > 300) return fail("That list would get too long.");
+    if (prep) t.prep = list; else t.packing = list;
+    t.modified = now;
+    return { trip: t.name, list: args.list, ...Object.fromEntries(Object.entries(done).filter(([, v]) => v.length)), items: list.length };
+  }
+
+  if (name === "add_flight") {
+    const number = text(args.number, 10).toUpperCase(), from = text(args.from, 4).toUpperCase(), to = text(args.to, 4).toUpperCase();
+    if (!/^[A-Z0-9]{2,3} ?\d{1,4}[A-Z]?$/.test(number) || !isDay(args.date) || !/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || from === to) {
+      return fail("number (e.g. LX 92), date (YYYY-MM-DD), from and to (three-letter airport codes) are needed.");
+    }
+    const when = (v) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? stamp(new Date(v)) : undefined);
+    const f = { id: uuid(), number, date: args.date, status: "Expected", departure: { iata: from, scheduled: when(args.departureUtc) },
+                arrival: { iata: to, scheduled: when(args.arrivalUtc) }, notes: text(args.notes, 1000), seat: text(args.seat, 6),
+                bookingReference: text(args.bookingReference, 40) || undefined, modified: now };
+    if (doc.flights.some((x) => String(x.number).replace(/ /g, "") === number.replace(/ /g, "") && x.date === f.date && x.departure?.iata === from)) {
+      return fail("That flight is already there.");
+    }
+    doc.flights.push(f);
+    return { added: flight(f) };
+  }
+  if (name === "update_flight" || name === "delete_flight") {
+    const i = doc.flights.findIndex((f) => sameId(f.id, args.id));
+    if (i < 0) return fail("No flight with that id. Use list_flights.");
+    if (name === "delete_flight") {
+      const [f] = doc.flights.splice(i, 1);
+      gone(f.id);
+      return { deleted: `${f.number} ${f.date}` };
+    }
+    const f = doc.flights[i];
+    if (args.seat !== undefined) f.seat = text(args.seat, 6);
+    if (args.notes !== undefined) f.notes = text(args.notes, 1000);
+    if (args.bookingReference !== undefined) f.bookingReference = text(args.bookingReference, 40) || undefined;
+    f.modified = now;
+    return { updated: flight(f) };
+  }
+  return null;
+}
+
+/** One JSON-RPC message in, one answer out (null = nothing to answer, e.g. a notification).
+ *  `ctx` = { load, save, codes, write }: load returns the sync document, save stores a changed one. */
+export async function mcp(message, ctx) {
   const { id, method } = message || {};
   const params = (message && typeof message.params === "object" && message.params) || {};
   const ok = (result) => ({ jsonrpc: "2.0", id, result });
-  const fail = (code, text) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message: text } });
-  if (typeof method !== "string") return fail(-32600, "invalid request");
+  const bad = (code, text) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message: text } });
+  if (typeof method !== "string") return bad(-32600, "invalid request");
   if (id === undefined || id === null) return null;
+  const tools = [...READ_TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: true } })),
+                 ...(ctx.write ? WRITE_TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: false, destructiveHint: t.name.startsWith("delete_") } })) : [])];
   if (method === "initialize") {
     return ok({ protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
-                capabilities: { tools: {} }, serverInfo: { name: "awaymate", title: "Awaymate", version: "1.0" },
-                instructions: "Read-only access to the traveller's own flights, trips, bookings, packing lists and preparation checklists from the Awaymate app." });
+                capabilities: { tools: {} }, serverInfo: { name: "awaymate", title: "Awaymate", version: "1.1" },
+                instructions: ctx.write
+                  ? "The traveller's own flights, trips, bookings, packing lists and checklists from the Awaymate app. You can read and change them; changes reach the phone at its next sync. Ask before deleting anything."
+                  : "Read-only access to the traveller's own flights, trips, bookings, packing lists and preparation checklists from the Awaymate app." });
   }
   if (method === "ping") return ok({});
-  if (method === "tools/list") return ok({ tools: TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: true } })) });
+  if (method === "tools/list") return ok({ tools });
   if (method === "tools/call") {
-    if (!TOOLS.some((t) => t.name === params.name)) return fail(-32602, "unknown tool");
-    const doc = await load();
-    const text = doc && typeof doc === "object"
-      ? JSON.stringify(call(params.name, (typeof params.arguments === "object" && params.arguments) || {}, doc, codes))
-      : "No data on the server yet. Switch on the sync between devices in the Awaymate settings and open the app once.";
-    return ok({ content: [{ type: "text", text }], isError: !doc });
+    if (!tools.some((t) => t.name === params.name)) return bad(-32602, "unknown tool");
+    const raw = await ctx.load();
+    if (!raw || typeof raw !== "object") {
+      return ok({ content: [{ type: "text", text: "No data on the server yet. Switch on the sync between devices in the Awaymate settings and open the app once." }], isError: true });
+    }
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+    const doc = { ...raw, flights: list(raw.flights), trips: list(raw.trips), bookings: list(raw.bookings),
+                  deleted: raw.deleted && typeof raw.deleted === "object" ? raw.deleted : {} };
+    const args = (typeof params.arguments === "object" && params.arguments) || {};
+    let result = read(params.name, args, doc, ctx.codes);
+    if (result === null) {
+      result = write(params.name, args, doc);
+      if (result && !result.error) {
+        await ctx.save(doc);
+        result.note = "Saved on the server. It shows up on the phone the next time the app syncs.";
+      }
+    }
+    return ok({ content: [{ type: "text", text: JSON.stringify(result) }], isError: !!result?.error });
   }
-  return fail(-32601, "method not found");
+  return bad(-32601, "method not found");
 }

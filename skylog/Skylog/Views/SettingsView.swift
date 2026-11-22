@@ -168,7 +168,7 @@ struct SettingsView: View {
                     if mailWatch {
                         Toggle("Gefundene Flüge ohne Nachfrage hinzufügen", isOn: $mailAutoAdd)
                     }
-                    TextField("Outlook-Client-ID (Azure)", text: $outlookClientID)
+                    TextField("Eigene Outlook-Client-ID (nur bei selbst gebauter App)", text: $outlookClientID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .font(.footnote.monospaced())

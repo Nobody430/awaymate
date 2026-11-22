@@ -141,54 +141,53 @@ enum ChecklistPDF {
 
 // MARK: - Connector for AI assistants
 
-/// Read-only connector (MCP) on the user's own server, for Claude, ChatGPT and other assistants.
-/// Off until switched on here; the address carries a random secret that can be replaced at any time.
+/// Connector (MCP) on the user's own server, for Claude, ChatGPT and other assistants. Off until switched on here.
+/// An assistant has to sign in with the connector password; whether it may also change things is a separate switch.
 @MainActor
 enum AssistantConnector {
     private static let defaults = UserDefaults.standard
 
-    static var enabled: Bool { defaults.bool(forKey: "mcpEnabled") && !secret.isEmpty }
+    static var password: String { Keychain.get("mcpPassword") ?? "" }
+    static var enabled: Bool { defaults.bool(forKey: "mcpEnabled") && password.count >= minimumLength }
+    static var mayWrite: Bool { defaults.bool(forKey: "mcpWrite") }
     static var shareCodes: Bool { defaults.bool(forKey: "mcpCodes") }
-    private static var secret: String { defaults.string(forKey: "mcpSecret") ?? "" }
     /// The server confirmed the setting it was last sent.
     static var confirmed: Bool { defaults.bool(forKey: "mcpConfirmed") }
+    static let minimumLength = 10
 
     static var url: URL? {
         guard enabled, DeviceSync.enabled else { return nil }
-        return PushClient.endpoint("/mcp/" + secret)
+        return PushClient.endpoint("/mcp")
     }
 
-    /// Switches the connector on with a fresh address (the old one stops working), or off – and tells the server.
-    /// Returns nil when the server took the setting, otherwise what went wrong.
-    static func set(on: Bool, codes: Bool) async -> String? {
-        if on != enabled || (on && secret.isEmpty) {
-            let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
-            defaults.set(on ? String((0..<40).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] }) : "", forKey: "mcpSecret")
-        }
+    /// Stores the setting and tells the server. `password`: nil keeps the current one. `revoke`: every assistant
+    /// has to sign in again. Returns nil when the server took it, otherwise what went wrong.
+    static func set(on: Bool, write: Bool, codes: Bool, password new: String? = nil, revoke: Bool = false) async -> String? {
+        if let new { Keychain.set(new, for: "mcpPassword") }
         defaults.set(on, forKey: "mcpEnabled")
+        defaults.set(write, forKey: "mcpWrite")
         defaults.set(codes, forKey: "mcpCodes")
         defaults.set(Date().timeIntervalSince1970, forKey: "mcpChangedAt")
-        return await send()
+        return await send(password: new, revoke: revoke)
     }
 
-    /// A new address for a connector that stays on.
-    static func renew() async -> String? {
-        defaults.set("", forKey: "mcpSecret")
-        return await set(on: true, codes: shareCodes)
-    }
-
-    /// What the server is told: nil on devices where the connector was never touched. The server keeps the newest
-    /// setting, so a device where it was switched off long ago cannot undo what another device set later.
+    /// What the server is told with every sync: nil on devices where the connector was never touched. The server
+    /// keeps the newest setting, so a device where it was switched off long ago cannot undo what another set later.
+    /// The password only travels when it is set or changed.
     static var serverState: [String: Any]? {
         guard defaults.object(forKey: "mcpEnabled") != nil else { return nil }
-        return ["secret": enabled ? secret : "", "codes": shareCodes, "changedAt": defaults.double(forKey: "mcpChangedAt")]
+        return ["on": enabled, "write": mayWrite, "codes": shareCodes, "changedAt": defaults.double(forKey: "mcpChangedAt")]
     }
 
     /// Sends the setting on its own (not with the flight sync, which needs notifications to be allowed).
     @discardableResult
-    static func send() async -> String? {
+    static func send(password: String? = nil, revoke: Bool = false) async -> String? {
         defaults.set(false, forKey: "mcpConfirmed")
-        guard let state = serverState, let url = PushClient.endpoint("/mcp-config") else { return String(localized: "Kein Server eingerichtet.") }
+        guard var state = serverState, let url = PushClient.endpoint("/mcp-config") else { return String(localized: "Kein Server eingerichtet.") }
+        // the server has the password only as a fingerprint; send it again whenever the connector is on, so a server
+        // that was set up anew knows it as well
+        if enabled { state["password"] = password ?? Self.password }
+        if revoke { state["revoke"] = true }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
@@ -203,7 +202,7 @@ enum AssistantConnector {
                 return String(localized: "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.")
             }
             guard code == 200 else {
-                return code == 404 ? String(localized: "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.")
+                return code == 404 || code == 400 ? String(localized: "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.")
                     : String(localized: "Der Server hat die Einstellung nicht angenommen (Fehler \(code)).")
             }
             defaults.set(true, forKey: "mcpConfirmed")
