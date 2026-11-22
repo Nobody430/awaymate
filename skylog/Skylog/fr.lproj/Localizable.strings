@@ -231,6 +231,7 @@
 "Aus E-Mails importieren" = "Importer depuis les e-mails";
 "Aus Zwischenablage" = "Depuis le presse-papiers";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Rien de particulier ne ressort des réponses.";
+"Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.";
 "Ausgewogen" = "Équilibré";
 "Ausgewählt (%lld)" = "Sélectionnés (%lld)";
 "Auto-Route in Apple Karten" = "Itinéraire en voiture dans Plans";
@@ -244,6 +245,7 @@
 "Awaymate – eigener Flug-Tracker. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate – ton propre suivi de vols. Données : FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Bearbeiten" = "Modifier";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Traite cette adresse comme un mot de passe : quiconque la connaît peut lire (pas modifier) tes vols, voyages, réservations et listes. Elle devient invalide dès que tu changes le jeton du serveur.";
+"Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Traite cette adresse comme un mot de passe : quiconque la connaît peut lire. « Créer une nouvelle adresse » ou la désactivation rend l’ancienne aussitôt invalide.";
 "Beide kombiniert (empfohlen)" = "Les deux combinées (recommandé)";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht." = "Lors de l'import d'e-mails, seules les réservations portant ce nom sont reprises.";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "L’import des e-mails ne reprend que les réservations portant ce nom. Dans le profil de voyage, tu indiques par texte ou par la voix ce dont tu as besoin en voyage ; ta liste de bagages en découle.";
@@ -268,6 +270,7 @@
 "Buchung verwalten" = "Gérer la réservation";
 "Buchungscode" = "Code de réservation";
 "Buchungscode: %@" = "Code de réservation : %@";
+"Buchungscodes mitgeben" = "Inclure les codes de réservation";
 "Budget" = "Budget";
 "Bus" = "Bus";
 "ChatGPT" = "ChatGPT";
@@ -282,6 +285,7 @@
 "Claude-Key (KI-Erkennung)" = "Clé Claude (détection IA)";
 "Code %@" = "Code %@";
 "Code %@ kopiert" = "Code %@ copié";
+"Connector einschalten" = "Activer le connecteur";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Il te faut ton propre serveur et la synchronisation des appareils activée (les deux dans les réglages sous « Push en temps réel »). L’assistant lit les données sur ton serveur, pas sur l’iPhone.";
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "Il faut pour cela une clé IA (Réglages → Reconnaissance IA). Tes réponses sont enregistrées et servent à la liste de bagages personnelle même sans cette liste.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "Pour que Awaymate détecte de façon fiable les vols dans tes e-mails. Tu ne paies que ce que tu utilises – avec le modèle économique (Haiku), l'import complet d'une boîte mail ne coûte en général que quelques centimes. Tu peux utiliser la même clé que dans Vital.";
@@ -629,6 +633,8 @@
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "Nouveau depuis tes e-mails : %lld vols, %lld réservations (nouvelles ou modifiées).";
 "Neu erstellen" = "Recréer";
 "Neu in deinen Mails gefunden" = "Nouveau dans tes e-mails";
+"Neue Adresse erzeugen" = "Créer une nouvelle adresse";
+"Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Créer une nouvelle adresse ? L’ancienne ne fonctionnera plus ; tu devras saisir la nouvelle dans Claude ou ChatGPT.";
 "Neue Buchung: %@" = "Nouvelle réservation : %@";
 "Neue Mails automatisch prüfen" = "Vérifier automatiquement les nouveaux e-mails";
 "Neues Gate %@ (vorher %@)." = "Nouvelle porte %@ (avant : %@).";

@@ -111,40 +111,71 @@ struct PrepListView: View {
 
 /// How to connect Claude, ChatGPT or another assistant to the user's own server (read-only).
 struct AssistantConnectorView: View {
+    @State private var on = AssistantConnector.enabled
+    @State private var codes = AssistantConnector.shareCodes
+    @State private var url = AssistantConnector.url
     @State private var copied = false
+    @State private var confirmNew = false
 
     var body: some View {
         Form {
-            if let url = AssistantConnector.url {
+            if !DeviceSync.enabled {
                 Section {
-                    Text(url.absoluteString).font(.footnote.monospaced()).textSelection(.enabled)
-                    Button {
-                        UIPasteboard.general.string = url.absoluteString
-                        copied = true
-                    } label: {
-                        Label(copied ? String(localized: "Kopiert") : String(localized: "Adresse kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
-                } header: {
-                    Text("Adresse des Connectors")
-                } footer: {
-                    Text("Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst.")
-                }
-                Section("Claude") {
-                    Text("Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten.")
-                }
-                Section("ChatGPT") {
-                    Text("In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo.")
-                }
-                Section {} footer: {
-                    Text("Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen.")
+                    Text("Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone.")
                 }
             } else {
                 Section {
-                    Text("Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone.")
+                    Toggle("Connector einschalten", isOn: $on)
+                        .onChange(of: on) { _, new in
+                            guard new != AssistantConnector.enabled else { return }
+                            AssistantConnector.set(on: new)
+                            url = AssistantConnector.url
+                            copied = false
+                        }
+                    if on {
+                        Toggle("Buchungscodes mitgeben", isOn: $codes)
+                            .onChange(of: codes) { _, new in AssistantConnector.shareCodes = new }
+                    }
+                } footer: {
+                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.")
+                }
+                if on, let url {
+                    Section {
+                        Text(url.absoluteString).font(.footnote.monospaced()).textSelection(.enabled)
+                        Button {
+                            UIPasteboard.general.string = url.absoluteString
+                            copied = true
+                        } label: {
+                            Label(copied ? String(localized: "Kopiert") : String(localized: "Adresse kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
+                        }
+                        Button("Neue Adresse erzeugen", role: .destructive) { confirmNew = true }
+                    } header: {
+                        Text("Adresse des Connectors")
+                    } footer: {
+                        Text("Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig.")
+                    }
+                    Section("Claude") {
+                        Text("Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten.")
+                    }
+                    Section("ChatGPT") {
+                        Text("In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo.")
+                    }
+                    Section {} footer: {
+                        Text("Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen.")
+                    }
                 }
             }
         }
         .navigationTitle("Claude & ChatGPT")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.",
+                            isPresented: $confirmNew, titleVisibility: .visible) {
+            Button("Neue Adresse erzeugen", role: .destructive) {
+                AssistantConnector.set(on: true)
+                url = AssistantConnector.url
+                copied = false
+            }
+            Button("Abbrechen", role: .cancel) {}
+        }
     }
 }

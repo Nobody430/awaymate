@@ -131,6 +131,8 @@ enum PushClient {
         if FlightAware.hasKey, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }
         // … and your AeroDataBox key for the real boarding status in the last hour before departure
         if Settings.hasKey, FlightProvider.current != .flightaware { body["aerodataboxKey"] = Settings.apiKey }
+        // Connector for AI assistants: only a device where it was switched on or off says anything about it
+        if let state = AssistantConnector.serverState { body["mcp"] = state }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20

@@ -231,6 +231,7 @@
 "Aus E-Mails importieren" = "Import from emails";
 "Aus Zwischenablage" = "From clipboard";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Nothing special follows from the answers.";
+"Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgewogen" = "Balanced";
 "Ausgewählt (%lld)" = "Selected (%lld)";
 "Auto-Route in Apple Karten" = "Driving route in Apple Maps";
@@ -244,6 +245,7 @@
 "Awaymate – eigener Flug-Tracker. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate – your own flight tracker. Data: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Bearbeiten" = "Edit";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Treat this address like a password: anyone who knows it can read (not change) your flights, trips, bookings and lists. It stops working as soon as you change the server token.";
+"Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Treat this address like a password: anyone who knows it can read along. “Create new address” or switching the connector off makes the old one invalid at once.";
 "Beide kombiniert (empfohlen)" = "Both combined (recommended)";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht." = "Email import only takes bookings that carry this name.";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "The mail import only takes bookings that carry this name. In the travel profile you tell the app by text or voice what you need when travelling; your packing list is built from that.";
@@ -268,6 +270,7 @@
 "Buchung verwalten" = "Manage booking";
 "Buchungscode" = "Booking code";
 "Buchungscode: %@" = "Booking code: %@";
+"Buchungscodes mitgeben" = "Include booking codes";
 "Budget" = "Budget";
 "Bus" = "Bus";
 "ChatGPT" = "ChatGPT";
@@ -282,6 +285,7 @@
 "Claude-Key (KI-Erkennung)" = "Claude key (AI recognition)";
 "Code %@" = "Code %@";
 "Code %@ kopiert" = "Code %@ copied";
+"Connector einschalten" = "Switch connector on";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "This needs your own server and device sync switched on (both in Settings under “Real-time push”). The assistant reads the data from your server, not from the iPhone.";
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "This needs an AI key (Settings → AI recognition). Your answers are saved and are used for the personal packing list even without this list.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "So that Awaymate reliably recognises flights in your emails. You only pay for what you use – with the low-cost model (Haiku), a complete mailbox import usually costs just a few cents. You can use the same key as in Vital.";
@@ -629,6 +633,8 @@
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "New from your emails: %lld flights, %lld bookings (new or changed).";
 "Neu erstellen" = "Create new";
 "Neu in deinen Mails gefunden" = "Newly found in your emails";
+"Neue Adresse erzeugen" = "Create new address";
+"Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Create a new address? The old one stops working; you have to enter the new one in Claude or ChatGPT.";
 "Neue Buchung: %@" = "New booking: %@";
 "Neue Mails automatisch prüfen" = "Check new emails automatically";
 "Neues Gate %@ (vorher %@)." = "New gate %@ (previously %@).";

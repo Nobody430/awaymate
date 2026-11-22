@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import CryptoKit
 
 // MARK: - What to do at home before leaving
 
@@ -141,14 +140,39 @@ enum ChecklistPDF {
 
 // MARK: - Connector for AI assistants
 
-/// Address of the read-only connector (MCP) on the user's own server, for Claude, ChatGPT and other assistants.
+/// Read-only connector (MCP) on the user's own server, for Claude, ChatGPT and other assistants.
+/// Off until switched on here; the address carries a random secret that can be replaced at any time.
 @MainActor
 enum AssistantConnector {
-    /// Same derivation as on the server: the address does not reveal the server token.
+    private static let defaults = UserDefaults.standard
+
+    static var enabled: Bool { defaults.bool(forKey: "mcpEnabled") && !secret.isEmpty }
+    static var shareCodes: Bool {
+        get { defaults.bool(forKey: "mcpCodes") }
+        set { defaults.set(newValue, forKey: "mcpCodes"); PushClient.scheduleSync() }
+    }
+    private static var secret: String { defaults.string(forKey: "mcpSecret") ?? "" }
+
     static var url: URL? {
-        guard DeviceSync.enabled else { return nil }
-        let code = HMAC<SHA256>.authenticationCode(for: Data("awaymate-mcp".utf8), using: SymmetricKey(data: Data(PushClient.serverToken.utf8)))
-        let secret = code.map { String(format: "%02x", $0) }.joined().prefix(40)
-        return PushClient.endpoint("/mcp/" + String(secret))
+        guard enabled, DeviceSync.enabled else { return nil }
+        return PushClient.endpoint("/mcp/" + secret)
+    }
+
+    /// Switches the connector on with a fresh address (the old one stops working), or off.
+    static func set(on: Bool) {
+        if on {
+            let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
+            defaults.set(String((0..<40).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] }), forKey: "mcpSecret")
+        } else {
+            defaults.set("", forKey: "mcpSecret")
+        }
+        defaults.set(on, forKey: "mcpEnabled")
+        PushClient.scheduleSync()
+    }
+
+    /// What the server is told: nil on devices where the connector was never touched.
+    static var serverState: [String: Any]? {
+        guard defaults.object(forKey: "mcpEnabled") != nil else { return nil }
+        return ["secret": enabled ? secret : "", "codes": shareCodes]
     }
 }

@@ -231,6 +231,7 @@
 "Aus E-Mails importieren" = "Importar desde correos";
 "Aus Zwischenablage" = "Desde el portapapeles";
 "Aus den Antworten ergibt sich nichts Besonderes." = "De las respuestas no se deduce nada especial.";
+"Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Desactivado, el servidor no entrega nada. Activado, un asistente puede leer tus vuelos, viajes, alojamientos y listas, pero no cambiar nada. Los códigos de reserva quedan fuera mientras no los permitas: con el código y el apellido se puede modificar una reserva en la aerolínea.";
 "Ausgewogen" = "Equilibrado";
 "Ausgewählt (%lld)" = "Seleccionados (%lld)";
 "Auto-Route in Apple Karten" = "Ruta en coche en Mapas de Apple";
@@ -244,6 +245,7 @@
 "Awaymate – eigener Flug-Tracker. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate: tu propio rastreador de vuelos. Datos: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Bearbeiten" = "Editar";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Trata esta dirección como una contraseña: quien la conozca puede leer (no cambiar) tus vuelos, viajes, reservas y listas. Deja de ser válida en cuanto cambies el token del servidor.";
+"Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Trata esta dirección como una contraseña: quien la conozca puede leer. Con «Crear nueva dirección» o al desactivarlo, la antigua deja de valer al instante.";
 "Beide kombiniert (empfohlen)" = "Ambas combinadas (recomendado)";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht." = "Al importar correos solo se incluyen las reservas en las que aparece este nombre.";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "La importación de correos solo toma las reservas con este nombre. En el perfil de viaje le dices a la app, por texto o por voz, lo que necesitas al viajar; de ahí sale tu lista de equipaje.";
@@ -268,6 +270,7 @@
 "Buchung verwalten" = "Gestionar reserva";
 "Buchungscode" = "Código de reserva";
 "Buchungscode: %@" = "Código de reserva: %@";
+"Buchungscodes mitgeben" = "Incluir los códigos de reserva";
 "Budget" = "Presupuesto";
 "Bus" = "Autobús";
 "ChatGPT" = "ChatGPT";
@@ -282,6 +285,7 @@
 "Claude-Key (KI-Erkennung)" = "Clave de Claude (detección con IA)";
 "Code %@" = "Código %@";
 "Code %@ kopiert" = "Código %@ copiado";
+"Connector einschalten" = "Activar el conector";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Necesitas tu propio servidor y la sincronización de dispositivos activada (ambos en los ajustes, en «Push en tiempo real»). El asistente lee los datos de tu servidor, no del iPhone.";
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "Hace falta una clave de IA (Ajustes → Reconocimiento IA). Tus respuestas están guardadas y se usan para la lista de equipaje personal incluso sin esta lista.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "Para que Awaymate detecte de forma fiable los vuelos en tus correos. Solo pagas lo que usas: con el modelo económico (Haiku), importar un buzón completo suele costar solo unos céntimos. Puedes usar la misma clave que en Vital.";
@@ -629,6 +633,8 @@
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "Nuevo desde tus correos: %lld vuelos, %lld reservas (nuevas o modificadas).";
 "Neu erstellen" = "Crear de nuevo";
 "Neu in deinen Mails gefunden" = "Nuevo en tus correos";
+"Neue Adresse erzeugen" = "Crear nueva dirección";
+"Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "¿Crear una nueva dirección? La antigua dejará de funcionar; tendrás que introducir la nueva en Claude o ChatGPT.";
 "Neue Buchung: %@" = "Nueva reserva: %@";
 "Neue Mails automatisch prüfen" = "Revisar correos nuevos automáticamente";
 "Neues Gate %@ (vorher %@)." = "Nueva puerta %@ (antes %@).";

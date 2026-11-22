@@ -958,7 +958,13 @@
   "Claude & ChatGPT": "Claude & ChatGPT",
   "Claude": "Claude",
   "ChatGPT": "ChatGPT",
-  "Mit Claude oder ChatGPT verbinden": "Connecter à Claude ou ChatGPT"
+  "Mit Claude oder ChatGPT verbinden": "Connecter à Claude ou ChatGPT",
+  "Connector einschalten": "Activer le connecteur",
+  "Buchungscodes mitgeben": "Inclure les codes de réservation",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.",
+  "Neue Adresse erzeugen": "Créer une nouvelle adresse",
+  "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig.": "Traite cette adresse comme un mot de passe : quiconque la connaît peut lire. « Créer une nouvelle adresse » ou la désactivation rend l’ancienne aussitôt invalide.",
+  "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.": "Créer une nouvelle adresse ? L’ancienne ne fonctionnera plus ; tu devras saisir la nouvelle dans Claude ou ChatGPT."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

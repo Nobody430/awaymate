@@ -1,6 +1,6 @@
 // Awaymate push engine – watches the flights the app reports and decides which pushes to send.
 // Platform independent: storage, push sending and logging are injected (Node server or Cloudflare Worker).
-import { mcp, mcpSecret } from "./mcp.mjs";
+import { mcp } from "./mcp.mjs";
 
 const MIN = 60_000;
 
@@ -447,7 +447,6 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   }
 
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
-  let mcpKey = null;
   async function handle(req) {
     if (req.path === "/health") {
       return { status: 200, json: { ok: true, devices: Object.keys(state.devices).length, push: cfg.pushMode, flightaware: !!cfg.faKey } };
@@ -459,16 +458,16 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       const [token, flightId] = req.path.slice(3).split("/");
       return tripPage(token, flightId, req.language);
     }
-    // Connector for AI assistants (MCP, read-only): the secret in the address is derived from the server password
+    // Connector for AI assistants (MCP, read-only). Off until the owner switches it on in the app, which also
+    // chooses the random secret in the address; a new secret or switching it off makes the old address useless.
     if (req.path.startsWith("/mcp/")) {
-      if (!cfg.token || !store) return { status: 404, json: { error: "not found" } };
-      mcpKey ||= await mcpSecret(cfg.token);
-      if (!safeEqual(req.path.slice(5), mcpKey)) return { status: 404, json: { error: "not found" } };
+      const secret = state.mcp?.secret;
+      if (!secret || !store || !safeEqual(req.path.slice(5), secret)) return { status: 404, json: { error: "not found" } };
       if (req.method !== "POST") return { status: 405, json: { error: "POST only" } };
       let message;
       try { message = JSON.parse(req.body || ""); } catch { return { status: 400, json: { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } } }; }
       const load = async () => { try { return JSON.parse((await store.get())?.data || "null"); } catch { return null; } };
-      const answers = (await Promise.all((Array.isArray(message) ? message : [message]).map((m) => mcp(m, load)))).filter(Boolean);
+      const answers = (await Promise.all((Array.isArray(message) ? message : [message]).slice(0, 20).map((m) => mcp(m, load, !!state.mcp.codes)))).filter(Boolean);
       if (!answers.length) return { status: 202, empty: true };
       return { status: 200, json: Array.isArray(message) ? answers : answers[0] };
     }
@@ -512,6 +511,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       if (typeof body.flightawareKey === "string") dev.faKey = body.flightawareKey || undefined;
       if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
+      if (body.mcp && typeof body.mcp.secret === "string") {
+        state.mcp = /^[A-Za-z0-9]{32,64}$/.test(body.mcp.secret) ? { secret: body.mcp.secret, codes: body.mcp.codes === true } : undefined;
+      }
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];

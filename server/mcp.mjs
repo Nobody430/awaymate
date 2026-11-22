@@ -50,8 +50,10 @@ function scoped(list, scope, time) {
   return scope === "past" ? sorted.filter((x) => time(x) < now).reverse() : sorted.filter((x) => time(x) >= now);
 }
 
-function call(name, args, doc) {
-  const flights = doc.flights || [], trips = doc.trips || [], bookings = doc.bookings || [];
+function call(name, args, doc, codes) {
+  // booking codes open the airline's and hotel's "manage booking" pages – only handed out when the owner allowed it
+  const strip = (x) => (codes ? x : { ...x, bookingReference: undefined });
+  const flights = (doc.flights || []).map(strip), trips = doc.trips || [], bookings = (doc.bookings || []).map(strip);
   if (name === "list_trips") {
     return [...trips].sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
       .map((t) => ({ id: t.id, name: t.name, from: day(t.start), to: day(t.end) }));
@@ -79,7 +81,7 @@ function call(name, args, doc) {
 }
 
 /** One JSON-RPC message in, one answer out (null = nothing to answer, e.g. a notification). `load` returns the sync document. */
-export async function mcp(message, load) {
+export async function mcp(message, load, codes = false) {
   const { id, method, params = {} } = message || {};
   const ok = (result) => ({ jsonrpc: "2.0", id, result });
   const fail = (code, text) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message: text } });
@@ -95,16 +97,9 @@ export async function mcp(message, load) {
   if (method === "tools/call") {
     if (!TOOLS.some((t) => t.name === params.name)) return fail(-32602, "unknown tool");
     const doc = await load();
-    const text = doc ? JSON.stringify(call(params.name, params.arguments || {}, doc))
+    const text = doc ? JSON.stringify(call(params.name, params.arguments || {}, doc, codes))
       : "No data on the server yet. Switch on the sync between devices in the Awaymate settings and open the app once.";
     return ok({ content: [{ type: "text", text }], isError: !doc });
   }
   return fail(-32601, "method not found");
-}
-
-/** The secret part of the connector address: derived from the server password, but does not reveal it. */
-export async function mcpSecret(token) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(token), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("awaymate-mcp")));
-  return [...sig].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
 }
