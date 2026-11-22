@@ -33,6 +33,8 @@ enum AirportLookup {
         return dict
     }()
 
+    static var bundledCodes: [String] { Array(bundled.keys) }
+
     static func bundledInfo(_ code: String) -> Info? {
         guard let a = bundled[code.uppercased()], a.count >= 6 else { return nil }
         return Info(name: a[0] as? String, city: a[1] as? String, countryCode: (a[2] as? String)?.uppercased(),

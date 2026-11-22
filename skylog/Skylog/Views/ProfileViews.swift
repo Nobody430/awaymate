@@ -25,6 +25,7 @@ struct ProfileSettingsView: View {
             }
             .onChange(of: passport) { _, new in Passport.expiry = new }
 
+            if AppMode.nerd {
             Section {
                 TextEditor(text: $aboutMe).frame(minHeight: 160).font(.footnote)
             } header: {
@@ -51,6 +52,7 @@ struct ProfileSettingsView: View {
                 Text("Obsidian")
             } footer: {
                 Text("Wähle den Ordner deines Vaults (in der Dateien-App unter iCloud Drive → Obsidian oder Auf meinem iPhone → Obsidian). Nur die ausgewählten Notizen werden genutzt. Packlisten und Reisepläne kannst du zurück in den Vault speichern (Ordner „Awaymate“).")
+            }
             }
         }
         .navigationTitle("Persönliches Profil")

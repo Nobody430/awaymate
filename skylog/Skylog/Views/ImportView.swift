@@ -327,8 +327,10 @@ struct ImportView: View {
     }
 
     /// Flight built from the mail data (old flights the APIs no longer know, or future flights not yet in their range).
-    static func manualFlight(_ c: FlightCandidate) async -> Flight? {
-        guard isPlausible(c), c.aiVerified || c.date < Date().addingTimeInterval(-86400),
+    /// `trusted`: the source is reliable by itself (an entry in the user's own calendar), so an upcoming flight is
+    /// taken over without the AI or a flight data service having confirmed it.
+    static func manualFlight(_ c: FlightCandidate, trusted: Bool = false) async -> Flight? {
+        guard isPlausible(c), trusted || c.aiVerified || c.date < Date().addingTimeInterval(-86400),
               let depCode = c.airports.first, let arrCode = c.airports.dropFirst().first, depCode != arrCode else { return nil }
         var dep = await AirportLookup.fill(FlightEndpoint(iata: depCode), code: depCode)
         var arr = await AirportLookup.fill(FlightEndpoint(iata: arrCode), code: arrCode)

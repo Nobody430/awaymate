@@ -10,7 +10,7 @@ struct ManualFlightView: View {
     @State private var date = Date()
     @State private var from = ""
     @State private var to = ""
-    @State private var withTimes = false
+    @State private var withTimes = true
     @State private var departure = Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var arrival = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var arrivalNextDay = false
@@ -29,11 +29,15 @@ struct ManualFlightView: View {
                 DatePicker("Datum", selection: $date, displayedComponents: .date)
                 TextField("Airline (optional)", text: $airline)
             }
+            Section("Von") {
+                AirportPickerField(title: String(localized: "Stadt oder Flughafen, z.B. Zürich"), code: $from)
+            }
             Section {
-                airportField(String(localized: "Von (Code, z.B. ZRH)"), text: $from, info: fromInfo)
-                airportField(String(localized: "Nach (Code, z.B. BKK)"), text: $to, info: toInfo)
+                AirportPickerField(title: String(localized: "Stadt oder Flughafen, z.B. Bangkok"), code: $to)
+            } header: {
+                Text("Nach")
             } footer: {
-                Text("3-Buchstaben-Code des Flughafens. Den findest du auf Ticket oder Bordkarte.")
+                Text("Tippe den Namen der Stadt und wähle den Flughafen aus der Liste.")
             }
             Section {
                 Toggle("Uhrzeiten eintragen", isOn: $withTimes)
@@ -41,6 +45,7 @@ struct ManualFlightView: View {
                     DatePicker("Abflug (Ortszeit)", selection: $departure, displayedComponents: .hourAndMinute)
                     DatePicker("Ankunft (Ortszeit)", selection: $arrival, displayedComponents: .hourAndMinute)
                     Toggle("Ankunft am nächsten Tag", isOn: $arrivalNextDay)
+                    Text("Bei einem Nachtflug erkennt die App den nächsten Tag auch von selbst.").font(.caption).foregroundStyle(.secondary)
                 }
                 TextField("Sitzplatz (optional)", text: $seat).textInputAutocapitalization(.characters)
             }

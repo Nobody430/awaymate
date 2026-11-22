@@ -11,6 +11,7 @@ struct SkylogApp: App {
     init() {
         // after a reinstall: keys and settings come back from the keychain before anything reads them
         SettingsBackup.restoreIfNeeded()
+        AppMode.decide(hasFlights: !FlightStore.shared.flights.isEmpty)
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         NotificationDelegate.registerCategories()
     }
@@ -22,8 +23,11 @@ struct SkylogApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     SettingsBackup.save()
-                    await Notifier.requestAuthorization()
-                    PushClient.register()
+                    // a new user is asked on the welcome page, with a sentence that says what for
+                    if AppMode.welcomed {
+                        await Notifier.requestAuthorization()
+                        PushClient.register()
+                    }
                     LiveFlight.observeExistingTokens()
                     TravelMode.shared.evaluate(store)
                     BackgroundRefresh.schedule()
@@ -75,6 +79,7 @@ struct ImportFile: Identifiable {
 struct RootView: View {
     @State private var importFile: ImportFile?
     @State private var attachFile: ImportFile?
+    @State private var welcome = !AppMode.welcomed
 
     var body: some View {
         TabView {
@@ -90,6 +95,7 @@ struct RootView: View {
                 .tabItem { Label("Einstellungen", systemImage: "gearshape") }
         }
         .tint(Theme.accent)
+        .fullScreenCover(isPresented: $welcome) { WelcomeView().preferredColorScheme(.dark) }
         .onOpenURL { url in
             guard url.isFileURL else { return }
             // PDFs, images and Wallet passes are documents for a flight; everything else goes to the import

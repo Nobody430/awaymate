@@ -4,6 +4,8 @@ struct FlightListView: View {
     @Environment(FlightStore.self) private var store
     @State private var showAdd = false
     @State private var showImport = false
+    @State private var showCalendar = false
+    @AppStorage(AppMode.key) private var nerd = false
     @State private var sharedPDF: SharedFile?
     @State private var segment = 0
     @State private var toDelete: [UUID] = []
@@ -50,7 +52,13 @@ struct FlightListView: View {
                     ContentUnavailableView {
                         Label(segment == 0 ? String(localized: "Keine anstehenden Flüge") : String(localized: "Noch keine Flüge"), systemImage: "airplane.departure")
                     } description: {
-                        Text("Tippe auf + und gib deine Flugnummer ein.")
+                        Text(FlightData.isConfigured ? String(localized: "Tippe auf + und gib deine Flugnummer ein.")
+                             : String(localized: "Trag deinen ersten Flug ein oder übernimm ihn aus dem Kalender."))
+                    } actions: {
+                        if segment == 0 {
+                            Button("Flug eintragen") { showAdd = true }.buttonStyle(.borderedProminent)
+                            Button("Aus Kalender übernehmen") { showCalendar = true }.buttonStyle(.bordered)
+                        }
                     }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -83,7 +91,7 @@ struct FlightListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack {
-                        MailSyncButton()
+                        if nerd { MailSyncButton() }
                         if !items.isEmpty {
                             Button {
                                 Task {
@@ -102,7 +110,8 @@ struct FlightListView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button { showAdd = true } label: { Label("Flug hinzufügen", systemImage: "airplane") }
-                        Button { showImport = true } label: { Label("Aus E-Mails importieren", systemImage: "envelope") }
+                        Button { showCalendar = true } label: { Label("Aus Kalender übernehmen", systemImage: "calendar") }
+                        if nerd { Button { showImport = true } label: { Label("Aus E-Mails importieren", systemImage: "envelope") } }
                     } label: {
                         Image(systemName: "plus.circle.fill").font(.title2)
                     }
@@ -117,6 +126,7 @@ struct FlightListView: View {
             }
             .sheet(isPresented: $showAdd) { AddFlightView() }
             .sheet(isPresented: $showImport) { ImportView() }
+            .sheet(isPresented: $showCalendar) { CalendarImportSheet() }
             .sheet(item: $sharedPDF) { file in
                 ShareSheet(items: [file.url]).presentationDetents([.medium, .large])
             }

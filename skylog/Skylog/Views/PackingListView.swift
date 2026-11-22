@@ -12,6 +12,8 @@ struct PackingListView: View {
     @State private var busy = false
     @State private var message: String?
     @State private var confirmReset = false
+    @AppStorage(AppMode.key) private var nerd = false
+    private var smart: Bool { nerd || AIClient.hasKey }
     @State private var sharedPDF: SharedFile?
 
     private func change(_ edit: (inout Trip) -> Void) {
@@ -71,18 +73,21 @@ struct PackingListView: View {
                             change { $0.packing += missing }
                         } label: { Label("Meine \(missing.count) persönlichen Dinge ergänzen", systemImage: "person.badge.plus") }
                     }
-                    if TravelProfile.isEmpty {
+                    // the AI helpers only where an AI is set up (or in nerd mode, where the way to set it up is shown)
+                    if smart, TravelProfile.isEmpty {
                         NavigationLink { TravelQuizView() } label: { Label("Reiseprofil ausfüllen", systemImage: "person.text.rectangle") }
                     }
-                    Button {
-                        Task { await personalPacking(trip) }
-                    } label: {
-                        HStack {
-                            Label("Passend zu dieser Reise ergänzen (KI)", systemImage: "sparkles")
-                            if busy { Spacer(); ProgressView() }
+                    if smart {
+                        Button {
+                            Task { await personalPacking(trip) }
+                        } label: {
+                            HStack {
+                                Label("Passend zu dieser Reise ergänzen (KI)", systemImage: "sparkles")
+                                if busy { Spacer(); ProgressView() }
+                            }
                         }
+                        .disabled(busy || !AIClient.hasKey)
                     }
-                    .disabled(busy || !AIClient.hasKey)
                     if ObsidianVault.isConnected {
                         Button {
                             do {
@@ -93,7 +98,11 @@ struct PackingListView: View {
                     }
                     if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
                 } footer: {
-                    Text("Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen.")
+                    if smart {
+                        Text("Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen.")
+                    } else {
+                        Text("Zum Löschen eines Punkts nach links wischen.")
+                    }
                 }
                 Section {
                     Button { change { t in for i in t.packing.indices { t.packing[i].done = true } } } label: {

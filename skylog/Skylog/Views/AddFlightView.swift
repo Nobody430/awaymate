@@ -14,6 +14,18 @@ struct AddFlightView: View {
     }
 
     var body: some View {
+        if FlightData.isConfigured {
+            search
+        } else {
+            // no flight data service set up: the form to enter the flight by hand, instead of a search that cannot work
+            NavigationStack {
+                ManualFlightView(onSaved: { dismiss() })
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } } }
+            }
+        }
+    }
+
+    private var search: some View {
         NavigationStack {
             Form {
                 Section {
@@ -21,7 +33,7 @@ struct AddFlightView: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .font(.title3.weight(.semibold))
-                        .onSubmit { Task { await search() } }
+                        .onSubmit { Task { await runSearch() } }
                     DatePicker("Abflugdatum", selection: $date, displayedComponents: .date)
                 } footer: {
                     Text("Funktioniert auch für vergangene Flüge – so baust du deine Flughistorie auf.")
@@ -34,12 +46,12 @@ struct AddFlightView: View {
                         Label("Ohne Suche manuell eintragen", systemImage: "square.and.pencil")
                     }
                 } footer: {
-                    Text("Für alte Flüge oder wenn das API-Kontingent leer ist – braucht keine Abfrage.")
+                    Text("Für alte Flüge, oder wenn die Suche den Flug nicht findet.")
                 }
 
                 Section {
                     Button {
-                        Task { await search() }
+                        Task { await runSearch() }
                     } label: {
                         HStack {
                             Text("Flug suchen")
@@ -80,7 +92,7 @@ struct AddFlightView: View {
         }
     }
 
-    private func search() async {
+    private func runSearch() async {
         guard canSearch else { return }
         loading = true
         error = nil

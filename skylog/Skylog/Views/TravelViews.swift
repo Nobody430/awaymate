@@ -260,6 +260,7 @@ struct TripsView: View {
     @State private var trips = TripStore.shared
     @State private var editing: Trip?
     @State private var toDelete: [UUID] = []
+    @AppStorage(AppMode.key) private var nerd = false
 
     var body: some View {
         NavigationStack {
@@ -301,7 +302,7 @@ struct TripsView: View {
             .navigationTitle("Reisen")
             .task(id: flights.flights.count) { trips.createFromFlights(flights) }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { MailSyncButton() }
+                ToolbarItem(placement: .topBarLeading) { if nerd { MailSyncButton() } }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { editing = Trip(name: "", start: Date(), end: Date().addingTimeInterval(7 * 86400)) } label: {
                         Image(systemName: "plus.circle.fill").font(.title2)
@@ -364,6 +365,7 @@ struct TripDetailView: View {
     @State private var editingBooking: TravelBooking?
     @State private var addingBooking = false
     @State private var showingAddress: TravelBooking?
+    @AppStorage(AppMode.key) private var nerd = false
 
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
@@ -384,7 +386,7 @@ struct TripDetailView: View {
                 let tripFlights = store.flights(for: trip, in: flights)
                 let tripBookings = bookingStore.bookings(for: trip)
                 TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
-                Section("Reiseplan") {
+                if nerd || AIClient.hasKey || trip.plan != nil { Section("Reiseplan") {
                     if trip.plan != nil {
                         NavigationLink { TripPlanView(tripID: trip.id) } label: {
                             Label("Tag-für-Tag-Plan ansehen", systemImage: "map")
@@ -393,7 +395,7 @@ struct TripDetailView: View {
                     Button { planning = true } label: {
                         Label(trip.plan == nil ? String(localized: "Reise mit KI planen") : String(localized: "Plan neu erstellen"), systemImage: "sparkles")
                     }
-                }
+                } }
                 Section("Ablauf") {
                     let rows = TripRow.rows(TripStep.timeline(flights: tripFlights, bookings: tripBookings))
                     if rows.isEmpty { Text("Keine Flüge in diesem Zeitraum.").foregroundStyle(.secondary) }

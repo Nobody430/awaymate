@@ -31,6 +31,7 @@ struct SettingsView: View {
     @State private var message: String?
     @AppStorage("calendarSync") private var calendarSync = false
     @AppStorage("deviceSync") private var deviceSync = false
+    @AppStorage(AppMode.key) private var nerd = false
     @State private var syncStatus: String?
     @State private var diagFile: SharedFile?
     @State private var exportFile: URL?
@@ -48,6 +49,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if nerd {
                 Section {
                     Picker("Datenquelle", selection: $provider) {
                         ForEach(FlightProvider.allCases) { Text($0.label).tag($0.rawValue) }
@@ -80,20 +82,23 @@ struct SettingsView: View {
                         Text("AeroDataBox über RapidAPI: Plan „Basic“ ist gratis (begrenzte Abfragen), grössere Pläne kosten monatlich. Live-Positionen kommen gratis von OpenSky. Flugzeug-Details (Alter) nutzen immer AeroDataBox, falls ein Key hinterlegt ist.")
                     }
                 }
+                }
 
                 Section {
                     TextField("Dein Name wie auf dem Ticket (z.B. Max Muster)", text: $passengerName)
                         .textContentType(.name)
-                    NavigationLink { TravelQuizView() } label: {
-                        Label("Reiseprofil: 10 Fragen", systemImage: "checklist")
+                    if nerd {
+                        NavigationLink { TravelQuizView() } label: {
+                            Label("Reiseprofil: 10 Fragen", systemImage: "checklist")
+                        }
                     }
                     NavigationLink { ProfileSettingsView() } label: {
-                        Label("Pass, Notizen & Obsidian", systemImage: "person.text.rectangle")
+                        Label(nerd ? String(localized: "Pass, Notizen & Obsidian") : String(localized: "Reisepass"), systemImage: "person.text.rectangle")
                     }
                 } header: {
                     Text("Reisender")
                 } footer: {
-                    Text("Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste.")
+                    if nerd { Text("Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste.") }
                 }
 
                 Section {
@@ -118,6 +123,7 @@ struct SettingsView: View {
                     Text("Für Zugverbindungen zum/vom Flughafen und als Vorschlag beim manuellen Eintragen. Unterwegs erkennt Awaymate gebuchte Hotels und zeigt den Weg Flughafen ↔ Hotel.")
                 }
 
+                if nerd {
                 Section {
                     Picker("KI", selection: $aiProvider) {
                         ForEach(AIClient.Provider.allCases) { Text($0.label).tag($0.rawValue) }
@@ -207,12 +213,15 @@ struct SettingsView: View {
                     Text("Optional. Mit deinem Awaymate-Server kommen Gate-Wechsel, Verspätungen, Boarding (ca.), Gate verlassen, Start, Landung und Gepäckband sofort – und die Live-Aktivität aktualisiert sich in Echtzeit. Läuft gratis bei Cloudflare, mit deinen eigenen Keys. Mit „Geräte abgleichen“ hält derselbe Server Flüge, Reisen und Buchungen auf allen deinen Geräten gleich (auf jedem Gerät dieselbe Adresse und dasselbe Token eintragen). Dokumente und Keys werden nicht übertragen.")
                     Text("Mit dem Server kannst du ausserdem einen Status-Link pro Flug und einen Live-Link für eine ganze Reise mit Familie & Freunden teilen.")
                 }
+                }
 
                 Section {
-                    Toggle("Automatisch aktualisieren", isOn: $autoRefresh)
-                    Toggle("Reisemodus (im Hintergrund aktualisieren)", isOn: $travelMode)
-                        .onChange(of: travelMode) { _, _ in TravelMode.shared.evaluate(store) }
-                    Toggle("Mitteilung bei Gate-/Zeitänderung", isOn: $notifyChanges)
+                    if nerd {
+                        Toggle("Automatisch aktualisieren", isOn: $autoRefresh)
+                        Toggle("Reisemodus (im Hintergrund aktualisieren)", isOn: $travelMode)
+                            .onChange(of: travelMode) { _, _ in TravelMode.shared.evaluate(store) }
+                        Toggle("Mitteilung bei Gate-/Zeitänderung", isOn: $notifyChanges)
+                    }
                     Toggle("Live-Aktivität automatisch (4 h vor Abflug)", isOn: $liveActivities)
                     Toggle("Flüge & Hotels in den Kalender eintragen", isOn: $calendarSync)
                         .onChange(of: calendarSync) { _, on in
@@ -236,9 +245,10 @@ struct SettingsView: View {
                 } header: {
                     Text("Automatik")
                 } footer: {
-                    Text("Mehr als 24 h vor Abflug alle 12 h, 24–4 h vorher alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor der Landung alle 5 Min., danach bis zum Gepäckband. Etwa 15–40 kostenpflichtige Abfragen pro Flug. iOS lässt die App im Hintergrund nur selten arbeiten – mit Reisemodus öfter; mit eigenem Server kommen Änderungen sofort als Mitteilung.")
+                    if nerd { Text("Mehr als 24 h vor Abflug alle 12 h, 24–4 h vorher alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor der Landung alle 5 Min., danach bis zum Gepäckband. Etwa 15–40 kostenpflichtige Abfragen pro Flug. iOS lässt die App im Hintergrund nur selten arbeiten – mit Reisemodus öfter; mit eigenem Server kommen Änderungen sofort als Mitteilung.") }
                 }
 
+                if nerd {
                 Section("Daten") {
                     // the file is written on tap, not on every redraw of the settings
                     if let exportFile {
@@ -269,6 +279,14 @@ struct SettingsView: View {
                     Button(role: .destructive) { confirmWipe = true } label: {
                         Label("Alle Flüge löschen", systemImage: "trash")
                     }
+                }
+                }
+
+                Section {
+                    Toggle("Nerd-Modus", isOn: $nerd)
+                } footer: {
+                    Text(nerd ? String(localized: "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert.")
+                         : String(localized: "Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt."))
                 }
 
                 Section {

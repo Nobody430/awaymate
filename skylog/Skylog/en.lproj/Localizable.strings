@@ -233,8 +233,11 @@
 "Aufnahme beenden" = "Stop recording";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Clean up: delete %lld incomplete flights";
 "Aus E-Mails importieren" = "Import from emails";
+"Aus Kalender übernehmen" = "Take over from calendar";
 "Aus Zwischenablage" = "From clipboard";
+"Aus dem Kalender" = "From the calendar";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Nothing special follows from the answers.";
+"Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Off: the app only shows what works without any setup. The keys you entered stay saved.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes, notes and the trip plan are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgewogen" = "Balanced";
@@ -252,6 +255,7 @@
 "Bearbeiten" = "Edit";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Treat this address like a password: anyone who knows it can read (not change) your flights, trips, bookings and lists. It stops working as soon as you change the server token.";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Treat this address like a password: anyone who knows it can read along. “Create new address” or switching the connector off makes the old one invalid at once.";
+"Bei einem Nachtflug erkennt die App den nächsten Tag auch von selbst." = "For a night flight the app also recognises the next day by itself.";
 "Beide kombiniert (empfohlen)" = "Both combined (recommended)";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht." = "Email import only takes bookings that carry this name.";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "The mail import only takes bookings that carry this name. In the travel profile you tell the app by text or voice what you need when travelling; your packing list is built from that.";
@@ -297,6 +301,7 @@
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "This needs an AI key (Settings → AI recognition). Your answers are saved and are used for the personal packing list even without this list.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "So that Awaymate reliably recognises flights in your emails. You only pay for what you use – with the low-cost model (Haiku), a complete mailbox import usually costs just a few cents. You can use the same key as in Vital.";
 "Damit Awaymate dein ganzes Outlook/Hotmail/MSN-Postfach nach Flügen durchsuchen darf (auch alte Flüge). Private Microsoft-Konten brauchen dafür einmalig ein kostenloses Azure-Konto. Ca. 10 Minuten." = "So that Awaymate may search your whole Outlook/Hotmail/MSN mailbox for flights (including old ones). Personal Microsoft accounts need a free Azure account for this, set up once. About 10 minutes.";
+"Damit erinnert dich die App an Check-in, Abflug und offene Dinge vor einer Reise." = "This lets the app remind you of check-in, departure and open items before a trip.";
 "Damit es nicht nochmals passiert" = "So it doesn’t happen again";
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Then: flight list → + → “Import from emails” → search mailbox → “Start AI analysis”.";
 "Das Gate ist geschlossen." = "The gate is closed.";
@@ -328,6 +333,7 @@
 "Deine Angaben" = "Your details";
 "Deine Antworten" = "Your answers";
 "Deine Apps auf RapidAPI öffnen." = "Open your apps on RapidAPI.";
+"Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Your flights and trips in one place. Three quick details and you are ready.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Your home stop (e.g. Frauenfeld)";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "You’ll find the link in the confirmation email (“Manage booking”). Without a link the app opens the provider’s bookings page.";
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "The assistant sees the state of the last device sync: flights, trips, bookings, packing list and the “Before leaving” list. It does not see keys or documents. The menus of Claude and ChatGPT change often and may be named differently.";
@@ -403,6 +409,7 @@
 "FlightAware API-Key" = "FlightAware API key";
 "FlightAware AeroAPI, Stufe „Personal“: monatliches Gratis-Guthaben, danach Abrechnung pro Abfrage (Preis je nach Abfrage). Sehr zuverlässige Zeiten, Gates und Gepäckbänder. Jeder Flughafen wird nur einmal abgefragt und dann gespeichert. Tipp: In FlightAware ein monatliches Ausgabenlimit setzen." = "FlightAware AeroAPI, “Personal” tier: monthly free credit, then billed per request (price depends on the request). Very reliable times, gates and baggage belts. Each airport is queried only once and then cached. Tip: set a monthly spending limit in FlightAware.";
 "FlightAware-Key (5 $ Guthaben/Monat)" = "FlightAware key ($5 credit/month)";
+"Flug eintragen" = "Enter flight";
 "Flug hinzufügen" = "Add flight";
 "Flug löschen" = "Delete flight";
 "Flug löschen?" = "Delete flight?";
@@ -443,7 +450,9 @@
 "Für Buchungsbestätigungen von Hotels, Mietwagen oder Flügen." = "For booking confirmations of hotels, rental cars or flights.";
 "Für Grossbritannien gelten ähnliche Regeln (UK261) – prüfe diese separat." = "Similar rules apply in the United Kingdom (UK261) – check these separately.";
 "Für Zugverbindungen zum/vom Flughafen und als Vorschlag beim manuellen Eintragen. Unterwegs erkennt Awaymate gebuchte Hotels und zeigt den Weg Flughafen ↔ Hotel." = "For train connections to/from the airport and as a suggestion when entering flights manually. While travelling, Awaymate recognises booked hotels and shows the route airport ↔ hotel.";
+"Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt." = "For those who want it all: your own access keys for live flight data, mail import with AI, your own server and more. Every step is explained in the app.";
 "Für alte Flüge oder wenn das API-Kontingent leer ist – braucht keine Abfrage." = "For old flights or when the API quota is used up – needs no request.";
+"Für alte Flüge, oder wenn die Suche den Flug nicht findet." = "For old flights, or when the search does not find the flight.";
 "Für die Analyse werden die Texte der Reise-Mails an Anthropic geschickt; sie werden nicht zum Training verwendet." = "For the analysis, the text of your travel emails is sent to Anthropic; it is not used for training.";
 "Für die Nacht vom %@ auf den %@ ist keine Unterkunft eingetragen." = "No stay is entered for the night from %@ to %@.";
 "Für die Reiseplanung brauchst du einen KI-Key (Einstellungen → KI-Erkennung)." = "Trip planning needs an AI key (Settings → AI recognition).";
@@ -528,6 +537,7 @@
 "KI-Vorschlag – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen." = "AI suggestion – check opening hours, prices and the safety situation locally.";
 "Kalender" = "Calendar";
 "Kalender nach Flügen durchsuchen" = "Search calendar for flights";
+"Kalender wird durchsucht …" = "Searching the calendar …";
 "Kalender: %@" = "Calendar: %@";
 "Karte" = "Map";
 "Kategorie" = "Category";
@@ -551,6 +561,7 @@
 "Keine allgemeinen Verspätungen gemeldet" = "No general delays reported";
 "Keine anstehenden Flüge" = "No upcoming flights";
 "Keine anstehenden Flüge." = "No upcoming flights.";
+"Keine neuen Flüge im Kalender gefunden." = "No new flights found in the calendar.";
 "Keine neuen Flüge oder Buchungen in deinen Mails." = "No new flights or bookings in your emails.";
 "Kennzeichen" = "Registration";
 "Kennzeichen noch nicht bekannt – meist 1–2 Tage vor Abflug." = "Registration not known yet – usually 1–2 days before departure.";
@@ -597,6 +608,7 @@
 "Live-Daten werden nur für Flüge der nächsten 3 Tage abgefragt, alle anderen kommen aus den Mail-Angaben." = "Live data is only requested for flights in the next 3 days; all others come from the email details.";
 "Live-Link für die Reise erstellen" = "Create live link for the trip";
 "Live-Link zur Reise teilen" = "Share live link to the trip";
+"Los geht's" = "Let’s go";
 "Los spätestens um %@" = "Leave by %@ at the latest";
 "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)" = "Leave by %@ at the latest (at the airport %@ before departure)";
 "Länder" = "Countries";
@@ -633,16 +645,20 @@
 "Mit einem eigenen Push-Server (Einstellungen) kannst du einen Live-Link für die ganze Reise teilen." = "With your own push server (Settings) you can share a live link for the whole trip.";
 "Mitte" = "Middle";
 "Mitteilung bei Gate-/Zeitänderung" = "Notification on gate/time change";
+"Mitteilungen eingerichtet" = "Notifications set up";
+"Mitteilungen erlauben" = "Allow notifications";
 "Mittel" = "Mid-range";
 "Modell" = "Model";
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Model: the default is “gpt-5-mini” (low-cost). Current model names at platform.openai.com/docs/models.";
 "Monat" = "Month";
 "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht." = "FlightAware may ask for a credit card. With the $5 limit nothing will be charged.";
+"Nach" = "To";
 "Nach (Code, z.B. BKK)" = "To (code, e.g. BKK)";
 "Nachbarn oder Familie informieren, Schlüssel abgeben" = "Tell neighbours or family, leave a key";
 "Name" = "Name";
 "Name (z.B. Buenos Aires)" = "Name (e.g. Buenos Aires)";
 "Name und wie oft am Tag, z.B. «Blutdrucktablette, 1× morgens»" = "Name and how often a day, e.g. “blood pressure tablet, 1× in the morning”";
+"Nerd-Modus" = "Nerd mode";
 "Neu ableiten" = "Derive again";
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "New from your emails: %lld flights, %lld bookings (new or changed).";
 "Neu erstellen" = "Create new";
@@ -795,6 +811,9 @@
 "Sport, Wandern, Schwimmen, Fotografieren, Arbeiten …" = "Sports, hiking, swimming, photography, working …";
 "Sprache" = "Language";
 "Spätestens um %@ bei %@ aufbrechen (%@ bis %@)." = "Leave %2$@ by %1$@ at the latest (%3$@ to %4$@).";
+"Stadt oder Flughafen, z.B. Bangkok" = "City or airport, e.g. Bangkok";
+"Stadt oder Flughafen, z.B. Zürich" = "City or airport, e.g. Zurich";
+"Stadt, z.B. Zürich" = "City, e.g. Zurich";
 "Standardliste wiederherstellen" = "Restore the default list";
 "Start" = "Takeoff";
 "Statistik" = "Statistics";
@@ -831,9 +850,11 @@
 "Tipp: Mit einem KI-Key (Einstellungen → KI-Erkennung) werden Flüge viel genauer erkannt." = "Tip: with an AI key (Settings → AI recognition), flights are recognised much more accurately.";
 "Tippe auf + und gib deine Flugnummer ein." = "Tap + and enter your flight number.";
 "Tippe auf eine Antwort, um sie zu ändern." = "Tap an answer to change it.";
+"Tippe den Namen der Stadt und wähle den Flughafen aus der Liste." = "Type the name of the city and pick the airport from the list.";
 "Tippe in Awaymate auf %@ für den Weg vom Flughafen zum Hotel." = "Tap %@ in Awaymate for the route from the airport to the hotel.";
 "Tipps" = "Tips";
 "Token falsch." = "Wrong token.";
+"Trag deinen ersten Flug ein oder übernimm ihn aus dem Kalender." = "Enter your first flight or take it over from the calendar.";
 "Transponder" = "Transponder";
 "Triebwerke" = "Engines";
 "Trinkgeld" = "Tipping";
@@ -879,8 +900,10 @@
 "Von %@ zum Flughafen %@ – in Awaymate siehst du, wann du los musst." = "From %@ to %@ Airport – Awaymate shows you when to leave.";
 "Von (Code, z.B. ZRH)" = "From (code, e.g. ZRH)";
 "Von jedem doppelten Flug bleibt der Eintrag mit den besten Daten." = "For each duplicate flight, the entry with the best data is kept.";
+"Von wo fliegst du meistens?" = "Where do you usually fly from?";
 "Vor der Abreise" = "Before leaving";
 "Vor der Abreise – %@" = "Before leaving – %@";
+"Vor- und Nachname" = "First and last name";
 "Vorschläge aus deinen Flügen" = "Suggestions from your flights";
 "Wann" = "When";
 "Wartezeiten & Infos" = "Wait times & info";
@@ -901,8 +924,11 @@
 "Wetter bei Ankunft" = "Weather on arrival";
 "Wetter beim Abflug" = "Weather at departure";
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Important: a ChatGPT subscription (Plus/Pro) does not cover the API. You need API credit at platform.openai.com → Billing.";
+"Wie heisst du?" = "What is your name?";
 "Wie reist du meistens?" = "How do you usually travel?";
+"Willkommen bei Awaymate" = "Welcome to Awaymate";
 "Willkommen in %@!" = "Welcome to %@!";
+"Wird beim Eintragen eines Flugs vorgeschlagen. Du kannst es später ändern." = "Suggested when you enter a flight. You can change it later.";
 "Wird knapp: ca. %lld Min. Verspätung möglich" = "Getting tight: approx. %lld min delay possible";
 "Wirklich alle Flüge löschen?" = "Really delete all flights?";
 "Wo du warst" = "Where you've been";
@@ -974,6 +1000,7 @@
 "Öffnen" = "Open";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Opens LiveATC in the browser: the radio between air traffic control and pilots at the airport. Not every airport has a stream, and in some countries listening is not allowed.";
 "Über mich / KI-Erinnerungen" = "About me / AI memories";
+"Übernehmen" = "Add";
 "„%@“ ablegen bei" = "File “%@” under";
 "„Neue Registrierung“ → Name: Awaymate." = "“New registration” → Name: Awaymate.";
 "„Standardliste wiederherstellen“ löscht alle eigenen und von der KI ergänzten Punkte." = "“Restore the default list” deletes all items you or the AI added.";

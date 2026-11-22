@@ -319,8 +319,10 @@ struct TripShareSection: View {
     var body: some View {
         Section {
             if !PushClient.isConfigured {
-                Text("Mit einem eigenen Push-Server (Einstellungen) kannst du einen Live-Link für die ganze Reise teilen.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                if AppMode.nerd {
+                    Text("Mit einem eigenen Push-Server (Einstellungen) kannst du einen Live-Link für die ganze Reise teilen.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             } else if let link {
                 ShareLink(item: link) { Label("Live-Link zur Reise teilen", systemImage: "square.and.arrow.up") }
                 Button("Link entfernen", role: .destructive) { setToken(nil) }
