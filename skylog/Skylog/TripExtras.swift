@@ -197,10 +197,33 @@ extension CountryInfo {
 
 extension Weather {
     struct Stay {
+        struct Day: Identifiable {
+            let date: Date
+            let low: Double
+            let high: Double
+            /// Chance of rain that day in percent
+            let rain: Int
+            let symbol: String
+            var id: Date { date }
+        }
         let low: Double
         let high: Double
         let rainChance: Int?
         let symbol: String
+        /// Day by day, for the days of the stay the forecast reaches
+        var days: [Day] = []
+
+        /// Days on which rain is more likely than not
+        var rainyDays: Int { days.filter { $0.rain >= 50 }.count }
+
+        /// What it means for packing, in a few words.
+        var summary: String {
+            var parts = [String(localized: "\(Int(low.rounded())) bis \(Int(high.rounded())) Grad")]
+            if !days.isEmpty {
+                parts.append(rainyDays == 0 ? String(localized: "kaum Regen") : String(localized: "Regen an \(rainyDays) von \(days.count) Tagen"))
+            }
+            return parts.joined(separator: " · ")
+        }
     }
 
     @MainActor private static var places: [String: CLLocationCoordinate2D] = [:]
@@ -244,8 +267,16 @@ extension Weather {
         let codes = (daily["weather_code"] as? [Any] ?? []).compactMap { $0 as? Int }
         // the most common weather of the stay
         let code = Dictionary(grouping: codes, by: { $0 }).max { $0.value.count < $1.value.count }?.key ?? 0
-        let result = Stay(low: low, high: high, rainChance: rain,
+        var result = Stay(low: low, high: high, rainChance: rain,
                           symbol: Forecast(temperature: high, precipitationChance: rain, code: code).symbol)
+        let dates = (daily["time"] as? [String] ?? []).map { f.date(from: $0) }
+        let rains = (daily["precipitation_probability_max"] as? [Any] ?? []).map { $0 as? Int ?? 0 }
+        if dates.count == highs.count, lows.count == highs.count, codes.count == highs.count, rains.count == highs.count {
+            result.days = dates.indices.compactMap { i in
+                dates[i].map { Stay.Day(date: $0, low: lows[i], high: highs[i], rain: rains[i],
+                                        symbol: Forecast(temperature: highs[i], precipitationChance: rains[i], code: codes[i]).symbol) }
+            }
+        }
         stays[key] = result
         return result
     }

@@ -1114,7 +1114,10 @@
   "Reiseplan entfernen?": "Rimuovere il piano di viaggio?",
   "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier.": "Chiedi al tuo assistente in chat un piano per questo viaggio. Apparirà qui.",
   "Zum Löschen eines Punkts nach links wischen. Dein Assistent im Chat kann die Liste passend zu Ziel, Wetter und Dauer dieser Reise ergänzen.": "Scorri a sinistra per eliminare una voce. Il tuo assistente in chat può completare la lista in base a destinazione, meteo e durata di questo viaggio.",
-  "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "Queste cose compaiono in ogni nuova lista bagagli. Inseriscile tu, oppure chiedi al tuo assistente in chat di ricavarle dalle tue risposte. Scorri a sinistra per rimuovere."
+  "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "Queste cose compaiono in ogni nuova lista bagagli. Inseriscile tu, oppure chiedi al tuo assistente in chat di ricavarle dalle tue risposte. Scorri a sinistra per rimuovere.",
+  "%lld bis %lld Grad": "da %lld a %lld gradi",
+  "kaum Regen": "quasi niente pioggia",
+  "Regen an %lld von %lld Tagen": "pioggia in %lld giorni su %lld"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

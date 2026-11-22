@@ -1114,7 +1114,10 @@
   "Reiseplan entfernen?": "Supprimer le plan de voyage ?",
   "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier.": "Demande à ton assistant dans la conversation un plan pour ce voyage. Il apparaîtra ici.",
   "Zum Löschen eines Punkts nach links wischen. Dein Assistent im Chat kann die Liste passend zu Ziel, Wetter und Dauer dieser Reise ergänzen.": "Balaie vers la gauche pour supprimer un élément. Ton assistant dans la conversation peut compléter la liste selon la destination, la météo et la durée de ce voyage.",
-  "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "Ces affaires figurent sur chaque nouvelle liste de bagages. Saisis-les toi-même ou demande à ton assistant dans la conversation de les déduire de tes réponses. Balaie vers la gauche pour retirer."
+  "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "Ces affaires figurent sur chaque nouvelle liste de bagages. Saisis-les toi-même ou demande à ton assistant dans la conversation de les déduire de tes réponses. Balaie vers la gauche pour retirer.",
+  "%lld bis %lld Grad": "%lld à %lld degrés",
+  "kaum Regen": "presque pas de pluie",
+  "Regen an %lld von %lld Tagen": "pluie %lld jours sur %lld"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

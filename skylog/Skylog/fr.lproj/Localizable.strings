@@ -90,6 +90,7 @@
 "%lld Tage · %lld Nächte" = "%lld jours · %lld nuits";
 "%lld Typen · %lld Flugzeuge" = "%lld types · %lld avions";
 "%lld ausgewählt" = "%lld sélectionné(s)";
+"%lld bis %lld Grad" = "%lld à %lld degrés";
 "%lld doppelte Flüge entfernen?" = "Supprimer %lld vols en double ?";
 "%lld doppelte Flüge entfernt." = "%lld vols en double supprimés.";
 "%lld h %lld Min" = "%lld h %lld min";
@@ -834,6 +835,7 @@
 "Pünktlichkeit deiner Flüge" = "Ponctualité de tes vols";
 "RapidAPI-Key (AeroDataBox)" = "Clé RapidAPI (AeroDataBox)";
 "Rechnungen bezahlen, die in dieser Zeit fällig werden" = "Payer les factures qui arrivent à échéance pendant ce temps";
+"Regen an %lld von %lld Tagen" = "pluie %lld jours sur %lld";
 "Reihe %lld · %@, %@ (typische Bestuhlung)" = "Rangée %lld · %@, %@ (configuration type)";
 "Reihe %lld, Platz %@" = "Rangée %lld, siège %@";
 "Reise" = "Voyage";
@@ -1081,6 +1083,7 @@
 "geflogen" = "effectué";
 "in der Luft" = "en vol";
 "inkl. geplante" = "prévus inclus";
+"kaum Regen" = "presque pas de pluie";
 "kein Code" = "pas de code";
 "kein Token" = "pas de jeton";
 "keine" = "aucun";

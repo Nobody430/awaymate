@@ -90,6 +90,7 @@
 "%lld Tage · %lld Nächte" = "%lld days · %lld nights";
 "%lld Typen · %lld Flugzeuge" = "%lld types · %lld aircraft";
 "%lld ausgewählt" = "%lld selected";
+"%lld bis %lld Grad" = "%lld to %lld degrees";
 "%lld doppelte Flüge entfernen?" = "Remove %lld duplicate flights?";
 "%lld doppelte Flüge entfernt." = "%lld duplicate flights removed.";
 "%lld h %lld Min" = "%lld h %lld min";
@@ -834,6 +835,7 @@
 "Pünktlichkeit deiner Flüge" = "Punctuality of your flights";
 "RapidAPI-Key (AeroDataBox)" = "RapidAPI key (AeroDataBox)";
 "Rechnungen bezahlen, die in dieser Zeit fällig werden" = "Pay bills that fall due while you are away";
+"Regen an %lld von %lld Tagen" = "rain on %lld of %lld days";
 "Reihe %lld · %@, %@ (typische Bestuhlung)" = "Row %lld · %@, %@ (typical seating layout)";
 "Reihe %lld, Platz %@" = "Row %lld, seat %@";
 "Reise" = "Trip";
@@ -1081,6 +1083,7 @@
 "geflogen" = "flown";
 "in der Luft" = "in the air";
 "inkl. geplante" = "incl. upcoming";
+"kaum Regen" = "hardly any rain";
 "kein Code" = "no code";
 "kein Token" = "no token";
 "keine" = "none";

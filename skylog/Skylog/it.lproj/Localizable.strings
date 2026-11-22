@@ -90,6 +90,7 @@
 "%lld Tage · %lld Nächte" = "%lld giorni · %lld notti";
 "%lld Typen · %lld Flugzeuge" = "%lld tipi · %lld aerei";
 "%lld ausgewählt" = "%lld selezionati";
+"%lld bis %lld Grad" = "da %lld a %lld gradi";
 "%lld doppelte Flüge entfernen?" = "Rimuovere %lld voli duplicati?";
 "%lld doppelte Flüge entfernt." = "%lld voli duplicati rimossi.";
 "%lld h %lld Min" = "%lld h %lld min";
@@ -834,6 +835,7 @@
 "Pünktlichkeit deiner Flüge" = "Puntualità dei tuoi voli";
 "RapidAPI-Key (AeroDataBox)" = "Chiave RapidAPI (AeroDataBox)";
 "Rechnungen bezahlen, die in dieser Zeit fällig werden" = "Pagare le bollette in scadenza in quel periodo";
+"Regen an %lld von %lld Tagen" = "pioggia in %lld giorni su %lld";
 "Reihe %lld · %@, %@ (typische Bestuhlung)" = "Fila %lld · %@, %@ (configurazione tipica)";
 "Reihe %lld, Platz %@" = "Fila %lld, posto %@";
 "Reise" = "Viaggio";
@@ -1081,6 +1083,7 @@
 "geflogen" = "percorsi";
 "in der Luft" = "in volo";
 "inkl. geplante" = "incl. programmati";
+"kaum Regen" = "quasi niente pioggia";
 "kein Code" = "nessun codice";
 "kein Token" = "nessun token";
 "keine" = "nessuna";

@@ -90,6 +90,7 @@
 "%lld Tage · %lld Nächte" = "%lld días · %lld noches";
 "%lld Typen · %lld Flugzeuge" = "%lld tipos · %lld aviones";
 "%lld ausgewählt" = "%lld seleccionados";
+"%lld bis %lld Grad" = "de %lld a %lld grados";
 "%lld doppelte Flüge entfernen?" = "¿Eliminar %lld vuelos duplicados?";
 "%lld doppelte Flüge entfernt." = "%lld vuelos duplicados eliminados.";
 "%lld h %lld Min" = "%lld h %lld min";
@@ -834,6 +835,7 @@
 "Pünktlichkeit deiner Flüge" = "Puntualidad de tus vuelos";
 "RapidAPI-Key (AeroDataBox)" = "Clave de RapidAPI (AeroDataBox)";
 "Rechnungen bezahlen, die in dieser Zeit fällig werden" = "Pagar las facturas que vencen en ese tiempo";
+"Regen an %lld von %lld Tagen" = "lluvia en %lld de %lld días";
 "Reihe %lld · %@, %@ (typische Bestuhlung)" = "Fila %lld · %@, %@ (configuración típica)";
 "Reihe %lld, Platz %@" = "Fila %lld, asiento %@";
 "Reise" = "Viaje";
@@ -1081,6 +1083,7 @@
 "geflogen" = "volados";
 "in der Luft" = "en el aire";
 "inkl. geplante" = "incl. programados";
+"kaum Regen" = "casi sin lluvia";
 "kein Code" = "sin código";
 "kein Token" = "sin token";
 "keine" = "ninguna";

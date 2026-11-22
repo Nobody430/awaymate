@@ -1114,7 +1114,10 @@
   "Reiseplan entfernen?": "Remove the trip plan?",
   "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier.": "Ask your assistant in the chat for a plan for this trip. It then appears here.",
   "Zum Löschen eines Punkts nach links wischen. Dein Assistent im Chat kann die Liste passend zu Ziel, Wetter und Dauer dieser Reise ergänzen.": "Swipe left to delete an item. Your assistant in the chat can add what fits the destination, weather and length of this trip.",
-  "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "These things are on every new packing list. Enter them yourself, or ask your assistant in the chat to work them out from your answers. Swipe left to remove."
+  "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "These things are on every new packing list. Enter them yourself, or ask your assistant in the chat to work them out from your answers. Swipe left to remove.",
+  "%lld bis %lld Grad": "%lld to %lld degrees",
+  "kaum Regen": "hardly any rain",
+  "Regen an %lld von %lld Tagen": "rain on %lld of %lld days"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

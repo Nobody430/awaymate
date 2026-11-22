@@ -135,8 +135,21 @@ struct StayCard: View {
                     Text("Code \(booking.bookingReference)").font(.caption).foregroundStyle(.secondary)
                 }
                 if let w = weather {
-                    Label("\(Int(w.low.rounded()))–\(Int(w.high.rounded()))°" + (w.rainChance.map { " · \($0) % 💧" } ?? ""), systemImage: w.symbol)
-                        .font(.caption).foregroundStyle(.secondary)
+                    // what to expect there, in words – and day by day, so one sees which days are the wet or cold ones
+                    Label(w.summary, systemImage: w.symbol).font(.caption).foregroundStyle(.secondary)
+                    if w.days.count > 1 {
+                        HStack(spacing: 0) {
+                            ForEach(w.days.prefix(7)) { day in
+                                VStack(spacing: 2) {
+                                    Text(day.date.formatted(.dateTime.weekday(.narrow))).font(.caption2).foregroundStyle(.tertiary)
+                                    Image(systemName: day.symbol).font(.caption).foregroundStyle(day.rain >= 50 ? Theme.accent : Color.secondary)
+                                    Text(verbatim: "\(Int(day.high.rounded()))°").font(.caption2.weight(.medium))
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .padding(.top, 4)
+                    }
                 }
             }
             Spacer(minLength: 0)
