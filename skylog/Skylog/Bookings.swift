@@ -84,9 +84,23 @@ struct TravelBooking: Identifiable, Codable, Hashable {
             let overlap = max(a, b) < min(Self.dayIndex(end), Self.dayIndex(other.end))
             return a == b || overlap || (near && nights == other.nights)
         }
-        guard near, !plainName.isEmpty, plainName == other.plainName else { return false }
         let c = city.lowercased(), d = other.city.lowercased()
+        // a stay with the very same check-in and check-out in the same place, whose names share a telling word:
+        // one mail carries the listing's original title, another a translated one. Two different codes stay two stays.
+        if kind == .hotel, a == b, Self.dayIndex(end) == Self.dayIndex(other.end), !c.isEmpty, c == d,
+           bookingReference.isEmpty || other.bookingReference.isEmpty,
+           !nameWords.isDisjoint(with: other.nameWords) { return true }
+        guard near, !plainName.isEmpty, plainName == other.plainName else { return false }
         return c.isEmpty || d.isEmpty || c.contains(d) || d.contains(c)
+    }
+
+    /// The words of the name that tell one place from another: no short words, no "hotel", not the city itself.
+    private var nameWords: Set<String> {
+        let common: Set<String> = ["hotel", "hostel", "apartment", "apartments", "apartamento", "apartamentos", "appartement",
+                                   "wohnung", "suites", "suite", "resort", "residence", "studio", "house", "rooms", "center", "centre", "centro"]
+        let cityWords = Set(city.lowercased().split { !$0.isLetter }.map(String.init))
+        return Set(name.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            .filter { $0.count >= 5 && !common.contains($0) && !cityWords.contains($0) })
     }
 
     /// Takes over what the other entry knows and this one does not (code, city, address, provider, link).

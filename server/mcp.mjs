@@ -57,7 +57,7 @@ const PREP_GROUPS = ["early", "week", "day"];
 const obj = (properties, required = []) => ({ type: "object", properties, required, additionalProperties: false });
 const TRIP = { type: "string", description: "Name or id of the trip (part of the name is enough)" };
 const WRITE_TOOLS = [
-  { name: "add_booking", description: "Adds a booking (hotel stay, rental car, train, bus, ferry, activity). For a hotel, `from` is the check-in day and `to` the check-out day.",
+  { name: "add_booking", description: "Adds a booking (hotel stay, rental car, train, bus, ferry, activity). For a hotel, `from` is the check-in day and `to` the check-out day. Give the name exactly as the provider writes it, never translated, and look with list_bookings first so nothing is added twice.",
     inputSchema: obj({ kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" }, address: { type: "string" },
                        from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" } }, ["kind", "name", "from"]) },
   { name: "update_booking", description: "Changes a booking. Only the fields given are changed. Find the id with list_bookings or get_trip.",

@@ -67,7 +67,7 @@ enum MailAI {
     Zusätzlich unter "bookings" weitere Reisebuchungen des Inhabers: Unterkünfte (Hotel, Booking.com, Airbnb → kind "hotel"), \
     Mietwagen ("car"), Zug ("train"), Fernbus ("bus"), Fähre ("ferry"), gebuchte Touren/Tickets ("activity"). \
     startDate/endDate im Format YYYY-MM-DD (Hotel: Check-in/Check-out; Mietwagen: Abholung/Rückgabe; Zug: Reisedatum für beide). \
-    name = Hotel-/Firmenname bzw. Strecke („Zürich → Mailand“), city = Ort, provider = Buchungsplattform (z.B. Booking.com), \
+    name = Hotel-/Firmenname bzw. Strecke („Zürich → Mailand“), genau wie in der Mail geschrieben und NICHT übersetzt, city = Ort, provider = Buchungsplattform (z.B. Booking.com), \
     guests = Namen der Gäste/Mieter/Reisenden, status wie bei Flügen. Keine Werbung oder Angebote.
     Erfinde nichts. Wenn eine Mail keine echte Buchung enthält, liefere für sie nichts.
     """
