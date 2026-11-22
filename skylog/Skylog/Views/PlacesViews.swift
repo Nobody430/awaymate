@@ -48,7 +48,6 @@ struct PlacesCard: View {
     var body: some View {
         let visits = Countries.visits(flights)
         VStack(alignment: .leading, spacing: 10) {
-            Text("Wo du warst").font(.caption).foregroundStyle(.secondary)
             PlacesMap(flights: flights).frame(height: 200).clipShape(RoundedRectangle(cornerRadius: 12))
             ForEach(visits) { v in
                 NavigationLink {

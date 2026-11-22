@@ -191,6 +191,7 @@
 "Am Gate" = "Al gate";
 "Am Reisetag erscheint das Dokument zuoberst im Flug als „Bordkarte öffnen“." = "Il giorno del viaggio il documento compare in cima al volo come “Apri carta d’imbarco”.";
 "Am besten über das Online-Formular der Airline einreichen (Text hineinkopieren). Kein Rechtsrat – bei Ablehnung helfen Schlichtungsstellen oder Fluggastportale." = "Meglio inviarla tramite il modulo online della compagnia aerea (copia e incolla il testo). Non è una consulenza legale: in caso di rifiuto possono aiutarti gli organismi di conciliazione o i portali per i diritti dei passeggeri.";
+"Am häufigsten" = "Più spesso";
 "Analysieren" = "Analizza";
 "Andere" = "Altro";
 "Ankunft" = "Arrivo";
@@ -222,6 +223,7 @@
 "Antrag – Gesamt %lld €" = "Richiesta – totale %lld €";
 "Antwort sprechen" = "Detta la risposta";
 "Antwort zu lang – bitte nochmal versuchen." = "Risposta troppo lunga – riprova.";
+"Anzeige" = "Mostra";
 "Apple Karten" = "Mappe di Apple";
 "Art" = "Tipo";
 "Auch dein AeroDataBox-Key geht an deinen Server, damit er in der letzten Stunde vor Abflug den echten Boarding-Status abfragen kann." = "Anche la tua chiave AeroDataBox viene inviata al tuo server, così può chiedere il vero stato dell’imbarco nell’ultima ora prima della partenza.";

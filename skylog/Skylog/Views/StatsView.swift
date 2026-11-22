@@ -51,65 +51,54 @@ struct StatsView: View {
         NavigationStack {
             let s = stats
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack {
-                        Picker("Jahr", selection: $year) {
-                            Text("Gesamt").tag(Int?.none)
-                            ForEach(years, id: \.self) { Text(String($0)).tag(Int?.some($0)) }
-                        }
-                        .pickerStyle(.menu)
-                        Spacer()
-                        Toggle("inkl. geplante", isOn: $includeUpcoming).fixedSize()
-                    }
-                    .font(.subheadline)
-
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                        InfoTile(title: String(localized: "Flüge"), value: "\(s.count)", icon: "airplane")
-                        InfoTile(title: String(localized: "Distanz"), value: Fmt.km(s.distance), icon: "point.topleft.down.to.point.bottomright.curvepath")
-                        InfoTile(title: String(localized: "In der Luft"), value: Fmt.duration(s.minutes), icon: "clock")
-                        InfoTile(title: String(localized: "Um die Erde"), value: String(format: "%.2f×", s.distance / 40_075), icon: "globe.europe.africa")
-                        InfoTile(title: String(localized: "Flughäfen"), value: "\(s.airports.count)", icon: "building.2")
-                        InfoTile(title: String(localized: "Länder"), value: "\(s.countries.count)", icon: "flag")
-                    }
-
-                    if !s.flights.isEmpty {
-                        PlacesCard(flights: s.flights)
-                    }
-
-                    if let l = s.longest, let km = l.computedDistanceKm {
-                        card(String(localized: "Längster Flug")) {
-                            HStack {
-                                Text("\(l.departure.code) → \(l.arrival.code)").font(.title3.bold())
-                                Spacer()
-                                Text(Fmt.km(km)).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-
-                    if s.monthly.count > 1 {
-                        card(String(localized: "Flüge pro Monat")) {
-                            Chart(s.monthly, id: \.month) { item in
-                                BarMark(x: .value("Monat", item.month, unit: .month), y: .value("Flüge", item.count))
-                                    .foregroundStyle(Theme.accent)
-                            }
-                            .frame(height: 160)
-                        }
-                    }
-
-                    if s.count > 0 {
-                        YearReviewCard(stats: s, title: year.map { String(localized: "Mein Flugjahr \(String($0))") } ?? String(localized: "Meine Flüge"))
-                        PunctualityCard(flights: s.flights)
-                        AircraftCollectionCard(flights: s.flights)
-                    }
-
-                    topList(String(localized: "Airlines"), s.top { [$0.airlineName] })
-                    topList(String(localized: "Flughäfen"), s.top { [$0.departure.iata ?? $0.departure.icao, $0.arrival.iata ?? $0.arrival.icao] })
-                    topList(String(localized: "Strecken"), s.top { $0.departure.code == "???" || $0.arrival.code == "???" ? [] : ["\($0.departure.code) → \($0.arrival.code)"] })
-                    topList(String(localized: "Flugzeugtypen"), s.top { [$0.aircraftModel] })
-
+                VStack(alignment: .leading, spacing: 22) {
+                    filters
                     if s.count == 0 {
                         ContentUnavailableView("Noch keine Statistik", systemImage: "chart.bar",
                                                description: Text("Sobald du Flüge hinzugefügt hast, erscheinen hier deine Zahlen."))
+                    } else {
+                        hero(s)
+
+                        section(String(localized: "Wo du warst")) { PlacesCard(flights: s.flights) }
+
+                        if s.monthly.count > 1 {
+                            section(String(localized: "Flüge pro Monat")) {
+                                Chart(s.monthly, id: \.month) { item in
+                                    BarMark(x: .value("Monat", item.month, unit: .month), y: .value("Flüge", item.count))
+                                        .foregroundStyle(LinearGradient(colors: [Theme.accent, Theme.accent.opacity(0.35)], startPoint: .top, endPoint: .bottom))
+                                        .cornerRadius(4)
+                                }
+                                .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }
+                                .frame(height: 170)
+                                .padding()
+                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            }
+                        }
+
+                        if let l = s.longest, let km = l.computedDistanceKm {
+                            section(String(localized: "Längster Flug")) {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text("\(l.departure.code) → \(l.arrival.code)").font(.system(.title, design: .rounded).weight(.bold))
+                                    Spacer()
+                                    Text(Fmt.km(km)).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Theme.accent)
+                                }
+                                .padding()
+                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            }
+                        }
+
+                        section(String(localized: "Am häufigsten")) {
+                            topList(String(localized: "Airlines"), "airplane.circle.fill", s.top { [$0.airlineName] })
+                            topList(String(localized: "Flughäfen"), "building.2.fill", s.top { [$0.departure.iata ?? $0.departure.icao, $0.arrival.iata ?? $0.arrival.icao] })
+                            topList(String(localized: "Strecken"), "arrow.left.arrow.right", s.top { $0.departure.code == "???" || $0.arrival.code == "???" ? [] : ["\($0.departure.code) → \($0.arrival.code)"] })
+                            topList(String(localized: "Flugzeugtypen"), "airplane", s.top { [$0.aircraftModel] })
+                        }
+
+                        section(String(localized: "Mehr")) {
+                            YearReviewCard(stats: s, title: year.map { String(localized: "Mein Flugjahr \(String($0))") } ?? String(localized: "Meine Flüge"))
+                            PunctualityCard(flights: s.flights)
+                            AircraftCollectionCard(flights: s.flights)
+                        }
                     }
                 }
                 .padding()
@@ -118,37 +107,102 @@ struct StatsView: View {
         }
     }
 
-    private func card<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            content()
+    /// Years as chips instead of a menu, so the choice is visible.
+    private var filters: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(String(localized: "Gesamt"), selected: year == nil) { year = nil }
+                ForEach(years, id: \.self) { y in chip(String(y), selected: year == y) { year = y } }
+                Divider().frame(height: 20)
+                chip(String(localized: "inkl. geplante"), selected: includeUpcoming) { includeUpcoming.toggle() }
+            }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(selected ? Theme.accent : Theme.card, in: Capsule())
+                .foregroundStyle(selected ? Color.black : Color.primary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The numbers that matter, large: flights first, then distance, time in the air and countries.
+    private func hero(_ s: FlightStats) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(String(s.count)).font(.system(size: 76, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("Flüge").font(.title3.weight(.medium)).opacity(0.8)
+            }
+            HStack(alignment: .top, spacing: 0) {
+                figure(Fmt.km(s.distance), String(localized: "Distanz"))
+                figure(Fmt.duration(s.minutes), String(localized: "In der Luft"))
+                figure(String(format: "%.1f×", s.distance / 40_075), String(localized: "Um die Erde"))
+            }
+            Divider().overlay(Color.white.opacity(0.25))
+            HStack(alignment: .top, spacing: 0) {
+                figure("\(s.countries.count)", String(localized: "Länder"))
+                figure("\(s.airports.count)", String(localized: "Flughäfen"))
+                figure("\(Set(s.flights.compactMap(\.airlineName)).count)", String(localized: "Airlines"))
+            }
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+        .background(
+            LinearGradient(colors: [Color(red: 0.16, green: 0.36, blue: 0.86), Color(red: 0.07, green: 0.12, blue: 0.34)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private func figure(_ value: String, _ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.title3, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).font(.caption).opacity(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.title2.weight(.bold))
+            content()
+        }
+    }
+
+    /// A ranking: the first entry large, the others as bars relative to it.
     @ViewBuilder
-    private func topList(_ title: String, _ items: [(String, Int)]) -> some View {
+    private func topList(_ title: String, _ icon: String, _ items: [(String, Int)]) -> some View {
         if !items.isEmpty {
-            let maxCount = Double(items.first?.1 ?? 1)
-            card(title) {
-                ForEach(items, id: \.0) { item in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(item.0).lineLimit(1)
+            let maxCount = Double(max(items.first?.1 ?? 1, 1))
+            VStack(alignment: .leading, spacing: 12) {
+                Label(title, systemImage: icon).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                ForEach(Array(items.enumerated()), id: \.offset) { pair in
+                    let index = pair.offset, item = pair.element
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(item.0).font(index == 0 ? .headline : .subheadline).lineLimit(1)
                             Spacer()
-                            Text("\(item.1)").foregroundStyle(.secondary).monospacedDigit()
+                            Text("\(item.1)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(index == 0 ? Theme.accent : Color.secondary)
                         }
-                        .font(.subheadline)
                         GeometryReader { geo in
-                            Capsule().fill(Theme.accent.opacity(0.7))
-                                .frame(width: geo.size.width * Double(item.1) / maxCount, height: 4)
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.white.opacity(0.07))
+                                Capsule().fill(LinearGradient(colors: [Theme.accent, Theme.accent.opacity(0.5)], startPoint: .leading, endPoint: .trailing))
+                                    .frame(width: max(8, geo.size.width * Double(item.1) / maxCount))
+                            }
                         }
-                        .frame(height: 4)
+                        .frame(height: 8)
                     }
                 }
             }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
     }
 }

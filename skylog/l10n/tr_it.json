@@ -981,7 +981,9 @@
   "Ausschalten nochmals an den Server senden": "Invia di nuovo la disattivazione al server",
   "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. Codici di prenotazione, note e piano di viaggio restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.",
   "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "L’iPhone converte da solo il parlato in testo quando può farlo per la tua lingua. Altrimenti interviene il riconoscimento vocale di Apple e la registrazione viene inviata ad Apple.",
-  "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.": "Il connettore è stato modificato più tardi su un altro dispositivo. Cambialo di nuovo qui perché valga questa impostazione."
+  "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.": "Il connettore è stato modificato più tardi su un altro dispositivo. Cambialo di nuovo qui perché valga questa impostazione.",
+  "Am häufigsten": "Più spesso",
+  "Anzeige": "Mostra"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

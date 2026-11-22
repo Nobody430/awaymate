@@ -191,6 +191,7 @@
 "Am Gate" = "At the gate";
 "Am Reisetag erscheint das Dokument zuoberst im Flug als „Bordkarte öffnen“." = "On the travel day the document appears at the top of the flight as “Open boarding pass”.";
 "Am besten über das Online-Formular der Airline einreichen (Text hineinkopieren). Kein Rechtsrat – bei Ablehnung helfen Schlichtungsstellen oder Fluggastportale." = "It's best to submit via the airline's online form (paste the text in). Not legal advice – if rejected, arbitration bodies or passenger rights portals can help.";
+"Am häufigsten" = "Most often";
 "Analysieren" = "Analyse";
 "Andere" = "Other";
 "Ankunft" = "Arrival";
@@ -222,6 +223,7 @@
 "Antrag – Gesamt %lld €" = "Claim – total €%lld";
 "Antwort sprechen" = "Speak your answer";
 "Antwort zu lang – bitte nochmal versuchen." = "Response too long – please try again.";
+"Anzeige" = "Show";
 "Apple Karten" = "Apple Maps";
 "Art" = "Type";
 "Auch dein AeroDataBox-Key geht an deinen Server, damit er in der letzten Stunde vor Abflug den echten Boarding-Status abfragen kann." = "Your AeroDataBox key is sent to your server too, so that it can ask for the real boarding status in the last hour before departure.";
