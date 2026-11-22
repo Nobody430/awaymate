@@ -280,6 +280,7 @@
 "Bis" = "Au";
 "Bis zu %lld Abfragen pro Monat" = "Jusqu’à %lld requêtes par mois";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Supprimer d'abord les vols existants (réimport propre)";
+"Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier." = "Demande à ton assistant dans la conversation un plan pour ce voyage. Il apparaîtra ici.";
 "Boarding" = "Embarquement";
 "Boarding hat begonnen" = "L'embarquement a commencé";
 "Boardingpass, Buchungsbestätigung, Hotel … hier ablegen – auch offline verfügbar." = "Carte d'embarquement, confirmation de réservation, hôtel… dépose-les ici – disponibles aussi hors ligne.";
@@ -365,6 +366,7 @@
 "Der Flug wurde umgeleitet." = "Le vol a été dérouté.";
 "Der Mailserver antwortet nicht." = "Le serveur de messagerie ne répond pas.";
 "Der Mailserver hat abgelehnt: %@" = "Le serveur de messagerie a refusé : %@";
+"Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben." = "Le plan est vide. Demande à ton assistant dans la conversation de le réécrire.";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "La clé reste sur ton iPhone. Tu n’as rien d’autre à régler ensuite.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "Le serveur de l’invitation ne répond pas comme prévu (erreur %lld).";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Le serveur n’a pas accepté le réglage (erreur %lld).";
@@ -378,6 +380,7 @@
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Les droits des passagers aériens de l'UE s'appliquent aux départs de l'UE/EEE/Suisse et aux vols vers ces pays avec une compagnie européenne.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "La dernière fois, l'IA n'a renvoyé aucun contenu.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "L'IA n'a pas fourni de plan exploitable. Réessaie ou choisis un autre modèle d'IA dans les Réglages.\n\nRéponse : ";
+"Die KI in der App liest nur noch neue Reise-Mails und geteilte PDFs (Flüge, Hotels, Mietwagen, Züge) – das, was von selbst im Hintergrund laufen soll. Jede Mail verbraucht etwas Guthaben bei deinem KI-Anbieter; ohne Reise-Mails kostet es nichts. Reiseplan, Packliste und Profil macht dein Assistent im Chat über den Connector, ohne zusätzliche Kosten." = "L’IA dans l’app ne lit plus que les nouveaux e-mails de voyage et les PDF partagés (vols, hôtels, voitures de location, trains) – ce qui doit tourner tout seul en arrière-plan. Chaque e-mail consomme un peu de crédit chez ton fournisseur d’IA ; sans e-mails de voyage, cela ne coûte rien. Plan de voyage, liste de bagages et profil sont faits par ton assistant dans la conversation via le connecteur, sans frais supplémentaires.";
 "Die KI liest deine Antworten einmal und leitet ab, was du immer brauchst. Diese Dinge stehen auf jeder neuen Packliste; bei bestehenden Reisen ergänzt du sie mit einem Tipp. Zum Entfernen nach links wischen." = "L’IA lit tes réponses une fois et en déduit ce dont tu as toujours besoin. Ces affaires figurent sur chaque nouvelle liste ; pour les voyages existants, tu les ajoutes d’un geste. Balaie vers la gauche pour retirer.";
 "Die KI plant deine Reise … das dauert meist 30–60 Sekunden, bei langen Reisen ein paar Minuten." = "L'IA planifie ton voyage… cela prend en général 30 à 60 secondes, quelques minutes pour les longs voyages.";
 "Die KI wird gebraucht für: neue Reise-Mails lesen (Flüge, Hotels, Mietwagen, Züge), geteilte PDFs erkennen, Reiseplan und persönliche Packliste. Jede dieser Aktionen verbraucht Guthaben bei deinem KI-Anbieter. Die Mail-Prüfung liest nur neue Mails, die nach Reise aussehen – ohne solche Mails kostet sie nichts." = "L’IA sert à : lire les nouveaux e-mails de voyage (vols, hôtels, voitures de location, trains), reconnaître les PDF partagés, créer le plan de voyage et la liste de bagages personnelle. Chacune de ces actions consomme du crédit chez ton fournisseur d’IA. La vérification des e-mails ne lit que les nouveaux e-mails qui ressemblent à un voyage – sans de tels e-mails, elle ne coûte rien.";
@@ -394,6 +397,7 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Choisis le niveau « Personal » et accepte les conditions.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "L’hébergement n’a pas été trouvé sur la carte. Saisis une adresse.";
 "Die Verbindung zum Mailserver wurde beendet." = "La connexion au serveur de messagerie a été fermée.";
+"Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Ces affaires figurent sur chaque nouvelle liste de bagages. Saisis-les toi-même ou demande à ton assistant dans la conversation de les déduire de tes réponses. Balaie vers la gauche pour retirer.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Ces liens fonctionnent dans le navigateur – personne n'a besoin d'une app pour cela :";
 "Diesen Monat genutzt" = "Utilisé ce mois-ci";
 "Dieser Anbieter verlangt ein eigenes „App-Passwort“ statt deines normalen Passworts. Du erzeugst es in den Sicherheits-Einstellungen deines Kontos (bei Google und Apple nur mit eingeschalteter Zwei-Faktor-Anmeldung) und fügst es hier ein." = "Ce fournisseur exige un « mot de passe d’application » distinct à la place de ton mot de passe habituel. Tu le crées dans les réglages de sécurité de ton compte (chez Google et Apple uniquement avec la validation en deux étapes) et tu le colles ici.";
@@ -417,6 +421,7 @@
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Propre ID client Outlook (uniquement pour une app compilée soi-même)";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";
+"Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la situation sécuritaire. Fais-le modifier dans la conversation.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Une autre source indique la porte %@. Vérifie sur les écrans de l'aéroport.";
 "Eingefügter Text" = "Texte collé";
 "Eingeladen" = "Invités";
@@ -574,6 +579,7 @@
 "Hinweise" = "Remarques";
 "Hinzufügen" = "Ajouter";
 "Hinzufügen …" = "Ajouter…";
+"Hotels, Mietwagen und Züge in neuen Mails und PDFs von selbst erkennen." = "Reconnaître automatiquement hôtels, voitures de location et trains dans les nouveaux e-mails et PDF.";
 "Hygiene" = "Hygiène";
 "Höhe" = "Altitude";
 "IBAN" = "IBAN";
@@ -807,6 +813,7 @@
 "Persönliches Profil & Obsidian" = "Profil personnel et Obsidian";
 "Persönliches mitgeben (Profil, Buchungscodes, Notizen)" = "Partager les informations personnelles (profil, codes de réservation, notes)";
 "Pflanzen giessen oder giessen lassen" = "Arroser les plantes ou les faire arroser";
+"Plan entfernen" = "Supprimer le plan";
 "Plan erstellen" = "Créer le plan";
 "Plan ist leer" = "Le plan est vide";
 "Plan neu erstellen" = "Recréer le plan";
@@ -842,6 +849,7 @@
 "Reisender" = "Voyageur";
 "Reisepass" = "Passeport";
 "Reiseplan" = "Plan de voyage";
+"Reiseplan entfernen?" = "Supprimer le plan de voyage ?";
 "Reiseplan und Packliste gehen verloren. Die Flüge bleiben erhalten." = "Le plan de voyage et la liste de bagages seront perdus. Les vols sont conservés.";
 "Reiseplan – %@" = "Plan de voyage – %@";
 "Reiseprofil" = "Profil de voyage";
@@ -1050,6 +1058,7 @@
 "Zuhause" = "Domicile";
 "Zuletzt: %@ am %@" = "Dernier : %@ le %@";
 "Zum Löschen eines Punkts nach links wischen." = "Balaye vers la gauche pour supprimer un élément.";
+"Zum Löschen eines Punkts nach links wischen. Dein Assistent im Chat kann die Liste passend zu Ziel, Wetter und Dauer dieser Reise ergänzen." = "Balaie vers la gauche pour supprimer un élément. Ton assistant dans la conversation peut compléter la liste selon la destination, la météo et la durée de ce voyage.";
 "Zum Zeigen im Taxi. Funktioniert auch ohne Internet." = "À montrer dans le taxi. Fonctionne aussi sans internet.";
 "Zur Packliste hinzufügen" = "Ajouter à la liste de bagages";
 "Zurück" = "Retour";

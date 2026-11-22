@@ -71,6 +71,12 @@ const WRITE_TOOLS = [
     inputSchema: obj({ trip: TRIP, name: { type: "string" }, from: DAY, to: DAY, notes: { type: "string" } }, ["trip"]) },
   { name: "delete_trip", description: "Deletes a trip with its lists and plan (its flights and bookings stay). Ask the traveller before deleting.",
     inputSchema: obj({ trip: TRIP }, ["trip"]) },
+  { name: "set_trip_plan", description: "Writes the day-by-day plan of a trip (it replaces the plan that is there; `days: []` removes it). The app shows it under the trip. Write it in the traveller's language. `kind` of an item: sight, food, activity, transport, relax, nightlife or shopping.",
+    inputSchema: obj({ trip: TRIP, summary: { type: "string" },
+                       days: { type: "array", items: obj({ date: DAY, title: { type: "string" },
+                                 items: { type: "array", items: obj({ time: { type: "string", description: "e.g. 09:30 or Morning" }, title: { type: "string" },
+                                                                         description: { type: "string" }, kind: { type: "string" } }, ["title"]) } }, ["date", "items"]) },
+                       tips: { type: "array", items: { type: "string" } }, budget: { type: "string" } }, ["trip", "days"]) },
   { name: "update_checklist", description: "Changes the packing list (list: packing) or the checklist for home before leaving (list: preparation) of a trip: add items, tick them off, untick or remove them. Items are named as they appear in get_trip.",
     inputSchema: obj({ trip: TRIP, list: { type: "string", enum: ["packing", "preparation"] },
                        add: { type: "array", items: obj({ item: { type: "string" }, group: { type: "string", description: "packing: documents, health, tech, clothes, hygiene, other. preparation: early, week, day." } }, ["item"]) },
@@ -195,13 +201,30 @@ function write(name, args, doc) {
     doc.trips.push(t);
     return { added: { id: t.id, name: t.name, from: day(t.start), to: day(t.end) } };
   }
-  if (name === "update_trip" || name === "delete_trip" || name === "update_checklist") {
+  if (name === "update_trip" || name === "delete_trip" || name === "update_checklist" || name === "set_trip_plan") {
     const t = findTrip(doc.trips, args.trip);
     if (!t) return fail("No trip with that name. Use list_trips.");
     if (name === "delete_trip") {
       doc.trips = doc.trips.filter((x) => x !== t);
       gone(t.id);
       return { deleted: t.name };
+    }
+    if (name === "set_trip_plan") {
+      const days = (Array.isArray(args.days) ? args.days : []).slice(0, 60).filter((d) => d && isDay(d.date)).map((d) => ({
+        date: d.date, title: text(d.title, 120),
+        items: (Array.isArray(d.items) ? d.items : []).slice(0, 30).filter((i) => i && text(i.title)).map((i) => ({
+          time: text(i.time, 20), title: text(i.title, 160), description: text(i.description, 600), kind: text(i.kind, 20) || "sight" })) }));
+      if (!days.length) {
+        if (Array.isArray(args.days) && args.days.length) return fail("Every day needs a date (YYYY-MM-DD).");
+        delete t.plan;
+        t.modified = now;
+        return { trip: t.name, plan: "removed" };
+      }
+      // every field the app expects, also the ones not given
+      t.plan = { summary: text(args.summary, 2000), days, tips: (Array.isArray(args.tips) ? args.tips : []).slice(0, 30).map((x) => text(x, 400)).filter(Boolean),
+                 packing: [], budget: text(args.budget, 1000) };
+      t.modified = now;
+      return { trip: t.name, plan: { days: days.length, items: days.reduce((n, d) => n + d.items.length, 0) } };
     }
     if (name === "update_trip") {
       if (args.name !== undefined) { if (!text(args.name)) return fail("A trip needs a name."); t.name = text(args.name, 80); }

@@ -84,31 +84,6 @@ enum TravelProfile {
     static var packItems: [PackItem] {
         essentials.map { PackItem(name: $0.name, category: $0.category, perDay: $0.perDay ? true : nil, personal: true) }
     }
-
-    private struct Response: Codable { let items: [Essential] }
-
-    /// Lets the AI turn the answers into the list of things that must never be missing.
-    static func derive() async throws {
-        let item: [String: Any] = [
-            "type": "object", "additionalProperties": false, "required": ["name", "category", "perDay"],
-            "properties": ["name": ["type": "string"], "category": ["type": "string", "enum": PackCategory.allCases.map(\.rawValue)],
-                           "perDay": ["type": "boolean"]],
-        ]
-        let schema: [String: Any] = ["type": "object", "additionalProperties": false, "required": ["items"],
-                                     "properties": ["items": ["type": "array", "items": item]]]
-        let system = """
-        Aus den Antworten einer Person leitest du ab, was auf JEDER ihrer Reisen eingepackt werden muss. Schreibe auf \(AIClient.outputLanguage).
-        Höchstens 30 kurze, konkrete Dinge (2–5 Wörter), z.B. «Kontaktlinsen und Pflegemittel», «Ladekabel USB-C», «Notfallset Allergie».
-        Denke jedes genannte Ding zu Ende und nenne auch, was es zum Funktionieren braucht: zu jedem Gerät das passende Ladegerät und Kabel als eigenen Punkt (z.B. «Laptop» und «Laptop-Netzteil», «Handy-Ladekabel» mit dem zum Modell passenden Anschluss, «Ladekabel Uhr», «Kamera-Akku und Ladegerät», «Speicherkarte»), zu Linsen das Pflegemittel und eine Ersatzbrille, zu Medikamenten bei Bedarf Rezept oder Arztzeugnis.
-        Nur was aus den Antworten folgt. Die Antworten wurden teils diktiert: Hörfehler sinngemäss korrigieren.
-        Diese Dinge stehen schon auf jeder Liste, wiederhole sie nicht und nenne nichts Gleichbedeutendes: \(PackCategory.defaults.map { $0.0 }.joined(separator: ", ")).
-        perDay = true, wenn es pro Reisetag gebraucht wird und abgezählt werden muss (Medikamente, Tageslinsen).
-        category: documents, clothes, hygiene, health, tech oder other.
-        """
-        let text = try await AIClient.send(system: system, user: self.text, schema: schema, effort: "low", maxTokens: 4000)
-        essentials = try JSONDecoder().decode(Response.self, from: Data(text.utf8)).items
-        await TripStore.shared.addEssentials(packItems)
-    }
 }
 
 /// Speech to text on the device, so the questions can be answered by talking.

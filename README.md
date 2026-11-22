@@ -59,9 +59,10 @@ The app is available in German, English, French, Italian and Spanish.
 - Conditions at the departure airport: weather at departure time; reported delays at the airport (minor / major, with reason).
 - Destination info: local time, time difference, weather on arrival, exchange rate, power sockets.
 - Train and bus from and to your home stop (Switzerland).
-- AI trip plan day by day (optionally with notes from an Obsidian vault).
+- A day-by-day trip plan, written by your assistant through the connector and shown in the trip.
 - **Travel profile:** ten questions about medication, allergies, devices and what must never be missing, answered
-  by typing or by voice. The AI derives what belongs on every packing list.
+  by typing or by voice, plus the list of things that go on every packing list – entered by hand or filled in by
+  your assistant.
 - **Packing list** grouped by category, with progress, per-day items counted for the length of the trip, "all
   packed" in one tap and a printable PDF with boxes to tick.
 - **Less to tap:** flights that belong together become a trip by themselves, new trips start with the personal
@@ -138,7 +139,7 @@ All guides are also in the app, right next to the field they belong to.
 | Flight status, times, inbound aircraft | [FlightAware AeroAPI](https://www.flightaware.com/aeroapi/portal/) ("Personal") | free monthly credit, then per query | one of the two sources |
 | Flight status, gates, flights far in the future | [AeroDataBox](https://rapidapi.com/aedbx-aedbx/api/aerodatabox) via RapidAPI | free plan with few queries | one of the two sources |
 | Live position, take-off, landing | adsb.lol, airplanes.live, OpenSky | free, no key | automatic |
-| Email recognition, trip plan, packing list | Claude (Anthropic) or OpenAI | per use, usually cents | optional |
+| Reading hotels, cars and trains in new emails and shared PDFs | Claude (Anthropic) or OpenAI | per use, usually cents | optional |
 | Searching the mailbox | any mailbox over IMAP (address and password; Gmail, iCloud, Yahoo with an app password), or sign in with a Microsoft account | free | optional |
 | Weather, exchange rate, public transport | Open-Meteo, Coinbase, transport.opendata.ch | free, no key | automatic |
 
@@ -192,6 +193,13 @@ Technical details and Docker: [`server/README.md`](server/README.md). Relay addr
 On top of that comes the free live position every minute once the flight is airborne. Failed queries are retried
 with growing intervals; a used-up quota only pauses the source concerned. A typical flight needs about 15–40 paid
 queries. With your own push server, the server checks every minute.
+
+## Where the AI is
+
+The app itself uses an AI for one thing only: reading new travel emails and shared PDFs by itself, so bookings appear
+without anyone asking. Everything that is a conversation – a trip plan, a packing list that fits the trip, filling in
+the profile, entering a booking from a document – is done by your own assistant (Claude, ChatGPT) through the
+connector, with the subscription you already have.
 
 ## Privacy
 
@@ -248,7 +256,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/DeviceSync.swift` | sync between your own devices through your own server |
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |
-| `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift`, `TripPlanner.swift` | trips, bookings, way to the hotel, AI trip plan |
+| `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | trips, bookings, way to the hotel |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | trip hints, country facts, calendar file; checklist before leaving, checklist PDF, connector address; travel profile and dictation |
 | `Skylog/Views/` | all views; `TripTimeline.swift` (trip timeline, legs, trip link), `BookingManage.swift` (booking editor, manage links), `KeyGuides.swift` (the guides in the app) |
 | `Skylog/*.lproj/` | translations (key = German text) |

@@ -9,11 +9,9 @@ struct PackingListView: View {
     @AppStorage("packHideDone") private var hideDone = false
     @State private var newItem = ""
     @State private var newCategory = PackCategory.other
-    @State private var busy = false
     @State private var message: String?
     @State private var confirmReset = false
     @AppStorage(AppMode.key) private var nerd = false
-    private var smart: Bool { nerd || AIClient.hasKey }
     @State private var sharedPDF: SharedFile?
 
     private func change(_ edit: (inout Trip) -> Void) {
@@ -73,21 +71,6 @@ struct PackingListView: View {
                             change { $0.packing += missing }
                         } label: { Label("Meine \(missing.count) persönlichen Dinge ergänzen", systemImage: "person.badge.plus") }
                     }
-                    // the AI helpers only where an AI is set up (or in nerd mode, where the way to set it up is shown)
-                    if smart, TravelProfile.isEmpty {
-                        NavigationLink { TravelQuizView() } label: { Label("Reiseprofil ausfüllen", systemImage: "person.text.rectangle") }
-                    }
-                    if smart {
-                        Button {
-                            Task { await personalPacking(trip) }
-                        } label: {
-                            HStack {
-                                Label("Passend zu dieser Reise ergänzen (KI)", systemImage: "sparkles")
-                                if busy { Spacer(); ProgressView() }
-                            }
-                        }
-                        .disabled(busy || !AIClient.hasKey)
-                    }
                     if ObsidianVault.isConnected {
                         Button {
                             do {
@@ -98,8 +81,8 @@ struct PackingListView: View {
                     }
                     if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
                 } footer: {
-                    if smart {
-                        Text("Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen.")
+                    if nerd, AssistantConnector.enabled {
+                        Text("Zum Löschen eines Punkts nach links wischen. Dein Assistent im Chat kann die Liste passend zu Ziel, Wetter und Dauer dieser Reise ergänzen.")
                     } else {
                         Text("Zum Löschen eines Punkts nach links wischen.")
                     }
@@ -161,25 +144,6 @@ struct PackingListView: View {
     private func missingEssentials(_ trip: Trip) -> [PackItem] {
         let existing = Set(trip.packing.map { $0.name.lowercased() })
         return TravelProfile.packItems.filter { !existing.contains($0.name.lowercased()) }
-    }
-
-    private func personalPacking(_ trip: Trip) async {
-        busy = true
-        defer { busy = false }
-        do {
-            let items = try await PackingAI.generate(trip: trip, flights: store.flights(for: trip, in: flights),
-                                                     bookings: bookingStore.bookings(for: trip))
-            var added = 0
-            change { t in
-                let existing = Set(t.packing.map { $0.name.lowercased() })
-                let new = items.filter { !existing.contains($0.name.lowercased()) }
-                t.packing += new.map { PackItem(name: $0.name, category: $0.category, note: $0.reason, perDay: $0.perDay ? true : nil) }
-                added = new.count
-            }
-            message = String(localized: "\(added) Punkte hinzugefügt") + (PersonalProfile.text.isEmpty ? String(localized: " (Tipp: Reiseprofil in den Einstellungen ausfüllen).") : ".")
-        } catch {
-            message = error.localizedDescription
-        }
     }
 
     private func addItem() {

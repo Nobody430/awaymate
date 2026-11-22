@@ -135,7 +135,7 @@ struct SetupOverviewView: View {
               cost: String(localized: "Gratis · ca. 5 Minuten")),
          Step(guide: .flightaware, gain: String(localized: "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1."),
               cost: String(localized: "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten")),
-         Step(guide: .claude, gain: String(localized: "Buchungen aus Mails und PDFs lesen, Reiseplan, persönliche Packliste."),
+         Step(guide: .claude, gain: String(localized: "Hotels, Mietwagen und Züge in neuen Mails und PDFs von selbst erkennen."),
               cost: String(localized: "Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten")),
          Step(guide: .outlook, gain: String(localized: "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen."),
               cost: String(localized: "Gratis · ca. 10 Minuten, der umständlichste Schritt")),

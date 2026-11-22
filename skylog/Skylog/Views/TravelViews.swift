@@ -360,7 +360,6 @@ struct TripDetailView: View {
     @State private var store = TripStore.shared
     let tripID: UUID
     @State private var editing = false
-    @State private var planning = false
     @State private var bookingStore = BookingStore.shared
     @State private var editingBooking: TravelBooking?
     @State private var addingBooking = false
@@ -386,16 +385,18 @@ struct TripDetailView: View {
                 let tripFlights = store.flights(for: trip, in: flights)
                 let tripBookings = bookingStore.bookings(for: trip)
                 TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
-                if nerd || AIClient.hasKey || trip.plan != nil { Section("Reiseplan") {
-                    if trip.plan != nil {
+                if trip.plan != nil {
+                    Section("Reiseplan") {
                         NavigationLink { TripPlanView(tripID: trip.id) } label: {
                             Label("Tag-für-Tag-Plan ansehen", systemImage: "map")
                         }
                     }
-                    Button { planning = true } label: {
-                        Label(trip.plan == nil ? String(localized: "Reise mit KI planen") : String(localized: "Plan neu erstellen"), systemImage: "sparkles")
+                } else if nerd, AssistantConnector.enabled {
+                    Section("Reiseplan") {
+                        Text("Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier.")
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
-                } }
+                }
                 Section("Ablauf") {
                     let rows = TripRow.rows(TripStep.timeline(flights: tripFlights, bookings: tripBookings))
                     if rows.isEmpty { Text("Keine Flüge in diesem Zeitraum.").foregroundStyle(.secondary) }
@@ -483,7 +484,6 @@ struct TripDetailView: View {
             .navigationDestination(for: UUID.self) { FlightDetailView(flightID: $0) }
             .toolbar { Button("Bearbeiten") { editing = true } }
             .sheet(isPresented: $editing) { TripEditor(trip: trip) }
-            .sheet(isPresented: $planning) { TripPlannerView(trip: trip) }
             .sheet(item: $editingBooking) { BookingEditor(booking: $0) }
             .sheet(item: $showingAddress) { AddressCardView(booking: $0) }
             .sheet(isPresented: $addingBooking) { BookingEditor(start: max(trip.start, Date()) > trip.end ? trip.start : max(trip.start, Date())) }

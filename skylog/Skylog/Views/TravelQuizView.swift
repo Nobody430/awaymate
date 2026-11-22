@@ -6,8 +6,7 @@ struct TravelQuizView: View {
     @State private var essentials = TravelProfile.essentials
     @State private var step = 0
     @State private var dictation = Dictation()
-    @State private var busy = false
-    @State private var message: String?
+    @State private var newEssential = ""
 
     private let questions = TravelProfile.questions
 
@@ -59,15 +58,6 @@ struct TravelQuizView: View {
                     Text("Tippe auf eine Antwort, um sie zu ändern.")
                 }
                 Section {
-                    Button {
-                        Task { await derive() }
-                    } label: {
-                        HStack {
-                            Label(essentials.isEmpty ? String(localized: "Meine Dinge mit KI ableiten") : String(localized: "Neu ableiten"), systemImage: "sparkles")
-                            if busy { Spacer(); ProgressView() }
-                        }
-                    }
-                    .disabled(busy || !AIClient.hasKey || answers.isEmpty)
                     ForEach(essentials, id: \.self) { e in
                         Label(e.name, systemImage: (PackCategory(rawValue: e.category) ?? .other).icon)
                     }
@@ -75,13 +65,14 @@ struct TravelQuizView: View {
                         essentials.remove(atOffsets: idx)
                         TravelProfile.essentials = essentials
                     }
-                    if let message { Text(message).font(.caption).foregroundStyle(.orange) }
+                    HStack {
+                        TextField("Hinzufügen …", text: $newEssential).onSubmit(addEssential)
+                        Button("Hinzufügen", action: addEssential).disabled(newEssential.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
                 } header: {
                     Text("Kommt auf jede Packliste")
                 } footer: {
-                    Text(AIClient.hasKey
-                         ? String(localized: "Die KI liest deine Antworten einmal und leitet ab, was du immer brauchst. Diese Dinge stehen auf jeder neuen Packliste; bei bestehenden Reisen ergänzt du sie mit einem Tipp. Zum Entfernen nach links wischen.")
-                         : String(localized: "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt."))
+                    Text("Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.")
                 }
             }
         }
@@ -109,16 +100,11 @@ struct TravelQuizView: View {
         }
     }
 
-    private func derive() async {
-        busy = true
-        defer { busy = false }
-        TravelProfile.answers = answers
-        do {
-            try await TravelProfile.derive()
-            essentials = TravelProfile.essentials
-            message = essentials.isEmpty ? String(localized: "Aus den Antworten ergibt sich nichts Besonderes.") : nil
-        } catch {
-            message = error.localizedDescription
-        }
+    private func addEssential() {
+        let name = newEssential.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, !essentials.contains(where: { $0.name.lowercased() == name.lowercased() }) else { return }
+        essentials.append(TravelProfile.Essential(name: name, category: PackCategory.guess(name).rawValue, perDay: false))
+        TravelProfile.essentials = essentials
+        newEssential = ""
     }
 }

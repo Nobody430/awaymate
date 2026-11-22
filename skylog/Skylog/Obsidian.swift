@@ -104,57 +104,9 @@ enum PersonalProfile {
     }
 }
 
-/// Personal packing list with the AI.
+/// Packing list and trip plan as Markdown (for sharing and for the Obsidian vault).
 @MainActor
 enum PackingAI {
-    struct Item: Codable, Hashable { let name: String; let category: String; let reason: String; let perDay: Bool }
-    private struct Response: Codable { let items: [Item] }
-
-    static let schema: [String: Any] = {
-        let item: [String: Any] = [
-            "type": "object", "additionalProperties": false, "required": ["name", "category", "reason", "perDay"],
-            "properties": ["name": ["type": "string"], "category": ["type": "string", "enum": PackCategory.allCases.map(\.rawValue)],
-                           "reason": ["type": "string"], "perDay": ["type": "boolean"]],
-        ]
-        return ["type": "object", "additionalProperties": false, "required": ["items"],
-                "properties": ["items": ["type": "array", "items": item]]]
-    }()
-
-    static func generate(trip: Trip, flights: [Flight], bookings: [TravelBooking], compact: Bool = false) async throws -> [Item] {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        var context = "Reise: \(trip.name), \(f.string(from: trip.start)) bis \(f.string(from: trip.end)) (\(max(1, Calendar.current.dateComponents([.day], from: trip.start, to: trip.end).day ?? 1)) Tage)\n"
-        if !flights.isEmpty {
-            context += "Flüge: " + flights.map { "\($0.departure.code)→\($0.arrival.code) (\($0.arrival.displayCity), \($0.arrival.countryCode ?? ""))" }.joined(separator: ", ") + "\n"
-            let longHaul = flights.contains { ($0.computedDistanceKm ?? 0) > 4000 }
-            if longHaul { context += "Mit Langstreckenflug.\n" }
-        }
-        if !bookings.isEmpty {
-            context += "Buchungen: " + bookings.map { "\($0.kind.label) \($0.name) in \($0.city)" }.joined(separator: "; ") + "\n"
-        }
-        if let plan = trip.plan {
-            context += "Geplante Aktivitäten: " + plan.days.flatMap { $0.items.map(\.title) }.prefix(40).joined(separator: ", ") + "\n"
-        }
-        context += "Bereits auf der Packliste: " + trip.packing.map(\.name).joined(separator: ", ") + "\n"
-        let profile = PersonalProfile.text
-        if !profile.isEmpty { context += "\n\(profile)\n" }
-
-        let system = """
-        Du erstellst eine persönliche Packliste. Schreibe alle Texte auf \(AIClient.outputLanguage).
-        Nutze die persönlichen Infos (Gewohnheiten, Gesundheit, Hobbys, Geräte, frühere Learnings) und die Reise (Ziel, Klima zur Reisezeit, Dauer, Aktivitäten, Unterkunft).
-        Liste \(compact ? "höchstens 15" : "15–30") Dinge, die NICHT schon auf der Packliste stehen. category: documents, health, tech, clothes, hygiene oder other.
-        perDay = true, wenn es pro Reisetag gebraucht und abgezählt wird (Medikamente, Tageslinsen); die Anzahl Tage ergänzt die App selbst.
-        reason: kurz, warum (z.B. „du trägst Kontaktlinsen“, „Regenzeit in Salta“). Keine sensiblen Details wörtlich wiederholen.
-        """
-        do {
-            let text = try await AIClient.send(system: system, user: context, schema: schema, effort: "low", maxTokens: 16000)
-            return try JSONDecoder().decode(Response.self, from: Data(text.utf8)).items
-        } catch let f as AIClient.Failure where f.tooLong && !compact {
-            // didn't fit: ask once more for a shorter list
-            return try await generate(trip: trip, flights: flights, bookings: bookings, compact: true)
-        }
-    }
-
     static func markdown(trip: Trip) -> String {
         var md = "# " + String(localized: "Packliste – \(trip.name)") + "\n\n"
         md += "_\(trip.start.formatted(date: .long, time: .omitted)) – \(trip.end.formatted(date: .long, time: .omitted)) · " + String(localized: "erstellt mit Awaymate") + "_\n\n"
