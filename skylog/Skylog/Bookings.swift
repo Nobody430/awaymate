@@ -62,6 +62,26 @@ struct TravelBooking: Identifiable, Codable, Hashable {
 
     var key: String { kind.rawValue + "|" + (bookingReference.isEmpty ? name.lowercased() : bookingReference.uppercased()) + "|" + Fmt.apiDate.string(from: startDay) }
     var nights: Int { max(0, Self.dayIndex(end) - Self.dayIndex(start)) }
+
+    private var plainName: String { name.lowercased().filter { $0.isLetter || $0.isNumber } }
+
+    /// The same booking seen again (another mail about it, or a re-import): same booking code, or the same
+    /// name with a check-in at most a day apart. Mails about one stay differ – one has the code, the other the city.
+    func isSame(as other: TravelBooking) -> Bool {
+        guard kind == other.kind else { return false }
+        if !bookingReference.isEmpty, bookingReference.uppercased() == other.bookingReference.uppercased() { return true }
+        guard !plainName.isEmpty, plainName == other.plainName else { return false }
+        return abs(Self.dayIndex(start) - Self.dayIndex(other.start)) <= 1
+    }
+
+    /// Takes over what the other entry knows and this one does not (code, city, address, provider, link).
+    mutating func fill(from other: TravelBooking) {
+        if bookingReference.isEmpty { bookingReference = other.bookingReference }
+        if city.isEmpty { city = other.city }
+        if address.isEmpty { address = other.address }
+        if provider.isEmpty { provider = other.provider }
+        if manageURL == nil { manageURL = other.manageURL }
+    }
 }
 
 @MainActor
@@ -77,6 +97,34 @@ final class BookingStore {
         let loaded = SafeFile.load([TravelBooking].self, from: file, decoder: d)
         writable = loaded.writable
         bookings = loaded.value ?? []
+        mergeDuplicates()
+    }
+
+    /// Folds entries of the same booking into one (older versions imported a stay twice when two mails
+    /// described it differently, or when the phone had changed time zone in between).
+    private func mergeDuplicates() {
+        var kept: [TravelBooking] = []
+        var removed: [UUID] = []
+        // the entry with a booking code first, then the most recently changed
+        let ordered = bookings.sorted {
+            if $0.bookingReference.isEmpty != $1.bookingReference.isEmpty { return !$0.bookingReference.isEmpty }
+            return ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast)
+        }
+        for b in ordered {
+            if let i = kept.firstIndex(where: { $0.isSame(as: b) && $0.cancelled == b.cancelled }) {
+                let before = kept[i]
+                kept[i].fill(from: b)
+                if kept[i] != before { kept[i].modified = Date() }
+                removed.append(b.id)
+            } else {
+                kept.append(b)
+            }
+        }
+        guard !removed.isEmpty else { return }
+        bookings = kept.sorted { $0.start < $1.start }
+        save()
+        DeviceSync.noteDeleted(removed)
+        DeviceSync.scheduleSync()
     }
 
     @ObservationIgnored private var writable = true
@@ -93,16 +141,16 @@ final class BookingStore {
     func upsert(_ b: TravelBooking) -> Bool {
         if b.cancelled {
             let before = bookings.count
-            let gone = bookings.filter { $0.kind == b.kind && ((!b.bookingReference.isEmpty && $0.bookingReference.uppercased() == b.bookingReference.uppercased()) || $0.key == b.key) }
+            let gone = bookings.filter { $0.isSame(as: b) }
             DeviceSync.noteDeleted(gone.map(\.id))
-            bookings.removeAll { $0.kind == b.kind && ((!b.bookingReference.isEmpty && $0.bookingReference.uppercased() == b.bookingReference.uppercased()) || $0.key == b.key) }
+            bookings.removeAll { $0.isSame(as: b) }
             save()
             return bookings.count != before
         }
-        if let i = bookings.firstIndex(where: { $0.key == b.key || (!b.bookingReference.isEmpty && $0.kind == b.kind && $0.bookingReference.uppercased() == b.bookingReference.uppercased()) }) {
+        if let i = bookings.firstIndex(where: { $0.isSame(as: b) }) {
             var updated = b
             updated.id = bookings[i].id
-            if updated.manageURL == nil { updated.manageURL = bookings[i].manageURL }   // keep what was entered by hand
+            updated.fill(from: bookings[i])      // keep what this mail does not mention (code, city, link entered by hand)
             updated.modified = bookings[i].modified
             if updated == bookings[i] { return false }     // nothing new – no second notification
             updated.modified = Date()
@@ -146,6 +194,7 @@ final class BookingStore {
         guard sorted != bookings else { return }
         bookings = sorted
         save()
+        mergeDuplicates()       // another device may still hold both copies
     }
 
     func bookings(for trip: Trip) -> [TravelBooking] {
