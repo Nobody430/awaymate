@@ -1117,7 +1117,8 @@
   "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "These things are on every new packing list. Enter them yourself, or ask your assistant in the chat to work them out from your answers. Swipe left to remove.",
   "%lld bis %lld Grad": "%lld to %lld degrees",
   "kaum Regen": "hardly any rain",
-  "Regen an %lld von %lld Tagen": "rain on %lld of %lld days"
+  "Regen an %lld von %lld Tagen": "rain on %lld of %lld days",
+  "Notizen": "Notes"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

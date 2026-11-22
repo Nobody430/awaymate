@@ -365,6 +365,12 @@ struct TripDetailView: View {
     @State private var addingBooking = false
     @State private var showingAddress: TravelBooking?
     @AppStorage(AppMode.key) private var nerd = false
+    @State private var notesOpen = false
+
+    /// Bold, italics and links as written (Markdown), line breaks kept.
+    private static func formatted(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+    }
 
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
@@ -381,7 +387,22 @@ struct TripDetailView: View {
                 } footer: {
                     Text("Erster und letzter Reisetag mitgezählt.")
                 }
-                if !trip.notes.isEmpty { Section { Text(trip.notes) } }
+                if !trip.notes.isEmpty {
+                    // folded by default: notes can be long (an assistant writes whole paragraphs), and the timeline matters more
+                    Section {
+                        DisclosureGroup(isExpanded: $notesOpen) {
+                            Text(Self.formatted(trip.notes)).font(.subheadline).textSelection(.enabled)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label("Notizen", systemImage: "note.text")
+                                if !notesOpen {
+                                    Text(trip.notes.split(separator: "\n").first.map(String.init) ?? "")
+                                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                            }
+                        }
+                    }
+                }
                 let tripFlights = store.flights(for: trip, in: flights)
                 let tripBookings = bookingStore.bookings(for: trip)
                 TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))

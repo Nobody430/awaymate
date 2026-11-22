@@ -1117,7 +1117,8 @@
   "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "Estas cosas aparecen en cada lista de equipaje nueva. Introdúcelas tú, o pide a tu asistente en el chat que las deduzca de tus respuestas. Desliza a la izquierda para quitar.",
   "%lld bis %lld Grad": "de %lld a %lld grados",
   "kaum Regen": "casi sin lluvia",
-  "Regen an %lld von %lld Tagen": "lluvia en %lld de %lld días"
+  "Regen an %lld von %lld Tagen": "lluvia en %lld de %lld días",
+  "Notizen": "Notas"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

@@ -1117,7 +1117,8 @@
   "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.": "Queste cose compaiono in ogni nuova lista bagagli. Inseriscile tu, oppure chiedi al tuo assistente in chat di ricavarle dalle tue risposte. Scorri a sinistra per rimuovere.",
   "%lld bis %lld Grad": "da %lld a %lld gradi",
   "kaum Regen": "quasi niente pioggia",
-  "Regen an %lld von %lld Tagen": "pioggia in %lld giorni su %lld"
+  "Regen an %lld von %lld Tagen": "pioggia in %lld giorni su %lld",
+  "Notizen": "Note"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",
