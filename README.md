@@ -106,13 +106,21 @@ The app is available in German, English, French, Italian and Spanish.
 
 ## Getting started
 
-1. Install the app (TestFlight invitation, or [build it yourself](#building-it-yourself)).
-2. **Settings → Flight data:** choose the data source and enter your key. Recommended: "Both combined".
+The app has two modes.
+
+**Simple mode** (what a fresh install starts in): nothing to set up. A welcome page asks for your name and the
+city you usually fly from. Flights are entered by hand – type the city, pick the airport – or taken over from the
+iPhone calendar. Take-off, position and landing come from the free ADS-B networks; trips, packing list, checklist
+for home, country info, weather and reminders work as well. Gates, delays and the email import need the nerd mode.
+
+**Nerd mode** (Settings → Nerd mode; on by itself once keys were entered):
+
+1. **Settings → Flight data:** choose the data source and enter your key. Recommended: "Both combined".
    Below each field, "How to get the key" walks you through the sign-up step by step.
-3. **Settings → Home:** home airport and home stop.
-4. **Settings → Traveller:** your name as on the ticket (so that only your own flights are taken from emails).
-5. Add a flight: tap **+** in the flight list.
-6. Optional: AI key for the email import, connect Outlook, switch on the calendar, your own push server.
+2. **Settings → Home:** home airport and home stop.
+3. **Settings → Traveller:** your name as on the ticket (so that only your own flights are taken from emails).
+4. Add a flight: tap **+** in the flight list.
+5. Optional: AI key for the email import, connect Outlook, switch on the calendar, your own push server.
 
 All guides are also in the app, right next to the field they belong to.
 
