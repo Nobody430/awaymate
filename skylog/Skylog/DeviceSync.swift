@@ -40,7 +40,15 @@ enum DeviceSync {
         var trips: [Trip] = []
         var bookings: [TravelBooking] = []
         var deleted: [String: Double] = [:]
+        /// Format of the document. A build that reads a higher number than it writes only downloads:
+        /// re-encoding would drop the fields it does not know.
+        var version: Int? = nil
+        static let current = 2
     }
+
+    /// From this moment on a deletion is final for its id. Before, an entry changed after its deletion came back
+    /// (every automatic refresh counts as a change); entries that returned that way under the old rule are left alone.
+    private static let finalDeletions: Double = 1_795_305_600   // 22 Nov 2026
 
     private static let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -63,7 +71,7 @@ enum DeviceSync {
         out.deleted = gone
         func alive(_ id: UUID, _ modified: Date?) -> Bool {
             guard let gone = gone[id.uuidString] else { return true }
-            return stamp(modified) > gone
+            return gone < finalDeletions && stamp(modified) > gone
         }
         func combine<T: Identifiable>(_ a: [T], _ b: [T], modified: (T) -> Date?) -> [T] where T.ID == UUID {
             var byID: [UUID: T] = [:]
@@ -84,9 +92,17 @@ enum DeviceSync {
         // the same flight entered on two devices independently: keep the better one
         var kept: [Flight] = []
         for f in out.flights.sorted(by: { stamp($0.modified ?? $0.lastUpdated) > stamp($1.modified ?? $1.lastUpdated) }) {
-            if !kept.contains(where: { FlightStore.isSameFlight($0, f) }) { kept.append(f) }
+            if let i = kept.firstIndex(where: { FlightStore.isSameFlight($0, f) }) {
+                // what the user typed into the copy that goes must not go with it
+                if kept[i].notes.isEmpty { kept[i].notes = f.notes }
+                if kept[i].seat.isEmpty { kept[i].seat = f.seat }
+                if (kept[i].bookingReference ?? "").isEmpty { kept[i].bookingReference = f.bookingReference }
+            } else {
+                kept.append(f)
+            }
         }
         out.flights = kept
+        out.version = Document.current
         return out
     }
 
@@ -138,6 +154,8 @@ enum DeviceSync {
                 }
                 let text = String(decoding: try encoder.encode(merged), as: UTF8.self)
                 var unchanged = text == String(decoding: try encoder.encode(remoteDoc), as: UTF8.self)
+                // written by a newer build: take what is there, upload nothing
+                if (remoteDoc.version ?? 1) > Document.current { unchanged = true }
                 // Live data of a flight in progress changes every minute: upload such changes at most every 5 minutes.
                 // Added or removed entries and edited trips or bookings always go up at once.
                 if !unchanged, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
@@ -150,10 +168,17 @@ enum DeviceSync {
                     continue
                 }
                 if !unchanged { lastUpload = Date() }
-                FlightStore.shared.replaceAll(merged.flights)
-                TripStore.shared.replaceAll(merged.trips)
-                BookingStore.shared.replaceAll(merged.bookings)
-                deleted = merged.deleted
+                // The upload took a moment. What was added, changed or deleted on this device meanwhile must survive:
+                // merge once more with the stores as they are now instead of writing the older snapshot back.
+                let now = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
+                                   bookings: BookingStore.shared.bookings, deleted: deleted)
+                let settled = merge(local: now, remote: merged)
+                FlightStore.shared.replaceAll(settled.flights)
+                TripStore.shared.replaceAll(settled.trips)
+                BookingStore.shared.replaceAll(settled.bookings)
+                deleted = settled.deleted
+                if settled.flights != merged.flights || settled.trips != merged.trips || settled.bookings != merged.bookings
+                    || settled.deleted != merged.deleted { scheduleSync() }
                 if !unchanged || merged.flights != local.flights || merged.bookings != local.bookings {
                     DiagLog.add("sync", "\(unchanged ? "geholt" : "gesendet"): \(merged.flights.count) Flüge (lokal vorher \(local.flights.count), Server \(remoteDoc.flights.count)), \(merged.trips.count) Reisen, \(merged.bookings.count) Buchungen, rev \(remote.rev)")
                 }

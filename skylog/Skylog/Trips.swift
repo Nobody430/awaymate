@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import CryptoKit
 
 struct PackItem: Identifiable, Codable, Hashable {
     var id = UUID()
@@ -140,17 +141,40 @@ final class TripStore {
     /// Turns flights that belong together into trips by themselves. A trip the user deleted is not created again;
     /// it stays a suggestion.
     func createFromFlights(_ store: FlightStore) {
-        var known = Set(UserDefaults.standard.stringArray(forKey: "autoTrips") ?? [])
-        var changed = false
+        var known = UserDefaults.standard.stringArray(forKey: "autoTrips") ?? []
+        let home = HotelRoute.homeAirport
         for t in suggestions(from: store) {
+            // The return flight often arrives later than the outbound one (another mail, another day): it belongs to the
+            // trip that is still open – one that has not come back to where it started – instead of starting a second one.
+            if let open = trips.first(where: { trip in
+                let gap = t.start.timeIntervalSince(trip.end)
+                guard t.start > trip.start, gap > -86400, gap < 21 * 86400 else { return false }
+                let legs = flights(for: trip, in: store)
+                guard let first = legs.first, let last = legs.last else { return false }
+                return last.arrival.code != first.departure.code && (home.isEmpty || last.arrival.code != home)
+            }) {
+                var trip = open
+                trip.end = max(trip.end, t.end)
+                upsert(trip)
+                continue
+            }
             let key = String(Int(t.start.timeIntervalSince1970 / 3600))
-            guard known.insert(key).inserted else { continue }
-            changed = true
+            guard !known.contains(key) else { continue }
+            known.append(key)
+            UserDefaults.standard.set(Array(known.suffix(200)), forKey: "autoTrips")
             var trip = t
+            // the same flights give the same trip on every device, so two devices cannot create it twice
+            trip.id = Self.autoID(key)
+            guard !trips.contains(where: { $0.id == trip.id }) else { continue }
             trip.prep = TripPrep.items(days: trip.days, abroad: flights(for: trip, in: store).contains { AirportBuffer.isInternational($0) })
             upsert(trip)
         }
-        if changed { UserDefaults.standard.set(Array(known.suffix(200)), forKey: "autoTrips") }
+    }
+
+    private static func autoID(_ key: String) -> UUID {
+        let hash = Array(SHA256.hash(data: Data(("awaymate-trip-" + key).utf8)))
+        return UUID(uuid: (hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], hash[6], hash[7],
+                           hash[8], hash[9], hash[10], hash[11], hash[12], hash[13], hash[14], hash[15]))
     }
 
     /// New things from the travel profile go onto the packing lists of all trips that are still ahead.
@@ -164,9 +188,11 @@ final class TripStore {
         }
     }
 
-    func upsert(_ trip: Trip) {
+    /// `touch: false` for changes the app makes by itself (e.g. creating the checklist for home): they must not
+    /// look newer than what the user changed on another device.
+    func upsert(_ trip: Trip, touch: Bool = true) {
         var t = trip
-        t.modified = Date()
+        if touch { t.modified = Date() }
         if let i = trips.firstIndex(where: { $0.id == t.id }) { trips[i] = t } else { trips.append(t) }
         trips.sort { $0.start > $1.start }
         save()

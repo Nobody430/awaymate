@@ -44,6 +44,7 @@ struct PrepListView: View {
                         TextField("Hinzufügen …", text: $newItem).onSubmit(addItem)
                         Button("Hinzufügen", action: addItem).disabled(newItem.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
+                    .buttonStyle(.borderless)
                 }
                 ForEach(TripPrep.Group.allCases) { group in
                     let items = list.filter { TripPrep.group($0) == group }
@@ -88,7 +89,13 @@ struct PrepListView: View {
             }
             .navigationTitle("Vor der Abreise")
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear { if trip.prep == nil { change { $0 = fresh(trip) } } }
+            .onAppear {
+                if trip.prep == nil {
+                    var t = trip
+                    t.prep = fresh(trip)
+                    store.upsert(t, touch: false)
+                }
+            }
             .sheet(item: $sharedPDF) { file in ShareSheet(items: [file.url]) }
             .confirmationDialog("Liste neu erstellen? Eigene Punkte und Häkchen gehen verloren.", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("Neu erstellen", role: .destructive) { change { $0 = fresh(trip) } }
@@ -114,8 +121,25 @@ struct AssistantConnectorView: View {
     @State private var on = AssistantConnector.enabled
     @State private var codes = AssistantConnector.shareCodes
     @State private var url = AssistantConnector.url
+    @State private var confirmed = AssistantConnector.confirmed
+    @State private var problem: String?
+    @State private var busy = false
     @State private var copied = false
     @State private var confirmNew = false
+
+    /// Applies a change and shows the address only once the server has confirmed it.
+    private func apply(_ change: @escaping () async -> String?) {
+        busy = true
+        Task {
+            problem = await change()
+            on = AssistantConnector.enabled
+            codes = AssistantConnector.shareCodes
+            url = AssistantConnector.url
+            confirmed = AssistantConnector.confirmed
+            copied = false
+            busy = false
+        }
+    }
 
     var body: some View {
         Form {
@@ -125,21 +149,27 @@ struct AssistantConnectorView: View {
                 }
             } else {
                 Section {
-                    Toggle("Connector einschalten", isOn: $on)
-                        .onChange(of: on) { _, new in
-                            guard new != AssistantConnector.enabled else { return }
-                            AssistantConnector.set(on: new)
-                            url = AssistantConnector.url
-                            copied = false
-                        }
+                    Toggle("Connector einschalten", isOn: Binding(get: { on }, set: { new in
+                        on = new
+                        apply { await AssistantConnector.set(on: new, codes: codes) }
+                    }))
                     if on {
-                        Toggle("Buchungscodes mitgeben", isOn: $codes)
-                            .onChange(of: codes) { _, new in AssistantConnector.shareCodes = new }
+                        Toggle("Buchungscodes und Notizen mitgeben", isOn: Binding(get: { codes }, set: { new in
+                            codes = new
+                            apply { await AssistantConnector.set(on: true, codes: new) }
+                        }))
+                    }
+                    if busy { ProgressView() }
+                    if let problem {
+                        Text(problem).font(.caption).foregroundStyle(.orange)
+                        Button("Nochmals senden") { apply { await AssistantConnector.send() } }
+                    } else if !on, !busy, !confirmed, AssistantConnector.serverState != nil {
+                        Button("Ausschalten nochmals an den Server senden") { apply { await AssistantConnector.send() } }
                     }
                 } footer: {
-                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.")
+                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.")
                 }
-                if on, let url {
+                if on, confirmed, problem == nil, let url {
                     Section {
                         Text(url.absoluteString).font(.footnote.monospaced()).textSelection(.enabled)
                         Button {
@@ -168,13 +198,16 @@ struct AssistantConnectorView: View {
         }
         .navigationTitle("Claude & ChatGPT")
         .navigationBarTitleDisplayMode(.inline)
+        .disabled(busy)
+        .task {
+            // a setting the server has not confirmed yet (no connection last time) is sent again
+            if DeviceSync.enabled, AssistantConnector.serverState != nil, !AssistantConnector.confirmed {
+                apply { await AssistantConnector.send() }
+            }
+        }
         .confirmationDialog("Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.",
                             isPresented: $confirmNew, titleVisibility: .visible) {
-            Button("Neue Adresse erzeugen", role: .destructive) {
-                AssistantConnector.set(on: true)
-                url = AssistantConnector.url
-                copied = false
-            }
+            Button("Neue Adresse erzeugen", role: .destructive) { apply { await AssistantConnector.renew() } }
             Button("Abbrechen", role: .cancel) {}
         }
     }

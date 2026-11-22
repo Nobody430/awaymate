@@ -148,33 +148,65 @@ enum AssistantConnector {
     private static let defaults = UserDefaults.standard
 
     static var enabled: Bool { defaults.bool(forKey: "mcpEnabled") && !secret.isEmpty }
-    static var shareCodes: Bool {
-        get { defaults.bool(forKey: "mcpCodes") }
-        set { defaults.set(newValue, forKey: "mcpCodes"); PushClient.scheduleSync() }
-    }
+    static var shareCodes: Bool { defaults.bool(forKey: "mcpCodes") }
     private static var secret: String { defaults.string(forKey: "mcpSecret") ?? "" }
+    /// The server confirmed the setting it was last sent.
+    static var confirmed: Bool { defaults.bool(forKey: "mcpConfirmed") }
 
     static var url: URL? {
         guard enabled, DeviceSync.enabled else { return nil }
         return PushClient.endpoint("/mcp/" + secret)
     }
 
-    /// Switches the connector on with a fresh address (the old one stops working), or off.
-    static func set(on: Bool) {
-        if on {
+    /// Switches the connector on with a fresh address (the old one stops working), or off – and tells the server.
+    /// Returns nil when the server took the setting, otherwise what went wrong.
+    static func set(on: Bool, codes: Bool) async -> String? {
+        if on != enabled || (on && secret.isEmpty) {
             let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
-            defaults.set(String((0..<40).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] }), forKey: "mcpSecret")
-        } else {
-            defaults.set("", forKey: "mcpSecret")
+            defaults.set(on ? String((0..<40).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] }) : "", forKey: "mcpSecret")
         }
         defaults.set(on, forKey: "mcpEnabled")
-        PushClient.scheduleSync()
+        defaults.set(codes, forKey: "mcpCodes")
+        defaults.set(Date().timeIntervalSince1970, forKey: "mcpChangedAt")
+        return await send()
     }
 
-    /// What the server is told: nil on devices where the connector was never touched.
+    /// A new address for a connector that stays on.
+    static func renew() async -> String? {
+        defaults.set("", forKey: "mcpSecret")
+        return await set(on: true, codes: shareCodes)
+    }
+
+    /// What the server is told: nil on devices where the connector was never touched. The server keeps the newest
+    /// setting, so a device where it was switched off long ago cannot undo what another device set later.
     static var serverState: [String: Any]? {
         guard defaults.object(forKey: "mcpEnabled") != nil else { return nil }
-        return ["secret": enabled ? secret : "", "codes": shareCodes]
+        return ["secret": enabled ? secret : "", "codes": shareCodes, "changedAt": defaults.double(forKey: "mcpChangedAt")]
+    }
+
+    /// Sends the setting on its own (not with the flight sync, which needs notifications to be allowed).
+    @discardableResult
+    static func send() async -> String? {
+        defaults.set(false, forKey: "mcpConfirmed")
+        guard let state = serverState, let url = PushClient.endpoint("/mcp-config") else { return String(localized: "Kein Server eingerichtet.") }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(PushClient.serverToken)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: state)
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard code == 200 else {
+                return code == 404 ? String(localized: "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.")
+                    : String(localized: "Der Server hat die Einstellung nicht angenommen (Fehler \(code)).")
+            }
+            defaults.set(true, forKey: "mcpConfirmed")
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
     }
 }
 
@@ -185,20 +217,25 @@ enum AssistantConnector {
 enum TripReminders {
     static func schedule(_ trips: [Trip]) {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: trips.map { "trip-\($0.id)-open" })
-        guard Settings.reminders else { return }
-        let cal = Calendar.current
-        for trip in trips {
-            let pack = trip.packing.filter { !$0.done }.count, prep = (trip.prep ?? []).filter { !$0.done }.count
-            guard pack + prep > 0,
-                  let day = cal.date(byAdding: .day, value: -3, to: cal.startOfDay(for: trip.start)),
-                  let at = cal.date(bySettingHour: 18, minute: 0, second: 0, of: day), at.timeIntervalSinceNow > 60 else { continue }
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "\(trip.name) in 3 Tagen")
-            content.body = String(localized: "Noch offen: \(pack) zum Einpacken, \(prep) zum Erledigen. Die Listen findest du in der Reise.")
-            content.sound = .default
-            center.add(UNNotificationRequest(identifier: "trip-\(trip.id)-open", content: content,
-                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: at.timeIntervalSinceNow, repeats: false)))
+        let wanted = Settings.reminders
+        Task {
+            // also the reminders of trips that no longer exist (deleted here or on another device)
+            let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("trip-") }
+            center.removePendingNotificationRequests(withIdentifiers: old)
+            guard wanted else { return }
+            let cal = Calendar.current
+            for trip in trips {
+                let pack = trip.packing.filter { !$0.done }.count, prep = (trip.prep ?? []).filter { !$0.done }.count
+                guard pack + prep > 0,
+                      let day = cal.date(byAdding: .day, value: -3, to: cal.startOfDay(for: trip.start)),
+                      let at = cal.date(bySettingHour: 18, minute: 0, second: 0, of: day), at.timeIntervalSinceNow > 60 else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = String(localized: "\(trip.name) in 3 Tagen")
+                content.body = String(localized: "Noch offen: \(pack) zum Einpacken, \(prep) zum Erledigen. Die Listen findest du in der Reise.")
+                content.sound = .default
+                try? await center.add(UNNotificationRequest(identifier: "trip-\(trip.id)-open", content: content,
+                                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: at.timeIntervalSinceNow, repeats: false)))
+            }
         }
     }
 }

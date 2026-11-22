@@ -58,6 +58,8 @@ export class SkylogState extends DurableObject {
 const stub = (env) => env.STATE.get(env.STATE.idFromName("main"));
 
 export default {
-  fetch: (request, env) => stub(env).fetch(request),
+  // "/__tick" runs the flight check and is only for the cron trigger below, not for callers from outside
+  fetch: (request, env) => (new URL(request.url).pathname === "/__tick"
+    ? new Response("not found", { status: 404 }) : stub(env).fetch(request)),
   scheduled: (event, env, ctx) => ctx.waitUntil(stub(env).fetch("https://skylog/__tick")),
 };

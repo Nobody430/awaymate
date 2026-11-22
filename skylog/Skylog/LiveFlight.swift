@@ -74,12 +74,14 @@ enum LiveFlight {
                                                   fromCity: f.departure.displayCity, toCity: f.arrival.displayCity,
                                                   fromTZ: f.departure.tz.identifier, toTZ: f.arrival.tz.identifier)
         let content = ActivityContent(state: s, staleDate: staleDate(s))
-        started.insert(f.id.uuidString)
         // With a push server, the Live Activity is updated remotely in real time
         if PushClient.isConfigured, let activity = try? Activity.request(attributes: attributes, content: content, pushType: .token) {
             observe(activity)
-        } else {
-            _ = try? Activity.request(attributes: attributes, content: content)
+            started.insert(f.id.uuidString)
+        } else if (try? Activity.request(attributes: attributes, content: content)) != nil {
+            // remembered only once it really started: from the background iOS refuses, and the next
+            // time the app is open it must be tried again
+            started.insert(f.id.uuidString)
         }
     }
 

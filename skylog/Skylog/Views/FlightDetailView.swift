@@ -390,7 +390,7 @@ enum DetailCard: CaseIterable, Identifiable {
                           .airportDeparture, .documents, .family]
         case .inAir: [.liveActivity, .live, .connection, .transit, .hotelRoute, .destination, .airportArrival, .family]
         case .landed: [.compensation, .connection, .transit, .hotelRoute, .airportArrival, .documents]
-        case .past: [.compensation, .seat, .aircraft, .documents, .personal]
+        case .past: [.compensation, .booking, .seat, .aircraft, .documents, .personal]
         }
     }
 }

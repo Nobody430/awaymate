@@ -65,6 +65,7 @@ setInterval(() => engine.loop().catch((e) => log("loop", e.message)), 60_000);
 
 http.createServer(async (req, res) => {
   let body = "";
+  req.setEncoding("utf8");   // decode across chunk borders: a split umlaut must not turn into a replacement character
   for await (const chunk of req) { body += chunk; if (body.length > 4_500_000) break; }
   const r = await engine.handle({ method: req.method, path: (req.url || "/").split("?")[0], authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })

@@ -233,8 +233,10 @@
 "Aus Zwischenablage" = "Dagli appunti";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Dalle risposte non emerge nulla di particolare.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. I codici di prenotazione restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.";
+"Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. Codici di prenotazione, note e piano di viaggio restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.";
 "Ausgewogen" = "Equilibrato";
 "Ausgewählt (%lld)" = "Selezionati (%lld)";
+"Ausschalten nochmals an den Server senden" = "Invia di nuovo la disattivazione al server";
 "Auto-Route in Apple Karten" = "Percorso in auto in Mappe di Apple";
 "Auto: Batterie abklemmen oder jemanden fahren lassen" = "Auto: scollegare la batteria o farla guidare da qualcuno";
 "Automatik" = "Auto";
@@ -272,6 +274,7 @@
 "Buchungscode" = "Codice di prenotazione";
 "Buchungscode: %@" = "Codice di prenotazione: %@";
 "Buchungscodes mitgeben" = "Includi i codici di prenotazione";
+"Buchungscodes und Notizen mitgeben" = "Includi codici di prenotazione e note";
 "Budget" = "Budget";
 "Bus" = "Autobus";
 "ChatGPT" = "ChatGPT";
@@ -317,6 +320,7 @@
 "Dein Pass läuft am %@ ab, also vor dem Ende dieser Reise." = "Il tuo passaporto scade il %@, cioè prima della fine di questo viaggio.";
 "Dein Platz ist auf der Schattenseite 👍" = "Il tuo posto è sul lato in ombra 👍";
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Il tuo posto è sul lato al sole – metti in valigia gli occhiali da sole 😎";
+"Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Il tuo server non conosce ancora il connettore. Va prima aggiornato.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Il tuo link di stato mostra sempre orari, gate e ritardo aggiornati – senza app, nella lingua di chi lo riceve.";
 "Deine Angaben" = "I tuoi dati";
 "Deine Antworten" = "Le tue risposte";
@@ -327,6 +331,7 @@
 "Der Buchungscode wird dabei kopiert." = "Il codice di prenotazione viene copiato all’apertura.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Il volo %@, che doveva portare il tuo aereo, è stato cancellato. Possibile ritardo o cambio di aereo.";
 "Der Flug wurde umgeleitet." = "Il volo è stato dirottato.";
+"Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Il server non ha accettato l’impostazione (errore %lld).";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll teilen" = "Condividi registro diagnostico";
 "Die Anfrage wurde abgelehnt." = "La richiesta è stata rifiutata.";
@@ -466,6 +471,7 @@
 "Gesamt" = "Totale";
 "Geschwindigkeit" = "Velocità";
 "Gespeicherte Flüge" = "Voli salvati";
+"Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple." = "L’iPhone converte da solo il parlato in testo quando può farlo per la tua lingua. Altrimenti interviene il riconoscimento vocale di Apple e la registrazione viene inviata ad Apple.";
 "Gestartet" = "Decollato";
 "Gestartet (Live-Position)" = "Decollato (posizione live)";
 "Gesundheit" = "Salute";
@@ -529,6 +535,7 @@
 "Kein Guthaben mehr auf dem KI-Konto. (%@)" = "Credito esaurito sull’account IA. (%@)";
 "Kein KI-Key hinterlegt (Einstellungen → KI-Erkennung)." = "Nessuna chiave IA salvata (Impostazioni → Riconoscimento IA).";
 "Kein Obsidian-Vault verbunden (Einstellungen → Persönliches Profil)." = "Nessun vault di Obsidian collegato (Impostazioni → Profilo personale).";
+"Kein Server eingerichtet." = "Nessun server configurato.";
 "Kein Zugriff auf den Kalender. Erlaube ihn in den iPhone-Einstellungen → Awaymate → Kalender (Vollzugriff)." = "Nessun accesso al calendario. Consentilo in Impostazioni di iPhone → Awaymate → Calendari (accesso completo).";
 "Keine" = "Nessuno";
 "Keine Adresse eingetragen." = "Nessun indirizzo inserito.";
@@ -649,6 +656,7 @@
 "Noch keine Reisen." = "Ancora nessun viaggio.";
 "Noch keine Statistik" = "Ancora nessuna statistica";
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Ancora da fare: %lld da mettere in valigia, %lld da sbrigare. Trovi le liste nel viaggio.";
+"Nochmals senden" = "Invia di nuovo";
 "Notiz suchen (z.B. Über mich)" = "Cerca nota (ad es. Su di me)";
 "Notizen (Buchungscode, Lounge …)" = "Note (codice di prenotazione, lounge …)";
 "Notizen (Hotel, Adresse, …)" = "Note (hotel, indirizzo, …)";

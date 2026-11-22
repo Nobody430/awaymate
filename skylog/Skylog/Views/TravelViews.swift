@@ -475,7 +475,7 @@ struct TripDetailView: View {
                 if trip.prep == nil, trip.end >= Date() {
                     var t = trip
                     t.prep = TripPrep.items(days: t.days, abroad: store.flights(for: t, in: flights).contains { AirportBuffer.isInternational($0) })
-                    store.upsert(t)
+                    store.upsert(t, touch: false)
                 }
             }
             .navigationDestination(for: UUID.self) { FlightDetailView(flightID: $0) }

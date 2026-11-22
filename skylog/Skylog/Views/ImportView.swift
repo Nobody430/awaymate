@@ -18,6 +18,7 @@ struct ImportView: View {
     @State private var connected = OutlookAuth.shared.isConnected
     @State private var pendingMails: [OutlookMail.MailItem] = []
     @State private var replaceExisting = false
+    @State private var wipeOnImport = false
 
     var body: some View {
         NavigationStack {
@@ -174,10 +175,10 @@ struct ImportView: View {
 
     // MARK: Actions
 
-    private func merge(_ found: [FlightCandidate]) {
+    private func merge(_ found: [FlightCandidate], ignoreStored: Bool = false) {
         for c in found where !c.cancelled && !candidates.contains(where: { $0.id == c.id }) {
             candidates.append(c)
-            if !store.contains(number: c.number, date: c.date) && Self.isPlausible(c) { selected.insert(c.id) }
+            if (ignoreStored || !store.contains(number: c.number, date: c.date)) && Self.isPlausible(c) { selected.insert(c.id) }
         }
         candidates.sort { $0.date > $1.date }
     }
@@ -262,12 +263,16 @@ struct ImportView: View {
         }
         do {
             let result = try await MailAI.extractAll(pendingMails) { message in status = message }
-            // Only now – if the AI run had failed, nothing would be lost
-            if replaceExisting && !result.flights.isEmpty { store.deleteAll() }
+            // The stored flights are only deleted when the new ones are really imported (importSelected):
+            // closing this sheet in between must not leave an empty app.
+            wipeOnImport = replaceExisting && !result.flights.isEmpty
+            // these mails were read and paid for: the automatic check does not send them again
+            let ordered = (UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []) + pendingMails.map(\.id)
+            UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
             pendingMails = []
             candidates = []
             selected = []
-            merge(result.flights)
+            merge(result.flights, ignoreStored: wipeOnImport)
             if replaceExisting && !result.bookings.isEmpty { BookingStore.shared.deleteAll() }
             var stays = 0
             for b in result.bookings where BookingStore.shared.upsert(b) && !b.cancelled { stays += 1 }
@@ -283,6 +288,10 @@ struct ImportView: View {
         busy = true
         defer { busy = false }
         let todo = candidates.filter { selected.contains($0.id) }
+        if wipeOnImport, !todo.isEmpty {
+            store.deleteAll()
+            wipeOnImport = false
+        }
         var ok = 0, fallback = 0, skipped = 0
         for (i, c) in todo.enumerated() {
             status = String(localized: "Importiere \(i + 1)/\(todo.count): \(c.number) …")

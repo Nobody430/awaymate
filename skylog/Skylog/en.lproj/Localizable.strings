@@ -233,8 +233,10 @@
 "Aus Zwischenablage" = "From clipboard";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Nothing special follows from the answers.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
+"Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes, notes and the trip plan are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgewogen" = "Balanced";
 "Ausgewählt (%lld)" = "Selected (%lld)";
+"Ausschalten nochmals an den Server senden" = "Send “off” to the server again";
 "Auto-Route in Apple Karten" = "Driving route in Apple Maps";
 "Auto: Batterie abklemmen oder jemanden fahren lassen" = "Car: disconnect the battery or have someone drive it";
 "Automatik" = "Auto";
@@ -272,6 +274,7 @@
 "Buchungscode" = "Booking code";
 "Buchungscode: %@" = "Booking code: %@";
 "Buchungscodes mitgeben" = "Include booking codes";
+"Buchungscodes und Notizen mitgeben" = "Include booking codes and notes";
 "Budget" = "Budget";
 "Bus" = "Bus";
 "ChatGPT" = "ChatGPT";
@@ -317,6 +320,7 @@
 "Dein Pass läuft am %@ ab, also vor dem Ende dieser Reise." = "Your passport expires on %@, before the end of this trip.";
 "Dein Platz ist auf der Schattenseite 👍" = "Your seat is on the shady side 👍";
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Your seat is on the sunny side – pack sunglasses 😎";
+"Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Your server does not know the connector yet. It has to be updated first.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Your status link always shows current times, gate and delay – no app needed, in the recipient's language.";
 "Deine Angaben" = "Your details";
 "Deine Antworten" = "Your answers";
@@ -327,6 +331,7 @@
 "Der Buchungscode wird dabei kopiert." = "The booking code is copied when you open it.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Flight %@, which was due to bring your aircraft, has been cancelled. Possible delay or aircraft change.";
 "Der Flug wurde umgeleitet." = "The flight was diverted.";
+"Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "The server did not accept the setting (error %lld).";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll teilen" = "Share diagnostic log";
 "Die Anfrage wurde abgelehnt." = "The request was rejected.";
@@ -466,6 +471,7 @@
 "Gesamt" = "Total";
 "Geschwindigkeit" = "Speed";
 "Gespeicherte Flüge" = "Saved flights";
+"Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple." = "The iPhone turns speech into text by itself when it can do so for your language. Otherwise Apple’s speech recognition helps, and the recording goes to Apple for that.";
 "Gestartet" = "Took off";
 "Gestartet (Live-Position)" = "Took off (live position)";
 "Gesundheit" = "Health";
@@ -529,6 +535,7 @@
 "Kein Guthaben mehr auf dem KI-Konto. (%@)" = "No credit left on the AI account. (%@)";
 "Kein KI-Key hinterlegt (Einstellungen → KI-Erkennung)." = "No AI key stored (Settings → AI recognition).";
 "Kein Obsidian-Vault verbunden (Einstellungen → Persönliches Profil)." = "No Obsidian vault connected (Settings → Personal profile).";
+"Kein Server eingerichtet." = "No server set up.";
 "Kein Zugriff auf den Kalender. Erlaube ihn in den iPhone-Einstellungen → Awaymate → Kalender (Vollzugriff)." = "No access to the calendar. Allow it in iPhone Settings → Awaymate → Calendars (Full Access).";
 "Keine" = "None";
 "Keine Adresse eingetragen." = "No address entered.";
@@ -649,6 +656,7 @@
 "Noch keine Reisen." = "No trips yet.";
 "Noch keine Statistik" = "No statistics yet";
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Still open: %lld to pack, %lld to do. You find the lists in the trip.";
+"Nochmals senden" = "Send again";
 "Notiz suchen (z.B. Über mich)" = "Search note (e.g. About me)";
 "Notizen (Buchungscode, Lounge …)" = "Notes (booking code, lounge …)";
 "Notizen (Hotel, Adresse, …)" = "Notes (hotel, address, …)";

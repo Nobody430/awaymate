@@ -972,7 +972,15 @@
   "Route von meinem Standort": "Route from my location",
   "Hinkommen": "Getting there",
   "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein.": "The stay was not found on the map. Enter an address.",
-  "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.": "Uber and the route start where you are right now. The large address is for showing in a taxi and also works without internet."
+  "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.": "Uber and the route start where you are right now. The large address is for showing in a taxi and also works without internet.",
+  "Kein Server eingerichtet.": "No server set up.",
+  "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.": "Your server does not know the connector yet. It has to be updated first.",
+  "Der Server hat die Einstellung nicht angenommen (Fehler %lld).": "The server did not accept the setting (error %lld).",
+  "Buchungscodes und Notizen mitgeben": "Include booking codes and notes",
+  "Nochmals senden": "Send again",
+  "Ausschalten nochmals an den Server senden": "Send “off” to the server again",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes, notes and the trip plan are left out unless you allow them: with the code and your surname a booking can be changed at the airline.",
+  "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "The iPhone turns speech into text by itself when it can do so for your language. Otherwise Apple’s speech recognition helps, and the recording goes to Apple for that."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

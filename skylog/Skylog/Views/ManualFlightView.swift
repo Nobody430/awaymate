@@ -88,7 +88,11 @@ struct ManualFlightView: View {
 
     private func save() {
         let dep = endpoint(from, fromInfo, time: withTimes ? departure : nil, dayOffset: 0)
-        let arr = endpoint(to, toInfo, time: withTimes ? arrival : nil, dayOffset: arrivalNextDay ? 1 : 0)
+        var arr = endpoint(to, toInfo, time: withTimes ? arrival : nil, dayOffset: arrivalNextDay ? 1 : 0)
+        // a night flight entered without "next day": an arrival before the departure can only be the day after
+        if let d = dep.scheduled, let a = arr.scheduled, a <= d {
+            arr = endpoint(to, toInfo, time: arrival, dayOffset: (arrivalNextDay ? 1 : 0) + 1)
+        }
         // without times: the flight counts as upcoming until its day is over
         let isFuture = (dep.scheduled ?? Calendar.current.startOfDay(for: date).addingTimeInterval(86400)) > Date()
         var f = Flight(number: FlightStore.normalizedNumber(number), date: Fmt.apiDate.string(from: date),

@@ -51,16 +51,18 @@ function scoped(list, scope, time) {
 }
 
 function call(name, args, doc, codes) {
-  // booking codes open the airline's and hotel's "manage booking" pages – only handed out when the owner allowed it
-  const strip = (x) => (codes ? x : { ...x, bookingReference: undefined });
-  const flights = (doc.flights || []).map(strip), trips = doc.trips || [], bookings = (doc.bookings || []).map(strip);
+  // Booking codes open the airline's and hotel's "manage booking" pages, and free text (notes, the day plan) may
+  // contain them as well – both are only handed out when the owner allowed it.
+  const strip = (x) => (codes ? x : { ...x, bookingReference: undefined, notes: undefined, plan: undefined });
+  const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+  const flights = list(doc.flights).map(strip), trips = list(doc.trips).map(strip), bookings = list(doc.bookings).map(strip);
   if (name === "list_trips") {
     return [...trips].sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
       .map((t) => ({ id: t.id, name: t.name, from: day(t.start), to: day(t.end) }));
   }
   if (name === "get_trip") {
-    const q = String(args.trip || "").toLowerCase();
-    const t = trips.find((x) => String(x.id).toLowerCase() === q) || trips.find((x) => String(x.name || "").toLowerCase() === q)
+    const q = String(args.trip || "").trim().toLowerCase();
+    const t = !q ? null : trips.find((x) => String(x.id).toLowerCase() === q) || trips.find((x) => String(x.name || "").toLowerCase() === q)
       || trips.find((x) => q && String(x.name || "").toLowerCase().includes(q));
     if (!t) return { error: "No trip with that name.", trips: trips.map((x) => x.name) };
     const from = Date.parse(t.start) - 86400e3, to = Date.parse(t.end) + 2 * 86400e3;
@@ -82,7 +84,8 @@ function call(name, args, doc, codes) {
 
 /** One JSON-RPC message in, one answer out (null = nothing to answer, e.g. a notification). `load` returns the sync document. */
 export async function mcp(message, load, codes = false) {
-  const { id, method, params = {} } = message || {};
+  const { id, method } = message || {};
+  const params = (message && typeof message.params === "object" && message.params) || {};
   const ok = (result) => ({ jsonrpc: "2.0", id, result });
   const fail = (code, text) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message: text } });
   if (typeof method !== "string") return fail(-32600, "invalid request");
@@ -97,7 +100,8 @@ export async function mcp(message, load, codes = false) {
   if (method === "tools/call") {
     if (!TOOLS.some((t) => t.name === params.name)) return fail(-32602, "unknown tool");
     const doc = await load();
-    const text = doc ? JSON.stringify(call(params.name, params.arguments || {}, doc, codes))
+    const text = doc && typeof doc === "object"
+      ? JSON.stringify(call(params.name, (typeof params.arguments === "object" && params.arguments) || {}, doc, codes))
       : "No data on the server yet. Switch on the sync between devices in the Awaymate settings and open the app once.";
     return ok({ content: [{ type: "text", text }], isError: !doc });
   }

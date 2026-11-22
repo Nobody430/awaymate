@@ -78,7 +78,9 @@ enum TripCheck {
             for b in hotels[(i + 1)...] {
                 let from = max(TravelBooking.dayIndex(a.start), TravelBooking.dayIndex(b.start))
                 let to = min(TravelBooking.dayIndex(a.end), TravelBooking.dayIndex(b.end))
-                guard to > from, to > today else { continue }
+                // the same dates twice are two rooms of one stay, not a mistake
+                guard to > from, to > today,
+                      !(TravelBooking.dayIndex(a.start) == TravelBooking.dayIndex(b.start) && TravelBooking.dayIndex(a.end) == TravelBooking.dayIndex(b.end)) else { continue }
                 out.append(Issue(id: "overlap-\(a.id)-\(b.id)", icon: "bed.double",
                                  text: String(localized: "\(a.name) und \(b.name) überschneiden sich (\(to - from) Nächte ab \(label(from)))."), serious: true))
             }
@@ -111,6 +113,9 @@ enum TripCheck {
                 for d in from..<last {
                     let covered = hotels.contains { TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }
                         || inAir.contains { $0.contains(d) }
+                        // a night train, bus or ferry is a place to sleep as well
+                        || bookings.contains { !$0.cancelled && [.train, .bus, .ferry].contains($0.kind)
+                            && TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }
                     if covered { flush() } else { run.append(d) }
                 }
                 flush()
@@ -262,7 +267,7 @@ struct TripCalendarFile: Transferable {
 
     private static func escape(_ s: String) -> String {
         s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\\;")
-            .replacingOccurrences(of: ",", with: "\\,").replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: ",", with: "\\,").replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\n", with: "\\n")
     }
 
     static func make(trip: Trip, flights: [Flight], bookings: [TravelBooking]) -> TripCalendarFile {
@@ -288,7 +293,8 @@ struct TripCalendarFile: Transferable {
         }
         for b in bookings where !b.cancelled {
             // all-day events: the end date is exclusive, so a stay ends on the morning of the check-out day
-            let end = b.kind == .hotel && b.endDay > b.startDay ? b.endDay : b.endDay.addingTimeInterval(86400)
+            let end = b.kind == .hotel && b.endDay > b.startDay ? b.endDay
+                : (Calendar.current.date(byAdding: .day, value: 1, to: b.endDay) ?? b.endDay.addingTimeInterval(86400))
             var note = [b.city]
             if !b.bookingReference.isEmpty { note.append(String(localized: "Buchung \(b.bookingReference)")) }
             lines += ["BEGIN:VEVENT", "UID:\(b.id.uuidString)@awaymate", "DTSTAMP:\(now)",

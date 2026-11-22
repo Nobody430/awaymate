@@ -61,7 +61,7 @@ The app is available in German, English, French, Italian and Spanish.
 - Train and bus from and to your home stop (Switzerland).
 - AI trip plan day by day (optionally with notes from an Obsidian vault).
 - **Travel profile:** ten questions about medication, allergies, devices and what must never be missing, answered
-  by typing or by voice (speech recognition on the device). The AI derives what belongs on every packing list.
+  by typing or by voice. The AI derives what belongs on every packing list.
 - **Packing list** grouped by category, with progress, per-day items counted for the length of the trip, "all
   packed" in one tap and a printable PDF with boxes to tick.
 - **Less to tap:** flights that belong together become a trip by themselves, new trips start with the personal
@@ -96,7 +96,7 @@ The app is available in German, English, French, Italian and Spanish.
   iPhone and iPad. Documents and keys are not transferred.
 - **Connector for AI assistants** (with your own push server): a read-only MCP endpoint so that Claude, ChatGPT
   or another assistant can look up your flights, trips, bookings and lists. Off until you switch it on; the address
-  can be replaced at any time, and booking codes are only included on request. See
+  can be replaced at any time, and booking codes, notes and the day plan are only included on request. See
   [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
 - Export and import of all flights as JSON.
 - **Diagnostic log** (Settings → Data): what the app asked last and what the sources answered, to share when
@@ -189,7 +189,9 @@ queries. With your own push server, the server checks every minute.
 - A status link shows the flight to anyone who has the link; a trip link shows all flights and the names of the
   stays of that trip. The map loads map tiles from OpenStreetMap and the map library from unpkg.com.
 - The answers of the travel profile stay on the iPhone (and in its keychain backup). Speech is turned into text
-  on the device. The answers are sent to the AI provider only when a packing list or trip plan is created.
+  on the device where the iPhone supports that for the language; otherwise Apple's speech recognition is used and
+  the recording goes to Apple. The answers are sent to the AI provider only when a packing list or trip plan is
+  created.
 - With the connector for AI assistants switched on, the assistant you connect reads flights, trips, bookings and
   lists from your server; whoever knows the address can do the same. It is off by default.
 - The data is part of the normal iPhone backup; there is also the JSON export.

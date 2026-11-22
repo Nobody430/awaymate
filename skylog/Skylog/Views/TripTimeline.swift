@@ -141,7 +141,7 @@ struct StayCard: View {
             }
             Spacer(minLength: 0)
         }
-        .task(id: booking.id) {
+        .task(id: "\(booking.id)|\(booking.city)|\(booking.start.timeIntervalSince1970)|\(booking.end.timeIntervalSince1970)") {
             if booking.kind == .hotel, !booking.cancelled { weather = await Weather.stay(booking) }
         }
         .contextMenu {

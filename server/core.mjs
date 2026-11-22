@@ -131,7 +131,7 @@ const MAP_JS = String.raw`function mapScript(D) {
   L.polyline(pts, { color: "#7fb0ff", weight: 3, dashArray: "6 6" }).addTo(map);
   function label(pos, text) {
     L.circleMarker(pos, { radius: 5, color: "#fff", fillColor: "#7fb0ff", fillOpacity: 1, weight: 2 }).addTo(map);
-    L.marker(pos, { icon: L.divIcon({ className: "apt", html: text, iconSize: [40, 16], iconAnchor: [20, -6] }), interactive: false }).addTo(map);
+    L.marker(pos, { icon: L.divIcon({ className: "apt", html: String(text || "").replace(/[^A-Za-z0-9 ?]/g, ""), iconSize: [40, 16], iconAnchor: [20, -6] }), interactive: false }).addTo(map);
   }
   label(pts[0], D.fromCode); label(pts[pts.length - 1], D.toCode);
   var plane = D.pos, heading = D.track;
@@ -140,7 +140,7 @@ const MAP_JS = String.raw`function mapScript(D) {
     // put the live position on the same side of the date line as the drawn route
     while (plane[1] - pts[0][1] > 180) plane[1] -= 360; while (plane[1] - pts[0][1] < -180) plane[1] += 360;
     if (heading == null) heading = bearing(plane, D.to);
-    L.marker(plane, { icon: L.divIcon({ className: "plane", html: '<div style="transform:rotate(' + (heading - 90) + 'deg)">✈</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(map);
+    L.marker(plane, { icon: L.divIcon({ className: "plane", html: '<div style="transform:rotate(' + ((Number(heading) || 0) - 90) + 'deg)">✈</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(map);
   }
   map.fitBounds(L.latLngBounds(pts).pad(0.15));
   } catch (e) { box.style.display = "none"; }
@@ -446,6 +446,16 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (dirty) await save();
   }
 
+  /** Takes over the connector setting of a device – but only the newest one: a device where it was switched off
+   *  long ago must not undo what another device set later. Returns whether it was taken. */
+  function setConnector(m) {
+    if (!m || typeof m.secret !== "string") return false;
+    const at = Number(m.changedAt) || 0;
+    if (state.mcp && at < (state.mcp.changedAt || 0)) return false;
+    state.mcp = { secret: /^[A-Za-z0-9]{32,64}$/.test(m.secret) ? m.secret : "", codes: m.codes === true, changedAt: at };
+    return true;
+  }
+
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
   async function handle(req) {
     if (req.path === "/health") {
@@ -458,6 +468,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       const [token, flightId] = req.path.slice(3).split("/");
       return tripPage(token, flightId, req.language);
     }
+    // Probes for OAuth metadata and the like: there is none (a 401 here makes some clients start a login flow)
+    if (req.path.startsWith("/.well-known/")) return { status: 404, json: { error: "not found" } };
     // Connector for AI assistants (MCP, read-only). Off until the owner switches it on in the app, which also
     // chooses the random secret in the address; a new secret or switching it off makes the old address useless.
     if (req.path.startsWith("/mcp/")) {
@@ -511,9 +523,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       if (typeof body.flightawareKey === "string") dev.faKey = body.flightawareKey || undefined;
       if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
-      if (body.mcp && typeof body.mcp.secret === "string") {
-        state.mcp = /^[A-Za-z0-9]{32,64}$/.test(body.mcp.secret) ? { secret: body.mcp.secret, codes: body.mcp.codes === true } : undefined;
-      }
+      setConnector(body.mcp);
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];
@@ -521,6 +531,13 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       state.devices[body.deviceToken] = dev;
       await save();
       return { status: 200, json: { ok: true, tracking: dev.flights.length }, after: loop };
+    }
+    // Connector setting on its own, so it does not depend on push notifications being allowed on the phone
+    if (req.method === "POST" && req.path === "/mcp-config") {
+      if (!body || typeof body.secret !== "string") return { status: 400, json: { error: "secret" } };
+      const applied = setConnector(body);
+      await save();
+      return { status: 200, json: { ok: true, applied, on: !!state.mcp?.secret } };
     }
     if (req.method === "POST" && req.path === "/test") {
       if (!body.deviceToken) return { status: 400, json: { error: "deviceToken" } };

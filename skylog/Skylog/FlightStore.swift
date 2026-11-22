@@ -316,6 +316,12 @@ final class FlightStore {
         new.date = cur.date
         new.inbound = cur.inbound
         new.lastUpdated = Date()
+        // The stored destination stays. A record of the same number that ends elsewhere (another leg of a through
+        // flight) must not rewrite it; only a diversion may.
+        if cur.arrival.code != "???", !cur.arrival.code.isEmpty, new.arrival.code != cur.arrival.code, new.normalizedStatus != .diverted {
+            DiagLog.add("refresh", "\(cur.number): Ziel bleibt \(cur.arrival.code) (Quelle meldet \(new.arrival.code))")
+            new.arrival = cur.arrival
+        }
         // Trust order for times: FlightAware first. When it is briefly unreachable and AeroDataBox steps in, its
         // estimates must not replace FlightAware's fresh ones (they differed by half an hour and flipped back).
         // Actual times it knows and FlightAware did not yet are taken; after 45 min without FlightAware it takes over.
@@ -355,6 +361,12 @@ final class FlightStore {
         } else if [.boarding, .gateClosed].contains(curStatus), [.scheduled, .delayed, .unknown, .checkIn].contains(newStatus),
                   new.departure.runway == nil, let dep = new.departure.best, Date() < dep.addingTimeInterval(45 * 60) {
             // boarding comes from the airport feed, which is not asked on every refresh: keep it until the plane moves
+            new.status = cur.status
+        } else if curStatus == .taxiing, [.scheduled, .delayed, .unknown, .checkIn, .boarding, .gateClosed].contains(newStatus),
+                  let dep = new.departure.best, Date() < dep.addingTimeInterval(90 * 60) {
+            // a plane that left the gate does not go back to boarding because the other source is behind
+            new.status = cur.status
+        } else if curStatus == .gateClosed, newStatus == .boarding {
             new.status = cur.status
         }
 

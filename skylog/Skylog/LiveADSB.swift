@@ -69,6 +69,10 @@ enum LiveADSB {
         return await lookup(path: "registration/" + reg, matches: isMatch)
     }
 
+    /// When a network last answered at all. "No aircraft found" only means something when the question got through:
+    /// a phone without a connection (on board) must not conclude that the plane has landed.
+    nonisolated(unsafe) private(set) static var lastAnswer = Date.distantPast
+
     private static func lookup(path: String, matches isMatch: ([String: Any]) -> Bool) async -> Fix? {
         for base in hosts {
             guard let url = URL(string: base + path) else { continue }
@@ -79,6 +83,7 @@ enum LiveADSB {
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let list = json["ac"] as? [[String: Any]] else { continue }
+            lastAnswer = Date()
             // pick the freshest aircraft that matches exactly
             let matches = list.filter(isMatch)
             guard let ac = matches.min(by: { (($0["seen"] as? NSNumber)?.doubleValue ?? 99) < (($1["seen"] as? NSNumber)?.doubleValue ?? 99) }),
@@ -107,7 +112,7 @@ enum LiveADSB {
         let status = f.normalizedStatus
         guard let fix else {
             // Was airborne and is no longer seen well after the expected arrival → landed
-            if status.isAirborne, let arr = f.arrival.best, now > arr.addingTimeInterval(20 * 60),
+            if status.isAirborne, now.timeIntervalSince(lastAnswer) < 120, let arr = f.arrival.best, now > arr.addingTimeInterval(20 * 60),
                let last = f.lastPosition, now.timeIntervalSince(last.timestamp) > 15 * 60 {
                 f.status = "Arrived"
                 if f.arrival.runway == nil { f.arrival.runway = last.timestamp }

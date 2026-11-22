@@ -49,6 +49,7 @@ With `Authorization: Bearer <SERVER_TOKEN>`:
 | `GET /health` | state (no password) |
 | `POST /sync` | the app reports device, language, upcoming flights, shared trips, Live Activity tokens, the connector setting and optionally the FlightAware and AeroDataBox keys |
 | `POST /test` | test notification |
+| `POST /mcp-config` | switches the connector for AI assistants on or off (see below) |
 | `GET /data`, `PUT /data` | one document for the sync between the user's own devices; `PUT` with `rev`, an outdated `rev` is answered with 409 and the current state. Merging happens in the app |
 
 Without a password:
@@ -67,9 +68,10 @@ no sessions). It lets Claude, ChatGPT or another assistant look up the traveller
 list and preparation checklist. The data is the device-sync document, so the sync between devices must be switched on.
 
 The endpoint is off until the owner switches it on in the app (Settings → "Connect to Claude or ChatGPT"). The app
-then picks a random secret and reports it with `/sync` (`mcp: {secret, codes}`); a new secret or switching it off makes
-the old address useless at once. Anyone who knows the address can read the data. Booking codes are left out unless
-`codes` is true. Tools: `list_trips`, `get_trip`, `list_flights`, `list_bookings`.
+then picks a random secret and reports it with the authenticated `POST /mcp-config {secret, codes, changedAt}` (and
+again with every `/sync`). The server keeps the setting with the newest `changedAt`; a new secret or an empty one makes
+the old address useless at once. Anyone who knows the address can read the data. Booking codes, notes and the day plan
+are left out unless `codes` is true. Tools: `list_trips`, `get_trip`, `list_flights`, `list_bookings`.
 
 Live position for the status page, in this order: ADS-B by callsign, by transponder code (`icao24`), by
 registration (`reg`; in the air only once the flight has left the gate or is past its departure time), the

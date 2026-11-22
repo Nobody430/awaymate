@@ -94,7 +94,7 @@ struct NextFlightView: View {
                     Image(systemName: "airplane").font(.caption).foregroundStyle(.secondary)
                     Text(f.to).font(.title2.bold())
                 }
-                if f.departure > .now {
+                if f.departure > entry.date {
                     Text("Abflug in").font(.caption2).foregroundStyle(.secondary)
                     Text(f.departure, style: .relative).font(.headline.monospacedDigit())
                 } else {
@@ -106,7 +106,7 @@ struct NextFlightView: View {
                     HStack {
                         Text("\(f.departure.formatted(date: .abbreviated, time: .shortened))")
                         Spacer()
-                        if let c = f.checkIn, f.departure > .now { Text("Check-in \(c)") }
+                        if let c = f.checkIn, f.departure > entry.date { Text("Check-in \(c)") }
                         if let t = f.terminal { Text("T\(t)") }
                         if let g = f.gate { Text("Gate \(g)").bold() }
                     }

@@ -65,13 +65,22 @@ struct TravelBooking: Identifiable, Codable, Hashable {
 
     private var plainName: String { name.lowercased().filter { $0.isLetter || $0.isNumber } }
 
-    /// The same booking seen again (another mail about it, or a re-import): same booking code, or the same
-    /// name with a check-in at most a day apart. Mails about one stay differ – one has the code, the other the city.
+    /// The same booking seen again (another mail about it, or a re-import).
+    /// - Same booking code, and the dates touch: a changed stay overlaps its old dates, while the outbound and return
+    ///   train under one code – or two hotels under one itinerary number – lie on different days and stay two entries.
+    /// - Or the same name in the same place with a check-in at most a day apart: mails about one stay differ, one
+    ///   has the code, the other the city.
     func isSame(as other: TravelBooking) -> Bool {
         guard kind == other.kind else { return false }
-        if !bookingReference.isEmpty, bookingReference.uppercased() == other.bookingReference.uppercased() { return true }
-        guard !plainName.isEmpty, plainName == other.plainName else { return false }
-        return abs(Self.dayIndex(start) - Self.dayIndex(other.start)) <= 1
+        let a = Self.dayIndex(start), b = Self.dayIndex(other.start)
+        let near = abs(a - b) <= 1
+        if !bookingReference.isEmpty, bookingReference.uppercased() == other.bookingReference.uppercased() {
+            let overlap = max(a, b) <= min(Self.dayIndex(end), Self.dayIndex(other.end))
+            return near || overlap
+        }
+        guard near, !plainName.isEmpty, plainName == other.plainName else { return false }
+        let c = city.lowercased(), d = other.city.lowercased()
+        return c.isEmpty || d.isEmpty || c.contains(d) || d.contains(c)
     }
 
     /// Takes over what the other entry knows and this one does not (code, city, address, provider, link).

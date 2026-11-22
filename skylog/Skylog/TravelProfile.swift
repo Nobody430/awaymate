@@ -131,23 +131,40 @@ final class Dictation {
         }
     }
 
+    /// Counts every start and stop, so the late answer of an earlier recording cannot touch the current one.
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var active = false
+
     /// Starts listening; `onText` receives everything understood so far, again and again.
     func start(onText: @escaping @MainActor (String) -> Void) async {
         error = nil
+        generation += 1
+        let mine = generation
         guard await Self.speechAllowed(), await AVAudioApplication.requestRecordPermission() else {
             error = String(localized: "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate).")
             return
         }
+        // stopped, or the page was left, while iOS was asking for permission
+        guard mine == generation else { return }
         guard let recognizer = SFSpeechRecognizer() ?? SFSpeechRecognizer(locale: Locale(identifier: "de-CH")), recognizer.isAvailable else {
             error = String(localized: "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen.")
             return
         }
         do {
+            active = true
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
+            // without a usable microphone the audio engine would raise an exception instead of an error
+            guard engine.inputNode.outputFormat(forBus: 0).sampleRate > 0 else {
+                error = String(localized: "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen.")
+                stop()
+                return
+            }
             let request = SFSpeechAudioBufferRecognitionRequest()
             request.shouldReportPartialResults = true
+            // keep the audio on the phone wherever the phone can recognise this language by itself
+            request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
             self.request = request
             Self.tap(engine.inputNode, into: request)
             engine.prepare()
@@ -155,8 +172,9 @@ final class Dictation {
             recording = true
             task = Self.recognise(recognizer, request) { [weak self] text, finished in
                 Task { @MainActor in
+                    guard let self, self.generation == mine else { return }
                     if let text { onText(text) }
-                    if finished { self?.stop() }
+                    if finished { self.stop() }
                 }
             }
         } catch {
@@ -166,6 +184,10 @@ final class Dictation {
     }
 
     func stop() {
+        generation += 1
+        // never started: leave the audio of other apps alone
+        guard active else { return }
+        active = false
         engine.stop()
         engine.inputNode.removeTap(onBus: 0)
         request?.endAudio()

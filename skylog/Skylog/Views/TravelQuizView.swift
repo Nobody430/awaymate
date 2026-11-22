@@ -31,6 +31,7 @@ struct TravelQuizView: View {
                     Text("Frage \(step + 1) von \(questions.count)")
                 } footer: {
                     Text("Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt.")
+                    Text("Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.")
                 }
                 Section {
                     HStack {

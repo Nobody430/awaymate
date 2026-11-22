@@ -972,7 +972,15 @@
   "Route von meinem Standort": "Percorso dalla mia posizione",
   "Hinkommen": "Come arrivare",
   "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein.": "L’alloggio non è stato trovato sulla mappa. Inserisci un indirizzo.",
-  "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.": "Uber e il percorso partono da dove ti trovi ora. L’indirizzo in grande è da mostrare in taxi e funziona anche senza internet."
+  "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.": "Uber e il percorso partono da dove ti trovi ora. L’indirizzo in grande è da mostrare in taxi e funziona anche senza internet.",
+  "Kein Server eingerichtet.": "Nessun server configurato.",
+  "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.": "Il tuo server non conosce ancora il connettore. Va prima aggiornato.",
+  "Der Server hat die Einstellung nicht angenommen (Fehler %lld).": "Il server non ha accettato l’impostazione (errore %lld).",
+  "Buchungscodes und Notizen mitgeben": "Includi codici di prenotazione e note",
+  "Nochmals senden": "Invia di nuovo",
+  "Ausschalten nochmals an den Server senden": "Invia di nuovo la disattivazione al server",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. Codici di prenotazione, note e piano di viaggio restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.",
+  "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "L’iPhone converte da solo il parlato in testo quando può farlo per la tua lingua. Altrimenti interviene il riconoscimento vocale di Apple e la registrazione viene inviata ad Apple."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

@@ -42,6 +42,7 @@ struct PackingListView: View {
                         TextField("Hinzufügen …", text: $newItem).onSubmit(addItem)
                         Button("Hinzufügen", action: addItem).disabled(newItem.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
+                    .buttonStyle(.borderless)
                     Toggle("Eingepacktes ausblenden", isOn: $hideDone)
                 }
                 ForEach(PackCategory.allCases) { category in
