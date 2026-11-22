@@ -1,5 +1,6 @@
 // Awaymate push engine – watches the flights the app reports and decides which pushes to send.
 // Platform independent: storage, push sending and logging are injected (Node server or Cloudflare Worker).
+import { mcp, mcpSecret } from "./mcp.mjs";
 
 const MIN = 60_000;
 
@@ -446,6 +447,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   }
 
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
+  let mcpKey = null;
   async function handle(req) {
     if (req.path === "/health") {
       return { status: 200, json: { ok: true, devices: Object.keys(state.devices).length, push: cfg.pushMode, flightaware: !!cfg.faKey } };
@@ -456,6 +458,19 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (req.method === "GET" && req.path.startsWith("/t/")) {
       const [token, flightId] = req.path.slice(3).split("/");
       return tripPage(token, flightId, req.language);
+    }
+    // Connector for AI assistants (MCP, read-only): the secret in the address is derived from the server password
+    if (req.path.startsWith("/mcp/")) {
+      if (!cfg.token || !store) return { status: 404, json: { error: "not found" } };
+      mcpKey ||= await mcpSecret(cfg.token);
+      if (!safeEqual(req.path.slice(5), mcpKey)) return { status: 404, json: { error: "not found" } };
+      if (req.method !== "POST") return { status: 405, json: { error: "POST only" } };
+      let message;
+      try { message = JSON.parse(req.body || ""); } catch { return { status: 400, json: { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } } }; }
+      const load = async () => { try { return JSON.parse((await store.get())?.data || "null"); } catch { return null; } };
+      const answers = (await Promise.all((Array.isArray(message) ? message : [message]).map((m) => mcp(m, load)))).filter(Boolean);
+      if (!answers.length) return { status: 202, empty: true };
+      return { status: 200, json: Array.isArray(message) ? answers : answers[0] };
     }
     if (!cfg.token || !safeEqual(req.authorization || "", `Bearer ${cfg.token}`)) return { status: 401, json: { error: "unauthorized" } };
 

@@ -47,6 +47,7 @@ export class SkylogState extends DurableObject {
                                     authorization: request.headers.get("authorization") || "",
                                     language: request.headers.get("accept-language") || "", body: await request.text() });
     if (r.after) this.ctx.waitUntil(r.after());
+    if (r.empty) return new Response(null, { status: r.status });
     if (r.html) {
       return new Response(r.html, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" } });
     }

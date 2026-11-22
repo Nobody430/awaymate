@@ -94,6 +94,8 @@ struct Trip: Identifiable, Codable, Hashable {
     var modified: Date? = nil
     /// Random id of the public trip page on the user's own server (nil = not shared)
     var shareToken: String? = nil
+    /// What to take care of at home before leaving (nil = not created yet)
+    var prep: [PackItem]? = nil
 
     /// Calendar days of the trip, first and last day included (for counting medication, clothes …).
     var days: Int {

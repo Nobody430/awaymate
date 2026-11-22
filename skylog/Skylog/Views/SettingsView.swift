@@ -198,6 +198,9 @@ struct SettingsView: View {
                     NavigationLink { KeyGuideView(guide: .pushServer) } label: {
                         Label("So richtest du den Server ein", systemImage: "questionmark.circle")
                     }
+                    NavigationLink { AssistantConnectorView() } label: {
+                        Label("Mit Claude oder ChatGPT verbinden", systemImage: "bubble.left.and.text.bubble.right")
+                    }
                 } header: {
                     Text("Echtzeit-Pushs (eigener Server)")
                 } footer: {

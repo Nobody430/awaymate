@@ -12,6 +12,7 @@ struct PackingListView: View {
     @State private var busy = false
     @State private var message: String?
     @State private var confirmReset = false
+    @State private var sharedPDF: SharedFile?
 
     private func change(_ edit: (inout Trip) -> Void) {
         guard var t = store.trips.first(where: { $0.id == tripID }) else { return }
@@ -94,6 +95,17 @@ struct PackingListView: View {
                     Text("Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen.")
                 }
                 Section {
+                    Button { change { t in for i in t.packing.indices { t.packing[i].done = true } } } label: {
+                        Label("Alles eingepackt", systemImage: "checkmark.circle")
+                    }
+                    .disabled(done == trip.packing.count)
+                    Button {
+                        let groups = PackCategory.allCases.map { c in (title: c.label, items: trip.packing.filter { $0.group == c }) }
+                        let subtitle = "\(trip.start.formatted(date: .abbreviated, time: .omitted)) – \(trip.end.formatted(date: .abbreviated, time: .omitted)) · " + String(localized: "Reise: \(trip.days) Tage")
+                        if let url = ChecklistPDF.make(title: String(localized: "Packliste – \(trip.name)"), subtitle: subtitle, groups: groups, days: trip.days) {
+                            sharedPDF = SharedFile(url: url)
+                        }
+                    } label: { Label("Als PDF drucken oder teilen", systemImage: "printer") }
                     Button("Alle Häkchen entfernen") {
                         change { t in for i in t.packing.indices { t.packing[i].done = false } }
                     }
@@ -104,6 +116,7 @@ struct PackingListView: View {
                 }
             }
             .navigationTitle("Packliste")
+            .sheet(item: $sharedPDF) { file in ShareSheet(items: [file.url]) }
             .navigationBarTitleDisplayMode(.inline)
             .confirmationDialog("Packliste auf die Standardliste zurücksetzen?", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("Zurücksetzen", role: .destructive) { change { $0.packing = Trip.defaultPacking() } }

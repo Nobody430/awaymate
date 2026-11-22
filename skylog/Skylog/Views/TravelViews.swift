@@ -440,6 +440,13 @@ struct TripDetailView: View {
                             }
                         }
                     }
+                    NavigationLink { PrepListView(tripID: trip.id) } label: {
+                        HStack {
+                            Label("Vor der Abreise", systemImage: "house")
+                            Spacer()
+                            if let prep = trip.prep { Text(verbatim: "\(prep.filter(\.done).count)/\(prep.count)").foregroundStyle(.secondary) }
+                        }
+                    }
                     NavigationLink { PackingListView(tripID: trip.id) } label: {
                         HStack {
                             Label("Packliste", systemImage: "checklist")

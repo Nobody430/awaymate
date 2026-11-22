@@ -1,0 +1,154 @@
+import SwiftUI
+import UIKit
+import CryptoKit
+
+// MARK: - What to do at home before leaving
+
+/// The checklist for the time before a trip. How much is on it depends on how long you are away.
+enum TripPrep {
+    enum Group: String, CaseIterable, Identifiable {
+        case early, week, day
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .early: String(localized: "Früh erledigen")
+            case .week: String(localized: "In der Woche davor")
+            case .day: String(localized: "Am Abreisetag")
+            }
+        }
+        var icon: String {
+            switch self {
+            case .early: "calendar"
+            case .week: "clock"
+            case .day: "door.left.hand.open"
+            }
+        }
+    }
+
+    static func group(_ item: PackItem) -> Group { item.category.flatMap(Group.init(rawValue:)) ?? .week }
+
+    static func items(days: Int, abroad: Bool) -> [PackItem] {
+        var list: [(String, Group)] = []
+        if abroad {
+            list += [(String(localized: "Pass und Einreisebestimmungen prüfen"), .early),
+                     (String(localized: "Reise- und Krankenversicherung fürs Ausland prüfen"), .early)]
+        }
+        if days >= 7 { list.append((String(localized: "Medikamente für die ganze Reise besorgen"), .early)) }
+        if days >= 30 {
+            list += [(String(localized: "Post umleiten oder lagern lassen"), .early),
+                     (String(localized: "Daueraufträge für Miete und Rechnungen prüfen"), .early),
+                     (String(localized: "Krankenkasse über den langen Aufenthalt informieren"), .early),
+                     (String(localized: "Rezepte und Medikamentenvorrat mit dem Arzt klären"), .early)]
+        }
+        if days >= 90 {
+            list += [(String(localized: "Abmeldung bei der Gemeinde und Steuerfragen klären"), .early),
+                     (String(localized: "Vollmacht für eine Vertrauensperson ausstellen"), .early),
+                     (String(localized: "Abos und Verträge pausieren oder kündigen (Fitness, Handy, ÖV)"), .early)]
+        }
+        if abroad {
+            list += [(String(localized: "Kreditkarte fürs Reiseland freischalten und Limit prüfen"), .week),
+                     (String(localized: "Roaming oder eSIM einrichten"), .week),
+                     (String(localized: "Kopien von Pass und Tickets aufs Handy laden"), .week)]
+        }
+        if days >= 3 { list.append((String(localized: "Pflanzen giessen oder giessen lassen"), .week)) }
+        if days >= 7 {
+            list += [(String(localized: "Briefkasten leeren lassen oder Post zurückbehalten"), .week),
+                     (String(localized: "Nachbarn oder Familie informieren, Schlüssel abgeben"), .week),
+                     (String(localized: "Abwesenheitsnotiz für E-Mails einrichten"), .week)]
+        }
+        if days >= 14 {
+            list += [(String(localized: "Rechnungen bezahlen, die in dieser Zeit fällig werden"), .week),
+                     (String(localized: "Zeitung und Lieferungen pausieren"), .week)]
+        }
+        if days >= 30 {
+            list += [(String(localized: "Tiefkühler und Kühlschrank leeren, abtauen und offen lassen"), .week),
+                     (String(localized: "Auto: Batterie abklemmen oder jemanden fahren lassen"), .week)]
+        } else {
+            list.append((String(localized: "Verderbliches aus dem Kühlschrank aufbrauchen"), .day))
+        }
+        list += [(String(localized: "Abfall und Kompost rausbringen"), .day),
+                 (String(localized: "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)"), .day),
+                 (String(localized: "Heizung herunterdrehen"), .day)]
+        if days >= 14 {
+            list += [(String(localized: "Wasser am Haupthahn abstellen"), .day),
+                     (String(localized: "Boiler auf Ferienmodus stellen"), .day)]
+        }
+        list.append((String(localized: "Fenster und Türen schliessen"), .day))
+        return list.map { PackItem(name: $0.0, category: $0.1.rawValue) }
+    }
+}
+
+// MARK: - Checklists on paper
+
+/// A checklist as an A4 PDF with boxes to tick.
+@MainActor
+enum ChecklistPDF {
+    static func make(title: String, subtitle: String, groups: [(title: String, items: [PackItem])], days: Int) -> URL? {
+        let page = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let margin: CGFloat = 48
+        let url = URL.temporaryDirectory.appending(path: title.replacingOccurrences(of: "/", with: "-") + ".pdf")
+        let ink = UIColor.black, grey = UIColor(white: 0.4, alpha: 1)
+        do {
+            try UIGraphicsPDFRenderer(bounds: page).writePDF(to: url) { ctx in
+                var y: CGFloat = 0
+                func newPage() { ctx.beginPage(); y = margin }
+                func need(_ height: CGFloat) { if y + height > page.height - margin { newPage() } }
+                func text(_ s: String, x: CGFloat, font: UIFont, color: UIColor) {
+                    (s as NSString).draw(in: CGRect(x: x, y: y, width: page.width - margin - x, height: font.lineHeight + 2),
+                                         withAttributes: [.font: font, .foregroundColor: color])
+                }
+                newPage()
+                text(title, x: margin, font: .boldSystemFont(ofSize: 22), color: ink)
+                y += 30
+                text(subtitle, x: margin, font: .systemFont(ofSize: 11), color: grey)
+                y += 26
+                for group in groups where !group.items.isEmpty {
+                    need(56)
+                    text(group.title, x: margin, font: .boldSystemFont(ofSize: 13), color: ink)
+                    y += 22
+                    for item in group.items {
+                        need(22)
+                        let box = CGRect(x: margin, y: y + 1, width: 11, height: 11)
+                        ink.setStroke()
+                        let path = UIBezierPath(rect: box)
+                        path.lineWidth = 0.8
+                        path.stroke()
+                        if item.done {
+                            let tick = UIBezierPath()
+                            tick.move(to: CGPoint(x: box.minX + 2, y: box.midY))
+                            tick.addLine(to: CGPoint(x: box.minX + 4.5, y: box.maxY - 2.5))
+                            tick.addLine(to: CGPoint(x: box.maxX - 2, y: box.minY + 2.5))
+                            tick.lineWidth = 1.4
+                            tick.stroke()
+                        }
+                        let detail = [item.perDay == true ? String(localized: "für \(days) Tage") : nil, item.note].compactMap { $0 }.filter { !$0.isEmpty }
+                        let line = NSMutableAttributedString(string: item.name, attributes: [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: ink])
+                        if !detail.isEmpty {
+                            line.append(NSAttributedString(string: "  " + detail.joined(separator: " · "),
+                                                           attributes: [.font: UIFont.systemFont(ofSize: 9), .foregroundColor: grey]))
+                        }
+                        line.draw(with: CGRect(x: margin + 20, y: y, width: page.width - 2 * margin - 20, height: 16),
+                                  options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
+                        y += 20
+                    }
+                    y += 10
+                }
+            }
+        } catch { return nil }
+        return url
+    }
+}
+
+// MARK: - Connector for AI assistants
+
+/// Address of the read-only connector (MCP) on the user's own server, for Claude, ChatGPT and other assistants.
+@MainActor
+enum AssistantConnector {
+    /// Same derivation as on the server: the address does not reveal the server token.
+    static var url: URL? {
+        guard DeviceSync.enabled else { return nil }
+        let code = HMAC<SHA256>.authenticationCode(for: Data("awaymate-mcp".utf8), using: SymmetricKey(data: Data(PushClient.serverToken.utf8)))
+        let secret = code.map { String(format: "%02x", $0) }.joined().prefix(40)
+        return PushClient.endpoint("/mcp/" + String(secret))
+    }
+}

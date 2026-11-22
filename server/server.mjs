@@ -69,7 +69,10 @@ http.createServer(async (req, res) => {
   const r = await engine.handle({ method: req.method, path: (req.url || "/").split("?")[0], authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })
     .catch((e) => ({ status: 500, json: { error: e.message } }));
-  if (r.html) {
+  if (r.empty) {
+    res.writeHead(r.status);
+    res.end();
+  } else if (r.html) {
     res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
     res.end(r.html);
   } else {
