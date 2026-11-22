@@ -293,6 +293,19 @@ struct SettingsView: View {
                 }
                 }
 
+                Section {
+                    NavigationLink { IMAPSetupView() } label: {
+                        HStack {
+                            Label("Postfach verbinden", systemImage: "envelope")
+                            Spacer()
+                            if IMAPAccount.isConnected { Text(IMAPAccount.user).foregroundStyle(.secondary).lineLimit(1) }
+                        }
+                    }
+                } header: {
+                    Text("E-Mail")
+                } footer: {
+                    Text("Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst.")
+                }
                 if !nerd || Invite.active { InviteSection() }
 
                 Section {

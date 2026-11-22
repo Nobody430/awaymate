@@ -138,7 +138,7 @@ All guides are also in the app, right next to the field they belong to.
 | Flight status, gates, flights far in the future | [AeroDataBox](https://rapidapi.com/aedbx-aedbx/api/aerodatabox) via RapidAPI | free plan with few queries | one of the two sources |
 | Live position, take-off, landing | adsb.lol, airplanes.live, OpenSky | free, no key | automatic |
 | Email recognition, trip plan, packing list | Claude (Anthropic) or OpenAI | per use, usually cents | optional |
-| Searching the mailbox | Microsoft account (your own app registration) | free | optional |
+| Searching the mailbox | any mailbox over IMAP (address and password; Gmail, iCloud, Yahoo with an app password), or a Microsoft account (your own app registration) | free | optional |
 | Weather, exchange rate, public transport | Open-Meteo, Coinbase, transport.opendata.ch | free, no key | automatic |
 
 **"Both combined"** uses FlightAware for the next two days and the live status, AeroDataBox for flights further
@@ -198,6 +198,8 @@ queries. With your own push server, the server checks every minute.
   the app settings). There is no account and no central server.
 - Queries go directly from the device to the services whose keys you entered.
 - For AI recognition, the text of travel emails is sent to the AI provider you chose.
+- An IMAP mailbox is read directly from the iPhone; its password is kept in the keychain and only sent to the mail
+  provider. Mails are neither changed nor marked as read.
 - Your own push server receives the upcoming flights and, if entered, your FlightAware and AeroDataBox keys.
 - With "sync devices", flights, trips and bookings are also stored on your own server.
 - A status link shows the flight to anyone who has the link; a trip link shows all flights and the names of the

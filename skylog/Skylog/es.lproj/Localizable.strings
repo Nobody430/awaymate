@@ -259,6 +259,8 @@
 "Bearbeiten" = "Editar";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Trata esta dirección como una contraseña: quien la conozca puede leer (no cambiar) tus vuelos, viajes, reservas y listas. Deja de ser válida en cuanto cambies el token del servidor.";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Trata esta dirección como una contraseña: quien la conozca puede leer. Con «Crear nueva dirección» o al desactivarlo, la antigua deja de valer al instante.";
+"Bei bekannten Anbietern trägt die App den Server selbst ein. Sonst steht er in der Hilfe deines Anbieters unter „IMAP“. Der Port ist fast immer 993." = "Con los proveedores conocidos la app rellena el servidor sola. Si no, está en la ayuda de tu proveedor, en «IMAP». El puerto casi siempre es 993.";
+"Bei diesem Anbieter musst du den Abruf über IMAP zuerst in den Einstellungen des Postfachs einschalten (unter „POP3/IMAP“). Danach gilt dein normales Passwort." = "Con este proveedor primero tienes que activar el acceso IMAP en los ajustes del buzón (en «POP3/IMAP»). Después vale tu contraseña normal.";
 "Bei einem Nachtflug erkennt die App den nächsten Tag auch von selbst." = "En un vuelo nocturno la app también reconoce sola el día siguiente.";
 "Beide kombiniert (empfohlen)" = "Ambas combinadas (recomendado)";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht." = "Al importar correos solo se incluyen las reservas en las que aparece este nombre.";
@@ -311,6 +313,7 @@
 "Damit es nicht nochmals passiert" = "Para que no vuelva a pasar";
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Después: lista de vuelos → + → «Importar desde correos» → Buscar vuelos en el buzón → «Iniciar análisis con IA».";
 "Das Gate ist geschlossen." = "La puerta está cerrada.";
+"Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "La contraseña se queda en el llavero de tu iPhone y solo va, cifrada, a tu proveedor de correo.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Buscar por sí sola en el buzón nuevos vuelos y hoteles.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Eso no es un código de invitación. Pega la invitación completa tal como la recibiste.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Va a ir muy justo: avisa pronto a la tripulación.";
@@ -339,6 +342,7 @@
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Tu servidor aún no conoce el conector. Primero hay que actualizarlo.";
 "Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Tu servidor aún no conoce ninguna clave de acceso para datos de vuelo. Abre la app una vez con tus claves introducidas para que se transmitan.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Tu enlace de estado muestra siempre horarios, puerta y retraso actualizados – sin app, en el idioma del destinatario.";
+"Dein normales Passwort – oder ein „App-Passwort“, falls dein Anbieter eines verlangt." = "Tu contraseña normal – o una «contraseña de aplicación» si tu proveedor la pide.";
 "Deine Angaben" = "Tus datos";
 "Deine Antworten" = "Tus respuestas";
 "Deine Apps auf RapidAPI öffnen." = "Abre tus apps en RapidAPI.";
@@ -349,6 +353,8 @@
 "Der Buchungscode wird dabei kopiert." = "El código de reserva se copia al abrirlo.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "El vuelo %@, que debía traer tu avión, ha sido cancelado. Posible retraso o cambio de avión.";
 "Der Flug wurde umgeleitet." = "El vuelo ha sido desviado.";
+"Der Mailserver antwortet nicht." = "El servidor de correo no responde.";
+"Der Mailserver hat abgelehnt: %@" = "El servidor de correo rechazó: %@";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "La clave se queda en tu iPhone. Después no tienes que cambiar nada más.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "El servidor de la invitación no responde como se esperaba (error %lld).";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "El servidor no aceptó el ajuste (error %lld).";
@@ -356,6 +362,7 @@
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll teilen" = "Compartir registro de diagnóstico";
 "Die Anfrage wurde abgelehnt." = "La solicitud fue rechazada.";
+"Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "La app revisa los correos nuevos al abrirse y de vez en cuando en segundo plano, y propone los vuelos que encuentra. No se marca nada como leído ni se cambia nada.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "En un viaje al extranjero, la app te avisa si tu pasaporte tiene entonces menos de 6 meses de validez.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Los derechos de los pasajeros aéreos de la UE se aplican a las salidas desde la UE/EEE/Suiza y a los vuelos hacia allí con una aerolínea europea.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "La última vez la IA no devolvió ningún contenido.";
@@ -375,8 +382,10 @@
 "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen." = "El reconocimiento de voz no está disponible ahora. También puedes usar el micrófono del teclado.";
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Elige el nivel «Personal» y acepta las condiciones.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "No se encontró el alojamiento en el mapa. Introduce una dirección.";
+"Die Verbindung zum Mailserver wurde beendet." = "Se cerró la conexión con el servidor de correo.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Estos enlaces funcionan en el navegador; nadie necesita una app para abrirlos:";
 "Diesen Monat genutzt" = "Usado este mes";
+"Dieser Anbieter verlangt ein eigenes „App-Passwort“ statt deines normalen Passworts. Du erzeugst es in den Sicherheits-Einstellungen deines Kontos (bei Google und Apple nur mit eingeschalteter Zwei-Faktor-Anmeldung) und fügst es hier ein." = "Este proveedor pide una «contraseña de aplicación» en lugar de tu contraseña normal. La creas en los ajustes de seguridad de tu cuenta (en Google y Apple solo con la verificación en dos pasos activada) y la pegas aquí.";
 "Dieser Einladungscode ist nicht (mehr) gültig." = "Este código de invitación no es válido (o ya no lo es).";
 "Dinge, ohne die du nicht losgehst" = "Cosas sin las que no sales";
 "Distanz" = "Distancia";
@@ -390,6 +399,7 @@
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "Aterrizas en %@, pero %@ sale de %@. Planifica el traslado entre los aeropuertos.";
 "Duplikate entfernen (%lld)" = "Eliminar duplicados (%lld)";
 "E-Mail" = "Correo";
+"E-Mail-Adresse" = "Dirección de correo";
 "E-Mail-Import" = "Importar correos";
 "Echtzeit-Pushs (eigener Server)" = "Push en tiempo real (servidor propio)";
 "Eigener Push-Server (gratis)" = "Servidor push propio (gratis)";
@@ -426,6 +436,7 @@
 "Erster und letzter Reisetag mitgezählt." = "Incluidos el primer y el último día del viaje.";
 "Erstflug/Auslieferung: %@ · Seriennr. %@" = "Primer vuelo/entrega: %@ · N.º de serie %@";
 "Erwartet" = "Previsto";
+"Es ist kein Postfach verbunden. Verbinde es in den Einstellungen unter „E-Mail“." = "No hay ningún buzón conectado. Conéctalo en los ajustes, en «Correo».";
 "Export teilen …" = "Compartir exportación…";
 "Familie & Freunde" = "Familia y amigos";
 "Familie & Freunde einladen" = "Invitar a familia y amigos";
@@ -542,6 +553,7 @@
 "Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)" = "Estación / parada de casa (p. ej. Frauenfeld)";
 "Heimat-Flughafen (Code, z.B. ZRH)" = "Aeropuerto de casa (código, p. ej. ZRH)";
 "Heizung herunterdrehen" = "Bajar la calefacción";
+"Hier gilt dein normales Passwort für das Postfach." = "Aquí vale tu contraseña normal del buzón.";
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Pega aquí, p. ej., las memorias de ChatGPT (Configuración → Personalización → Gestionar memorias) o de Claude: hábitos, salud, aficiones, dispositivos… Solo se envía a la IA para la lista de equipaje y la planificación del viaje.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Ida: %@ → %@, llegada como muy tarde %@ (%lld min antes de la salida)";
 "Hinkommen" = "Cómo llegar";
@@ -661,6 +673,7 @@
 "Mail-Text einfügen" = "Pegar texto del correo";
 "Mails geprüft" = "Correos comprobados";
 "Mails jetzt prüfen" = "Comprobar correos ahora";
+"Mailserver (IMAP), z.B. imap.gmail.com" = "Servidor de correo (IMAP), p. ej. imap.gmail.com";
 "Massgeblich ist die Verspätung am ursprünglichen Ziel." = "Lo que cuenta es el retraso en el destino original.";
 "Medikamente" = "Medicamentos";
 "Medikamente für die ganze Reise besorgen" = "Conseguir medicamentos para todo el viaje";
@@ -680,6 +693,7 @@
 "Microsoft Entra öffnen → App-Registrierungen." = "Abre Microsoft Entra → Registros de aplicaciones.";
 "Mietwagen" = "Coche de alquiler";
 "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate)." = "El micrófono y el reconocimiento de voz no están permitidos (Ajustes del iPhone → Awaymate).";
+"Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "Con dirección y contraseña (Gmail, iCloud, GMX, Bluewin, Yahoo …). La app encuentra entonces sola los vuelos nuevos en tus correos.";
 "Mit Claude oder ChatGPT verbinden" = "Conectar con Claude o ChatGPT";
 "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos)." = "Con detección con IA: la IA lee los correos encontrados y solo incluye reservas reales (incl. cambios y cancelaciones).";
 "Mit Outlook anmelden & durchsuchen" = "Iniciar sesión en Outlook y buscar";
@@ -749,6 +763,7 @@
 "Outlook abmelden" = "Cerrar sesión de Outlook";
 "Outlook antwortet gerade nicht (Fehler %lld). Die App versucht es später wieder." = "Outlook no responde en este momento (error %lld). La app volverá a intentarlo más tarde.";
 "Outlook ist nicht verbunden. Verbinde dein Postfach unter Flüge → + → Aus E-Mails importieren." = "Outlook no está conectado. Conecta tu buzón en Vuelos → + → Importar desde correos.";
+"Outlook-, Hotmail- und MSN-Postfächer lassen diesen einfachen Zugang nicht mehr zu. Dafür gibt es im Nerd-Modus den Outlook-Zugang." = "Los buzones de Outlook, Hotmail y MSN ya no permiten este acceso sencillo. Para ellos está el acceso de Outlook en el modo nerd.";
 "Outlook-Client-ID (Azure)" = "ID de cliente de Outlook (Azure)";
 "Outlook-Fehler (%lld). Evtl. neu verbinden." = "Error de Outlook (%lld). Quizá debas volver a conectar.";
 "Outlook-Zugang (Postfach durchsuchen)" = "Acceso a Outlook (buscar en el buzón)";
@@ -763,6 +778,7 @@
 "Pass und Einreisebestimmungen prüfen" = "Comprobar pasaporte y requisitos de entrada";
 "Pass, Notizen & Obsidian" = "Pasaporte, notas y Obsidian";
 "Passend zu dieser Reise ergänzen (KI)" = "Completar según este viaje (IA)";
+"Passwort" = "Contraseña";
 "Personen: %lld" = "Personas: %lld";
 "Persönlich" = "Personal";
 "Persönliche Packliste mit KI" = "Lista de equipaje personal con IA";
@@ -775,8 +791,12 @@
 "Planmässig" = "Según horario";
 "Planzeit" = "Hora programada";
 "Polizei %@ · Ambulanz %@" = "Policía %@ · Ambulancia %@";
+"Port %lld" = "Puerto %lld";
 "Post umleiten oder lagern lassen" = "Reenviar o retener el correo";
+"Postfach" = "Buzón";
 "Postfach nach Flügen durchsuchen" = "Buscar vuelos en el buzón";
+"Postfach trennen" = "Desconectar buzón";
+"Postfach verbinden" = "Conectar buzón";
 "Powerbank" = "Batería externa";
 "Profil → „API Tokens“ → „Create Token“ → Vorlage „Edit Cloudflare Workers“ → „Continue to summary“ → „Create Token“. Den Token kopieren (wird nur einmal angezeigt)." = "Perfil → «API Tokens» → «Create Token» → plantilla «Edit Cloudflare Workers» → «Continue to summary» → «Create Token». Copia el token (solo se muestra una vez).";
 "Puffer" = "Margen";
@@ -827,6 +847,7 @@
 "Secret 4 – Name: RELAY_URL · Inhalt: die Adresse des Awaymate-Relays. Sie steht in der Projektbeschreibung (README) unter „Relay“." = "Secret 4 – Nombre: RELAY_URL · Contenido: la dirección del relay de Awaymate. Está en la descripción del proyecto (README), en «Relay».";
 "Sehr zuverlässige Daten (Gates, Gepäckband, echte Zeiten). Monatliches Gratis-Guthaben, danach Abrechnung pro Abfrage." = "Datos muy fiables (puertas, cinta de equipaje, horas reales). Saldo gratuito mensual; después se factura por consulta.";
 "Seite %@" = "Lado %@";
+"Server" = "Servidor";
 "Server erreicht, aber Apple lehnt den Push ab (APNs-Schlüssel prüfen)." = "Servidor accesible, pero Apple rechaza la notificación push (revisa la clave de APNs).";
 "Server nicht erreichbar" = "Servidor no accesible";
 "Server nicht erreichbar." = "Servidor no accesible.";
@@ -931,9 +952,12 @@
 "Unterwegs nach %@." = "De camino a %@.";
 "Vault" = "Vault";
 "Vault trennen" = "Desconectar vault";
+"Verbinden hat nicht geklappt: %@" = "La conexión no funcionó: %@";
+"Verbinden und testen" = "Conectar y probar";
 "Verbindung testen" = "Probar conexión";
 "Verbindungen nicht verfügbar." = "Conexiones no disponibles.";
 "Verbunden · %lld Flüge beobachtet" = "Conectado · %lld vuelos en seguimiento";
+"Verbunden. %lld Mails im Posteingang." = "Conectado. %lld correos en la bandeja de entrada.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Gastar lo perecedero de la nevera";
 "Vergangen" = "Pasados";
 "Version" = "Versión";

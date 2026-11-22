@@ -91,7 +91,7 @@ struct FlightListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack {
-                        if nerd { MailSyncButton() }
+                        if nerd || MailBox.isConnected { MailSyncButton() }
                         if !items.isEmpty {
                             Button {
                                 Task {

@@ -1,0 +1,397 @@
+import Foundation
+import Network
+
+/// A mailbox reached over IMAP (Gmail, iCloud, GMX, Bluewin, Yahoo …): address, password and server.
+/// The password is kept in the keychain and only ever sent to the mail provider.
+enum IMAPAccount {
+    private static var d: UserDefaults { .standard }
+
+    static var user: String { d.string(forKey: "imapUser") ?? "" }
+    static var host: String { d.string(forKey: "imapHost") ?? "" }
+    static var port: Int { d.integer(forKey: "imapPort") == 0 ? 993 : d.integer(forKey: "imapPort") }
+    static var password: String { Keychain.get("imapPassword") ?? "" }
+    static var isConnected: Bool { !user.isEmpty && !host.isEmpty && !password.isEmpty }
+
+    static func save(user: String, password: String, host: String, port: Int) {
+        d.set(user, forKey: "imapUser")
+        d.set(host, forKey: "imapHost")
+        d.set(port, forKey: "imapPort")
+        Keychain.set(password, for: "imapPassword")
+    }
+
+    static func disconnect() {
+        for k in ["imapUser", "imapHost", "imapPort"] { d.removeObject(forKey: k) }
+        Keychain.set(nil, for: "imapPassword")
+    }
+
+    enum Kind { case plain, appPassword, enableFirst, microsoft }
+
+    /// Server and what the provider asks for, from the part of the address after the @.
+    static func provider(for address: String) -> (host: String, kind: Kind)? {
+        guard let domain = address.split(separator: "@").last?.lowercased() else { return nil }
+        switch domain {
+        case "gmail.com", "googlemail.com": return ("imap.gmail.com", .appPassword)
+        case "icloud.com", "me.com", "mac.com": return ("imap.mail.me.com", .appPassword)
+        case "yahoo.com", "yahoo.de", "yahoo.fr", "yahoo.it", "yahoo.es", "ymail.com": return ("imap.mail.yahoo.com", .appPassword)
+        case "gmx.ch", "gmx.net", "gmx.de", "gmx.at": return ("imap.gmx.net", .enableFirst)
+        case "web.de": return ("imap.web.de", .enableFirst)
+        case "bluewin.ch", "bluemail.ch": return ("imaps.bluewin.ch", .plain)
+        case "outlook.com", "outlook.de", "hotmail.com", "hotmail.ch", "hotmail.de", "live.com", "live.de", "msn.com": return ("", .microsoft)
+        default: return nil
+        }
+    }
+}
+
+struct IMAPError: LocalizedError {
+    let message: String
+    var errorDescription: String? { message }
+    static let closed = IMAPError(message: String(localized: "Die Verbindung zum Mailserver wurde beendet."))
+    static let timeout = IMAPError(message: String(localized: "Der Mailserver antwortet nicht."))
+}
+
+/// A minimal IMAP client: enough to log in, look for recent mails and download them without marking them read.
+final class IMAPSession: @unchecked Sendable {
+    struct Reply {
+        var text = ""
+        var literals: [Data] = []
+    }
+
+    private let connection: NWConnection
+    private let queue = DispatchQueue(label: "awaymate.imap")
+    private var buffer = Data()
+    private var tag = 0
+
+    init(host: String, port: Int) {
+        connection = NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: UInt16(clamping: port)) ?? 993, using: .tls)
+    }
+
+    /// Connects and reads the server's greeting.
+    func open() async throws {
+        let once = Once()
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            connection.stateUpdateHandler = { state in
+                switch state {
+                case .ready: if once.first() { c.resume() }
+                case .failed(let e), .waiting(let e): if once.first() { c.resume(throwing: e) }
+                case .cancelled: if once.first() { c.resume(throwing: IMAPError.closed) }
+                default: break
+                }
+            }
+            connection.start(queue: queue)
+        }
+        connection.stateUpdateHandler = nil
+        _ = try await line()
+    }
+
+    func close() { connection.cancel() }
+
+    private final class Once: @unchecked Sendable {
+        private let lock = NSLock()
+        private var done = false
+        func first() -> Bool {
+            lock.lock(); defer { lock.unlock() }
+            if done { return false }
+            done = true
+            return true
+        }
+    }
+
+    private func send(_ data: Data) async throws {
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            connection.send(content: data, completion: .contentProcessed { error in
+                if let error { c.resume(throwing: error) } else { c.resume() }
+            })
+        }
+    }
+
+    private func more() async throws {
+        let data: Data = try await withCheckedThrowingContinuation { c in
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, error in
+                if let error { c.resume(throwing: error) }
+                else if let data, !data.isEmpty { c.resume(returning: data) }
+                else { c.resume(throwing: IMAPError.closed) }
+            }
+        }
+        buffer.append(data)
+    }
+
+    /// One line without its line break.
+    private func line() async throws -> Data {
+        let crlf = Data([13, 10])
+        while true {
+            if let r = buffer.range(of: crlf) {
+                let out = buffer.subdata(in: buffer.startIndex..<r.lowerBound)
+                buffer = buffer.subdata(in: r.upperBound..<buffer.endIndex)
+                return out
+            }
+            guard buffer.count < 4_000_000 else { throw IMAPError.closed }
+            try await more()
+        }
+    }
+
+    private func bytes(_ count: Int) async throws -> Data {
+        while buffer.count < count { try await more() }
+        let out = buffer.subdata(in: buffer.startIndex..<buffer.startIndex + count)
+        buffer = buffer.subdata(in: buffer.startIndex + count..<buffer.endIndex)
+        return out
+    }
+
+    /// "{123}" at the end of a line announces 123 raw bytes that follow.
+    private static func literalSize(_ line: String) -> Int? {
+        guard line.hasSuffix("}"), let open = line.lastIndex(of: "{") else { return nil }
+        return Int(line[line.index(after: open)..<line.index(before: line.endIndex)])
+    }
+
+    /// Sends a command and collects the answers until the server says it is done.
+    @discardableResult
+    func command(_ text: String) async throws -> [Reply] {
+        tag += 1
+        let t = "a\(tag)"
+        try await send(Data("\(t) \(text)\r\n".utf8))
+        var replies: [Reply] = []
+        while true {
+            var reply = Reply()
+            while true {
+                let l = String(decoding: try await line(), as: UTF8.self)
+                reply.text += l
+                guard let n = Self.literalSize(l), n >= 0, n < 3_000_000 else { break }
+                reply.literals.append(try await bytes(n))
+            }
+            if reply.text.hasPrefix(t + " ") {
+                let rest = reply.text.dropFirst(t.count + 1)
+                guard rest.uppercased().hasPrefix("OK") else {
+                    throw IMAPError(message: String(localized: "Der Mailserver hat abgelehnt: \(String(rest.prefix(160)))"))
+                }
+                return replies
+            }
+            replies.append(reply)
+        }
+    }
+
+    static func quoted(_ s: String) -> String {
+        "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+    }
+}
+
+/// Reads the text of a mail out of its raw form (headers, parts, encodings).
+enum MIME {
+    struct Message {
+        var subject = ""
+        var from = ""
+        var id: String?
+        var text = ""
+    }
+
+    private static func latin1(_ d: Data) -> String { String(data: d, encoding: .isoLatin1) ?? "" }
+
+    /// Headers (names in lower case, folded lines joined) and the rest.
+    private static func split(_ raw: String) -> (headers: [String: String], body: String) {
+        let text = raw.replacingOccurrences(of: "\r\n", with: "\n")
+        let parts = text.range(of: "\n\n").map { (String(text[..<$0.lowerBound]), String(text[$0.upperBound...])) } ?? (text, "")
+        var headers: [String: String] = [:]
+        var name = ""
+        for l in parts.0.split(separator: "\n", omittingEmptySubsequences: true) {
+            if let first = l.first, first == " " || first == "\t" {
+                if !name.isEmpty { headers[name, default: ""] += " " + l.trimmingCharacters(in: .whitespaces) }
+            } else if let colon = l.firstIndex(of: ":") {
+                name = l[..<colon].lowercased()
+                // the first header of a kind counts (a mail has one subject)
+                if headers[name] == nil { headers[name] = l[l.index(after: colon)...].trimmingCharacters(in: .whitespaces) }
+            }
+        }
+        return (headers, parts.1)
+    }
+
+    /// `boundary="abc"` → abc
+    private static func parameter(_ name: String, in header: String) -> String? {
+        guard let r = header.range(of: name + "=", options: .caseInsensitive) else { return nil }
+        var value = header[r.upperBound...]
+        if value.hasPrefix("\"") {
+            value = value.dropFirst()
+            return value.firstIndex(of: "\"").map { String(value[..<$0]) }
+        }
+        return String(value.prefix { $0 != ";" && $0 != " " && $0 != "\t" })
+    }
+
+    private static func encoding(_ charset: String?) -> String.Encoding {
+        guard let charset, !charset.isEmpty else { return .utf8 }
+        let cf = CFStringConvertIANACharSetNameToEncoding(charset as CFString)
+        guard cf != kCFStringEncodingInvalidId else { return .utf8 }
+        return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(cf))
+    }
+
+    private static func string(_ data: Data, _ charset: String?) -> String {
+        String(data: data, encoding: encoding(charset)) ?? String(data: data, encoding: .utf8) ?? latin1(data)
+    }
+
+    private static func quotedPrintable(_ s: String, header: Bool = false) -> Data {
+        var out = Data()
+        let bytes = Array((header ? s.replacingOccurrences(of: "_", with: " ") : s).utf8)
+        var i = 0
+        while i < bytes.count {
+            if bytes[i] == 61 /* = */ {
+                if i + 1 < bytes.count, bytes[i + 1] == 10 { i += 2; continue }           // soft line break
+                if i + 2 < bytes.count, let v = UInt8(String(decoding: bytes[(i + 1)...(i + 2)], as: UTF8.self), radix: 16) {
+                    out.append(v)
+                    i += 3
+                    continue
+                }
+            }
+            out.append(bytes[i])
+            i += 1
+        }
+        return out
+    }
+
+    /// "=?utf-8?B?…?=" and "=?iso-8859-1?Q?…?=" in subjects and sender names.
+    static func decodeWords(_ s: String) -> String {
+        guard s.contains("=?"), let regex = try? NSRegularExpression(pattern: "=\\?([^?]+)\\?([bBqQ])\\?([^?]*)\\?=") else { return s }
+        // encoded words that follow each other belong together, the space between them does not count
+        let joined = s.replacingOccurrences(of: "\\?=\\s+=\\?", with: "?==?", options: .regularExpression)
+        var out = ""
+        var last = joined.startIndex
+        for m in regex.matches(in: joined, range: NSRange(joined.startIndex..., in: joined)) {
+            guard let whole = Range(m.range, in: joined), let cs = Range(m.range(at: 1), in: joined),
+                  let kind = Range(m.range(at: 2), in: joined), let payload = Range(m.range(at: 3), in: joined) else { continue }
+            out += joined[last..<whole.lowerBound]
+            let data = joined[kind].lowercased() == "b" ? (Data(base64Encoded: String(joined[payload]), options: .ignoreUnknownCharacters) ?? Data())
+                : quotedPrintable(String(joined[payload]), header: true)
+            out += string(data, String(joined[cs]))
+            last = whole.upperBound
+        }
+        return out + joined[last...]
+    }
+
+    /// The readable text of one part: plain text if there is some, otherwise the HTML without its tags.
+    private static func text(headers: [String: String], body: String, depth: Int = 0) -> (plain: String, html: String) {
+        let type = (headers["content-type"] ?? "text/plain").lowercased()
+        if type.hasPrefix("multipart/"), depth < 6, let boundary = parameter("boundary", in: headers["content-type"] ?? "") {
+            var plain = "", html = ""
+            for piece in body.components(separatedBy: "--" + boundary).dropFirst() {
+                if piece.hasPrefix("--") { break }
+                let part = split(piece.drop { $0 == "\n" }.description)
+                let t = text(headers: part.headers, body: part.body, depth: depth + 1)
+                plain += t.plain
+                html += t.html
+            }
+            return (plain, html)
+        }
+        guard type.hasPrefix("text/") else { return ("", "") }
+        let transfer = (headers["content-transfer-encoding"] ?? "").lowercased()
+        let data: Data
+        if transfer.contains("base64") {
+            data = Data(base64Encoded: body, options: .ignoreUnknownCharacters) ?? Data()
+        } else if transfer.contains("quoted-printable") {
+            data = quotedPrintable(body)
+        } else {
+            data = body.data(using: .isoLatin1) ?? Data(body.utf8)
+        }
+        let decoded = string(data, parameter("charset", in: headers["content-type"] ?? ""))
+        return type.hasPrefix("text/html") ? ("", decoded) : (decoded, "")
+    }
+
+    static func parse(_ raw: Data) -> Message {
+        // bytes are kept one to one as Latin-1 characters until the text of a part is decoded with its own charset
+        let (headers, body) = split(latin1(raw))
+        let t = text(headers: headers, body: body)
+        var m = Message()
+        m.subject = decodeWords(headers["subject"] ?? "")
+        m.from = decodeWords(headers["from"] ?? "")
+        m.id = headers["message-id"]
+        let plain = t.plain.trimmingCharacters(in: .whitespacesAndNewlines)
+        m.text = plain.count > 80 ? plain : DocumentText.stripHTML(t.html) + (plain.isEmpty ? "" : "\n" + plain)
+        return m
+    }
+}
+
+/// The mails of the IMAP mailbox, in the shape the rest of the app works with.
+enum IMAPMail {
+    private static func timeout<T: Sendable>(_ seconds: Double, _ session: IMAPSession, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+        try await withThrowingTaskGroup(of: T.self) { group in
+            group.addTask { try await work() }
+            group.addTask {
+                try await Task.sleep(for: .seconds(seconds))
+                session.close()
+                throw IMAPError.timeout
+            }
+            defer { group.cancelAll() }
+            guard let first = try await group.next() else { throw IMAPError.timeout }
+            return first
+        }
+    }
+
+    private static let searchDate: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "d-MMM-yyyy"
+        return f
+    }()
+
+    private static let internalDate: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "d-MMM-yyyy HH:mm:ss Z"
+        return f
+    }()
+
+    /// Logs in and counts the mails of the inbox – to check address, password and server.
+    static func test(user: String, password: String, host: String, port: Int) async throws -> Int {
+        let session = IMAPSession(host: host, port: port)
+        defer { session.close() }
+        return try await timeout(30, session) {
+            try await session.open()
+            try await session.command("LOGIN \(IMAPSession.quoted(user)) \(IMAPSession.quoted(password))")
+            let replies = try await session.command("EXAMINE INBOX")
+            _ = try? await session.command("LOGOUT")
+            for r in replies {
+                let words = r.text.split(separator: " ")
+                if words.count >= 3, words[0] == "*", words[2].uppercased() == "EXISTS", let n = Int(words[1]) { return n }
+            }
+            return 0
+        }
+    }
+
+    /// Mails received since a date, newest first; at most 60, each cut off after 150 kB. Nothing is marked as read.
+    static func recentMails(since: Date) async throws -> [OutlookMail.MailItem] {
+        let user = IMAPAccount.user, password = IMAPAccount.password
+        let session = IMAPSession(host: IMAPAccount.host, port: IMAPAccount.port)
+        defer { session.close() }
+        return try await timeout(120, session) {
+            try await session.open()
+            try await session.command("LOGIN \(IMAPSession.quoted(user)) \(IMAPSession.quoted(password))")
+            try await session.command("EXAMINE INBOX")
+            // SINCE knows days only; a day earlier, and the exact time is checked below
+            let found = try await session.command("UID SEARCH SINCE \(searchDate.string(from: since.addingTimeInterval(-86400)))")
+            let uids = found.filter { $0.text.uppercased().hasPrefix("* SEARCH") }
+                .flatMap { $0.text.split(separator: " ").dropFirst(2).compactMap { Int($0) } }.sorted().suffix(60)
+            var mails: [OutlookMail.MailItem] = []
+            for uid in uids.reversed() {
+                let replies = try await session.command("UID FETCH \(uid) (INTERNALDATE BODY.PEEK[]<0.150000>)")
+                guard let reply = replies.first(where: { !$0.literals.isEmpty }), let raw = reply.literals.first else { continue }
+                var received = Date()
+                if let r = reply.text.range(of: "INTERNALDATE \""), let end = reply.text[r.upperBound...].firstIndex(of: "\""),
+                   let d = internalDate.date(from: reply.text[r.upperBound..<end].trimmingCharacters(in: .whitespaces)) {
+                    received = d
+                }
+                guard received >= since else { continue }
+                let m = MIME.parse(raw)
+                mails.append(OutlookMail.MailItem(id: "imap-" + (m.id ?? "\(user)-\(uid)"), subject: m.subject, from: m.from,
+                                                  received: received, text: m.text))
+            }
+            _ = try? await session.command("LOGOUT")
+            return mails
+        }
+    }
+}
+
+/// The mailbox the app reads: IMAP when one is set up, otherwise Outlook.
+@MainActor
+enum MailBox {
+    static var isConnected: Bool { IMAPAccount.isConnected || OutlookAuth.shared.isConnected }
+
+    static func recentMails(since: Date) async throws -> [OutlookMail.MailItem] {
+        if IMAPAccount.isConnected { return try await IMAPMail.recentMails(since: since) }
+        return try await OutlookMail.recentMails(since: since)
+    }
+}

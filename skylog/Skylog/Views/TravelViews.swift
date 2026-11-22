@@ -302,7 +302,7 @@ struct TripsView: View {
             .navigationTitle("Reisen")
             .task(id: flights.flights.count) { trips.createFromFlights(flights) }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { if nerd { MailSyncButton() } }
+                ToolbarItem(placement: .topBarLeading) { if nerd || MailBox.isConnected { MailSyncButton() } }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { editing = Trip(name: "", start: Date(), end: Date().addingTimeInterval(7 * 86400)) } label: {
                         Image(systemName: "plus.circle.fill").font(.title2)

@@ -22,8 +22,8 @@ enum MailWatcher {
     /// Manual check ("sync" button): reads the mails received since the last check and says what came of it.
     /// `rescanDays`: read the mails of the last days again, also the ones already processed (e.g. after deleting a flight by mistake).
     static func checkNow(store: FlightStore, rescanDays: Int? = nil) async -> String {
-        guard OutlookAuth.shared.isConnected else {
-            return String(localized: "Outlook ist nicht verbunden. Verbinde dein Postfach unter Flüge → + → Aus E-Mails importieren.")
+        guard MailBox.isConnected else {
+            return String(localized: "Es ist kein Postfach verbunden. Verbinde es in den Einstellungen unter „E-Mail“.")
         }
         guard !running else { return String(localized: "Die Mails werden gerade schon geprüft.") }
         let flightsBefore = store.flights.count + store.pending.count
@@ -39,7 +39,7 @@ enum MailWatcher {
 
     static func check(store: FlightStore, force: Bool = false, rescanDays: Int? = nil) async {
         // the manual check (force) also works when the automatic one is switched off
-        guard enabled || force, OutlookAuth.shared.isConnected, !running else { return }
+        guard enabled || force, MailBox.isConnected, !running else { return }
         // at most every 20 minutes – also after a failed attempt, so a mail the AI cannot read is not paid for on every launch
         let lastAttempt = UserDefaults.standard.object(forKey: "mailLastAttempt") as? Date
         if !force, let last = [lastCheck, lastAttempt].compactMap({ $0 }).max(), Date().timeIntervalSince(last) < 20 * 60 { return }
@@ -51,7 +51,7 @@ enum MailWatcher {
             ?? (lastCheck ?? Date().addingTimeInterval(-7 * 86400)).addingTimeInterval(-10 * 60)
         do {
             let started = Date()
-            let mails = try await OutlookMail.recentMails(since: since)
+            let mails = try await MailBox.recentMails(since: since)
             // Don't send the same mail to the AI twice (overlap window, repeated checks)
             var seen = Set(UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? [])
             let relevant = MailAI.relevant(mails).filter { rescanDays != nil || !seen.contains($0.id) }

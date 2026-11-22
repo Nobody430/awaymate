@@ -259,6 +259,8 @@
 "Bearbeiten" = "Edit";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Treat this address like a password: anyone who knows it can read (not change) your flights, trips, bookings and lists. It stops working as soon as you change the server token.";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Treat this address like a password: anyone who knows it can read along. “Create new address” or switching the connector off makes the old one invalid at once.";
+"Bei bekannten Anbietern trägt die App den Server selbst ein. Sonst steht er in der Hilfe deines Anbieters unter „IMAP“. Der Port ist fast immer 993." = "For well-known providers the app fills in the server by itself. Otherwise it is in your provider’s help under “IMAP”. The port is almost always 993.";
+"Bei diesem Anbieter musst du den Abruf über IMAP zuerst in den Einstellungen des Postfachs einschalten (unter „POP3/IMAP“). Danach gilt dein normales Passwort." = "With this provider you first have to switch on access via IMAP in the mailbox settings (under “POP3/IMAP”). After that your normal password applies.";
 "Bei einem Nachtflug erkennt die App den nächsten Tag auch von selbst." = "For a night flight the app also recognises the next day by itself.";
 "Beide kombiniert (empfohlen)" = "Both combined (recommended)";
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht." = "Email import only takes bookings that carry this name.";
@@ -311,6 +313,7 @@
 "Damit es nicht nochmals passiert" = "So it doesn’t happen again";
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Then: flight list → + → “Import from emails” → search mailbox → “Start AI analysis”.";
 "Das Gate ist geschlossen." = "The gate is closed.";
+"Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "The password stays in your iPhone’s keychain and only goes, encrypted, to your mail provider.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Search the mailbox for new flights and hotels by itself.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "That is not an invitation code. Paste the whole invitation the way you received it.";
 "Das wird sehr knapp – früh bei der Crew melden." = "This will be very tight – tell the crew early.";
@@ -339,6 +342,7 @@
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Your server does not know the connector yet. It has to be updated first.";
 "Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Your server does not know an access key for flight data yet. Open the app once with your keys entered so they are passed on.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Your status link always shows current times, gate and delay – no app needed, in the recipient's language.";
+"Dein normales Passwort – oder ein „App-Passwort“, falls dein Anbieter eines verlangt." = "Your normal password – or an “app password” if your provider asks for one.";
 "Deine Angaben" = "Your details";
 "Deine Antworten" = "Your answers";
 "Deine Apps auf RapidAPI öffnen." = "Open your apps on RapidAPI.";
@@ -349,6 +353,8 @@
 "Der Buchungscode wird dabei kopiert." = "The booking code is copied when you open it.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Flight %@, which was due to bring your aircraft, has been cancelled. Possible delay or aircraft change.";
 "Der Flug wurde umgeleitet." = "The flight was diverted.";
+"Der Mailserver antwortet nicht." = "The mail server does not answer.";
+"Der Mailserver hat abgelehnt: %@" = "The mail server refused: %@";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "The key stays on your iPhone. You do not have to change anything else afterwards.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "The server of the invitation does not answer as expected (error %lld).";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "The server did not accept the setting (error %lld).";
@@ -356,6 +362,7 @@
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll teilen" = "Share diagnostic log";
 "Die Anfrage wurde abgelehnt." = "The request was rejected.";
+"Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "The app looks at new mails when it is opened and now and then in the background, and suggests the flights it finds. Nothing is marked as read and nothing is changed.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "For a trip abroad, the app warns you when your passport is then valid for less than 6 months.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "EU air passenger rights apply to departures from the EU/EEA/Switzerland and to flights there with a European airline.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "The AI returned no content last time.";
@@ -375,8 +382,10 @@
 "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen." = "Speech recognition is not available right now. You can also use the microphone on the keyboard.";
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Choose the “Personal” tier and accept the terms.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "The stay was not found on the map. Enter an address.";
+"Die Verbindung zum Mailserver wurde beendet." = "The connection to the mail server was closed.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "These links work in the browser – nobody needs an app for them:";
 "Diesen Monat genutzt" = "Used this month";
+"Dieser Anbieter verlangt ein eigenes „App-Passwort“ statt deines normalen Passworts. Du erzeugst es in den Sicherheits-Einstellungen deines Kontos (bei Google und Apple nur mit eingeschalteter Zwei-Faktor-Anmeldung) und fügst es hier ein." = "This provider asks for a separate “app password” instead of your normal password. You create it in the security settings of your account (with Google and Apple only when two-factor sign-in is on) and paste it here.";
 "Dieser Einladungscode ist nicht (mehr) gültig." = "This invitation code is not valid (any more).";
 "Dinge, ohne die du nicht losgehst" = "Things you won’t leave without";
 "Distanz" = "Distance";
@@ -390,6 +399,7 @@
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "You land at %@, but %@ departs from %@. Plan the way between the airports.";
 "Duplikate entfernen (%lld)" = "Remove duplicates (%lld)";
 "E-Mail" = "Email";
+"E-Mail-Adresse" = "Email address";
 "E-Mail-Import" = "Email import";
 "Echtzeit-Pushs (eigener Server)" = "Real-time push (own server)";
 "Eigener Push-Server (gratis)" = "Own push server (free)";
@@ -426,6 +436,7 @@
 "Erster und letzter Reisetag mitgezählt." = "First and last day of the trip included.";
 "Erstflug/Auslieferung: %@ · Seriennr. %@" = "First flight/delivery: %@ · Serial no. %@";
 "Erwartet" = "Expected";
+"Es ist kein Postfach verbunden. Verbinde es in den Einstellungen unter „E-Mail“." = "No mailbox is connected. Connect it in Settings under “Email”.";
 "Export teilen …" = "Share export …";
 "Familie & Freunde" = "Family & friends";
 "Familie & Freunde einladen" = "Invite family & friends";
@@ -542,6 +553,7 @@
 "Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)" = "Home station / stop (e.g. Frauenfeld)";
 "Heimat-Flughafen (Code, z.B. ZRH)" = "Home airport (code, e.g. ZRH)";
 "Heizung herunterdrehen" = "Turn the heating down";
+"Hier gilt dein normales Passwort für das Postfach." = "Your normal mailbox password applies here.";
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Paste e.g. your memories from ChatGPT (Settings → Personalization → Manage memories) or Claude here: habits, health, hobbies, devices … Only sent to the AI for the packing list and trip planning.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Outbound: %@ → %@, arrive by %@ at the latest (%lld min before departure)";
 "Hinkommen" = "Getting there";
@@ -661,6 +673,7 @@
 "Mail-Text einfügen" = "Paste email text";
 "Mails geprüft" = "Emails checked";
 "Mails jetzt prüfen" = "Check emails now";
+"Mailserver (IMAP), z.B. imap.gmail.com" = "Mail server (IMAP), e.g. imap.gmail.com";
 "Massgeblich ist die Verspätung am ursprünglichen Ziel." = "The delay at the original destination is what counts.";
 "Medikamente" = "Medication";
 "Medikamente für die ganze Reise besorgen" = "Get medication for the whole trip";
@@ -680,6 +693,7 @@
 "Microsoft Entra öffnen → App-Registrierungen." = "Open Microsoft Entra → App registrations.";
 "Mietwagen" = "Rental car";
 "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate)." = "Microphone and speech recognition are not allowed (iPhone Settings → Awaymate).";
+"Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "With address and password (Gmail, iCloud, GMX, Bluewin, Yahoo …). The app then finds new flights in your mails by itself.";
 "Mit Claude oder ChatGPT verbinden" = "Connect to Claude or ChatGPT";
 "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos)." = "With AI recognition: the AI reads the emails found and only takes real bookings (incl. rebookings and cancellations).";
 "Mit Outlook anmelden & durchsuchen" = "Sign in with Outlook & search";
@@ -749,6 +763,7 @@
 "Outlook abmelden" = "Sign out of Outlook";
 "Outlook antwortet gerade nicht (Fehler %lld). Die App versucht es später wieder." = "Outlook is not answering right now (error %lld). The app will try again later.";
 "Outlook ist nicht verbunden. Verbinde dein Postfach unter Flüge → + → Aus E-Mails importieren." = "Outlook is not connected. Connect your mailbox under Flights → + → Import from emails.";
+"Outlook-, Hotmail- und MSN-Postfächer lassen diesen einfachen Zugang nicht mehr zu. Dafür gibt es im Nerd-Modus den Outlook-Zugang." = "Outlook, Hotmail and MSN mailboxes no longer allow this simple access. The nerd mode has the Outlook access for them.";
 "Outlook-Client-ID (Azure)" = "Outlook client ID (Azure)";
 "Outlook-Fehler (%lld). Evtl. neu verbinden." = "Outlook error (%lld). You may need to reconnect.";
 "Outlook-Zugang (Postfach durchsuchen)" = "Outlook access (search mailbox)";
@@ -763,6 +778,7 @@
 "Pass und Einreisebestimmungen prüfen" = "Check passport and entry requirements";
 "Pass, Notizen & Obsidian" = "Passport, notes & Obsidian";
 "Passend zu dieser Reise ergänzen (KI)" = "Add what fits this trip (AI)";
+"Passwort" = "Password";
 "Personen: %lld" = "People: %lld";
 "Persönlich" = "Personal";
 "Persönliche Packliste mit KI" = "Personal packing list with AI";
@@ -775,8 +791,12 @@
 "Planmässig" = "On schedule";
 "Planzeit" = "Scheduled time";
 "Polizei %@ · Ambulanz %@" = "Police %@ · Ambulance %@";
+"Port %lld" = "Port %lld";
 "Post umleiten oder lagern lassen" = "Have mail forwarded or held";
+"Postfach" = "Mailbox";
 "Postfach nach Flügen durchsuchen" = "Search mailbox for flights";
+"Postfach trennen" = "Disconnect mailbox";
+"Postfach verbinden" = "Connect mailbox";
 "Powerbank" = "Power bank";
 "Profil → „API Tokens“ → „Create Token“ → Vorlage „Edit Cloudflare Workers“ → „Continue to summary“ → „Create Token“. Den Token kopieren (wird nur einmal angezeigt)." = "Profile → “API Tokens” → “Create Token” → template “Edit Cloudflare Workers” → “Continue to summary” → “Create Token”. Copy the token (it is shown only once).";
 "Puffer" = "Buffer";
@@ -827,6 +847,7 @@
 "Secret 4 – Name: RELAY_URL · Inhalt: die Adresse des Awaymate-Relays. Sie steht in der Projektbeschreibung (README) unter „Relay“." = "Secret 4 – Name: RELAY_URL · Value: the address of the Awaymate relay. You'll find it in the project description (README) under “Relay”.";
 "Sehr zuverlässige Daten (Gates, Gepäckband, echte Zeiten). Monatliches Gratis-Guthaben, danach Abrechnung pro Abfrage." = "Very reliable data (gates, baggage belt, actual times). Monthly free credit, then billed per request.";
 "Seite %@" = "%@ side";
+"Server" = "Server";
 "Server erreicht, aber Apple lehnt den Push ab (APNs-Schlüssel prüfen)." = "Server reached, but Apple rejects the push (check the APNs key).";
 "Server nicht erreichbar" = "Server unreachable";
 "Server nicht erreichbar." = "Server unreachable.";
@@ -931,9 +952,12 @@
 "Unterwegs nach %@." = "On the way to %@.";
 "Vault" = "Vault";
 "Vault trennen" = "Disconnect vault";
+"Verbinden hat nicht geklappt: %@" = "Connecting did not work: %@";
+"Verbinden und testen" = "Connect and test";
 "Verbindung testen" = "Test connection";
 "Verbindungen nicht verfügbar." = "Connections unavailable.";
 "Verbunden · %lld Flüge beobachtet" = "Connected · watching %lld flights";
+"Verbunden. %lld Mails im Posteingang." = "Connected. %lld mails in the inbox.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Use up perishables from the fridge";
 "Vergangen" = "Past";
 "Version" = "Version";
