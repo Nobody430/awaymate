@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 /// Where a booking can be managed: the provider's "my bookings" page, a link entered by hand, or a web search.
 enum ManageLinks {
@@ -80,6 +81,11 @@ struct BookingEditor: View {
     @Environment(\.openURL) private var openURL
     @State private var booking: TravelBooking
     @State private var showingAddress = false
+    @State private var notFound = false
+
+    private func go(_ action: @escaping @MainActor (MKMapItem) -> Void) {
+        Task { notFound = !(await Ride.to(booking, action)) }
+    }
     private let isNew: Bool
 
     init(booking: TravelBooking? = nil, start: Date = Date(), end: Date? = nil) {
@@ -111,11 +117,16 @@ struct BookingEditor: View {
                 }
                 if !isNew, booking.kind == .hotel {
                     Section {
+                        Button { go(Ride.uber) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                        Button { go(Ride.route) } label: { Label("Route von meinem Standort", systemImage: "location") }
                         Button { showingAddress = true } label: {
                             Label("Adresse gross anzeigen", systemImage: "textformat.size")
                         }
+                        if notFound { Text("Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein.").font(.caption).foregroundStyle(.orange) }
+                    } header: {
+                        Text("Hinkommen")
                     } footer: {
-                        Text("Zum Zeigen im Taxi. Funktioniert auch ohne Internet.")
+                        Text("Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.")
                     }
                 }
                 Section {

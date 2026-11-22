@@ -144,6 +144,10 @@ struct StayCard: View {
         .task(id: booking.id) {
             if booking.kind == .hotel, !booking.cancelled { weather = await Weather.stay(booking) }
         }
+        .contextMenu {
+            Button { Task { _ = await Ride.to(booking, Ride.uber) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+            Button { Task { _ = await Ride.to(booking, Ride.route) } } label: { Label("Route von meinem Standort", systemImage: "location") }
+        }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -191,7 +195,7 @@ struct TripLegRow: View {
                     Label("Auto-Route in Apple Karten", systemImage: "car.fill")
                 }
                 Divider()
-                Button { openUber(entry) } label: { Label("Uber bestellen", systemImage: "car.side.fill") }
+                Button { Ride.uber(to: entry.to) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
                 ForEach(RideApp.others) { app in
                     Button { app.open(destination: Self.address(entry.to)) } label: {
                         Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
@@ -240,23 +244,6 @@ struct TripLegRow: View {
 
     private static func address(_ item: MKMapItem) -> String {
         [item.name, item.placemark.title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-
-    /// Uber's universal link: opens the app (or the website) with pickup and destination filled in.
-    private func openUber(_ entry: TripLegCache.Entry) {
-        let a = entry.from.placemark.coordinate, b = entry.to.placemark.coordinate
-        var c = URLComponents(string: "https://m.uber.com/ul/")!
-        c.queryItems = [
-            URLQueryItem(name: "action", value: "setPickup"),
-            URLQueryItem(name: "pickup[latitude]", value: "\(a.latitude)"),
-            URLQueryItem(name: "pickup[longitude]", value: "\(a.longitude)"),
-            URLQueryItem(name: "pickup[nickname]", value: entry.from.name ?? ""),
-            URLQueryItem(name: "dropoff[latitude]", value: "\(b.latitude)"),
-            URLQueryItem(name: "dropoff[longitude]", value: "\(b.longitude)"),
-            URLQueryItem(name: "dropoff[nickname]", value: entry.to.name ?? ""),
-            URLQueryItem(name: "dropoff[formatted_address]", value: Self.address(entry.to)),
-        ]
-        if let url = c.url { UIApplication.shared.open(url) }
     }
 
     private func item(_ place: TripLeg.Place) async -> MKMapItem? {
@@ -356,5 +343,42 @@ struct TripShareSection: View {
                 Text("Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender.")
             }
         }
+    }
+}
+
+
+/// Getting to a place from wherever the traveller is right now.
+@MainActor
+enum Ride {
+    static func address(_ item: MKMapItem) -> String {
+        [item.name, item.placemark.title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    /// Uber's universal link: opens the app (or the website) with the destination filled in and the pickup at the
+    /// phone's own position – a ride is ordered from where you are, not from where the plan says you should be.
+    static func uber(to item: MKMapItem) {
+        let b = item.placemark.coordinate
+        var c = URLComponents(string: "https://m.uber.com/ul/")!
+        c.queryItems = [
+            URLQueryItem(name: "action", value: "setPickup"),
+            URLQueryItem(name: "pickup", value: "my_location"),
+            URLQueryItem(name: "dropoff[latitude]", value: "\(b.latitude)"),
+            URLQueryItem(name: "dropoff[longitude]", value: "\(b.longitude)"),
+            URLQueryItem(name: "dropoff[nickname]", value: item.name ?? ""),
+            URLQueryItem(name: "dropoff[formatted_address]", value: address(item)),
+        ]
+        if let url = c.url { UIApplication.shared.open(url) }
+    }
+
+    /// Looks the stay up and hands it to `action`; false when it could not be found on the map.
+    static func to(_ booking: TravelBooking, _ action: @MainActor (MKMapItem) -> Void) async -> Bool {
+        guard let item = await HotelRoute.locate(booking, near: nil) else { return false }
+        action(item)
+        return true
+    }
+
+    /// Route in Apple Maps from the phone's position.
+    static func route(to item: MKMapItem) {
+        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
     }
 }

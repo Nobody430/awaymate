@@ -967,7 +967,12 @@
   "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.": "Creare un nuovo indirizzo? Quello vecchio non funzionerà più; dovrai inserire il nuovo in Claude o ChatGPT.",
   "Mehr anzeigen": "Mostra altro",
   "%@ in 3 Tagen": "%@ tra 3 giorni",
-  "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise.": "Ancora da fare: %lld da mettere in valigia, %lld da sbrigare. Trovi le liste nel viaggio."
+  "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise.": "Ancora da fare: %lld da mettere in valigia, %lld da sbrigare. Trovi le liste nel viaggio.",
+  "Uber von meinem Standort": "Uber dalla mia posizione",
+  "Route von meinem Standort": "Percorso dalla mia posizione",
+  "Hinkommen": "Come arrivare",
+  "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein.": "L’alloggio non è stato trovato sulla mappa. Inserisci un indirizzo.",
+  "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.": "Uber e il percorso partono da dove ti trovi ora. L’indirizzo in grande è da mostrare in taxi e funziona anche senza internet."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

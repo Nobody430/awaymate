@@ -348,6 +348,7 @@
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "The page shows all flights and stays of this trip, where you are right now, and every flight live. Anyone with the link can see it. The calendar file contains flights and stays to add to any calendar.";
 "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen." = "Speech recognition is not available right now. You can also use the microphone on the keyboard.";
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Choose the “Personal” tier and accept the terms.";
+"Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "The stay was not found on the map. Enter an address.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "These links work in the browser – nobody needs an app for them:";
 "Dinge, ohne die du nicht losgehst" = "Things you won’t leave without";
 "Distanz" = "Distance";
@@ -484,6 +485,7 @@
 "Heizung herunterdrehen" = "Turn the heating down";
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Paste e.g. your memories from ChatGPT (Settings → Personalization → Manage memories) or Claude here: habits, health, hobbies, devices … Only sent to the AI for the packing list and trip planning.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Outbound: %@ → %@, arrive by %@ at the latest (%lld min before departure)";
+"Hinkommen" = "Getting there";
 "Hinweise" = "Notes";
 "Hinzufügen" = "Add";
 "Hinzufügen …" = "Add …";
@@ -741,6 +743,7 @@
 "Rollen" = "Taxiing";
 "Rollt zum Start" = "Taxiing to the runway";
 "Rollt zur Startbahn." = "Taxiing to the runway.";
+"Route von meinem Standort" = "Route from my location";
 "Rufzeichen" = "Callsign";
 "Rückblick" = "Recap";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Switch off = not flown / don't import.";
@@ -826,6 +829,8 @@
 "Typ" = "Type";
 "Typ %@ · %lld V" = "Type %@ · %lld V";
 "Uber bestellen" = "Order an Uber";
+"Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber and the route start where you are right now. The large address is for showing in a taxi and also works without internet.";
+"Uber von meinem Standort" = "Uber from my location";
 "Uhrzeiten eintragen" = "Enter times";
 "Um die Erde" = "Around the Earth";
 "Umbuchung: ersetzt %@ vom %@" = "Rebooking: replaces %@ on %@";

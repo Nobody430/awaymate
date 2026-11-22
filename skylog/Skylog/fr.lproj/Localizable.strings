@@ -348,6 +348,7 @@
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "La page montre tous les vols et hébergements de ce voyage, où tu te trouves et chaque vol en direct. Toute personne ayant le lien peut la voir. Le fichier calendrier contient les vols et hébergements à ajouter à n’importe quel calendrier.";
 "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen." = "La reconnaissance vocale n’est pas disponible pour l’instant. Tu peux aussi utiliser le micro du clavier.";
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Choisis le niveau « Personal » et accepte les conditions.";
+"Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "L’hébergement n’a pas été trouvé sur la carte. Saisis une adresse.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Ces liens fonctionnent dans le navigateur – personne n'a besoin d'une app pour cela :";
 "Dinge, ohne die du nicht losgehst" = "Ce sans quoi tu ne pars pas";
 "Distanz" = "Distance";
@@ -484,6 +485,7 @@
 "Heizung herunterdrehen" = "Baisser le chauffage";
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Colle ici p. ex. les souvenirs de ChatGPT (Paramètres → Personnalisation → Gérer les souvenirs) ou de Claude : habitudes, santé, loisirs, appareils… Envoyé à l'IA uniquement pour la liste de bagages et la planification du voyage.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Aller : %@ → %@, arrivée au plus tard à %@ (%lld min avant le départ)";
+"Hinkommen" = "S’y rendre";
 "Hinweise" = "Remarques";
 "Hinzufügen" = "Ajouter";
 "Hinzufügen …" = "Ajouter…";
@@ -741,6 +743,7 @@
 "Rollen" = "Roulage";
 "Rollt zum Start" = "Roule vers la piste";
 "Rollt zur Startbahn." = "Roule vers la piste.";
+"Route von meinem Standort" = "Itinéraire depuis ma position";
 "Rufzeichen" = "Indicatif";
 "Rückblick" = "Rétrospective";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interrupteur désactivé = vol non effectué ou à ne pas importer.";
@@ -826,6 +829,8 @@
 "Typ" = "Type";
 "Typ %@ · %lld V" = "Type %@ · %lld V";
 "Uber bestellen" = "Commander un Uber";
+"Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber et l’itinéraire partent de l’endroit où tu te trouves. L’adresse en grand est à montrer dans le taxi et fonctionne aussi sans internet.";
+"Uber von meinem Standort" = "Uber depuis ma position";
 "Uhrzeiten eintragen" = "Saisir les horaires";
 "Um die Erde" = "Tour de la Terre";
 "Umbuchung: ersetzt %@ vom %@" = "Modification : remplace %@ du %@";
