@@ -81,6 +81,7 @@
 "%lld Flüge importiert." = "%lld vols importés.";
 "%lld Flüge mit Live-Daten" = "%lld vols avec données en direct";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld vols · en moyenne %@%lld min";
+"%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld pays – colorés sur le globe. Fais glisser pour le tourner.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld e-mails parcourus, dont %lld contiennent des données de vol.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld e-mails vérifiés, %lld vols trouvés.";
 "%lld Nächte" = "%lld nuits";
@@ -475,6 +476,7 @@
 "Geplant %@ %@" = "Prévu %@ %@";
 "Geplant waren %@. " = "Prévu : %@. ";
 "Geplant · Landung %@" = "Prévu · Atterrissage %@";
+"Geplante Flüge mitzählen" = "Compter aussi les vols prévus";
 "Gepäck" = "Bagages";
 "Gepäckaufgabe schliesst (ca.)" = "Fermeture du dépôt des bagages (env.)";
 "Gepäckband" = "Tapis à bagages";

@@ -1010,7 +1010,9 @@
   "Aus Kalender übernehmen": "Take over from calendar",
   "Nerd-Modus": "Nerd mode",
   "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert.": "Off: the app only shows what works without any setup. The keys you entered stay saved.",
-  "Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt.": "For those who want it all: your own access keys for live flight data, mail import with AI, your own server and more. Every step is explained in the app."
+  "Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt.": "For those who want it all: your own access keys for live flight data, mail import with AI, your own server and more. Every step is explained in the app.",
+  "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen.": "%lld countries – filled in on the globe. Drag to turn it.",
+  "Geplante Flüge mitzählen": "Count planned flights too"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

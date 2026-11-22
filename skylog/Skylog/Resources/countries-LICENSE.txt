@@ -1,0 +1,2 @@
+countries.json: country outlines derived from Natural Earth (naturalearthdata.com), 1:110m Admin 0 – Countries.
+Natural Earth is in the public domain. Coordinates were rounded to two decimals; only outer rings are kept.

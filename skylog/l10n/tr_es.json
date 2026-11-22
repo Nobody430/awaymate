@@ -1010,7 +1010,9 @@
   "Aus Kalender übernehmen": "Tomar del calendario",
   "Nerd-Modus": "Modo nerd",
   "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert.": "Desactivado: la app solo muestra lo que funciona sin configuración. Las claves introducidas siguen guardadas.",
-  "Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt.": "Para quien lo quiere todo: tus propias claves de acceso para datos de vuelo en directo, importación de correos con IA, servidor propio y más. Cada paso está explicado en la app."
+  "Für alle, die es genau wollen: eigene Zugangsschlüssel für Live-Flugdaten, Mail-Import mit KI, eigener Server und mehr. Jeder Schritt ist in der App erklärt.": "Para quien lo quiere todo: tus propias claves de acceso para datos de vuelo en directo, importación de correos con IA, servidor propio y más. Cada paso está explicado en la app.",
+  "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen.": "%lld países – coloreados en el globo. Arrastra para girarlo.",
+  "Geplante Flüge mitzählen": "Contar también los vuelos previstos"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

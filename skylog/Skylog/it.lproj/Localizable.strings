@@ -81,6 +81,7 @@
 "%lld Flüge importiert." = "%lld voli importati.";
 "%lld Flüge mit Live-Daten" = "%lld voli con dati live";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld voli · in media %@%lld min";
+"%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld paesi – colorati sul globo. Trascina per ruotarlo.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld e-mail analizzate, %lld contengono dati di volo.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld e-mail controllate, %lld voli trovati.";
 "%lld Nächte" = "%lld notti";
@@ -475,6 +476,7 @@
 "Geplant %@ %@" = "Programmato %@ %@";
 "Geplant waren %@. " = "Previsti: %@. ";
 "Geplant · Landung %@" = "Programmato · Atterraggio %@";
+"Geplante Flüge mitzählen" = "Conta anche i voli previsti";
 "Gepäck" = "Bagagli";
 "Gepäckaufgabe schliesst (ca.)" = "Chiusura consegna bagagli (ca.)";
 "Gepäckband" = "Nastro bagagli";

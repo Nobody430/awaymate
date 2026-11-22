@@ -48,7 +48,8 @@ struct PlacesCard: View {
     var body: some View {
         let visits = Countries.visits(flights)
         VStack(alignment: .leading, spacing: 10) {
-            PlacesMap(flights: flights).frame(height: 200).clipShape(RoundedRectangle(cornerRadius: 12))
+            FlightGlobe(flights: flights, showRoutes: false).frame(height: 340).clipShape(RoundedRectangle(cornerRadius: 16))
+            Text("\(visits.count) Länder – eingefärbt auf dem Globus. Zum Drehen ziehen.").font(.caption).foregroundStyle(.secondary)
             ForEach(visits) { v in
                 NavigationLink {
                     CountryDetailView(visit: v)

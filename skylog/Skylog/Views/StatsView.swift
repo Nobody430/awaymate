@@ -109,13 +109,15 @@ struct StatsView: View {
 
     /// Years as chips instead of a menu, so the choice is visible.
     private var filters: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(String(localized: "Gesamt"), selected: year == nil) { year = nil }
-                ForEach(years, id: \.self) { y in chip(String(y), selected: year == y) { year = y } }
-                Divider().frame(height: 20)
-                chip(String(localized: "inkl. geplante"), selected: includeUpcoming) { includeUpcoming.toggle() }
+        VStack(alignment: .leading, spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip(String(localized: "Gesamt"), selected: year == nil) { year = nil }
+                    ForEach(years, id: \.self) { y in chip(String(y), selected: year == y) { year = y } }
+                }
             }
+            // on its own line, so it is always in view however many years there are
+            Toggle("Geplante Flüge mitzählen", isOn: $includeUpcoming).font(.subheadline).tint(Theme.accent)
         }
     }
 

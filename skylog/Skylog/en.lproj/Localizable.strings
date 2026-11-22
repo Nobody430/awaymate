@@ -81,6 +81,7 @@
 "%lld Flüge importiert." = "%lld flights imported.";
 "%lld Flüge mit Live-Daten" = "%lld flights with live data";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld flights · avg. %@%lld min";
+"%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld countries – filled in on the globe. Drag to turn it.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld emails searched, %lld of them contain flight data.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld emails checked, %lld flights found.";
 "%lld Nächte" = "%lld nights";
@@ -475,6 +476,7 @@
 "Geplant %@ %@" = "Scheduled %@ %@";
 "Geplant waren %@. " = "Originally planned: %@. ";
 "Geplant · Landung %@" = "Scheduled · Landing %@";
+"Geplante Flüge mitzählen" = "Count planned flights too";
 "Gepäck" = "Baggage";
 "Gepäckaufgabe schliesst (ca.)" = "Bag drop closes (approx.)";
 "Gepäckband" = "Baggage belt";

@@ -20,7 +20,6 @@ struct MapRoute: Identifiable {
 struct AllFlightsMapView: View {
     @Environment(FlightStore.self) private var store
     @State private var showPast = true
-    @State private var camera: MapCameraPosition = .automatic
 
     private var visible: [Flight] {
         store.flights.filter { (showPast || !$0.isPast) && $0.normalizedStatus != .canceled }
@@ -54,25 +53,7 @@ struct AllFlightsMapView: View {
         NavigationStack {
             let flights = visible
             let stats = FlightStats(flights: flights)
-            Map(position: $camera) {
-                ForEach(routes(flights)) { r in
-                    MapPolyline(MKGeodesicPolyline(coordinates: [r.from, r.to], count: 2))
-                        .stroke(r.upcoming ? Theme.accent : Color(red: 1, green: 0.82, blue: 0.4).opacity(0.85),
-                                style: StrokeStyle(lineWidth: min(5, 1.5 + Double(r.count) * 0.5), lineCap: .round))
-                }
-                ForEach(airports(flights)) { ap in
-                    Annotation(ap.id, coordinate: ap.coordinate) {
-                        Circle().fill(.white).frame(width: 7, height: 7).shadow(color: .white.opacity(0.8), radius: 3)
-                    }
-                    .annotationTitles(.hidden)
-                }
-                ForEach(flights.filter(\.isInAir)) { f in
-                    if let p = f.planePosition() {
-                        Annotation(f.number, coordinate: p.coordinate) { PlaneMarker(heading: p.heading) }
-                    }
-                }
-            }
-            .mapStyle(.imagery(elevation: .realistic))
+            FlightGlobe(flights: flights)
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 0) {
                     total("\(stats.count)", String(localized: "Flüge"))
@@ -95,14 +76,6 @@ struct AllFlightsMapView: View {
                     .pickerStyle(.segmented)
                     .frame(width: 170)
                 }
-            }
-            .onAppear {
-                // start far out, over where most of the flying happens, so the globe is visible
-                let points = airports(flights).map(\.coordinate)
-                guard !points.isEmpty else { return }
-                let lat = points.map(\.latitude).reduce(0, +) / Double(points.count)
-                let lon = points.map(\.longitude).reduce(0, +) / Double(points.count)
-                camera = .camera(MapCamera(centerCoordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon), distance: 22_000_000))
             }
         }
     }
