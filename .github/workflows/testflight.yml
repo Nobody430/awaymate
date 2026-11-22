@@ -70,6 +70,8 @@ jobs:
           CERT_CACHE: ${{ runner.temp }}/certcache
         run: |
           xcodebuild -version
+          # which Xcode versions this runner offers (to see when the next SDK can be used)
+          ls -d /Applications/Xcode*.app | tr '\n' ' '; echo
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography requests
           export P12_PASSWORD="$(uuidgen)"
