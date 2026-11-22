@@ -228,6 +228,7 @@
   "Auch dein AeroDataBox-Key geht an deinen Server, damit er in der letzten Stunde vor Abflug den echten Boarding-Status abfragen kann.",
   "Auf Sperrbildschirm verfolgen",
   "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten.",
+  "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.",
   "Aufnahme beenden",
   "Aufräumen: %lld unvollständige Flüge löschen",
   "Aus E-Mails importieren",

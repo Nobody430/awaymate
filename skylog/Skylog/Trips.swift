@@ -146,12 +146,16 @@ final class TripStore {
         for t in suggestions(from: store) {
             // The return flight often arrives later than the outbound one (another mail, another day): it belongs to the
             // trip that is still open – one that has not come back to where it started – instead of starting a second one.
-            if let open = trips.first(where: { trip in
+            // Only when the new flights really carry on from where that trip stands: they start at the airport
+            // its last flight landed at. A one-way trip does not swallow the next, unrelated one.
+            let next = store.flights.filter { abs($0.sortDate.timeIntervalSince(t.start)) < 60 }.min { $0.sortDate < $1.sortDate }
+            if let next, let open = trips.first(where: { trip in
                 let gap = t.start.timeIntervalSince(trip.end)
                 guard t.start > trip.start, gap > -86400, gap < 21 * 86400 else { return false }
                 let legs = flights(for: trip, in: store)
                 guard let first = legs.first, let last = legs.last else { return false }
                 return last.arrival.code != first.departure.code && (home.isEmpty || last.arrival.code != home)
+                    && next.departure.code == last.arrival.code
             }) {
                 var trip = open
                 trip.end = max(trip.end, t.end)

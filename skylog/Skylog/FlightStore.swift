@@ -318,7 +318,9 @@ final class FlightStore {
         new.lastUpdated = Date()
         // The stored destination stays. A record of the same number that ends elsewhere (another leg of a through
         // flight) must not rewrite it; only a diversion may.
-        if cur.arrival.code != "???", !cur.arrival.code.isEmpty, new.arrival.code != cur.arrival.code, new.normalizedStatus != .diverted {
+        let sameAirport = new.arrival.code == cur.arrival.code
+            || (cur.arrival.iata != nil && cur.arrival.iata == new.arrival.iata) || (cur.arrival.icao != nil && cur.arrival.icao == new.arrival.icao)
+        if cur.arrival.code != "???", !cur.arrival.code.isEmpty, !sameAirport, new.normalizedStatus != .diverted {
             DiagLog.add("refresh", "\(cur.number): Ziel bleibt \(cur.arrival.code) (Quelle meldet \(new.arrival.code))")
             new.arrival = cur.arrival
         }

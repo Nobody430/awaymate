@@ -94,9 +94,12 @@ enum DeviceSync {
         for f in out.flights.sorted(by: { stamp($0.modified ?? $0.lastUpdated) > stamp($1.modified ?? $1.lastUpdated) }) {
             if let i = kept.firstIndex(where: { FlightStore.isSameFlight($0, f) }) {
                 // what the user typed into the copy that goes must not go with it
+                let before = kept[i]
                 if kept[i].notes.isEmpty { kept[i].notes = f.notes }
                 if kept[i].seat.isEmpty { kept[i].seat = f.seat }
                 if (kept[i].bookingReference ?? "").isEmpty { kept[i].bookingReference = f.bookingReference }
+                // newer than the copy another device holds, so the carried-over text wins there too
+                if kept[i] != before { kept[i].modified = Date() }
             } else {
                 kept.append(f)
             }

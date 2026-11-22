@@ -111,11 +111,13 @@ enum TripCheck {
             let from = max(first, today)
             if last > from {
                 for d in from..<last {
-                    let covered = hotels.contains { TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }
-                        || inAir.contains { $0.contains(d) }
-                        // a night train, bus or ferry is a place to sleep as well
-                        || bookings.contains { !$0.cancelled && [.train, .bus, .ferry].contains($0.kind)
-                            && TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }
+                    let inHotel = hotels.contains { TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }
+                    // a night train, bus or ferry is a place to sleep as well
+                    let onTheMove = bookings.contains { b in
+                        let kinds: [TravelBooking.Kind] = [.train, .bus, .ferry]
+                        return !b.cancelled && kinds.contains(b.kind) && TravelBooking.dayIndex(b.start) <= d && d < TravelBooking.dayIndex(b.end)
+                    }
+                    let covered = inHotel || onTheMove || inAir.contains { $0.contains(d) }
                     if covered { flush() } else { run.append(d) }
                 }
                 flush()

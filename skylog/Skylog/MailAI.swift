@@ -270,20 +270,23 @@ enum MailAI {
         /// Mails the AI could not read (after retries)
         var failedMails = 0
         var failure: String?
+        /// Which mails those were, and whether the reason passes by itself (overload, network, no credit)
+        var failedIDs: [String] = []
+        var transient = false
     }
 
     /// One batch; if it fails (bad JSON, too long), the mails are tried one by one so a single odd mail doesn't lose six.
     private static func requestResilient(_ batch: [(Int, OutlookMail.MailItem)]) async
-        -> (flights: [(Extracted, OutlookMail.MailItem)], bookings: [(ExtractedBooking, OutlookMail.MailItem)], failed: Int, error: Error?) {
+        -> (flights: [(Extracted, OutlookMail.MailItem)], bookings: [(ExtractedBooking, OutlookMail.MailItem)], failed: [String], error: Error?) {
         do {
             let r = try await request(batch)
-            return (r.0, r.1, 0, nil)
+            return (r.0, r.1, [], nil)
         } catch {
             guard batch.count > 1, !(error is AIClient.Failure && (error as? AIClient.Failure)?.fatal == true) else {
-                return ([], [], batch.count, error)
+                return ([], [], batch.map { $0.1.id }, error)
             }
             var flights: [(Extracted, OutlookMail.MailItem)] = [], bookings: [(ExtractedBooking, OutlookMail.MailItem)] = []
-            var failed = 0
+            var failed: [String] = []
             var last: Error? = nil
             for one in batch {
                 do {
@@ -291,7 +294,7 @@ enum MailAI {
                     flights += r.0
                     bookings += r.1
                 } catch {
-                    failed += 1
+                    failed.append(one.1.id)
                     last = error
                 }
             }
@@ -311,15 +314,15 @@ enum MailAI {
         var foundBookings: [(ExtractedBooking, OutlookMail.MailItem)] = []
         var done = 0
         var lastError: Error?
-        var failedMails = 0
+        var failedIDs: [String] = []
 
         for chunk in stride(from: 0, to: batches.count, by: 3).map({ Array(batches[$0..<min($0 + 3, batches.count)]) }) {
-            await withTaskGroup(of: (flights: [(Extracted, OutlookMail.MailItem)], bookings: [(ExtractedBooking, OutlookMail.MailItem)], failed: Int, error: Error?).self) { group in
+            await withTaskGroup(of: (flights: [(Extracted, OutlookMail.MailItem)], bookings: [(ExtractedBooking, OutlookMail.MailItem)], failed: [String], error: Error?).self) { group in
                 for b in chunk { group.addTask { await requestResilient(b) } }
                 for await r in group {
                     found += r.flights
                     foundBookings += r.bookings
-                    failedMails += r.failed
+                    failedIDs += r.failed
                     if let e = r.error { lastError = e }
                     done += 1
                     await progress(String(localized: "KI liest Mails … \(min(done * mailsPerRequest, mails.count))/\(mails.count) · \(found.count) Flugabschnitte"))
@@ -359,8 +362,11 @@ enum MailAI {
         }
         .sorted { $0.date > $1.date }
 
+        // overload, rate limit and network trouble pass; a mail the AI cannot turn into an answer fails again
+        let transient = (lastError as? AIClient.Failure).map { $0.retryable || $0.fatal } ?? (lastError is URLError)
         return ExtractResult(flights: flights, bookings: convertBookings(foundBookings),
-                             failedMails: failedMails, failure: failedMails > 0 ? lastError?.localizedDescription : nil)
+                             failedMails: failedIDs.count, failure: failedIDs.isEmpty ? nil : lastError?.localizedDescription,
+                             failedIDs: failedIDs, transient: transient)
     }
 
     /// Newest mail per booking wins; only bookings with the owner as guest (if a name is set).

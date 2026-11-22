@@ -75,8 +75,14 @@ struct TravelBooking: Identifiable, Codable, Hashable {
         let a = Self.dayIndex(start), b = Self.dayIndex(other.start)
         let near = abs(a - b) <= 1
         if !bookingReference.isEmpty, bookingReference.uppercased() == other.bookingReference.uppercased() {
-            let overlap = max(a, b) <= min(Self.dayIndex(end), Self.dayIndex(other.end))
-            return near || overlap
+            // two differently named things under one itinerary number, or a ride there and one back: only the
+            // very same day makes them one entry
+            let otherName = !plainName.isEmpty && !other.plainName.isEmpty && plainName != other.plainName
+            if otherName || ![.hotel, .car].contains(kind) { return a == b }
+            // a stay: the dates slipped by a day, or it was changed and still overlaps its old dates.
+            // Back to back (out on the 13th, in on the 13th) is two stays.
+            let overlap = max(a, b) < min(Self.dayIndex(end), Self.dayIndex(other.end))
+            return a == b || overlap || (near && nights == other.nights)
         }
         guard near, !plainName.isEmpty, plainName == other.plainName else { return false }
         let c = city.lowercased(), d = other.city.lowercased()

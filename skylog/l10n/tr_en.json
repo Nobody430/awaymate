@@ -980,7 +980,8 @@
   "Nochmals senden": "Send again",
   "Ausschalten nochmals an den Server senden": "Send “off” to the server again",
   "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes, notes and the trip plan are left out unless you allow them: with the code and your surname a booking can be changed at the airline.",
-  "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "The iPhone turns speech into text by itself when it can do so for your language. Otherwise Apple’s speech recognition helps, and the recording goes to Apple for that."
+  "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "The iPhone turns speech into text by itself when it can do so for your language. Otherwise Apple’s speech recognition helps, and the recording goes to Apple for that.",
+  "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.": "The connector was changed later on another device. Switch it once more here to make this setting count."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

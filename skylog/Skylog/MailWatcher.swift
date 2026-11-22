@@ -70,16 +70,19 @@ enum MailWatcher {
                 attempted = relevant.map(\.id)
                 UserDefaults.standard.set(started, forKey: "mailLastAttempt")
                 let result = try await MailAI.extractAll(relevant) { _ in }
-                if result.failedMails == 0 || giveUp(on: attempted) {
-                    // everything read – or the same mails failed for the second time: they are not sent again
-                    markProcessed()
-                    if result.failedMails > 0 {
-                        DiagLog.add("mail", "\(result.failedMails) Mails nicht lesbar, werden nicht erneut geschickt: \(result.failure ?? "")")
-                    }
+                // Mails that were read are never sent again. One that the AI cannot read gets a second try and is
+                // then left alone; overload and network trouble do not count against it.
+                let failed = Set(result.failedIDs)
+                var done = attempted.filter { !failed.contains($0) }
+                if !result.transient { done += twiceFailed(result.failedIDs) }
+                remember(done)
+                if Set(done).isSuperset(of: attempted) {
+                    lastCheck = started
+                    UserDefaults.standard.removeObject(forKey: "mailWatchError")
                 } else {
-                    // what could be read is used below; the batch gets one more try at the next check
+                    // lastCheck stays, so the mails still open are fetched again at the next check
                     seenFailure(AIClient.Failure(message: result.failure ?? String(localized: "KI-Fehler")))
-                    DiagLog.add("mail", "\(result.failedMails) Mails nicht lesbar, ein weiterer Versuch folgt")
+                    DiagLog.add("mail", "\(failed.count) Mails nicht lesbar: \(result.failure ?? "")")
                 }
                 candidates = result.flights
                 for b in result.bookings where BookingStore.shared.upsert(b) {
@@ -145,21 +148,25 @@ enum MailWatcher {
             DiagLog.add("mail", "FEHLER \(error.localizedDescription)")
             // An answer the AI got wrong costs money each time: after the second failure these mails are left alone.
             // Network trouble, overload and a bad key cost nothing and are simply tried again.
-            if let f = error as? AIClient.Failure, !f.fatal, !f.retryable, !attempted.isEmpty, giveUp(on: attempted) {
-                let ordered = (UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []) + attempted
-                UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
-                DiagLog.add("mail", "\(attempted.count) Mails zweimal nicht lesbar, werden nicht erneut geschickt")
-            }
+            if let f = error as? AIClient.Failure, !f.fatal, !f.retryable { remember(twiceFailed(attempted)) }
         }
     }
 
-    /// Counts a failed attempt for these mails; true once every one of them has failed twice.
-    private static func giveUp(on ids: [String]) -> Bool {
+    private static func remember(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        let ordered = (UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []) + ids
+        UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
+    }
+
+    /// Counts a failed attempt for each of these mails and returns the ones that have now failed twice.
+    private static func twiceFailed(_ ids: [String]) -> [String] {
         var counts = UserDefaults.standard.dictionary(forKey: "mailFailures") as? [String: Int] ?? [:]
         for id in ids { counts[id, default: 0] += 1 }
-        let done = ids.allSatisfy { (counts[$0] ?? 0) >= 2 }
-        // keep the list small: only the mails of this attempt matter
-        UserDefaults.standard.set(done ? [:] : counts.filter { ids.contains($0.key) }, forKey: "mailFailures")
-        return done
+        let out = ids.filter { (counts[$0] ?? 0) >= 2 }
+        for id in out { counts[id] = nil }
+        if counts.count > 300 { counts = [:] }
+        UserDefaults.standard.set(counts, forKey: "mailFailures")
+        if !out.isEmpty { DiagLog.add("mail", "\(out.count) Mails zweimal nicht lesbar, werden nicht erneut geschickt") }
+        return out
     }
 }

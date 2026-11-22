@@ -196,8 +196,12 @@ enum AssistantConnector {
         request.setValue("Bearer \(PushClient.serverToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = try? JSONSerialization.data(withJSONObject: state)
         do {
-            let (_, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            // another device changed the setting later: the server kept that one
+            if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], json["applied"] as? Bool == false {
+                return String(localized: "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.")
+            }
             guard code == 200 else {
                 return code == 404 ? String(localized: "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.")
                     : String(localized: "Der Server hat die Einstellung nicht angenommen (Fehler \(code)).")

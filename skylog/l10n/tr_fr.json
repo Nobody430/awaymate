@@ -980,7 +980,8 @@
   "Nochmals senden": "Renvoyer",
   "Ausschalten nochmals an den Server senden": "Renvoyer la désactivation au serveur",
   "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation, les notes et le plan de voyage restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.",
-  "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "L’iPhone convertit lui-même la parole en texte lorsqu’il le peut pour ta langue. Sinon, la reconnaissance vocale d’Apple s’en charge et l’enregistrement est envoyé à Apple."
+  "Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.": "L’iPhone convertit lui-même la parole en texte lorsqu’il le peut pour ta langue. Sinon, la reconnaissance vocale d’Apple s’en charge et l’enregistrement est envoyé à Apple.",
+  "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.": "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",
