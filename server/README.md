@@ -102,7 +102,8 @@ between devices must be switched on; a change is stored as a new revision and re
 `POST /oauth/token` (authorization code and rotating refresh tokens; access tokens last an hour). Without a valid
 token `/mcp` answers 401 and points to the metadata. While the connector is off, all of these answer 404.
 
-**Tools:** `list_trips`, `get_trip`, `list_flights`, `list_bookings`; with `write` also `add_booking`,
+**Tools:** `list_trips`, `get_trip`, `list_flights`, `list_bookings`, `get_profile`; with `write` also `update_profile`, `add_booking`,
 `update_booking`, `delete_booking`, `add_trip`, `update_trip`, `delete_trip`, `update_checklist`, `add_flight`,
 `update_flight`, `delete_flight`. Booking codes, notes and the day plan are left out of the answers unless `codes` is
-true. Keys, tokens and settings are never reachable.
+true; the personal profile (free text, answers to the travel questions, things for every packing list) is only readable with
+`codes` as well. Keys, tokens and settings are never reachable.

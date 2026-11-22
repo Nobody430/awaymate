@@ -1103,7 +1103,9 @@
   "Mit Outlook anmelden": "Accedi con Outlook",
   "Outlook, Hotmail, MSN": "Outlook, Hotmail, MSN",
   "Für Microsoft-Postfächer: Du meldest dich direkt bei Microsoft an, ein Passwort gibst du hier nicht ein. Ist beides verbunden, liest die App das Postfach oben.": "Per le caselle Microsoft: accedi direttamente da Microsoft e qui non inserisci alcuna password. Se sono collegate entrambe, l’app legge la casella in alto.",
-  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Le caselle Outlook, Hotmail e MSN non consentono più questo accesso con password. Usa «Accedi con Outlook» qui sotto."
+  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Le caselle Outlook, Hotmail e MSN non consentono più questo accesso con password. Usa «Accedi con Outlook» qui sotto.",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie.": "Da disattivato il server non fornisce nulla. Da attivato un assistente che ha effettuato l’accesso può leggere voli, viaggi, alloggi e liste. Con «può modificare» può anche aggiungere, modificare ed eliminare prenotazioni, viaggi, voli e voci di lista; le modifiche arrivano sull’iPhone alla prossima sincronizzazione. Con «condividi i dati personali» vede anche il tuo profilo personale e, se può modificare, può completarlo. Non raggiunge mai chiavi o impostazioni.",
+  "Persönliches mitgeben (Profil, Buchungscodes, Notizen)": "Condividi i dati personali (profilo, codici di prenotazione, note)"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

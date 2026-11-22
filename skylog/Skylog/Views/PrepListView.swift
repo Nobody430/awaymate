@@ -167,7 +167,7 @@ struct AssistantConnectorView: View {
                         .disabled(!passwordOK || password != AssistantConnector.password)
                     if on {
                         Toggle("Der Assistent darf ändern", isOn: Binding(get: { write }, set: { write = $0; apply() }))
-                        Toggle("Buchungscodes und Notizen mitgeben", isOn: Binding(get: { codes }, set: { codes = $0; apply() }))
+                        Toggle("Persönliches mitgeben (Profil, Buchungscodes, Notizen)", isOn: Binding(get: { codes }, set: { codes = $0; apply() }))
                     }
                     if busy { ProgressView() }
                     if let problem {
@@ -175,7 +175,7 @@ struct AssistantConnectorView: View {
                         Button("Nochmals senden") { apply() }
                     }
                 } footer: {
-                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Schlüssel und Einstellungen erreicht er nie.")
+                    Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie.")
                 }
                 if on, confirmed, problem == nil, let url {
                     Section {

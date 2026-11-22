@@ -1103,7 +1103,9 @@
   "Mit Outlook anmelden": "Iniciar sesión con Outlook",
   "Outlook, Hotmail, MSN": "Outlook, Hotmail, MSN",
   "Für Microsoft-Postfächer: Du meldest dich direkt bei Microsoft an, ein Passwort gibst du hier nicht ein. Ist beides verbunden, liest die App das Postfach oben.": "Para buzones de Microsoft: inicias sesión directamente en Microsoft y aquí no introduces ninguna contraseña. Si ambos están conectados, la app lee el buzón de arriba.",
-  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Los buzones de Outlook, Hotmail y MSN ya no permiten este acceso con contraseña. Usa «Iniciar sesión con Outlook» más abajo."
+  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Los buzones de Outlook, Hotmail y MSN ya no permiten este acceso con contraseña. Usa «Iniciar sesión con Outlook» más abajo.",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie.": "Desactivado, el servidor no entrega nada. Activado, un asistente con sesión iniciada puede leer tus vuelos, viajes, alojamientos y listas. Con «puede modificar» también puede añadir, editar y borrar reservas, viajes, vuelos y elementos de lista; los cambios llegan al iPhone en la siguiente sincronización. Con «compartir datos personales» también ve tu perfil personal y, si puede modificar, puede completarlo. Nunca alcanza claves ni ajustes.",
+  "Persönliches mitgeben (Profil, Buchungscodes, Notizen)": "Compartir datos personales (perfil, códigos de reserva, notas)"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

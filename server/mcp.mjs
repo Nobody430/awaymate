@@ -13,6 +13,8 @@ const READ_TOOLS = [
   { name: "list_flights", description: "Flights of the traveller. scope: upcoming (default), past or all. Times are given in UTC and in local airport time.",
     inputSchema: { type: "object", properties: { scope: { type: "string", enum: ["upcoming", "past", "all"] },
                                                   limit: { type: "integer", minimum: 1, maximum: 200 } }, additionalProperties: false } },
+  { name: "get_profile", description: "The traveller's personal profile: a free text about themselves, their answers to the travel questions (medication, allergies, devices …) and the things that go on every packing list.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "list_bookings", description: "Bookings (hotels, rental cars, trains, activities). scope: upcoming (default), past or all.",
     inputSchema: { type: "object", properties: { scope: { type: "string", enum: ["upcoming", "past", "all"] } }, additionalProperties: false } },
 ];
@@ -44,6 +46,10 @@ const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.a
 
 const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined }));
 
+const ANSWERS = { meds: "Medication taken regularly (name, how often)", allergies: "Allergies and intolerances",
+                  aids: "Glasses, contact lenses, hearing aid and other aids", devices: "Devices taken on trips",
+                  must: "What must never be missing on a trip", forgot: "What was forgotten before", luggage: "How they usually travel",
+                  sleep: "What they need to sleep well on the road", hobbies: "What they like doing on trips", other: "Anything else worth knowing" };
 const DAY = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Calendar day, YYYY-MM-DD" };
 const KINDS = ["hotel", "car", "train", "bus", "ferry", "activity", "other"];
 const PACK_GROUPS = ["documents", "health", "tech", "clothes", "hygiene", "other"];
@@ -70,6 +76,11 @@ const WRITE_TOOLS = [
                        add: { type: "array", items: obj({ item: { type: "string" }, group: { type: "string", description: "packing: documents, health, tech, clothes, hygiene, other. preparation: early, week, day." } }, ["item"]) },
                        check: { type: "array", items: { type: "string" } }, uncheck: { type: "array", items: { type: "string" } },
                        remove: { type: "array", items: { type: "string" } } }, ["trip", "list"]) },
+  { name: "update_profile", description: "Changes the traveller's personal profile. `about` replaces the free text (Markdown is fine). `answers` sets single answers by key (" + Object.keys(ANSWERS).join(", ") + "); an empty string clears one. `alwaysPack` replaces the list of things that go on every packing list. Only what is given changes. Read it first with get_profile, so nothing the traveller wrote gets lost.",
+    inputSchema: obj({ about: { type: "string" },
+                       answers: { type: "object", properties: Object.fromEntries(Object.keys(ANSWERS).map((k) => [k, { type: "string", description: ANSWERS[k] }])), additionalProperties: false },
+                       alwaysPack: { type: "array", items: obj({ item: { type: "string" }, group: { type: "string", enum: PACK_GROUPS },
+                                                                  perDay: { type: "boolean", description: "Needed once per day of the trip and counted (medication, daily lenses)" } }, ["item"]) } }) },
   { name: "add_flight", description: "Adds a flight by hand. The app fills in times, gate and aircraft itself when it can look the flight up. Times are optional and in UTC.",
     inputSchema: obj({ number: { type: "string", description: "Flight number, e.g. LX 92" }, date: DAY,
                        from: { type: "string", description: "IATA code of the departure airport, e.g. ZRH" }, to: { type: "string", description: "IATA code of the arrival airport" },
@@ -116,6 +127,13 @@ function read(name, args, doc, codes) {
   }
   if (name === "list_flights") {
     return scoped(flights, args.scope || "upcoming", flightTime).slice(0, Math.min(Number(args.limit) || 50, 200)).map(flight);
+  }
+  if (name === "get_profile") {
+    // health and habits: only handed out together with the other personal details
+    if (!codes) return { error: "The owner has not allowed personal details to be shared (switch in the app)." };
+    const p = doc.profile || {};
+    return { about: p.aboutMe || "", answers: Object.fromEntries(Object.keys(ANSWERS).map((k) => [k, { question: ANSWERS[k], answer: p.answers?.[k] || "" }])),
+             alwaysPack: (Array.isArray(p.essentials) ? p.essentials : []).map((e) => ({ item: e.name, group: e.category, perDay: !!e.perDay })) };
   }
   if (name === "list_bookings") {
     return scoped(bookings, args.scope || "upcoming", (b) => Date.parse(b.end)).slice(0, 200).map((b) => ({ id: b.id, ...booking(b) }));
@@ -223,6 +241,27 @@ function write(name, args, doc) {
     return { trip: t.name, list: args.list, ...Object.fromEntries(Object.entries(done).filter(([, v]) => v.length)), items: list.length };
   }
 
+  if (name === "update_profile") {
+    const p = doc.profile && typeof doc.profile === "object" ? doc.profile : {};
+    if (args.about !== undefined) p.aboutMe = text(args.about, 20000);
+    if (args.answers && typeof args.answers === "object") {
+      const answers = { ...(p.answers && typeof p.answers === "object" ? p.answers : {}) };
+      for (const k of Object.keys(ANSWERS)) {
+        if (args.answers[k] === undefined) continue;
+        const v = text(args.answers[k], 2000);
+        if (v) answers[k] = v; else delete answers[k];
+      }
+      p.answers = answers;
+    }
+    if (Array.isArray(args.alwaysPack)) {
+      p.essentials = args.alwaysPack.slice(0, 60).map((e) => ({ name: text(e?.item, 80), category: PACK_GROUPS.includes(e?.group) ? e.group : "other", perDay: e?.perDay === true }))
+        .filter((e) => e.name);
+    }
+    if (args.about === undefined && !args.answers && !Array.isArray(args.alwaysPack)) return fail("Nothing to change: give about, answers or alwaysPack.");
+    p.modified = now;
+    doc.profile = p;
+    return { updated: "profile", about: (p.aboutMe || "").length + " characters", answers: Object.keys(p.answers || {}), alwaysPack: (p.essentials || []).length };
+  }
   if (name === "add_flight") {
     const number = text(args.number, 10).toUpperCase(), from = text(args.from, 4).toUpperCase(), to = text(args.to, 4).toUpperCase();
     if (!/^[A-Z0-9]{2,3} ?\d{1,4}[A-Z]?$/.test(number) || !isDay(args.date) || !/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || from === to) {

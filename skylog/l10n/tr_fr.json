@@ -1103,7 +1103,9 @@
   "Mit Outlook anmelden": "Se connecter avec Outlook",
   "Outlook, Hotmail, MSN": "Outlook, Hotmail, MSN",
   "Für Microsoft-Postfächer: Du meldest dich direkt bei Microsoft an, ein Passwort gibst du hier nicht ein. Ist beides verbunden, liest die App das Postfach oben.": "Pour les boîtes Microsoft : tu te connectes directement chez Microsoft, sans saisir de mot de passe ici. Si les deux sont connectées, l’app lit la boîte ci-dessus.",
-  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Les boîtes Outlook, Hotmail et MSN n’autorisent plus cet accès par mot de passe. Utilise « Se connecter avec Outlook » ci-dessous."
+  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Les boîtes Outlook, Hotmail et MSN n’autorisent plus cet accès par mot de passe. Utilise « Se connecter avec Outlook » ci-dessous.",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie.": "Désactivé, le serveur ne communique rien. Activé, un assistant connecté peut lire tes vols, voyages, hébergements et listes. Avec « peut modifier », il peut aussi ajouter, modifier et supprimer des réservations, voyages, vols et éléments de liste ; les changements arrivent sur l’iPhone à la prochaine synchronisation. Avec « partager les informations personnelles », il voit aussi ton profil personnel et peut le compléter s’il est autorisé à modifier. Il n’atteint jamais les clés ni les réglages.",
+  "Persönliches mitgeben (Profil, Buchungscodes, Notizen)": "Partager les informations personnelles (profil, codes de réservation, notes)"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

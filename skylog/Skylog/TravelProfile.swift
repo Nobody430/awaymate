@@ -54,13 +54,22 @@ enum TravelProfile {
 
     static var answers: [String: String] {
         get { json("travelQuiz", [String: String].self) ?? [:] }
-        set { store(newValue.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, "travelQuiz") }
+        set {
+            let clean = newValue.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            guard clean != answers else { return }
+            store(clean, "travelQuiz")
+            DeviceSync.Profile.touch()
+        }
     }
 
     /// Things the AI derived from the answers that belong on every packing list.
     static var essentials: [Essential] {
         get { json("personalPacking", [Essential].self) ?? [] }
-        set { store(newValue, "personalPacking") }
+        set {
+            guard newValue != essentials else { return }
+            store(newValue, "personalPacking")
+            DeviceSync.Profile.touch()
+        }
     }
 
     static var isEmpty: Bool { answers.isEmpty }

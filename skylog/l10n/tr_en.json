@@ -1103,7 +1103,9 @@
   "Mit Outlook anmelden": "Sign in with Outlook",
   "Outlook, Hotmail, MSN": "Outlook, Hotmail, MSN",
   "Für Microsoft-Postfächer: Du meldest dich direkt bei Microsoft an, ein Passwort gibst du hier nicht ein. Ist beides verbunden, liest die App das Postfach oben.": "For Microsoft mailboxes: you sign in directly at Microsoft and enter no password here. If both are connected, the app reads the mailbox above.",
-  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Outlook, Hotmail and MSN mailboxes no longer allow this access with a password. Use “Sign in with Outlook” below instead."
+  "Outlook-, Hotmail- und MSN-Postfächer lassen diesen Zugang mit Passwort nicht mehr zu. Nimm dafür unten „Mit Outlook anmelden“.": "Outlook, Hotmail and MSN mailboxes no longer allow this access with a password. Use “Sign in with Outlook” below instead.",
+  "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie.": "While off, the server gives nothing out. While on, a signed-in assistant can read your flights, trips, stays and lists. With “may make changes” it can also add, edit and delete bookings, trips, flights and list items; the changes reach the iPhone at the next sync. With “share personal details” it also sees your personal profile and, if it may make changes, can add to it. It never reaches keys or settings.",
+  "Persönliches mitgeben (Profil, Buchungscodes, Notizen)": "Share personal details (profile, booking codes, notes)"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

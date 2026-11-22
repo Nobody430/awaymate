@@ -28,6 +28,7 @@ struct ProfileSettingsView: View {
             if AppMode.nerd {
             Section {
                 TextEditor(text: $aboutMe).frame(minHeight: 160).font(.footnote)
+                    .onChange(of: aboutMe) { _, _ in DeviceSync.Profile.touch() }
             } header: {
                 Text("Über mich / KI-Erinnerungen")
             } footer: {

@@ -92,8 +92,8 @@ The app is available in German, English, French, Italian and Spanish.
   remaining distance during the flight. The link cannot be guessed and can be revoked.
 - **Trip link** (with your own push server): one page for a whole trip with all flights and stays in order, where
   the traveller is right now, and the live page for every flight the server is watching.
-- **Sync between your own devices** (with your own push server): flights, trips and bookings stay the same on
-  iPhone and iPad. Documents and keys are not transferred.
+- **Sync between your own devices** (with your own push server): flights, trips, bookings and the personal
+  profile stay the same on iPhone and iPad. Documents and keys are not transferred.
 - **Invitations** (with your own push server): invite family and friends with a link. Their app then searches
   flights, shows live status and gets notifications through your server and your keys, with nothing to set up on
   their side; a monthly limit per person keeps your allowance safe.
@@ -202,7 +202,8 @@ queries. With your own push server, the server checks every minute.
 - An IMAP mailbox is read directly from the iPhone; its password is kept in the keychain and only sent to the mail
   provider. Mails are neither changed nor marked as read.
 - Your own push server receives the upcoming flights and, if entered, your FlightAware and AeroDataBox keys.
-- With "sync devices", flights, trips and bookings are also stored on your own server.
+- With "sync devices", flights, trips, bookings and the personal profile (including what you entered about
+  medication and allergies) are also stored on your own server.
 - A status link shows the flight to anyone who has the link; a trip link shows all flights and the names of the
   stays of that trip. The map loads map tiles from OpenStreetMap and the map library from unpkg.com.
 - The answers of the travel profile stay on the iPhone (and in its keychain backup). Speech is turned into text

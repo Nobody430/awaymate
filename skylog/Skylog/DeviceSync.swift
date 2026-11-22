@@ -43,7 +43,52 @@ enum DeviceSync {
         /// Format of the document. A build that reads a higher number than it writes only downloads:
         /// re-encoding would drop the fields it does not know.
         var version: Int? = nil
-        static let current = 2
+        /// What the traveller told the app about themselves – also so that an assistant can read and extend it
+        var profile: Profile? = nil
+        static let current = 3
+    }
+
+    /// The personal profile as it travels: every field optional, so a partly filled one (written by an assistant
+    /// before this device ever uploaded its own) only changes what it carries.
+    struct Profile: Codable, Equatable {
+        var aboutMe: String? = nil
+        var answers: [String: String]? = nil
+        var essentials: [TravelProfile.Essential]? = nil
+        var modified: Date? = nil
+
+        private static let stampKey = "profileModified"
+
+        /// The profile as it is on this device.
+        static var local: Profile {
+            Profile(aboutMe: UserDefaults.standard.string(forKey: "aboutMe") ?? "", answers: TravelProfile.answers,
+                    essentials: TravelProfile.essentials, modified: UserDefaults.standard.object(forKey: stampKey) as? Date)
+        }
+
+        /// The user changed something on this device.
+        static func touch() {
+            UserDefaults.standard.set(Date(), forKey: stampKey)
+            Task { @MainActor in DeviceSync.scheduleSync() }
+        }
+
+        /// Takes over a newer profile from another device or from an assistant.
+        @MainActor
+        func apply() {
+            let d = UserDefaults.standard
+            guard let modified, modified > (d.object(forKey: Profile.stampKey) as? Date ?? .distantPast) else { return }
+            if let aboutMe { d.set(aboutMe, forKey: "aboutMe") }
+            if let answers { TravelProfile.answers = answers }
+            if let essentials {
+                let known = Set(TravelProfile.essentials)
+                TravelProfile.essentials = essentials
+                // what is new on the "always pack" list goes onto the packing lists of the trips ahead
+                let new = essentials.filter { !known.contains($0) }
+                if !new.isEmpty {
+                    TripStore.shared.addEssentials(new.map { PackItem(name: $0.name, category: $0.category, perDay: $0.perDay ? true : nil, personal: true) })
+                }
+            }
+            // after the setters, which count as a change of their own
+            d.set(modified, forKey: Profile.stampKey)
+        }
     }
 
     /// From this moment on a deletion is final for its id. Before, an entry changed after its deletion came back
@@ -106,6 +151,18 @@ enum DeviceSync {
         }
         out.flights = kept
         out.version = Document.current
+        // the profile as a whole: the one changed last
+        let a = local.profile, b = remote.profile
+        func filled(_ p: Profile?) -> Bool {
+            !(p?.aboutMe ?? "").isEmpty || !(p?.answers ?? [:]).isEmpty || !(p?.essentials ?? []).isEmpty
+        }
+        if stamp(b?.modified) > stamp(a?.modified) || (stamp(b?.modified) == stamp(a?.modified) && !filled(a) && filled(b)) {
+            // newer – or, while neither was ever changed, the one that has something in it (a second, empty device
+            // must not replace the profile of the first)
+            out.profile = b
+        } else {
+            out.profile = a ?? b
+        }
         return out
     }
 
@@ -148,7 +205,7 @@ enum DeviceSync {
             for _ in 0..<3 {
                 let remoteDoc = try remote.data.flatMap { try decoder.decode(Document.self, from: Data($0.utf8)) } ?? Document()
                 let local = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
-                                     bookings: BookingStore.shared.bookings, deleted: deleted)
+                                     bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.local)
                 let merged = merge(local: local, remote: remoteDoc)
                 // Safety net: a merge can only drop entries that were deleted on purpose
                 let explained = merged.deleted.count
@@ -174,12 +231,13 @@ enum DeviceSync {
                 // The upload took a moment. What was added, changed or deleted on this device meanwhile must survive:
                 // merge once more with the stores as they are now instead of writing the older snapshot back.
                 let now = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
-                                   bookings: BookingStore.shared.bookings, deleted: deleted)
+                                   bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.local)
                 let settled = merge(local: now, remote: merged)
                 FlightStore.shared.replaceAll(settled.flights)
                 TripStore.shared.replaceAll(settled.trips)
                 BookingStore.shared.replaceAll(settled.bookings)
                 deleted = settled.deleted
+                settled.profile?.apply()
                 if settled.flights != merged.flights || settled.trips != merged.trips || settled.bookings != merged.bookings
                     || settled.deleted != merged.deleted { scheduleSync() }
                 if !unchanged || merged.flights != local.flights || merged.bookings != local.bookings {
