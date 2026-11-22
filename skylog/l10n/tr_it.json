@@ -964,7 +964,10 @@
   "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern.": "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. I codici di prenotazione restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.",
   "Neue Adresse erzeugen": "Crea nuovo indirizzo",
   "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig.": "Tratta questo indirizzo come una password: chi lo conosce può leggere. Con «Crea nuovo indirizzo» o disattivando il connettore, quello vecchio non è più valido subito.",
-  "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.": "Creare un nuovo indirizzo? Quello vecchio non funzionerà più; dovrai inserire il nuovo in Claude o ChatGPT."
+  "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen.": "Creare un nuovo indirizzo? Quello vecchio non funzionerà più; dovrai inserire il nuovo in Claude o ChatGPT.",
+  "Mehr anzeigen": "Mostra altro",
+  "%@ in 3 Tagen": "%@ tra 3 giorni",
+  "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise.": "Ancora da fare: %lld da mettere in valigia, %lld da sbrigare. Trovi le liste nel viaggio."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

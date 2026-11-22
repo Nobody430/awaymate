@@ -98,6 +98,7 @@ enum TravelProfile {
         """
         let text = try await AIClient.send(system: system, user: self.text, schema: schema, effort: "low", maxTokens: 4000)
         essentials = try JSONDecoder().decode(Response.self, from: Data(text.utf8)).items
+        await TripStore.shared.addEssentials(packItems)
     }
 }
 

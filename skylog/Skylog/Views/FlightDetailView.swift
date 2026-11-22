@@ -12,12 +12,45 @@ struct FlightDetailView: View {
     @State private var notesDraft = ""
     @State private var draftsLoaded = false
     @State private var sharedPDF: SharedFile?
+    @State private var showMore = false
 
     var body: some View {
         if let flight = store.flight(flightID) {
             content(flight)
         } else {
             ContentUnavailableView("Flug nicht gefunden", systemImage: "airplane")
+        }
+    }
+
+    @ViewBuilder
+    private func card(_ card: DetailCard, _ f: Flight) -> some View {
+        switch card {
+        case .boardingPass: BoardingPassButton(flight: f)
+        case .liveActivity: LiveActivityButton(flight: f)
+        case .booking: FlightBookingCard(flight: f)
+        case .inbound: if let i = f.inbound, !f.isInAir, !f.normalizedStatus.isFinal { inbound(i, f) }
+        case .connection: ConnectionCard(flight: f)
+        case .planeHistory: PlaneHistoryCard(flight: f)
+        case .conditions: DepartureConditionsCard(flight: f)
+        case .timetable: TimetableCard(flight: f)
+        case .live: if f.isInAir, let p = f.liveTelemetry { live(p) }
+        case .compensation:
+            if f.isPast || f.normalizedStatus.isFinal || (f.arrival.delayMinutes ?? 0) >= 120 { CompensationCard(flight: f) }
+        case .travelDay: TravelDayCard(flight: f)
+        case .transit: TransitCard(flight: f)
+        case .hotelRoute: if !f.isPast { HotelRouteCard(flight: f) }
+        case .destination:
+            if !f.isPast && f.normalizedStatus != .canceled && f.arrival.code != HotelRoute.homeAirport { DestinationCard(flight: f) }
+        case .family: if !f.isPast { FamilyCard(flight: f) }
+        case .seat: AircraftSeatCard(flight: f)
+        case .airportDeparture: if !f.isPast { AirportCard(endpoint: f.departure, title: String(localized: "Abflug")) }
+        case .airportArrival: AirportCard(endpoint: f.arrival, title: String(localized: "Ankunft"))
+        case .radio: ATCRadioCard(flight: f)
+        case .documents: DocumentsCard(flightID: f.id)
+        case .updates: UpdatesCard(flight: f)
+        case .routeHistory: RouteHistoryCard(flight: f)
+        case .aircraft: aircraft(f)
+        case .personal: personal
         }
     }
 
@@ -37,36 +70,22 @@ struct FlightDetailView: View {
                         .padding(12)
                         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                 }
-                BoardingPassButton(flight: f)
-                LiveActivityButton(flight: f)
-                FlightBookingCard(flight: f)
-                times(f)
-                gates(f)
-                if let i = f.inbound, !f.isInAir, !f.normalizedStatus.isFinal { inbound(i, f) }
-                ConnectionCard(flight: f)
-                PlaneHistoryCard(flight: f)
-                DepartureConditionsCard(flight: f)
-                TimetableCard(flight: f)
-                if f.isInAir, let p = f.liveTelemetry { live(p) }
-                if f.isPast || f.normalizedStatus.isFinal || (f.arrival.delayMinutes ?? 0) >= 120 {
-                    CompensationCard(flight: f)
+                // What matters in the current phase of the flight first; everything else behind "more"
+                let now = DetailCard.now(for: FlightPhase.of(f))
+                ForEach(DetailCard.allCases.filter { now.contains($0) }) { card($0, f) }
+                Button {
+                    withAnimation { showMore.toggle() }
+                } label: {
+                    Label(showMore ? String(localized: "Weniger anzeigen") : String(localized: "Mehr anzeigen"),
+                          systemImage: showMore ? "chevron.up" : "chevron.down")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                TravelDayCard(flight: f)
-                TransitCard(flight: f)
-                if !f.isPast { HotelRouteCard(flight: f) }
-                if !f.isPast && f.normalizedStatus != .canceled && f.arrival.code != HotelRoute.homeAirport { DestinationCard(flight: f) }
-                if !f.isPast { FamilyCard(flight: f) }
-                AircraftSeatCard(flight: f)
-                if !f.isPast {
-                    AirportCard(endpoint: f.departure, title: String(localized: "Abflug"))
+                if showMore {
+                    ForEach(DetailCard.allCases.filter { !now.contains($0) }) { card($0, f) }
                 }
-                AirportCard(endpoint: f.arrival, title: String(localized: "Ankunft"))
-                ATCRadioCard(flight: f)
-                DocumentsCard(flightID: f.id)
-                UpdatesCard(flight: f)
-                RouteHistoryCard(flight: f)
-                aircraft(f)
-                personal
 
                 if let updated = f.lastUpdated {
                     Text("Aktualisiert \(updated.formatted(.relative(presentation: .named)))")
@@ -336,4 +355,40 @@ struct FlightDetailView: View {
         store.update(f)
     }
 
+}
+
+/// Where a flight stands, seen from the traveller: decides which cards are shown first.
+enum FlightPhase {
+    case planning, travelDay, inAir, landed, past
+
+    static func of(_ f: Flight) -> FlightPhase {
+        if f.isInAir { return .inAir }
+        if f.isPast || f.normalizedStatus.isFinal {
+            if let arr = f.arrival.best, Date().timeIntervalSince(arr) < 6 * 3600, f.normalizedStatus != .canceled { return .landed }
+            return .past
+        }
+        if let dep = f.departure.best, dep.timeIntervalSinceNow < 24 * 3600 { return .travelDay }
+        return .planning
+    }
+}
+
+/// The cards of the flight page, in the order they are drawn.
+enum DetailCard: CaseIterable, Identifiable {
+    case boardingPass, liveActivity, booking, inbound, connection, planeHistory, conditions, timetable, live, compensation,
+         travelDay, transit, hotelRoute, destination, family, seat, airportDeparture, airportArrival, radio, documents,
+         updates, routeHistory, aircraft, personal
+
+    var id: Self { self }
+
+    /// The cards that matter in a phase; the others wait behind "more".
+    static func now(for phase: FlightPhase) -> Set<DetailCard> {
+        switch phase {
+        case .planning: [.booking, .connection, .hotelRoute, .destination, .family, .documents, .personal]
+        case .travelDay: [.boardingPass, .liveActivity, .inbound, .connection, .conditions, .travelDay, .transit, .hotelRoute,
+                          .airportDeparture, .documents, .family]
+        case .inAir: [.liveActivity, .live, .connection, .transit, .hotelRoute, .destination, .airportArrival, .family]
+        case .landed: [.compensation, .connection, .transit, .hotelRoute, .airportArrival, .documents]
+        case .past: [.compensation, .seat, .aircraft, .documents, .personal]
+        }
+    }
 }

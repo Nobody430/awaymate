@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 
 // MARK: - What to do at home before leaving
 
@@ -174,5 +175,30 @@ enum AssistantConnector {
     static var serverState: [String: Any]? {
         guard defaults.object(forKey: "mcpEnabled") != nil else { return nil }
         return ["secret": enabled ? secret : "", "codes": shareCodes]
+    }
+}
+
+// MARK: - Reminder before a trip
+
+/// Three days before a trip: what is still open on the packing list and the checklist for home.
+@MainActor
+enum TripReminders {
+    static func schedule(_ trips: [Trip]) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: trips.map { "trip-\($0.id)-open" })
+        guard Settings.reminders else { return }
+        let cal = Calendar.current
+        for trip in trips {
+            let pack = trip.packing.filter { !$0.done }.count, prep = (trip.prep ?? []).filter { !$0.done }.count
+            guard pack + prep > 0,
+                  let day = cal.date(byAdding: .day, value: -3, to: cal.startOfDay(for: trip.start)),
+                  let at = cal.date(bySettingHour: 18, minute: 0, second: 0, of: day), at.timeIntervalSinceNow > 60 else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "\(trip.name) in 3 Tagen")
+            content.body = String(localized: "Noch offen: \(pack) zum Einpacken, \(prep) zum Erledigen. Die Listen findest du in der Reise.")
+            content.sound = .default
+            center.add(UNNotificationRequest(identifier: "trip-\(trip.id)-open", content: content,
+                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: at.timeIntervalSinceNow, repeats: false)))
+        }
     }
 }

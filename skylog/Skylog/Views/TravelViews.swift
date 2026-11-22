@@ -299,6 +299,7 @@ struct TripsView: View {
                 }
             }
             .navigationTitle("Reisen")
+            .task(id: flights.flights.count) { trips.createFromFlights(flights) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { MailSyncButton() }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -320,7 +321,10 @@ struct TripsView: View {
 
 struct TripEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(FlightStore.self) private var flights
     @State var trip: Trip
+
+    private var abroad: Bool { TripStore.shared.flights(for: trip, in: flights).contains { AirportBuffer.isInternational($0) } }
 
     var body: some View {
         NavigationStack {
@@ -334,7 +338,16 @@ struct TripEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Sichern") { TripStore.shared.upsert(trip); dismiss() }.disabled(trip.name.isEmpty)
+                    Button("Sichern") {
+                        // a longer trip needs more preparation: add what is new for this length, never remove anything
+                        if let prep = trip.prep {
+                            let names = Set(prep.map(\.name))
+                            trip.prep = prep + TripPrep.items(days: trip.days, abroad: abroad).filter { !names.contains($0.name) }
+                        }
+                        TripStore.shared.upsert(trip)
+                        dismiss()
+                    }
+                    .disabled(trip.name.isEmpty)
                 }
             }
         }
@@ -457,6 +470,14 @@ struct TripDetailView: View {
                 }
             }
             .navigationTitle(trip.name)
+            .onAppear {
+                // the checklist for home exists from the start, so its count shows without opening it first
+                if trip.prep == nil, trip.end >= Date() {
+                    var t = trip
+                    t.prep = TripPrep.items(days: t.days, abroad: store.flights(for: t, in: flights).contains { AirportBuffer.isInternational($0) })
+                    store.upsert(t)
+                }
+            }
             .navigationDestination(for: UUID.self) { FlightDetailView(flightID: $0) }
             .toolbar { Button("Bearbeiten") { editing = true } }
             .sheet(isPresented: $editing) { TripEditor(trip: trip) }

@@ -134,6 +134,34 @@ final class TripStore {
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
         try? e.encode(trips).write(to: file, options: .atomic)
+        TripReminders.schedule(trips)
+    }
+
+    /// Turns flights that belong together into trips by themselves. A trip the user deleted is not created again;
+    /// it stays a suggestion.
+    func createFromFlights(_ store: FlightStore) {
+        var known = Set(UserDefaults.standard.stringArray(forKey: "autoTrips") ?? [])
+        var changed = false
+        for t in suggestions(from: store) {
+            let key = String(Int(t.start.timeIntervalSince1970 / 3600))
+            guard known.insert(key).inserted else { continue }
+            changed = true
+            var trip = t
+            trip.prep = TripPrep.items(days: trip.days, abroad: flights(for: trip, in: store).contains { AirportBuffer.isInternational($0) })
+            upsert(trip)
+        }
+        if changed { UserDefaults.standard.set(Array(known.suffix(200)), forKey: "autoTrips") }
+    }
+
+    /// New things from the travel profile go onto the packing lists of all trips that are still ahead.
+    func addEssentials(_ items: [PackItem]) {
+        for var trip in trips where trip.end >= Date() {
+            let existing = Set(trip.packing.map { $0.name.lowercased() })
+            let new = items.filter { !existing.contains($0.name.lowercased()) }
+            guard !new.isEmpty else { continue }
+            trip.packing += new
+            upsert(trip)
+        }
     }
 
     func upsert(_ trip: Trip) {

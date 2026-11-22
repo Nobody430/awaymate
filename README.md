@@ -64,6 +64,10 @@ The app is available in German, English, French, Italian and Spanish.
   by typing or by voice (speech recognition on the device). The AI derives what belongs on every packing list.
 - **Packing list** grouped by category, with progress, per-day items counted for the length of the trip, "all
   packed" in one tap and a printable PDF with boxes to tick.
+- **Less to tap:** flights that belong together become a trip by themselves, new trips start with the personal
+  packing list and the checklist for home, and three days before a trip a reminder names what is still open.
+  The flight page shows what matters in the current phase (before the travel day, on the travel day, in the air,
+  after landing) and keeps the rest behind "Show more".
 - **Before leaving:** a checklist for home (mail, plants, freezer, standing orders …) that grows with the length of
   the trip and with trips abroad; also as a PDF.
 - **Hints per trip:** nights without a stay, overlapping stays, another airport for the next flight, very late or

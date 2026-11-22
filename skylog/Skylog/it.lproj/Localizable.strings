@@ -25,6 +25,7 @@
 "%@ annulliert" = "%@ cancellato";
 "%@ früher" = "%@ in anticipo";
 "%@ gelandet um %@" = "%@ atterrato alle %@";
+"%@ in 3 Tagen" = "%@ tra 3 giorni";
 "%@ ist gelandet" = "%@ è atterrato";
 "%@ ist gestartet" = "%@ è decollato";
 "%@ landet erst um %@. Sag %@ Bescheid, dass du spät ankommst." = "%@ atterra solo alle %@. Avvisa %@ che arriverai tardi.";
@@ -599,6 +600,7 @@
 "Medikamente für die ganze Reise besorgen" = "Procurarsi i farmaci per tutto il viaggio";
 "Mehr" = "Di più";
 "Mehr als 24 h vor Abflug alle 12 h, 24–4 h vorher alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor der Landung alle 5 Min., danach bis zum Gepäckband. Etwa 15–40 kostenpflichtige Abfragen pro Flug. iOS lässt die App im Hintergrund nur selten arbeiten – mit Reisemodus öfter; mit eigenem Server kommen Änderungen sofort als Mitteilung." = "Più di 24 h prima della partenza ogni 12 h, da 24 a 4 h prima ogni 2 h, poi ogni 15 min, da 75 min prima della partenza fino al decollo ogni 5 min (anche oltre l’orario previsto, così i ritardi compaiono subito). In volo ogni 15 min, poco prima dell’atterraggio ogni 5 min, poi fino al nastro bagagli. Circa 15–40 richieste a pagamento per volo. iOS lascia lavorare l’app in background solo di rado – più spesso con la modalità viaggio; con un tuo server le modifiche arrivano subito come notifica.";
+"Mehr anzeigen" = "Mostra altro";
 "Mehrmals im selben Flugzeug" = "Più volte sullo stesso aereo";
 "Mein Flug %@ live:" = "Il mio volo %@ in diretta:";
 "Mein Flug %@ nach %@ startet um %@" = "Il mio volo %@ per %@ parte alle %@";
@@ -644,6 +646,7 @@
 "Noch keine Flüge" = "Ancora nessun volo";
 "Noch keine Reisen." = "Ancora nessun viaggio.";
 "Noch keine Statistik" = "Ancora nessuna statistica";
+"Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Ancora da fare: %lld da mettere in valigia, %lld da sbrigare. Trovi le liste nel viaggio.";
 "Notiz suchen (z.B. Über mich)" = "Cerca nota (ad es. Su di me)";
 "Notizen (Buchungscode, Lounge …)" = "Note (codice di prenotazione, lounge …)";
 "Notizen (Hotel, Adresse, …)" = "Note (hotel, indirizzo, …)";

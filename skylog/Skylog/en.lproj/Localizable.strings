@@ -25,6 +25,7 @@
 "%@ annulliert" = "%@ cancelled";
 "%@ früher" = "%@ earlier";
 "%@ gelandet um %@" = "%@ landed at %@";
+"%@ in 3 Tagen" = "%@ in 3 days";
 "%@ ist gelandet" = "%@ has landed";
 "%@ ist gestartet" = "%@ has taken off";
 "%@ landet erst um %@. Sag %@ Bescheid, dass du spät ankommst." = "%@ only lands at %@. Let %@ know you will arrive late.";
@@ -599,6 +600,7 @@
 "Medikamente für die ganze Reise besorgen" = "Get medication for the whole trip";
 "Mehr" = "More";
 "Mehr als 24 h vor Abflug alle 12 h, 24–4 h vorher alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor der Landung alle 5 Min., danach bis zum Gepäckband. Etwa 15–40 kostenpflichtige Abfragen pro Flug. iOS lässt die App im Hintergrund nur selten arbeiten – mit Reisemodus öfter; mit eigenem Server kommen Änderungen sofort als Mitteilung." = "More than 24 h before departure every 12 h, 24–4 h before every 2 h, then every 15 min, from 75 min before departure until take-off every 5 min (also beyond the scheduled time, so delays show up at once). In the air every 15 min, shortly before landing every 5 min, then until the baggage belt. About 15–40 paid queries per flight. iOS rarely lets the app work in the background – more often with travel mode; with your own server, changes arrive at once as notifications.";
+"Mehr anzeigen" = "Show more";
 "Mehrmals im selben Flugzeug" = "More than once on the same aircraft";
 "Mein Flug %@ live:" = "My flight %@ live:";
 "Mein Flug %@ nach %@ startet um %@" = "My flight %@ to %@ departs at %@";
@@ -644,6 +646,7 @@
 "Noch keine Flüge" = "No flights yet";
 "Noch keine Reisen." = "No trips yet.";
 "Noch keine Statistik" = "No statistics yet";
+"Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Still open: %lld to pack, %lld to do. You find the lists in the trip.";
 "Notiz suchen (z.B. Über mich)" = "Search note (e.g. About me)";
 "Notizen (Buchungscode, Lounge …)" = "Notes (booking code, lounge …)";
 "Notizen (Hotel, Adresse, …)" = "Notes (hotel, address, …)";

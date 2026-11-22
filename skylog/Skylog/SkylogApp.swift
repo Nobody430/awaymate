@@ -39,6 +39,7 @@ struct SkylogApp: App {
                 Task {
                     await DeviceSync.sync()
                     await store.refreshActive()
+                    TripStore.shared.createFromFlights(store)
                     TravelMode.shared.evaluate(store)
                     await MailWatcher.check(store: store)
                 }

@@ -25,6 +25,7 @@
 "%@ annulliert" = "%@ annulé";
 "%@ früher" = "%@ plus tôt";
 "%@ gelandet um %@" = "%@ a atterri à %@";
+"%@ in 3 Tagen" = "%@ dans 3 jours";
 "%@ ist gelandet" = "%@ a atterri";
 "%@ ist gestartet" = "%@ a décollé";
 "%@ landet erst um %@. Sag %@ Bescheid, dass du spät ankommst." = "%@ n’atterrit qu’à %@. Préviens %@ de ton arrivée tardive.";
@@ -599,6 +600,7 @@
 "Medikamente für die ganze Reise besorgen" = "Se procurer les médicaments pour tout le voyage";
 "Mehr" = "Plus";
 "Mehr als 24 h vor Abflug alle 12 h, 24–4 h vorher alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor der Landung alle 5 Min., danach bis zum Gepäckband. Etwa 15–40 kostenpflichtige Abfragen pro Flug. iOS lässt die App im Hintergrund nur selten arbeiten – mit Reisemodus öfter; mit eigenem Server kommen Änderungen sofort als Mitteilung." = "Plus de 24 h avant le départ toutes les 12 h, de 24 à 4 h avant toutes les 2 h, puis toutes les 15 min, et de 75 min avant le départ jusqu’au décollage toutes les 5 min (aussi au-delà de l’heure prévue, pour que les retards apparaissent tout de suite). En vol toutes les 15 min, peu avant l’atterrissage toutes les 5 min, puis jusqu’au tapis à bagages. Environ 15 à 40 requêtes payantes par vol. iOS laisse rarement l’app travailler en arrière-plan – plus souvent avec le mode voyage ; avec ton propre serveur, les changements arrivent aussitôt en notification.";
+"Mehr anzeigen" = "Afficher plus";
 "Mehrmals im selben Flugzeug" = "Plusieurs fois dans le même avion";
 "Mein Flug %@ live:" = "Mon vol %@ en direct :";
 "Mein Flug %@ nach %@ startet um %@" = "Mon vol %@ pour %@ décolle à %@";
@@ -644,6 +646,7 @@
 "Noch keine Flüge" = "Pas encore de vols";
 "Noch keine Reisen." = "Pas encore de voyages.";
 "Noch keine Statistik" = "Pas encore de statistiques";
+"Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Reste à faire : %lld à emballer, %lld à régler. Les listes se trouvent dans le voyage.";
 "Notiz suchen (z.B. Über mich)" = "Rechercher une note (p. ex. À propos de moi)";
 "Notizen (Buchungscode, Lounge …)" = "Notes (code de réservation, salon…)";
 "Notizen (Hotel, Adresse, …)" = "Notes (hôtel, adresse…)";
