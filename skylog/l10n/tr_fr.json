@@ -1135,7 +1135,9 @@
   "Zugang": "Accès",
   "Türcode, Schlüsselbox, Hinweis": "Code de porte, boîte à clés, remarque",
   "Zugang gross anzeigen": "Afficher l'accès en grand",
-  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Rien que pour toi : comment entrer. Pendant le séjour, il suffit de secouer l'iPhone pour que l'accès s'affiche en grand à l'écran."
+  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Rien que pour toi : comment entrer. Pendant le séjour, il suffit de secouer l'iPhone pour que l'accès s'affiche en grand à l'écran.",
+  "Jetzt": "Maintenant",
+  "Gepäckband %@": "Tapis à bagages %@"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

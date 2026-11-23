@@ -161,13 +161,12 @@ final class BookingStore {
 
     @ObservationIgnored private var writable = true
 
-    /// Stays the traveller is in today that have a note on how to get in – the one checked into today first.
-    var accessNow: [TravelBooking] {
+    /// Stays the traveller is in today – the one checked into today first.
+    var staysNow: [TravelBooking] {
         let now = Date()
         let today = Int(floor((now.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for: now))) / 86400))
         return bookings.filter {
-            $0.kind == .hotel && !$0.cancelled && !($0.access ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                && TravelBooking.dayIndex($0.start) <= today && today <= TravelBooking.dayIndex($0.end)
+            $0.kind == .hotel && !$0.cancelled && TravelBooking.dayIndex($0.start) <= today && today <= TravelBooking.dayIndex($0.end)
         }.sorted { $0.start > $1.start }
     }
 

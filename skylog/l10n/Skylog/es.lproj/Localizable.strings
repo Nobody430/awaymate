@@ -547,6 +547,7 @@
 "Gepäck" = "Equipaje";
 "Gepäckaufgabe schliesst (ca.)" = "Cierre de facturación de equipaje (aprox.)";
 "Gepäckband" = "Cinta de equipaje";
+"Gepäckband %@" = "Cinta de equipaje %@";
 "Geräte abgleichen (iPhone, iPad)" = "Sincronizar dispositivos (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Desenchufar aparatos (TV, cargadores, cafetera)";
 "Gesamt" = "Total";
@@ -607,6 +608,7 @@
 "Interessen" = "Intereses";
 "Jahr" = "Año";
 "Jemanden einladen" = "Invitar a alguien";
+"Jetzt" = "Ahora";
 "Jetzt abgleichen" = "Sincronizar ahora";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "La IA lee los correos… %lld/%lld · %lld tramos de vuelo";

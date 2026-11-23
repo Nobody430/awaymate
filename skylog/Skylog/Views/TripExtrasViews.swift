@@ -175,3 +175,107 @@ extension UIWindow {
         super.motionEnded(motion, with: event)
     }
 }
+
+/// What matters right now, shown when the phone is shaken: the flight that is on, and the stay to get to or into.
+@MainActor
+struct NowCard {
+    enum Phase { case before, air, landed }
+    var flight: Flight?
+    var phase: Phase = .before
+    var stays: [TravelBooking] = []
+
+    /// nil when nothing is on: no flight within a day, none just landed, no stay today.
+    static func current() -> NowCard? {
+        let now = Date()
+        let flights = FlightStore.shared.flights.filter { $0.normalizedStatus != .canceled }
+        var card = NowCard()
+        if let f = flights.first(where: { $0.isInAir }) {
+            card.flight = f
+            card.phase = .air
+        } else if let f = flights.filter({ f in
+            guard let arr = f.arrival.best else { return false }
+            return arr <= now && arr > now.addingTimeInterval(-4 * 3600) && (f.normalizedStatus == .arrived || f.departure.runway != nil || f.isPast)
+        }).max(by: { ($0.arrival.best ?? .distantPast) < ($1.arrival.best ?? .distantPast) }) {
+            card.flight = f
+            card.phase = .landed
+        } else if let f = flights.filter({ f in
+            guard let dep = f.departure.best, !f.normalizedStatus.isFinal else { return false }
+            return dep > now.addingTimeInterval(-3600) && dep < now.addingTimeInterval(24 * 3600)
+        }).min(by: { ($0.departure.best ?? .distantFuture) < ($1.departure.best ?? .distantFuture) }) {
+            card.flight = f
+            card.phase = .before
+        }
+        // just landed: the stay to go to; otherwise the stay of today
+        if card.phase == .landed, let f = card.flight, let h = HotelRoute.hotel(after: f, flights: FlightStore.shared.flights) {
+            card.stays = [h]
+        } else if card.phase != .air {
+            card.stays = BookingStore.shared.staysNow
+        }
+        return card.flight == nil && card.stays.isEmpty ? nil : card
+    }
+}
+
+struct NowCardView: View {
+    let card: NowCard
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    if let f = card.flight { flight(f) }
+                    ForEach(card.stays) { stay($0) }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle("Jetzt")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+        }
+    }
+
+    @ViewBuilder private func flight(_ f: Flight) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("\(f.number) · \(f.departure.code) → \(f.arrival.code)", systemImage: "airplane")
+                .font(.headline).foregroundStyle(.secondary)
+            switch card.phase {
+            case .before:
+                big(String(localized: "Abflug \(Fmt.time(f.departure.best, f.departure.tz))"))
+                if let g = f.departure.gate, !g.isEmpty { big(String(localized: "Gate \(g)")) }
+                if let t = f.departure.terminal, !t.isEmpty { small(String(localized: "Terminal \(t)")) }
+                small(f.normalizedStatus.label)
+            case .air:
+                big(String(localized: "Landung \(Fmt.time(f.arrival.best, f.arrival.tz))"))
+                if let b = f.arrival.baggageBelt, !b.isEmpty { small(String(localized: "Gepäckband \(b)")) }
+            case .landed:
+                if let b = f.arrival.baggageBelt, !b.isEmpty { big(String(localized: "Gepäckband \(b)")) }
+                small(String(localized: "Gelandet \(Fmt.time(f.arrival.best, f.arrival.tz))"))
+            }
+        }
+    }
+
+    @ViewBuilder private func stay(_ b: TravelBooking) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(b.name, systemImage: "bed.double").font(.headline).foregroundStyle(.secondary)
+            if let access = b.access, !access.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Label("Zugang", systemImage: "key.fill").font(.subheadline).foregroundStyle(.secondary)
+                Text(access).font(.system(size: 40, weight: .bold)).minimumScaleFactor(0.5).textSelection(.enabled)
+            }
+            if !b.address.isEmpty {
+                Text(b.address).font(.title3)
+                Button { Task { await Ride.uber(to: b) } } label: {
+                    Label("Uber von meinem Standort", systemImage: "car.side.fill").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            Button { Task { _ = await Ride.to(b, Ride.route) } } label: {
+                Label("Route von meinem Standort", systemImage: "location").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+
+    private func big(_ text: String) -> some View { Text(text).font(.system(size: 40, weight: .bold)).minimumScaleFactor(0.5) }
+    private func small(_ text: String) -> some View { Text(text).font(.title3).foregroundStyle(.secondary) }
+}

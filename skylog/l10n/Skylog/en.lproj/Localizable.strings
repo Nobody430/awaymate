@@ -547,6 +547,7 @@
 "Gepäck" = "Baggage";
 "Gepäckaufgabe schliesst (ca.)" = "Bag drop closes (approx.)";
 "Gepäckband" = "Baggage belt";
+"Gepäckband %@" = "Baggage belt %@";
 "Geräte abgleichen (iPhone, iPad)" = "Sync devices (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Unplug devices (TV, chargers, coffee machine)";
 "Gesamt" = "Total";
@@ -607,6 +608,7 @@
 "Interessen" = "Interests";
 "Jahr" = "Year";
 "Jemanden einladen" = "Invite someone";
+"Jetzt" = "Now";
 "Jetzt abgleichen" = "Sync now";
 "KI" = "AI";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "AI is reading emails … %lld/%lld · %lld flight segments";

@@ -547,6 +547,7 @@
 "Gepäck" = "Bagagli";
 "Gepäckaufgabe schliesst (ca.)" = "Chiusura consegna bagagli (ca.)";
 "Gepäckband" = "Nastro bagagli";
+"Gepäckband %@" = "Nastro bagagli %@";
 "Geräte abgleichen (iPhone, iPad)" = "Sincronizza dispositivi (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Staccare gli apparecchi (TV, caricatori, macchina del caffè)";
 "Gesamt" = "Totale";
@@ -607,6 +608,7 @@
 "Interessen" = "Interessi";
 "Jahr" = "Anno";
 "Jemanden einladen" = "Invita qualcuno";
+"Jetzt" = "Adesso";
 "Jetzt abgleichen" = "Sincronizza ora";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "L’IA legge le e-mail … %lld/%lld · %lld tratte di volo";

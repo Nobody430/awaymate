@@ -1135,7 +1135,9 @@
   "Zugang": "Accesso",
   "Türcode, Schlüsselbox, Hinweis": "Codice porta, cassetta chiavi, nota",
   "Zugang gross anzeigen": "Mostra l'accesso in grande",
-  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Solo per te: come entrare. Durante il soggiorno basta scuotere l'iPhone e l'accesso appare in grande sullo schermo."
+  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Solo per te: come entrare. Durante il soggiorno basta scuotere l'iPhone e l'accesso appare in grande sullo schermo.",
+  "Jetzt": "Adesso",
+  "Gepäckband %@": "Nastro bagagli %@"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

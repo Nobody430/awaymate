@@ -547,6 +547,7 @@
 "Gepäck" = "Bagages";
 "Gepäckaufgabe schliesst (ca.)" = "Fermeture du dépôt des bagages (env.)";
 "Gepäckband" = "Tapis à bagages";
+"Gepäckband %@" = "Tapis à bagages %@";
 "Geräte abgleichen (iPhone, iPad)" = "Synchroniser les appareils (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Débrancher les appareils (TV, chargeurs, machine à café)";
 "Gesamt" = "Total";
@@ -607,6 +608,7 @@
 "Interessen" = "Centres d'intérêt";
 "Jahr" = "Année";
 "Jemanden einladen" = "Inviter quelqu’un";
+"Jetzt" = "Maintenant";
 "Jetzt abgleichen" = "Synchroniser maintenant";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "L'IA lit les e-mails… %lld/%lld · %lld segments de vol";
