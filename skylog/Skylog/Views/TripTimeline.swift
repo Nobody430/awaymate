@@ -415,7 +415,7 @@ enum Ride {
             return uber(to: item, address: text)
         }
         DiagLog.add("uber", "Ziel «\(text)» nicht bestätigt – Uber ohne Ziel geöffnet, Adresse kopiert")
-        if let url = URL(string: "https://m.uber.com/ul/?action=setPickup&pickup=my_location") { UIApplication.shared.open(url) }
+        if let url = URL(string: "https://m.uber.com/ul/?action=setPickup&pickup=my_location") { _ = await UIApplication.shared.open(url) }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Zieladresse kopiert")
         content.body = String(localized: "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: \(text)")
