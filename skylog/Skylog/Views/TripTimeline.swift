@@ -409,7 +409,12 @@ enum Ride {
         guard !booking.address.isEmpty else { return }
         let text = HotelRoute.streetAddress(booking)
         UIPasteboard.general.string = text
-        if let item = await HotelRoute.exact(booking, near: nil) { return uber(to: item, address: text) }
+        if let item = await HotelRoute.exact(booking, near: nil) {
+            let c = item.placemark.coordinate
+            DiagLog.add("uber", "Ziel «\(text)» bestätigt: \(item.placemark.title ?? "–") \(c.latitude)/\(c.longitude)")
+            return uber(to: item, address: text)
+        }
+        DiagLog.add("uber", "Ziel «\(text)» nicht bestätigt – Uber ohne Ziel geöffnet, Adresse kopiert")
         if let url = URL(string: "https://m.uber.com/ul/?action=setPickup&pickup=my_location") { UIApplication.shared.open(url) }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Zieladresse kopiert")
