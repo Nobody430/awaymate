@@ -1129,7 +1129,9 @@
   "Reisezeiten geschätzt, ohne Gewähr.": "Temps de trajet estimés, sans garantie.",
   "Karten-App": "App de cartes",
   "Uber: Adresse der Unterkunft fehlt": "Uber : l'adresse du logement manque",
-  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Uber a besoin de l'adresse exacte de ce logement. Saisis-la ci-dessus pour arriver au bon endroit."
+  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Uber a besoin de l'adresse exacte de ce logement. Saisis-la ci-dessus pour arriver au bon endroit.",
+  "Zieladresse kopiert": "Adresse de destination copiée",
+  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@": "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

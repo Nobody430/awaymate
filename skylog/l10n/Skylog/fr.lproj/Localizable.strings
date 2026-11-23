@@ -388,6 +388,7 @@
 "Die KI plant deine Reise … das dauert meist 30–60 Sekunden, bei langen Reisen ein paar Minuten." = "L'IA planifie ton voyage… cela prend en général 30 à 60 secondes, quelques minutes pour les longs voyages.";
 "Die KI wird gebraucht für: neue Reise-Mails lesen (Flüge, Hotels, Mietwagen, Züge), geteilte PDFs erkennen, Reiseplan und persönliche Packliste. Jede dieser Aktionen verbraucht Guthaben bei deinem KI-Anbieter. Die Mail-Prüfung liest nur neue Mails, die nach Reise aussehen – ohne solche Mails kostet sie nichts." = "L’IA sert à : lire les nouveaux e-mails de voyage (vols, hôtels, voitures de location, trains), reconnaître les PDF partagés, créer le plan de voyage et la liste de bagages personnelle. Chacune de ces actions consomme du crédit chez ton fournisseur d’IA. La vérification des e-mails ne lit que les nouveaux e-mails qui ressemblent à un voyage – sans de tels e-mails, elle ne coûte rien.";
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "Le fichier calendrier contient les vols et hébergements à ajouter à n’importe quel calendrier.";
+"Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La liste dépend de la durée du voyage : plus tu pars longtemps, plus il y a à faire. Ajoute tes propres points en haut ; balaie vers la gauche pour supprimer.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "La surveillance des e-mails est désactivée dans les réglages.";
 "Die Mails konnten nicht geprüft werden: %@" = "Impossible de vérifier tes e-mails : %@";
@@ -1058,6 +1059,7 @@
 "Zeitung und Lieferungen pausieren" = "Suspendre journal et livraisons";
 "Zeitverschiebung" = "Décalage horaire";
 "Ziel" = "Destination";
+"Zieladresse kopiert" = "Adresse de destination copiée";
 "Zu viele Abfragen in kurzer Zeit – gleich nochmal versuchen." = "Trop de requêtes en peu de temps – réessaie dans un instant.";
 "Zu viele Anfragen – kurz warten. (%@)" = "Trop de requêtes – patiente un instant. (%@)";
 "Zubringer annulliert" = "Vol précédent annulé";

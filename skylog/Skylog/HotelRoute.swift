@@ -91,19 +91,41 @@ enum HotelRoute {
         // With an address, the address alone decides where the stay is. Searching for the name finds some place
         // that merely sounds like it – a listing title such as "Urban Horizon in Palermo" is not on any map.
         if !b.address.isEmpty {
-            let text = b.address.localizedCaseInsensitiveContains(b.city) ? b.address : b.address + ", " + b.city
-            let region = near.map { CLCircularRegion(center: $0, radius: 150_000, identifier: "near") }
-            if let p = try? await CLGeocoder().geocodeAddressString(text, in: region).first, p.location != nil,
-               let item = plausible(MKMapItem(placemark: MKPlacemark(placemark: p))) {
-                item.name = b.name
-                return item
-            }
+            if let item = await exact(b, near: near) { return item }
         } else if let item = plausible(try? await MKLocalSearch(request: request).start().mapItems.first) {
             return item         // no address: a guess by name, good for an estimate, never for ordering a ride
         }
         guard !b.address.isEmpty else { return nil }
-        request.naturalLanguageQuery = b.address + ", " + b.city
+        request.naturalLanguageQuery = streetAddress(b)       // an estimate only – `exact` did not confirm it
         return plausible(try? await MKLocalSearch(request: request).start().mapItems.first)
+    }
+
+    /// The address as a map understands it: without flat, floor or unit ("Depto 808"), with the city.
+    static func streetAddress(_ b: TravelBooking) -> String {
+        let unit = #/^(depto|dpto|dto|departamento|piso|apt|apto|apartment|apartamento|appartement|unit|suite|floor|etage|stock|wohnung|interno|int|oficina|of|room|zimmer|nr|no|#)[\s.:#º°]*[\w-]*$/#.ignoresCase()
+        var parts = b.address.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && $0.wholeMatch(of: unit) == nil }
+        if !b.city.isEmpty, !parts.contains(where: { $0.localizedCaseInsensitiveContains(b.city) }) { parts.append(b.city) }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Where the stay's address is – only when the map found that very street and house number. Anything less
+    /// certain is nil: this is what a driver gets as the destination.
+    static func exact(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
+        guard let first = b.address.split(separator: ",").first.map(String.init) else { return nil }
+        func plain(_ t: String) -> String { t.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+        let words = plain(first).split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        guard let number = words.first(where: { $0.first?.isNumber == true }),
+              let street = words.filter({ $0.first?.isLetter == true }).max(by: { $0.count < $1.count }), street.count >= 3 else { return nil }
+        let region = near.map { CLCircularRegion(center: $0, radius: 150_000, identifier: "near") }
+        guard let found = try? await CLGeocoder().geocodeAddressString(streetAddress(b), in: region) else { return nil }
+        for p in found {
+            guard let loc = p.location, let t = p.thoroughfare, let n = p.subThoroughfare,
+                  plain(t).contains(street), plain(n).split(whereSeparator: { !$0.isNumber && !$0.isLetter }).map(String.init).contains(number) else { continue }
+            if let near, Geo.distanceKm(loc.coordinate, near) >= 150 { continue }
+            return MKMapItem(placemark: MKPlacemark(placemark: p))
+        }
+        return nil
     }
 
     struct Times: Equatable {

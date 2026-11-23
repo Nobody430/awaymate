@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import UserNotifications
 
 /// One entry of a trip – a flight or a booking – in the order they happen: flight, hotel, flight, hotel …
 enum TripStep: Identifiable {
@@ -167,7 +168,7 @@ struct StayCard: View {
             if booking.address.isEmpty {
                 Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
             } else {
-                Button { Task { _ = await Ride.to(booking, Ride.uber) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                Button { Task { await Ride.uber(to: booking) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
             }
             Button { Task { _ = await Ride.to(booking, Ride.route) } } label: { Label("Route von meinem Standort", systemImage: "location") }
         }
@@ -222,9 +223,14 @@ struct TripLegRow: View {
                     // never hand a guessed place to a driver
                     Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
                 } else {
-                    Button { Ride.uber(to: entry.to) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                    Button {
+                        if case .stay(let b) = leg.to { Task { await Ride.uber(to: b) } } else { Ride.uber(to: entry.to) }
+                    } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
                     ForEach(RideApp.others) { app in
-                        Button { app.open(destination: Self.address(entry.to)) } label: {
+                        Button {
+                            if case .stay(let b) = leg.to { app.open(destination: HotelRoute.streetAddress(b)) }
+                            else { app.open(destination: Self.address(entry.to)) }
+                        } label: {
                             Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
                         }
                     }
@@ -383,7 +389,7 @@ enum Ride {
 
     /// Uber's universal link: opens the app (or the website) with the destination filled in and the pickup at the
     /// phone's own position – a ride is ordered from where you are, not from where the plan says you should be.
-    static func uber(to item: MKMapItem) {
+    static func uber(to item: MKMapItem, address text: String? = nil) {
         let b = item.placemark.coordinate
         var c = URLComponents(string: "https://m.uber.com/ul/")!
         c.queryItems = [
@@ -391,10 +397,25 @@ enum Ride {
             URLQueryItem(name: "pickup", value: "my_location"),
             URLQueryItem(name: "dropoff[latitude]", value: "\(b.latitude)"),
             URLQueryItem(name: "dropoff[longitude]", value: "\(b.longitude)"),
-            URLQueryItem(name: "dropoff[nickname]", value: item.name ?? ""),
-            URLQueryItem(name: "dropoff[formatted_address]", value: address(item)),
+            URLQueryItem(name: "dropoff[nickname]", value: text ?? item.name ?? ""),
+            URLQueryItem(name: "dropoff[formatted_address]", value: text ?? address(item)),
         ]
         if let url = c.url { UIApplication.shared.open(url) }
+    }
+
+    /// Uber to a stay. The destination is only filled in when the map found exactly that street and house number;
+    /// otherwise Uber opens without one and the address waits in the clipboard – a wrong place is worse than a paste.
+    static func uber(to booking: TravelBooking) async {
+        guard !booking.address.isEmpty else { return }
+        let text = HotelRoute.streetAddress(booking)
+        UIPasteboard.general.string = text
+        if let item = await HotelRoute.exact(booking, near: nil) { return uber(to: item, address: text) }
+        if let url = URL(string: "https://m.uber.com/ul/?action=setPickup&pickup=my_location") { UIApplication.shared.open(url) }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Zieladresse kopiert")
+        content.body = String(localized: "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: \(text)")
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(
+            identifier: "uber-address", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)))
     }
 
     /// Looks the stay up and hands it to `action`; false when it could not be found on the map.

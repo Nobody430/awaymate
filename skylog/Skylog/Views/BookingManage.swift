@@ -118,7 +118,7 @@ struct BookingEditor: View {
                 }
                 if !isNew, booking.kind == .hotel {
                     Section {
-                        Button { if booking.address.isEmpty { noAddress = true } else { go(Ride.uber) } } label: {
+                        Button { if booking.address.isEmpty { noAddress = true } else { Task { await Ride.uber(to: booking) } } } label: {
                             Label("Uber von meinem Standort", systemImage: "car.side.fill")
                         }
                         if noAddress, booking.address.isEmpty {

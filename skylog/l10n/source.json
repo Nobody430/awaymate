@@ -1129,7 +1129,9 @@
   "✈️ Neuer Flug hinzugefügt",
   "✈️ Neuer Flug in deinen Mails",
   "Uber: Adresse der Unterkunft fehlt",
-  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst."
+  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.",
+  "Zieladresse kopiert",
+  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

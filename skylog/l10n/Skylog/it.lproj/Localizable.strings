@@ -388,6 +388,7 @@
 "Die KI plant deine Reise … das dauert meist 30–60 Sekunden, bei langen Reisen ein paar Minuten." = "L’IA sta pianificando il tuo viaggio … di solito servono 30–60 secondi, per i viaggi lunghi qualche minuto.";
 "Die KI wird gebraucht für: neue Reise-Mails lesen (Flüge, Hotels, Mietwagen, Züge), geteilte PDFs erkennen, Reiseplan und persönliche Packliste. Jede dieser Aktionen verbraucht Guthaben bei deinem KI-Anbieter. Die Mail-Prüfung liest nur neue Mails, die nach Reise aussehen – ohne solche Mails kostet sie nichts." = "L’IA serve per: leggere le nuove e-mail di viaggio (voli, hotel, auto a noleggio, treni), riconoscere i PDF condivisi, creare il piano di viaggio e la lista bagagli personale. Ognuna di queste azioni consuma credito presso il tuo fornitore di IA. Il controllo delle e-mail legge solo le nuove e-mail che sembrano di viaggio: senza tali e-mail non costa nulla.";
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "Il file calendario contiene voli e alloggi da inserire in qualsiasi calendario.";
+"Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "La mappa non ha trovato l'indirizzo con certezza. Incollalo in Uber come destinazione: %@";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La lista dipende dalla durata del viaggio: più a lungo sei via, più cose ci sono da fare. Aggiungi le tue voci in alto; scorri a sinistra per eliminare.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "Il controllo delle e-mail è disattivato nelle impostazioni.";
 "Die Mails konnten nicht geprüft werden: %@" = "Impossibile controllare le e-mail: %@";
@@ -1058,6 +1059,7 @@
 "Zeitung und Lieferungen pausieren" = "Sospendere giornale e consegne";
 "Zeitverschiebung" = "Differenza di fuso";
 "Ziel" = "Destinazione";
+"Zieladresse kopiert" = "Indirizzo di destinazione copiato";
 "Zu viele Abfragen in kurzer Zeit – gleich nochmal versuchen." = "Troppe richieste in poco tempo – riprova tra un attimo.";
 "Zu viele Anfragen – kurz warten. (%@)" = "Troppe richieste – attendi un momento. (%@)";
 "Zubringer annulliert" = "Volo precedente cancellato";

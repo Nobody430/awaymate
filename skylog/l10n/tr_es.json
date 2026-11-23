@@ -1129,7 +1129,9 @@
   "Reisezeiten geschätzt, ohne Gewähr.": "Tiempos de viaje estimados, sin garantía.",
   "Karten-App": "App de mapas",
   "Uber: Adresse der Unterkunft fehlt": "Uber: falta la dirección del alojamiento",
-  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Para Uber falta la dirección exacta de este alojamiento. Introdúcela arriba para llegar al lugar correcto."
+  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Para Uber falta la dirección exacta de este alojamiento. Introdúcela arriba para llegar al lugar correcto.",
+  "Zieladresse kopiert": "Dirección de destino copiada",
+  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@": "El mapa no encontró la dirección con certeza. Pégala en Uber como destino: %@"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",
