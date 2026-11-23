@@ -88,8 +88,19 @@ enum HotelRoute {
             // hotel more than 150 km from the airport → wrong city (e.g. stopover)
             return Geo.distanceKm(c, near) < 150 ? i : nil
         }
-        if let item = plausible(try? await MKLocalSearch(request: request).start().mapItems.first) { return item }
-        // fallback: address only
+        // With an address, the address alone decides where the stay is. Searching for the name finds some place
+        // that merely sounds like it – a listing title such as "Urban Horizon in Palermo" is not on any map.
+        if !b.address.isEmpty {
+            let text = b.address.localizedCaseInsensitiveContains(b.city) ? b.address : b.address + ", " + b.city
+            let region = near.map { CLCircularRegion(center: $0, radius: 150_000, identifier: "near") }
+            if let p = try? await CLGeocoder().geocodeAddressString(text, in: region).first, p.location != nil,
+               let item = plausible(MKMapItem(placemark: MKPlacemark(placemark: p))) {
+                item.name = b.name
+                return item
+            }
+        } else if let item = plausible(try? await MKLocalSearch(request: request).start().mapItems.first) {
+            return item         // no address: a guess by name, good for an estimate, never for ordering a ride
+        }
         guard !b.address.isEmpty else { return nil }
         request.naturalLanguageQuery = b.address + ", " + b.city
         return plausible(try? await MKLocalSearch(request: request).start().mapItems.first)

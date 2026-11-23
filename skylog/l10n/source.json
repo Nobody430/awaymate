@@ -1127,7 +1127,9 @@
   "✈️ Flug umgebucht",
   "✈️ Flug umgebucht?",
   "✈️ Neuer Flug hinzugefügt",
-  "✈️ Neuer Flug in deinen Mails"
+  "✈️ Neuer Flug in deinen Mails",
+  "Uber: Adresse der Unterkunft fehlt",
+  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

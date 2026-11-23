@@ -57,6 +57,12 @@ struct TripLeg: Identifiable {
     /// The flight you leave for (way from a stay to the airport)
     var flight: Flight? = nil
 
+    /// The stay this way leads to has no address: where it lies is only guessed from its name.
+    var guessed: Bool {
+        if case .stay(let b) = to { return b.address.isEmpty }
+        return false
+    }
+
     private static func key(_ p: Place) -> String {
         switch p {
         case .airport(let e): "A:" + e.code
@@ -158,7 +164,11 @@ struct StayCard: View {
             if booking.kind == .hotel, !booking.cancelled { weather = await Weather.stay(booking) }
         }
         .contextMenu {
-            Button { Task { _ = await Ride.to(booking, Ride.uber) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+            if booking.address.isEmpty {
+                Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
+            } else {
+                Button { Task { _ = await Ride.to(booking, Ride.uber) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+            }
             Button { Task { _ = await Ride.to(booking, Ride.route) } } label: { Label("Route von meinem Standort", systemImage: "location") }
         }
         .padding(16)
@@ -208,10 +218,15 @@ struct TripLegRow: View {
                     Label("Auto-Route öffnen", systemImage: "car.fill")
                 }
                 Divider()
-                Button { Ride.uber(to: entry.to) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
-                ForEach(RideApp.others) { app in
-                    Button { app.open(destination: Self.address(entry.to)) } label: {
-                        Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
+                if leg.guessed {
+                    // never hand a guessed place to a driver
+                    Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
+                } else {
+                    Button { Ride.uber(to: entry.to) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                    ForEach(RideApp.others) { app in
+                        Button { app.open(destination: Self.address(entry.to)) } label: {
+                            Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
+                        }
                     }
                 }
             }

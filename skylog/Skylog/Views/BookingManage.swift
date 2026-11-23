@@ -82,6 +82,7 @@ struct BookingEditor: View {
     @State private var booking: TravelBooking
     @State private var showingAddress = false
     @State private var notFound = false
+    @State private var noAddress = false
 
     private func go(_ action: @escaping @MainActor (MKMapItem) -> Void) {
         Task { notFound = !(await Ride.to(booking, action)) }
@@ -117,7 +118,13 @@ struct BookingEditor: View {
                 }
                 if !isNew, booking.kind == .hotel {
                     Section {
-                        Button { go(Ride.uber) } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                        Button { if booking.address.isEmpty { noAddress = true } else { go(Ride.uber) } } label: {
+                            Label("Uber von meinem Standort", systemImage: "car.side.fill")
+                        }
+                        if noAddress, booking.address.isEmpty {
+                            Text("Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.")
+                                .font(.caption).foregroundStyle(.orange)
+                        }
                         Button { go(Ride.route) } label: { Label("Route von meinem Standort", systemImage: "location") }
                         Button { showingAddress = true } label: {
                             Label("Adresse gross anzeigen", systemImage: "textformat.size")

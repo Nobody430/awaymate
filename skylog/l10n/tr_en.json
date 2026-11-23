@@ -1127,7 +1127,9 @@
   "Route öffnen": "Open route",
   "Auf der Karte": "On the map",
   "Reisezeiten geschätzt, ohne Gewähr.": "Travel times are estimates, no guarantee.",
-  "Karten-App": "Map app"
+  "Karten-App": "Map app",
+  "Uber: Adresse der Unterkunft fehlt": "Uber: the stay's address is missing",
+  "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Uber needs the exact address of this stay. Enter it above so you arrive at the right place."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",
