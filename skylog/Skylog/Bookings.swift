@@ -43,6 +43,8 @@ struct TravelBooking: Identifiable, Codable, Hashable {
     var modified: Date? = nil
     /// Link to manage the booking (entered by hand; otherwise derived from the provider)
     var manageURL: String? = nil
+    /// How to get in: door code, key box, a note from the host. Only for the traveller, never on the shared page.
+    var access: String? = nil
 
     // Bookings are calendar days ("14 Nov"), stored as midnight in the time zone of the device that created them.
     // Read in another time zone that instant is the evening before – after flying west every stay slipped by a day.
@@ -110,6 +112,7 @@ struct TravelBooking: Identifiable, Codable, Hashable {
         if address.isEmpty { address = other.address }
         if provider.isEmpty { provider = other.provider }
         if manageURL == nil { manageURL = other.manageURL }
+        if (access ?? "").isEmpty { access = other.access }
     }
 }
 
@@ -157,6 +160,16 @@ final class BookingStore {
     }
 
     @ObservationIgnored private var writable = true
+
+    /// Stays the traveller is in today that have a note on how to get in – the one checked into today first.
+    var accessNow: [TravelBooking] {
+        let now = Date()
+        let today = Int(floor((now.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for: now))) / 86400))
+        return bookings.filter {
+            $0.kind == .hotel && !$0.cancelled && !($0.access ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && TravelBooking.dayIndex($0.start) <= today && today <= TravelBooking.dayIndex($0.end)
+        }.sorted { $0.start > $1.start }
+    }
 
     private func save() {
         guard writable else { return }

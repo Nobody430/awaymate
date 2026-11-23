@@ -772,6 +772,7 @@
 "Notizen, Sitzplatz und Dokumente dieses Flugs gehen verloren." = "Notes, seat and documents of this flight will be lost.";
 "Notruf" = "Emergency number";
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Carry-on only, suitcase, backpack; alone or with someone";
+"Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Just for you: how to get in. During the stay, simply shake the iPhone and the access appears in large type on the screen.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Only %lld min to connect to %@ in %@";
 "OK" = "OK";
 "Oben auf „Pricing“ (oder „Change plan“) tippen." = "Tap “Pricing” (or “Change plan”) at the top.";
@@ -969,6 +970,7 @@
 "Trinkgeld" = "Tipping";
 "Typ" = "Type";
 "Typ %@ · %lld V" = "Type %@ · %lld V";
+"Türcode, Schlüsselbox, Hinweis" = "Door code, key box, note";
 "Uber bestellen" = "Order an Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber and the route start where you are right now. The large address is for showing in a taxi and also works without internet.";
 "Uber von meinem Standort" = "Uber from my location";
@@ -1069,6 +1071,8 @@
 "Zuerst unter Einstellungen → E-Mail-Import die Outlook-Client-ID eintragen." = "First enter the Outlook client ID under Settings → Email import.";
 "Zug" = "Train";
 "Zug & Bus" = "Train & bus";
+"Zugang" = "Access";
+"Zugang gross anzeigen" = "Show access in large type";
 "Zuhause" = "Home";
 "Zuletzt: %@ am %@" = "Last: %@ on %@";
 "Zum Löschen eines Punkts nach links wischen." = "Swipe left to delete an item.";

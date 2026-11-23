@@ -772,6 +772,7 @@
 "Notizen, Sitzplatz und Dokumente dieses Flugs gehen verloren." = "Note, posto e documenti di questo volo andranno persi.";
 "Notruf" = "Numero di emergenza";
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Solo bagaglio a mano, valigia, zaino; da solo o con qualcuno";
+"Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Solo per te: come entrare. Durante il soggiorno basta scuotere l'iPhone e l'accesso appare in grande sullo schermo.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Solo %lld min per la coincidenza con %@ a %@";
 "OK" = "OK";
 "Oben auf „Pricing“ (oder „Change plan“) tippen." = "In alto tocca “Pricing” (o “Change plan”).";
@@ -969,6 +970,7 @@
 "Trinkgeld" = "Mancia";
 "Typ" = "Tipo";
 "Typ %@ · %lld V" = "Tipo %@ · %lld V";
+"Türcode, Schlüsselbox, Hinweis" = "Codice porta, cassetta chiavi, nota";
 "Uber bestellen" = "Ordina un Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber e il percorso partono da dove ti trovi ora. L’indirizzo in grande è da mostrare in taxi e funziona anche senza internet.";
 "Uber von meinem Standort" = "Uber dalla mia posizione";
@@ -1069,6 +1071,8 @@
 "Zuerst unter Einstellungen → E-Mail-Import die Outlook-Client-ID eintragen." = "Per prima cosa inserisci l’ID client Outlook in Impostazioni → Importazione e-mail.";
 "Zug" = "Treno";
 "Zug & Bus" = "Treno e autobus";
+"Zugang" = "Accesso";
+"Zugang gross anzeigen" = "Mostra l'accesso in grande";
 "Zuhause" = "Casa";
 "Zuletzt: %@ am %@" = "Ultimo: %@ il %@";
 "Zum Löschen eines Punkts nach links wischen." = "Scorri verso sinistra per eliminare una voce.";

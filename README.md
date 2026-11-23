@@ -75,6 +75,7 @@ The app is available in German, English, French, Italian and Spanish.
   early arrivals, a passport that runs out within six months.
 - **When to leave** for the airport from the stay, with a reminder 20 minutes before.
 - Per stay: the forecast for its days, and the address in large letters to show a driver (works offline).
+- A note on how to get into a stay (door code, key box). Shake the phone during the stay and it appears in large letters. It is never part of the shared trip page.
 - **Country info** per trip: emergency numbers, power sockets, currency and rate, time difference, tipping.
 - A trip as a calendar file (.ics) to share with people who do not use the app.
 - Documents per flight (boarding pass, booking); on the travel day they appear on top as "Open boarding pass".

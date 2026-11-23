@@ -81,6 +81,7 @@ struct RootView: View {
     @State private var attachFile: ImportFile?
     @State private var welcome = !AppMode.welcomed
     @State private var inviteMessage: String?
+    @State private var access: [TravelBooking] = []
 
     var body: some View {
         TabView {
@@ -96,6 +97,14 @@ struct RootView: View {
                 .tabItem { Label("Einstellungen", systemImage: "gearshape") }
         }
         .tint(Theme.accent)
+        // shaking the phone at the door shows how to get into the stay of today
+        .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
+            let now = BookingStore.shared.accessNow
+            guard !now.isEmpty, access.isEmpty else { return }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            access = now
+        }
+        .sheet(isPresented: Binding(get: { !access.isEmpty }, set: { if !$0 { access = [] } })) { AccessCardView(bookings: access) }
         .fullScreenCover(isPresented: $welcome) { WelcomeView().preferredColorScheme(.dark) }
         .alert(inviteMessage ?? "", isPresented: Binding(get: { inviteMessage != nil }, set: { if !$0 { inviteMessage = nil } })) {
             Button("OK", role: .cancel) {}

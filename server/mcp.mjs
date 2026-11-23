@@ -42,7 +42,7 @@ const flight = (f) => ({ id: f.id, number: f.number, airline: f.airlineName, sta
                          bookingReference: f.bookingReference || undefined, notes: f.notes || undefined });
 
 const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.address || undefined, from: day(b.start), to: day(b.end),
-                          bookingReference: b.bookingReference || undefined, provider: b.provider || undefined, cancelled: b.cancelled || undefined });
+                          bookingReference: b.bookingReference || undefined, provider: b.provider || undefined, cancelled: b.cancelled || undefined, access: b.access || undefined });
 
 const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined }));
 
@@ -59,10 +59,12 @@ const TRIP = { type: "string", description: "Name or id of the trip (part of the
 const WRITE_TOOLS = [
   { name: "add_booking", description: "Adds a booking (hotel stay, rental car, train, bus, ferry, activity). For a hotel, `from` is the check-in day and `to` the check-out day. Give the name exactly as the provider writes it, never translated, and look with list_bookings first so nothing is added twice.",
     inputSchema: obj({ kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" }, address: { type: "string" },
-                       from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" } }, ["kind", "name", "from"]) },
+                       from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
+                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note." } }, ["kind", "name", "from"]) },
   { name: "update_booking", description: "Changes a booking. Only the fields given are changed. Find the id with list_bookings or get_trip.",
     inputSchema: obj({ id: { type: "string" }, kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" },
                        address: { type: "string" }, from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
+                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note." },
                        cancelled: { type: "boolean" } }, ["id"]) },
   { name: "delete_booking", description: "Deletes a booking for good. Ask the traveller before deleting.", inputSchema: obj({ id: { type: "string" } }, ["id"]) },
   { name: "add_trip", description: "Creates a trip. Flights and bookings whose dates fall into it belong to it automatically.",
@@ -114,7 +116,7 @@ const findTrip = (trips, q0) => {
 function read(name, args, doc, codes) {
   // Booking codes open the airline's and hotel's "manage booking" pages, and free text (notes, the day plan) may
   // contain them as well – both are only handed out when the owner allowed it.
-  const strip = (x) => (codes ? x : { ...x, bookingReference: undefined, notes: undefined, plan: undefined });
+  const strip = (x) => (codes ? x : { ...x, bookingReference: undefined, notes: undefined, plan: undefined, access: undefined });
   const flights = doc.flights.map(strip), trips = doc.trips.map(strip), bookings = doc.bookings.map(strip);
   if (name === "list_trips") {
     return [...trips].sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
@@ -170,6 +172,7 @@ function write(name, args, doc) {
     const b = { id: uuid(), kind: args.kind, name: text(args.name), city: text(args.city, 80), address: text(args.address, 300),
                 start: bookingDay(args.from), end: bookingDay(to), bookingReference: text(args.bookingReference, 40),
                 provider: text(args.provider, 80), cancelled: false, modified: now };
+    if (text(args.access, 500)) b.access = text(args.access, 500);
     doc.bookings.push(b);
     return { added: { id: b.id, ...booking(b) } };
   }
@@ -183,7 +186,7 @@ function write(name, args, doc) {
     }
     const b = doc.bookings[i];
     if (args.kind !== undefined) { if (!KINDS.includes(args.kind)) return fail("Unknown kind."); b.kind = args.kind; }
-    for (const [key, max] of [["name", 200], ["city", 80], ["address", 300], ["bookingReference", 40], ["provider", 80]]) {
+    for (const [key, max] of [["name", 200], ["city", 80], ["address", 300], ["bookingReference", 40], ["provider", 80], ["access", 500]]) {
       if (args[key] !== undefined) b[key] = text(args[key], max);
     }
     if (!b.name) return fail("A booking needs a name.");

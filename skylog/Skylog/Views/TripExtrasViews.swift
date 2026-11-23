@@ -134,3 +134,44 @@ enum FXCache {
         set { UserDefaults.standard.set(newValue, forKey: "fxRates") }
     }
 }
+
+/// How to get into the stay, in large letters: door code, key box, the host's note.
+struct AccessCardView: View {
+    let bookings: [TravelBooking]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    ForEach(bookings) { b in
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(b.name, systemImage: "key.fill").font(.headline).foregroundStyle(.secondary)
+                            Text(b.access ?? "")
+                                .font(.system(size: 40, weight: .bold))
+                                .minimumScaleFactor(0.5)
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle("Zugang")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+        }
+    }
+}
+
+extension Notification.Name {
+    static let deviceDidShake = Notification.Name("deviceDidShake")
+}
+
+extension UIWindow {
+    /// SwiftUI has no shake gesture of its own: the window passes it on.
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake { NotificationCenter.default.post(name: .deviceDidShake, object: nil) }
+        super.motionEnded(motion, with: event)
+    }
+}

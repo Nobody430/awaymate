@@ -1131,7 +1131,11 @@
   "Uber: Adresse der Unterkunft fehlt": "Uber : l'adresse du logement manque",
   "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Uber a besoin de l'adresse exacte de ce logement. Saisis-la ci-dessus pour arriver au bon endroit.",
   "Zieladresse kopiert": "Adresse de destination copiée",
-  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@": "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@"
+  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@": "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@",
+  "Zugang": "Accès",
+  "Türcode, Schlüsselbox, Hinweis": "Code de porte, boîte à clés, remarque",
+  "Zugang gross anzeigen": "Afficher l'accès en grand",
+  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Rien que pour toi : comment entrer. Pendant le séjour, il suffit de secouer l'iPhone pour que l'accès s'affiche en grand à l'écran."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

@@ -81,6 +81,7 @@ struct BookingEditor: View {
     @Environment(\.openURL) private var openURL
     @State private var booking: TravelBooking
     @State private var showingAddress = false
+    @State private var showingAccess = false
     @State private var notFound = false
     @State private var noAddress = false
 
@@ -144,6 +145,20 @@ struct BookingEditor: View {
                     TextField("Ort", text: $booking.city)
                     TextField("Adresse", text: $booking.address, axis: .vertical)
                 }
+                if booking.kind == .hotel {
+                    Section {
+                        TextField("Türcode, Schlüsselbox, Hinweis", text: Binding(get: { booking.access ?? "" },
+                                                                               set: { booking.access = $0.isEmpty ? nil : $0 }), axis: .vertical)
+                            .autocorrectionDisabled()
+                        if !isNew, !(booking.access ?? "").isEmpty {
+                            Button { showingAccess = true } label: { Label("Zugang gross anzeigen", systemImage: "key") }
+                        }
+                    } header: {
+                        Text("Zugang")
+                    } footer: {
+                        Text("Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.")
+                    }
+                }
                 Section {
                     DatePicker("Von", selection: $booking.start, displayedComponents: .date)
                     DatePicker("Bis", selection: $booking.end, in: booking.start..., displayedComponents: .date)
@@ -168,6 +183,7 @@ struct BookingEditor: View {
                 }
             }
             .sheet(isPresented: $showingAddress) { AddressCardView(booking: booking) }
+            .sheet(isPresented: $showingAccess) { AccessCardView(bookings: [booking]) }
             .navigationTitle(isNew ? String(localized: "Buchung hinzufügen") : booking.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

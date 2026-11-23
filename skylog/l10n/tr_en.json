@@ -1131,7 +1131,11 @@
   "Uber: Adresse der Unterkunft fehlt": "Uber: the stay's address is missing",
   "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.": "Uber needs the exact address of this stay. Enter it above so you arrive at the right place.",
   "Zieladresse kopiert": "Destination address copied",
-  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@": "The map could not find the address for certain. Paste it into Uber as the destination: %@"
+  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@": "The map could not find the address for certain. Paste it into Uber as the destination: %@",
+  "Zugang": "Access",
+  "Türcode, Schlüsselbox, Hinweis": "Door code, key box, note",
+  "Zugang gross anzeigen": "Show access in large type",
+  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Just for you: how to get in. During the stay, simply shake the iPhone and the access appears in large type on the screen."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

@@ -1131,7 +1131,11 @@
   "Uber: Adresse der Unterkunft fehlt",
   "Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.",
   "Zieladresse kopiert",
-  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@"
+  "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@",
+  "Zugang",
+  "Türcode, Schlüsselbox, Hinweis",
+  "Zugang gross anzeigen",
+  "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",
