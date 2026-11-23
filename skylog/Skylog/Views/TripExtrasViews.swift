@@ -1,4 +1,5 @@
 import SwiftUI
+import AppIntents
 
 /// What does not add up in a trip: nights without a stay, overlapping stays, another airport, passport.
 struct TripHintsSection: View {
@@ -166,6 +167,22 @@ struct AccessCardView: View {
 
 extension Notification.Name {
     static let deviceDidShake = Notification.Name("deviceDidShake")
+    static let showNow = Notification.Name("showNow")
+}
+
+/// "Jetzt anzeigen" for the Shortcuts app: put it on the Action Button or on a double tap on the back of the
+/// phone, and the card opens from anywhere – iOS lets no app notice a shake while it is not on screen.
+struct ShowNowIntent: AppIntent {
+    static var title: LocalizedStringResource = "Jetzt anzeigen"
+    static var description = IntentDescription("Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang.")
+    static var openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        NowCard.pending = true
+        NotificationCenter.default.post(name: .showNow, object: nil)
+        return .result()
+    }
 }
 
 extension UIWindow {
@@ -183,6 +200,9 @@ struct NowCard {
     var flight: Flight?
     var phase: Phase = .before
     var stays: [TravelBooking] = []
+
+    /// Set when the card was asked for from outside the app (shortcut, link) before the app was on screen.
+    static var pending = false
 
     /// nil when nothing is on: no flight within a day, none just landed, no stay today.
     static func current() -> NowCard? {
@@ -225,6 +245,9 @@ struct NowCardView: View {
                 VStack(alignment: .leading, spacing: 28) {
                     if let f = card.flight { flight(f) }
                     ForEach(card.stays) { stay($0) }
+                    if card.flight == nil, card.stays.isEmpty {
+                        Text("Gerade steht nichts an.").font(.title3).foregroundStyle(.secondary)
+                    }
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)

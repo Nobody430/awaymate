@@ -548,6 +548,7 @@
 "Gepäckaufgabe schliesst (ca.)" = "Bag drop closes (approx.)";
 "Gepäckband" = "Baggage belt";
 "Gepäckband %@" = "Baggage belt %@";
+"Gerade steht nichts an." = "Nothing is on right now.";
 "Geräte abgleichen (iPhone, iPad)" = "Sync devices (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Unplug devices (TV, chargers, coffee machine)";
 "Gesamt" = "Total";
@@ -610,6 +611,7 @@
 "Jemanden einladen" = "Invite someone";
 "Jetzt" = "Now";
 "Jetzt abgleichen" = "Sync now";
+"Jetzt anzeigen" = "Show now";
 "KI" = "AI";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "AI is reading emails … %lld/%lld · %lld flight segments";
 "KI-Analyse starten (ca. CHF %@)" = "Start AI analysis (approx. CHF %@)";
@@ -1056,6 +1058,7 @@
 "Währung" = "Currency";
 "Wünsche (z.B. „ein Tag Weinregion“, „kein Museum“)" = "Wishes (e.g. “a day in wine country”, “no museums”)";
 "Zahnbürste & Kulturbeutel" = "Toothbrush & toiletry bag";
+"Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang." = "Shows what is on right now: flight, stay and access.";
 "Zeiten im Detail" = "Times in detail";
 "Zeiten in Ortszeit. Gepäck- und Boardingzeiten sind Richtwerte – Angaben der Airline beachten." = "Times in local time. Baggage and boarding times are estimates – follow the airline's information.";
 "Zeiten in der Ortszeit von %@." = "Times in the local time of %@.";

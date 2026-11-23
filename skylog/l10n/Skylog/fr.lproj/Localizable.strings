@@ -548,6 +548,7 @@
 "Gepäckaufgabe schliesst (ca.)" = "Fermeture du dépôt des bagages (env.)";
 "Gepäckband" = "Tapis à bagages";
 "Gepäckband %@" = "Tapis à bagages %@";
+"Gerade steht nichts an." = "Rien de prévu pour l'instant.";
 "Geräte abgleichen (iPhone, iPad)" = "Synchroniser les appareils (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Débrancher les appareils (TV, chargeurs, machine à café)";
 "Gesamt" = "Total";
@@ -610,6 +611,7 @@
 "Jemanden einladen" = "Inviter quelqu’un";
 "Jetzt" = "Maintenant";
 "Jetzt abgleichen" = "Synchroniser maintenant";
+"Jetzt anzeigen" = "Afficher maintenant";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "L'IA lit les e-mails… %lld/%lld · %lld segments de vol";
 "KI-Analyse starten (ca. CHF %@)" = "Lancer l'analyse IA (env. CHF %@)";
@@ -1056,6 +1058,7 @@
 "Währung" = "Monnaie";
 "Wünsche (z.B. „ein Tag Weinregion“, „kein Museum“)" = "Souhaits (p. ex. « une journée dans le vignoble », « pas de musée »)";
 "Zahnbürste & Kulturbeutel" = "Brosse à dents et trousse de toilette";
+"Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang." = "Affiche ce qui est prévu maintenant : vol, logement et accès.";
 "Zeiten im Detail" = "Horaires détaillés";
 "Zeiten in Ortszeit. Gepäck- und Boardingzeiten sind Richtwerte – Angaben der Airline beachten." = "Heures en heure locale. Les heures de dépôt des bagages et d'embarquement sont indicatives – respecte les indications de la compagnie.";
 "Zeiten in der Ortszeit von %@." = "Heures en heure locale de %@.";

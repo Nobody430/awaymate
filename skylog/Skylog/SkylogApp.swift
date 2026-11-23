@@ -83,6 +83,12 @@ struct RootView: View {
     @State private var inviteMessage: String?
     @State private var now: NowCard?
 
+    private func showRequested() {
+        guard NowCard.pending else { return }
+        NowCard.pending = false
+        now = NowCard.current() ?? NowCard()
+    }
+
     var body: some View {
         TabView {
             FlightListView()
@@ -103,6 +109,9 @@ struct RootView: View {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             now = card
         }
+        // asked for by a shortcut or a link: shown even when nothing is on, so the tap is answered
+        .onReceive(NotificationCenter.default.publisher(for: .showNow)) { _ in showRequested() }
+        .task { showRequested() }
         .sheet(isPresented: Binding(get: { now != nil }, set: { if !$0 { now = nil } })) {
             if let now { NowCardView(card: now) }
         }
@@ -112,6 +121,11 @@ struct RootView: View {
         }
         .onOpenURL { url in
             // an invitation link: awaymate://invite?s=server&c=code
+            if url.scheme?.lowercased() == "awaymate", url.host?.lowercased() == "now" {
+                NowCard.pending = true
+                showRequested()
+                return
+            }
             if url.scheme?.lowercased() == "awaymate" {
                 Task {
                     inviteMessage = await Invite.accept(url.absoluteString) ?? String(localized: "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet.")

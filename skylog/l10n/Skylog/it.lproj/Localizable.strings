@@ -548,6 +548,7 @@
 "Gepäckaufgabe schliesst (ca.)" = "Chiusura consegna bagagli (ca.)";
 "Gepäckband" = "Nastro bagagli";
 "Gepäckband %@" = "Nastro bagagli %@";
+"Gerade steht nichts an." = "Al momento non c'è nulla in programma.";
 "Geräte abgleichen (iPhone, iPad)" = "Sincronizza dispositivi (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Staccare gli apparecchi (TV, caricatori, macchina del caffè)";
 "Gesamt" = "Totale";
@@ -610,6 +611,7 @@
 "Jemanden einladen" = "Invita qualcuno";
 "Jetzt" = "Adesso";
 "Jetzt abgleichen" = "Sincronizza ora";
+"Jetzt anzeigen" = "Mostra adesso";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "L’IA legge le e-mail … %lld/%lld · %lld tratte di volo";
 "KI-Analyse starten (ca. CHF %@)" = "Avvia analisi IA (ca. CHF %@)";
@@ -1056,6 +1058,7 @@
 "Währung" = "Valuta";
 "Wünsche (z.B. „ein Tag Weinregion“, „kein Museum“)" = "Desideri (ad es. “un giorno nella regione dei vini”, “niente musei”)";
 "Zahnbürste & Kulturbeutel" = "Spazzolino e beauty case";
+"Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang." = "Mostra cosa c'è adesso: volo, alloggio e accesso.";
 "Zeiten im Detail" = "Orari in dettaglio";
 "Zeiten in Ortszeit. Gepäck- und Boardingzeiten sind Richtwerte – Angaben der Airline beachten." = "Orari in ora locale. Gli orari di bagagli e imbarco sono indicativi – segui le indicazioni della compagnia aerea.";
 "Zeiten in der Ortszeit von %@." = "Orari nell’ora locale di %@.";

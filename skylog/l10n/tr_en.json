@@ -1137,7 +1137,10 @@
   "Zugang gross anzeigen": "Show access in large type",
   "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Just for you: how to get in. During the stay, simply shake the iPhone and the access appears in large type on the screen.",
   "Jetzt": "Now",
-  "Gepäckband %@": "Baggage belt %@"
+  "Gepäckband %@": "Baggage belt %@",
+  "Gerade steht nichts an.": "Nothing is on right now.",
+  "Jetzt anzeigen": "Show now",
+  "Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang.": "Shows what is on right now: flight, stay and access."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

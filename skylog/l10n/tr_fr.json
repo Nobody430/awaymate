@@ -1137,7 +1137,10 @@
   "Zugang gross anzeigen": "Afficher l'accès en grand",
   "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.": "Rien que pour toi : comment entrer. Pendant le séjour, il suffit de secouer l'iPhone pour que l'accès s'affiche en grand à l'écran.",
   "Jetzt": "Maintenant",
-  "Gepäckband %@": "Tapis à bagages %@"
+  "Gepäckband %@": "Tapis à bagages %@",
+  "Gerade steht nichts an.": "Rien de prévu pour l'instant.",
+  "Jetzt anzeigen": "Afficher maintenant",
+  "Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang.": "Affiche ce qui est prévu maintenant : vol, logement et accès."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

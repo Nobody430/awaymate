@@ -548,6 +548,7 @@
 "Gepäckaufgabe schliesst (ca.)" = "Cierre de facturación de equipaje (aprox.)";
 "Gepäckband" = "Cinta de equipaje";
 "Gepäckband %@" = "Cinta de equipaje %@";
+"Gerade steht nichts an." = "Ahora mismo no hay nada pendiente.";
 "Geräte abgleichen (iPhone, iPad)" = "Sincronizar dispositivos (iPhone, iPad)";
 "Geräte ausstecken (TV, Ladegeräte, Kaffeemaschine)" = "Desenchufar aparatos (TV, cargadores, cafetera)";
 "Gesamt" = "Total";
@@ -610,6 +611,7 @@
 "Jemanden einladen" = "Invitar a alguien";
 "Jetzt" = "Ahora";
 "Jetzt abgleichen" = "Sincronizar ahora";
+"Jetzt anzeigen" = "Mostrar ahora";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "La IA lee los correos… %lld/%lld · %lld tramos de vuelo";
 "KI-Analyse starten (ca. CHF %@)" = "Iniciar análisis con IA (aprox. CHF %@)";
@@ -1056,6 +1058,7 @@
 "Währung" = "Moneda";
 "Wünsche (z.B. „ein Tag Weinregion“, „kein Museum“)" = "Deseos (p. ej. «un día en la región vinícola», «nada de museos»)";
 "Zahnbürste & Kulturbeutel" = "Cepillo de dientes y neceser";
+"Zeigt, was gerade ansteht: Flug, Unterkunft und Zugang." = "Muestra lo que toca ahora: vuelo, alojamiento y acceso.";
 "Zeiten im Detail" = "Horas en detalle";
 "Zeiten in Ortszeit. Gepäck- und Boardingzeiten sind Richtwerte – Angaben der Airline beachten." = "Horas en hora local. Las horas de equipaje y embarque son orientativas: sigue las indicaciones de la aerolínea.";
 "Zeiten in der Ortszeit von %@." = "Horas en la hora local de %@.";
