@@ -109,7 +109,7 @@ struct RootView: View {
         }
         // asked for by a shortcut or a link: shown even when nothing is on, so the tap is answered
         .onReceive(NotificationCenter.default.publisher(for: .showNow)) { _ in showRequested() }
-        .task { showRequested() }
+        .task { showRequested(); Notifier.sweep() }
         .sheet(isPresented: Binding(get: { now != nil }, set: { if !$0 { now = nil } })) {
             if let now { NowCardView(card: now) }
         }

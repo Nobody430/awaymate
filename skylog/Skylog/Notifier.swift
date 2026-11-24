@@ -129,8 +129,29 @@ enum Notifier {
         ["\(f.id)-checkin", "\(f.id)-boarding", "\(f.id)-landing"]
     }
 
+    /// Everything planned for this flight – also "on to the stay" and "time to leave for the airport", which a
+    /// deleted flight used to keep and fire days later.
     static func cancelReminders(for f: Flight) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: reminderIDs(f))
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: reminderIDs(f) + ["\(f.id)-hotel-in", "\(f.id)-hotel-out"])
+    }
+
+    /// Removes planned reminders whose flight no longer exists, is over or was cancelled (deleted on this or another device, or
+    /// left behind by an older version). Reminder ids start with the flight's id.
+    @MainActor
+    static func sweep() {
+        let alive = Set(FlightStore.shared.flights.filter { !$0.isPast && $0.normalizedStatus != .canceled }.map { $0.id.uuidString })
+        let center = UNUserNotificationCenter.current()
+        Task {
+            let stale = await center.pendingNotificationRequests().map(\.identifier).filter { id in
+                guard id.count > 36, UUID(uuidString: String(id.prefix(36))) != nil else { return false }
+                return !alive.contains(String(id.prefix(36)).uppercased())
+            }
+            if !stale.isEmpty {
+                center.removePendingNotificationRequests(withIdentifiers: stale)
+                DiagLog.add("reminder", "\(stale.count) Erinnerungen zu gelöschten oder vergangenen Flügen entfernt")
+            }
+        }
     }
 
     static func scheduleReminders(for f: Flight) {

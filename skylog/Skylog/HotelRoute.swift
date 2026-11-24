@@ -185,6 +185,20 @@ enum HotelRoute {
 
     // MARK: Reminders
 
+    private static var replanning: Task<Void, Never>?
+
+    /// Plans "on to the stay" and "time to leave" afresh for every coming flight – after a stay was added, changed
+    /// or deleted, so no reminder names a stay that is gone.
+    static func replan() {
+        replanning?.cancel()
+        replanning = Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            let flights = FlightStore.shared.flights
+            for f in flights where !f.isPast { scheduleReminders(for: f, flights: flights) }
+        }
+    }
+
     /// "Weiter zum Hotel" shortly after landing, "Zum Flughafen aufbrechen" on departure day.
     static func scheduleReminders(for f: Flight, flights: [Flight]) {
         let center = UNUserNotificationCenter.current()

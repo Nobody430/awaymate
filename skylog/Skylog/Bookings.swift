@@ -192,6 +192,7 @@ final class BookingStore {
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
         try? e.encode(bookings).write(to: file, options: .atomic)
+        HotelRoute.replan()
     }
 
     /// Adds or updates (same booking reference/name + start date). Cancelled bookings remove an existing entry.
