@@ -255,6 +255,11 @@ struct DocumentsCard: View {
 
 // MARK: - Trips
 
+/// A trip to open on the navigation stack (its own type, so it is not mistaken for a flight's id).
+struct TripLink: Hashable {
+    let id: UUID
+}
+
 struct TripsView: View {
     @Environment(FlightStore.self) private var flights
     @State private var trips = TripStore.shared
@@ -300,7 +305,7 @@ struct TripsView: View {
                 Section("Reisen") {
                     if trips.trips.isEmpty { Text("Noch keine Reisen.").foregroundStyle(.secondary) }
                     ForEach(trips.trips) { t in
-                        NavigationLink { TripDetailView(tripID: t.id) } label: {
+                        NavigationLink(value: TripLink(id: t.id)) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t.name).font(.headline)
                                 Text("\(t.start.formatted(date: .abbreviated, time: .omitted)) – \(t.end.formatted(date: .abbreviated, time: .omitted)) · \(t.days) Tage · \(trips.flights(for: t, in: flights).count) Flüge · Packliste \(t.packing.filter(\.done).count)/\(t.packing.count)")
@@ -312,6 +317,10 @@ struct TripsView: View {
                 }
             }
             .navigationTitle("Reisen")
+            // both destinations belong to the stack itself: declared inside a pushed page, opening a flight from a
+            // trip showed the list again and the flight only after going back
+            .navigationDestination(for: TripLink.self) { TripDetailView(tripID: $0.id) }
+            .navigationDestination(for: UUID.self) { FlightDetailView(flightID: $0) }
             .task(id: flights.flights.count) { trips.createFromFlights(flights) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { if nerd || MailBox.isConnected { MailSyncButton() } }
@@ -563,7 +572,6 @@ struct TripDetailView: View {
                     store.upsert(t, touch: false)
                 }
             }
-            .navigationDestination(for: UUID.self) { FlightDetailView(flightID: $0) }
             .toolbar { Button("Bearbeiten") { editing = true } }
             .sheet(isPresented: $editing) { TripEditor(trip: trip) }
             .sheet(item: $editingBooking) { BookingEditor(booking: $0) }
