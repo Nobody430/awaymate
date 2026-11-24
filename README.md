@@ -1,5 +1,7 @@
 # Awaymate ✈️
 
+**English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md)
+
 A flight and travel companion for iPhone (SwiftUI, iOS 17+). No subscription and no central service: everyone uses
 their own API keys and all data stays on the device. If you like, you can also run your own small push server.
 
