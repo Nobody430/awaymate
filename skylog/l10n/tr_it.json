@@ -1243,7 +1243,12 @@
   "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei).": "In questo file non sono stati trovati luoghi. Deve essere l'esportazione della cronologia di Google Maps (un file .json).",
   "Aus Google Maps übernehmen": "Importa da Google Maps",
   "Camping-Reise beenden": "Termina il viaggio in campeggio",
-  "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.": "Il viaggio in campeggio termina con l'ultima notte registrata. La prossima notte che registri inizia un nuovo viaggio."
+  "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.": "Il viaggio in campeggio termina con l'ultima notte registrata. La prossima notte che registri inizia un nuovo viaggio.",
+  "%lld Nächte · %lld Plätze · %@ gefahren": "%lld notti · %lld posti · %@ percorsi",
+  "%lld Nächte · %lld Plätze": "%lld notti · %lld posti",
+  "Campingnacht hinzufügen": "Aggiungi notte in campeggio",
+  "Camping": "Campeggio",
+  "Antippen zum Ändern, nach links wischen zum Löschen.": "Tocca per modificare, scorri a sinistra per eliminare."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

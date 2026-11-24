@@ -90,6 +90,8 @@
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld emails searched, %lld of them contain flight data.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld emails checked, %lld flights found.";
 "%lld Nächte" = "%lld nights";
+"%lld Nächte · %lld Plätze" = "%lld nights · %lld places";
+"%lld Nächte · %lld Plätze · %@ gefahren" = "%lld nights · %lld places · %@ driven";
 "%lld Punkte hinzugefügt" = "%lld items added";
 "%lld Reise-Mails gefunden." = "%lld travel emails found.";
 "%lld Städte" = "%lld cities";
@@ -245,6 +247,7 @@
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Share of flights arriving less than 15 min late. Only flights with known actual times.";
 "Anteil des Jahres" = "Share of the year";
 "Anthropic Console öffnen und ein Konto erstellen (E-Mail oder Google)." = "Open the Anthropic Console and create an account (email or Google).";
+"Antippen zum Ändern, nach links wischen zum Löschen." = "Tap to change, swipe left to delete.";
 "Antrag erstellen" = "Create claim";
 "Antrag – Gesamt %lld €" = "Claim – total €%lld";
 "Antwort sprechen" = "Speak your answer";
@@ -327,7 +330,9 @@
 "Budget" = "Budget";
 "Bus" = "Bus";
 "Busfahrten" = "Bus rides";
+"Camping" = "Camping";
 "Camping-Reise beenden" = "End camping trip";
+"Campingnacht hinzufügen" = "Add camping night";
 "Campingplatz" = "Campsite";
 "ChatGPT" = "ChatGPT";
 "Check-in" = "Check-in";

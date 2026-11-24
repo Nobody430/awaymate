@@ -90,6 +90,8 @@
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld e-mails parcourus, dont %lld contiennent des données de vol.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld e-mails vérifiés, %lld vols trouvés.";
 "%lld Nächte" = "%lld nuits";
+"%lld Nächte · %lld Plätze" = "%lld nuits · %lld emplacements";
+"%lld Nächte · %lld Plätze · %@ gefahren" = "%lld nuits · %lld emplacements · %@ parcourus";
 "%lld Punkte hinzugefügt" = "%lld éléments ajoutés";
 "%lld Reise-Mails gefunden." = "%lld e-mails de voyage trouvés.";
 "%lld Städte" = "%lld villes";
@@ -245,6 +247,7 @@
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Part des vols arrivés avec moins de 15 min de retard. Uniquement les vols dont les heures réelles sont connues.";
 "Anteil des Jahres" = "Part de l'année";
 "Anthropic Console öffnen und ein Konto erstellen (E-Mail oder Google)." = "Ouvre l'Anthropic Console et crée un compte (e-mail ou Google).";
+"Antippen zum Ändern, nach links wischen zum Löschen." = "Touche pour modifier, balaie vers la gauche pour supprimer.";
 "Antrag erstellen" = "Créer la demande";
 "Antrag – Gesamt %lld €" = "Demande – total %lld €";
 "Antwort sprechen" = "Dicter la réponse";
@@ -327,7 +330,9 @@
 "Budget" = "Budget";
 "Bus" = "Bus";
 "Busfahrten" = "Trajets en bus";
+"Camping" = "Camping";
 "Camping-Reise beenden" = "Terminer le voyage en camping";
+"Campingnacht hinzufügen" = "Ajouter une nuit en camping";
 "Campingplatz" = "Camping";
 "ChatGPT" = "ChatGPT";
 "Check-in" = "Enregistrement";

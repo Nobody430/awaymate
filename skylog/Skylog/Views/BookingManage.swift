@@ -90,15 +90,17 @@ struct BookingEditor: View {
     }
     private let isNew: Bool
 
-    init(booking: TravelBooking? = nil, start: Date = Date(), end: Date? = nil) {
+    /// `camp: true` starts a new night in the camper (kind of place and note instead of booking details).
+    init(booking: TravelBooking? = nil, start: Date = Date(), end: Date? = nil, camp: Bool = false) {
         isNew = booking == nil
         let begin = Calendar.current.startOfDay(for: start)
         // show and edit the stay's calendar days in the current time zone
         var existing = booking
         if let b = booking { existing?.start = b.startDay; existing?.end = b.endDay }
-        _booking = State(initialValue: existing ?? TravelBooking(
-            kind: .hotel, name: "", city: "", start: begin,
-            end: end ?? Calendar.current.date(byAdding: .day, value: 1, to: begin) ?? begin))
+        var fresh = TravelBooking(kind: .hotel, name: "", city: "", start: begin,
+                                  end: end ?? Calendar.current.date(byAdding: .day, value: 1, to: begin) ?? begin)
+        if camp { fresh.camp = CampKind.site.rawValue }
+        _booking = State(initialValue: existing ?? fresh)
     }
 
     var body: some View {

@@ -1243,7 +1243,12 @@
   "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei).",
   "Aus Google Maps übernehmen",
   "Camping-Reise beenden",
-  "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise."
+  "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.",
+  "%lld Nächte · %lld Plätze · %@ gefahren",
+  "%lld Nächte · %lld Plätze",
+  "Campingnacht hinzufügen",
+  "Camping",
+  "Antippen zum Ändern, nach links wischen zum Löschen."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

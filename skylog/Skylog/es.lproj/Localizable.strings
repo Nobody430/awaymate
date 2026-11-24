@@ -90,6 +90,8 @@
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld correos revisados; %lld contienen datos de vuelo.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld correos revisados, %lld vuelos encontrados.";
 "%lld Nächte" = "%lld noches";
+"%lld Nächte · %lld Plätze" = "%lld noches · %lld sitios";
+"%lld Nächte · %lld Plätze · %@ gefahren" = "%lld noches · %lld sitios · %@ recorridos";
 "%lld Punkte hinzugefügt" = "%lld elementos añadidos";
 "%lld Reise-Mails gefunden." = "%lld correos de viaje encontrados.";
 "%lld Städte" = "%lld ciudades";
@@ -245,6 +247,7 @@
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Porcentaje de vuelos con menos de 15 min de retraso en la llegada. Solo vuelos con horas reales conocidas.";
 "Anteil des Jahres" = "Parte del año";
 "Anthropic Console öffnen und ein Konto erstellen (E-Mail oder Google)." = "Abre Anthropic Console y crea una cuenta (correo o Google).";
+"Antippen zum Ändern, nach links wischen zum Löschen." = "Toca para cambiar, desliza a la izquierda para borrar.";
 "Antrag erstellen" = "Crear reclamación";
 "Antrag – Gesamt %lld €" = "Reclamación – Total %lld €";
 "Antwort sprechen" = "Dictar la respuesta";
@@ -327,7 +330,9 @@
 "Budget" = "Presupuesto";
 "Bus" = "Autobús";
 "Busfahrten" = "Viajes en autobús";
+"Camping" = "Camping";
 "Camping-Reise beenden" = "Terminar el viaje de camping";
+"Campingnacht hinzufügen" = "Añadir noche de camping";
 "Campingplatz" = "Camping";
 "ChatGPT" = "ChatGPT";
 "Check-in" = "Check-in";

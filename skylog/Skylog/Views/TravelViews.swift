@@ -386,6 +386,7 @@ struct TripDetailView: View {
     @State private var bookingStore = BookingStore.shared
     @State private var editingBooking: TravelBooking?
     @State private var addingBooking = false
+    @State private var addingCamp = false
     @State private var showingAddress: TravelBooking?
     @AppStorage(AppMode.key) private var nerd = false
     @State private var notesOpen = false
@@ -393,6 +394,42 @@ struct TripDetailView: View {
     /// Bold, italics and links as written (Markdown), line breaks kept.
     private static func formatted(_ text: String) -> AttributedString {
         (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+    }
+
+    /// The camper nights of the trip in one place: what they add up to, each place to open or delete, and one to add.
+    @ViewBuilder
+    private func campSection(_ trip: Trip, _ nights: [TravelBooking]) -> some View {
+        if !nights.isEmpty || bookingStore.bookings.contains(where: { $0.camp != nil }) {
+            Section {
+                if !nights.isEmpty {
+                    let total = nights.reduce(0) { $0 + $1.nights }
+                    let km = nights.compactMap { $0.driveKm }.reduce(0, +)
+                    Label(km > 0 ? String(localized: "\(total) Nächte · \(nights.count) Plätze · \(Fmt.km(km)) gefahren")
+                                 : String(localized: "\(total) Nächte · \(nights.count) Plätze"), systemImage: "tent.fill")
+                        .font(.subheadline.weight(.semibold))
+                }
+                ForEach(nights.sorted { $0.start < $1.start }) { b in
+                    Button { editingBooking = b } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(b.name).foregroundStyle(.primary)
+                            Text([CampKind(rawValue: b.camp ?? "")?.label ?? "", b.city,
+                                  b.startDay.formatted(.dateTime.day().month(.abbreviated)), String(localized: "\(b.nights) Nächte")]
+                                .filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .onDelete { offsets in
+                    let sorted = nights.sorted { $0.start < $1.start }
+                    bookingStore.delete(offsets.map { sorted[$0].id })
+                }
+                Button { addingCamp = true } label: { Label("Campingnacht hinzufügen", systemImage: "plus") }
+            } header: {
+                Text("Camping")
+            } footer: {
+                if !nights.isEmpty { Text("Antippen zum Ändern, nach links wischen zum Löschen.") }
+            }
+        }
     }
 
     var body: some View {
@@ -429,6 +466,7 @@ struct TripDetailView: View {
                 let tripFlights = store.flights(for: trip, in: flights)
                 let tripBookings = bookingStore.bookings(for: trip)
                 TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
+                campSection(trip, tripBookings.filter { $0.camp != nil })
                 if trip.plan != nil {
                     Section("Reiseplan") {
                         NavigationLink { TripPlanView(tripID: trip.id) } label: {
@@ -529,6 +567,7 @@ struct TripDetailView: View {
             .toolbar { Button("Bearbeiten") { editing = true } }
             .sheet(isPresented: $editing) { TripEditor(trip: trip) }
             .sheet(item: $editingBooking) { BookingEditor(booking: $0) }
+            .sheet(isPresented: $addingCamp) { BookingEditor(start: min(max(trip.start, Date()), trip.end), camp: true) }
             .sheet(item: $showingAddress) { AddressCardView(booking: $0) }
             .sheet(isPresented: $addingBooking) { BookingEditor(start: max(trip.start, Date()) > trip.end ? trip.start : max(trip.start, Date())) }
         }
