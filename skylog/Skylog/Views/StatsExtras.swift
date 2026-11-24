@@ -22,7 +22,7 @@ struct ReviewShare: View {
                     .font(Board.mono(13, .semibold)).textCase(.uppercase)
                     .foregroundStyle(Board.bg)
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
-                    .background(Board.amber, in: RoundedRectangle(cornerRadius: 8))
+                    .background(Board.accent, in: RoundedRectangle(cornerRadius: 8))
             }
             .buttonStyle(.plain)
         }
@@ -38,7 +38,7 @@ struct ReviewPoster: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(verbatim: title).font(Board.mono(13, .semibold)).tracking(3).textCase(.uppercase).foregroundStyle(Board.amber)
+            Text(verbatim: title).font(Board.mono(13, .semibold)).tracking(3).textCase(.uppercase).foregroundStyle(Board.accent)
             FlapNumber(text: String(stats.count), size: 44)
             Text(verbatim: String(localized: "Flüge")).font(Board.mono(10)).tracking(3).textCase(.uppercase).foregroundStyle(Board.dim)
             VStack(spacing: 0) {

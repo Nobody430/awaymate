@@ -65,7 +65,7 @@ struct ScratchMap: View {
                 Text(verbatim: CountryInfo.name(code)).font(Board.mono(14, .semibold)).textCase(.uppercase).foregroundStyle(Board.fg).lineLimit(1)
                 Spacer(minLength: 8)
                 if known.contains(code) {
-                    Text(verbatim: String(localized: "Besucht")).font(Board.mono(12)).textCase(.uppercase).foregroundStyle(Board.amber)
+                    Text(verbatim: String(localized: "Besucht")).font(Board.mono(12)).textCase(.uppercase).foregroundStyle(Board.accent)
                 } else {
                     Button {
                         if byHand.contains(code) { byHand.remove(code) } else { byHand.insert(code) }
@@ -75,7 +75,7 @@ struct ScratchMap: View {
                             .font(Board.mono(12, .semibold)).textCase(.uppercase)
                             .foregroundStyle(Board.bg)
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(Board.amber, in: RoundedRectangle(cornerRadius: 7))
+                            .background(Board.accent, in: RoundedRectangle(cornerRadius: 7))
                     }
                     .buttonStyle(.plain)
                 }

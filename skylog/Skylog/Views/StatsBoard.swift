@@ -1,14 +1,17 @@
 import SwiftUI
 import CoreLocation
 
-/// The look of a departure board: amber on black, monospaced, one row per fact.
+/// The look of a departure board in the app's blue: monospaced, one row per fact.
 enum Board {
-    static let bg = Color(red: 0.047, green: 0.043, blue: 0.035)
-    static let cell = Color(red: 0.105, green: 0.097, blue: 0.08)
-    static let amber = Color(red: 1.0, green: 0.69, blue: 0.0)
-    static let fg = Color(red: 0.95, green: 0.92, blue: 0.84)
-    static let dim = Color(red: 0.56, green: 0.53, blue: 0.46)
-    static let rule = Color(red: 0.19, green: 0.175, blue: 0.14)
+    static let bg = Color(red: 0.035, green: 0.043, blue: 0.06)
+    static let cell = Color(red: 0.085, green: 0.1, blue: 0.135)
+    /// The blue used everywhere else in the app
+    static let accent = Theme.accent
+    static let fg = Color(red: 0.93, green: 0.95, blue: 0.98)
+    static let dim = Color(red: 0.5, green: 0.55, blue: 0.64)
+    static let rule = Color(red: 0.14, green: 0.165, blue: 0.22)
+    /// Land nobody has been to yet, on the dotted map
+    static let land = Color(red: 0.17, green: 0.2, blue: 0.27)
 
     static func mono(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .monospaced)
@@ -25,7 +28,7 @@ struct FlapNumber: View {
             ForEach(Array(text.enumerated()), id: \.offset) { pair in
                 Text(verbatim: String(pair.element))
                     .font(Board.mono(size, .semibold))
-                    .foregroundStyle(Board.amber)
+                    .foregroundStyle(Board.accent)
                     .frame(width: size * 0.74, height: size * 1.2)
                     .background(Board.cell, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .overlay(Rectangle().fill(Board.bg).frame(height: 2))
@@ -60,7 +63,7 @@ struct BoardRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: label).foregroundStyle(Board.dim)
                 Spacer(minLength: 8)
-                Text(verbatim: value).fontWeight(.semibold).foregroundStyle(Board.amber).multilineTextAlignment(.trailing)
+                Text(verbatim: value).fontWeight(.semibold).foregroundStyle(Board.accent).multilineTextAlignment(.trailing)
             }
             .textCase(.uppercase)
             if let note, !note.isEmpty {
@@ -101,7 +104,7 @@ struct SegmentBar: View {
         let lit = Int((min(max(fraction, 0), 1) * 24).rounded(.up))
         HStack(spacing: 2) {
             ForEach(0..<24, id: \.self) { i in
-                Rectangle().fill(i < lit ? Board.amber : Board.cell).frame(height: 5)
+                Rectangle().fill(i < lit ? Board.accent : Board.cell).frame(height: 5)
             }
         }
     }
@@ -121,7 +124,7 @@ struct BoardRanking: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: pair.element.0).lineLimit(1).textCase(.uppercase).foregroundStyle(Board.fg)
                         Spacer(minLength: 8)
-                        Text(verbatim: String(pair.element.1)).fontWeight(.semibold).foregroundStyle(Board.amber)
+                        Text(verbatim: String(pair.element.1)).fontWeight(.semibold).foregroundStyle(Board.accent)
                     }
                     SegmentBar(fraction: Double(pair.element.1) / top)
                 }
@@ -145,7 +148,7 @@ struct MonthLamps: View {
                 let lit = values[m] == 0 ? 0 : max(1, Int((Double(values[m]) / top * 6).rounded()))
                 VStack(spacing: 3) {
                     ForEach(0..<6, id: \.self) { row in
-                        RoundedRectangle(cornerRadius: 1.5).fill(6 - row <= lit ? Board.amber : Board.cell).frame(width: 13, height: 6)
+                        RoundedRectangle(cornerRadius: 1.5).fill(6 - row <= lit ? Board.accent : Board.cell).frame(width: 13, height: 6)
                     }
                     Text(verbatim: m < labels.count ? labels[m] : "").font(Board.mono(9)).foregroundStyle(Board.dim)
                 }
@@ -194,9 +197,9 @@ struct Stamps: View {
             ForEach(codes, id: \.self) { code in
                 let tilt = Double(code.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 9 - 4)
                 Text(verbatim: code)
-                    .font(Board.mono(12, .semibold)).foregroundStyle(Board.amber)
+                    .font(Board.mono(12, .semibold)).foregroundStyle(Board.accent)
                     .padding(.horizontal, 7).padding(.vertical, 4)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Board.amber, lineWidth: 1.5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Board.accent, lineWidth: 1.5))
                     .rotationEffect(.degrees(tilt))
             }
         }
@@ -445,7 +448,7 @@ struct StatsView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(verbatim: String(localized: "Statistik")).font(Board.mono(15, .semibold)).tracking(4).textCase(.uppercase).foregroundStyle(Board.amber)
+            Text(verbatim: String(localized: "Statistik")).font(Board.mono(15, .semibold)).tracking(4).textCase(.uppercase).foregroundStyle(Board.accent)
             HStack(spacing: 0) {
                 tab(String(localized: "Flüge"), selected: !showStays) { showStays = false }
                 tab(String(localized: "Unterwegs"), selected: showStays) { showStays = true }
@@ -459,7 +462,7 @@ struct StatsView: View {
             }
             Button { includeUpcoming.toggle() } label: {
                 HStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 2).fill(includeUpcoming ? Board.amber : Board.cell).frame(width: 12, height: 12)
+                    RoundedRectangle(cornerRadius: 2).fill(includeUpcoming ? Board.accent : Board.cell).frame(width: 12, height: 12)
                         .overlay(RoundedRectangle(cornerRadius: 2).stroke(Board.dim, lineWidth: 1))
                     Text(verbatim: String(localized: "Geplante mitzählen")).font(Board.mono(12)).textCase(.uppercase)
                         .foregroundStyle(includeUpcoming ? Board.fg : Board.dim)
@@ -474,7 +477,7 @@ struct StatsView: View {
             Text(verbatim: title).font(Board.mono(13, .semibold)).tracking(2).textCase(.uppercase)
                 .foregroundStyle(selected ? Board.bg : Board.dim)
                 .frame(maxWidth: .infinity).padding(.vertical, 10)
-                .background(selected ? Board.amber : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                .background(selected ? Board.accent : Color.clear, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
     }
@@ -482,9 +485,9 @@ struct StatsView: View {
     private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: title).font(Board.mono(12, .medium)).textCase(.uppercase)
-                .foregroundStyle(selected ? Board.amber : Board.dim)
+                .foregroundStyle(selected ? Board.accent : Board.dim)
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? Board.amber : Board.rule, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(selected ? Board.accent : Board.rule, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }

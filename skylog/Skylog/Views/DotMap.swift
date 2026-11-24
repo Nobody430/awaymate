@@ -72,7 +72,7 @@ struct DotGrid: Sendable {
     }
 }
 
-/// The world in the look of the departure board: land as dim dots, the countries one has been to lit in amber,
+/// The world in the look of the departure board: land as dim dots, the countries one has been to lit in the app's blue,
 /// routes as dotted lines. Shows the part of the world the data lies in; a double tap shows the whole world.
 struct DotWorldMap: View {
     var lit: Set<String>
@@ -184,8 +184,8 @@ struct DotWorldMap: View {
                     land.addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
                 }
             }
-            context.fill(land, with: .color(Color(red: 0.23, green: 0.21, blue: 0.17)))
-            context.fill(mine, with: .color(Board.amber))
+            context.fill(land, with: .color(Board.land))
+            context.fill(mine, with: .color(Board.accent))
             context.fill(chosen, with: .color(Board.fg))
         }
 
@@ -198,7 +198,7 @@ struct DotWorldMap: View {
                 if let last, abs(Double(p.x - last.x)) < width / 2 { path.addLine(to: p) } else { path.move(to: p) }
                 last = p
             }
-            context.stroke(path, with: .color(route.upcoming ? Board.amber : Board.fg.opacity(0.85)),
+            context.stroke(path, with: .color(route.upcoming ? Board.accent : Board.fg.opacity(0.85)),
                            style: StrokeStyle(lineWidth: 1.1, lineCap: .round, dash: [1, 4]))
         }
         for c in airports {
@@ -212,8 +212,8 @@ struct DotWorldMap: View {
         }
         for c in planes {
             let p = point(c.latitude, c.longitude)
-            context.fill(Path(ellipseIn: CGRect(x: p.x - 5, y: p.y - 5, width: 10, height: 10)), with: .color(Board.amber))
-            context.stroke(Path(ellipseIn: CGRect(x: p.x - 8, y: p.y - 8, width: 16, height: 16)), with: .color(Board.amber.opacity(0.5)), lineWidth: 1)
+            context.fill(Path(ellipseIn: CGRect(x: p.x - 5, y: p.y - 5, width: 10, height: 10)), with: .color(Board.accent))
+            context.stroke(Path(ellipseIn: CGRect(x: p.x - 8, y: p.y - 8, width: 16, height: 16)), with: .color(Board.accent.opacity(0.5)), lineWidth: 1)
         }
     }
 
