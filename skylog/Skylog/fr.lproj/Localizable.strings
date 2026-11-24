@@ -352,6 +352,7 @@
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "Il faut pour cela une clé IA (Réglages → Reconnaissance IA). Tes réponses sont enregistrées et servent à la liste de bagages personnelle même sans cette liste.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "Pour que Awaymate détecte de façon fiable les vols dans tes e-mails. Tu ne paies que ce que tu utilises – avec le modèle économique (Haiku), l'import complet d'une boîte mail ne coûte en général que quelques centimes. Tu peux utiliser la même clé que dans Vital.";
 "Damit Awaymate dein ganzes Outlook/Hotmail/MSN-Postfach nach Flügen durchsuchen darf (auch alte Flüge). Private Microsoft-Konten brauchen dafür einmalig ein kostenloses Azure-Konto. Ca. 10 Minuten." = "Pour que Awaymate puisse parcourir toute ta boîte Outlook/Hotmail/MSN à la recherche de vols (même anciens). Les comptes Microsoft personnels ont besoin pour cela, une seule fois, d'un compte Azure gratuit. Env. 10 minutes.";
+"Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise." = "Pour que la première étape compte. L'app retient le lieu pour le prochain voyage.";
 "Damit erinnert dich die App an Check-in, Abflug und offene Dinge vor einer Reise." = "L’app peut ainsi te rappeler l’enregistrement, le départ et ce qui reste à faire avant un voyage.";
 "Damit es nicht nochmals passiert" = "Pour que ça n’arrive plus";
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Ensuite : liste des vols → + → « Importer depuis les e-mails » → Rechercher dans la boîte mail → « Lancer l'analyse IA ».";
@@ -872,6 +873,7 @@
 "OpenAI-Plattform öffnen und mit deinem ChatGPT-/OpenAI-Konto anmelden." = "Ouvre la plateforme OpenAI et connecte-toi avec ton compte ChatGPT/OpenAI.";
 "Optional. Mit deinem Awaymate-Server kommen Gate-Wechsel, Verspätungen, Boarding (ca.), Gate verlassen, Start, Landung und Gepäckband sofort – und die Live-Aktivität aktualisiert sich in Echtzeit. Läuft gratis bei Cloudflare, mit deinen eigenen Keys. Mit „Geräte abgleichen“ hält derselbe Server Flüge, Reisen und Buchungen auf allen deinen Geräten gleich (auf jedem Gerät dieselbe Adresse und dasselbe Token eintragen). Dokumente und Keys werden nicht übertragen." = "Facultatif. Avec ton serveur Awaymate, changements de porte, retards, embarquement (env.), départ de la porte, décollage, atterrissage et tapis à bagages arrivent immédiatement – et l'Activité en direct se met à jour en temps réel. Tourne gratuitement chez Cloudflare, avec tes propres clés. Avec « Synchroniser les appareils », le même serveur garde vols, voyages et réservations identiques sur tous tes appareils (saisis la même adresse et le même jeton sur chacun). Les documents et les clés ne sont pas transférés.";
 "Ort" = "Lieu";
+"Ort, an dem ihr losgefahren seid" = "Lieu de départ";
 "Orte" = "Lieux";
 "Ortszeit" = "Heure locale";
 "Outlook / Hotmail / MSN" = "Outlook / Hotmail / MSN";
@@ -1019,6 +1021,7 @@
 "Standardliste wiederherstellen" = "Rétablir la liste par défaut";
 "Standort wird bestimmt …" = "Recherche de la position …";
 "Start" = "Décollage";
+"Start der Reise" = "Départ du voyage";
 "Statistik" = "Statistiques";
 "Status per WhatsApp" = "Statut par WhatsApp";
 "Status-Link erstellen" = "Créer un lien de statut";

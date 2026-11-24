@@ -352,6 +352,7 @@
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "This needs an AI key (Settings → AI recognition). Your answers are saved and are used for the personal packing list even without this list.";
 "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "So that Awaymate reliably recognises flights in your emails. You only pay for what you use – with the low-cost model (Haiku), a complete mailbox import usually costs just a few cents. You can use the same key as in Vital.";
 "Damit Awaymate dein ganzes Outlook/Hotmail/MSN-Postfach nach Flügen durchsuchen darf (auch alte Flüge). Private Microsoft-Konten brauchen dafür einmalig ein kostenloses Azure-Konto. Ca. 10 Minuten." = "So that Awaymate may search your whole Outlook/Hotmail/MSN mailbox for flights (including old ones). Personal Microsoft accounts need a free Azure account for this, set up once. About 10 minutes.";
+"Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise." = "So that the first leg counts. The app remembers the place for the next trip.";
 "Damit erinnert dich die App an Check-in, Abflug und offene Dinge vor einer Reise." = "This lets the app remind you of check-in, departure and open items before a trip.";
 "Damit es nicht nochmals passiert" = "So it doesn’t happen again";
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Then: flight list → + → “Import from emails” → search mailbox → “Start AI analysis”.";
@@ -872,6 +873,7 @@
 "OpenAI-Plattform öffnen und mit deinem ChatGPT-/OpenAI-Konto anmelden." = "Open the OpenAI Platform and sign in with your ChatGPT/OpenAI account.";
 "Optional. Mit deinem Awaymate-Server kommen Gate-Wechsel, Verspätungen, Boarding (ca.), Gate verlassen, Start, Landung und Gepäckband sofort – und die Live-Aktivität aktualisiert sich in Echtzeit. Läuft gratis bei Cloudflare, mit deinen eigenen Keys. Mit „Geräte abgleichen“ hält derselbe Server Flüge, Reisen und Buchungen auf allen deinen Geräten gleich (auf jedem Gerät dieselbe Adresse und dasselbe Token eintragen). Dokumente und Keys werden nicht übertragen." = "Optional. With your own Awaymate server, gate changes, delays, boarding (approx.), leaving the gate, takeoff, landing and baggage belt arrive instantly – and the Live Activity updates in real time. Runs for free on Cloudflare, with your own keys. With “Sync devices”, the same server keeps flights, trips and bookings identical on all your devices (enter the same address and token on each device). Documents and keys are not transferred.";
 "Ort" = "City";
+"Ort, an dem ihr losgefahren seid" = "Place you set off from";
 "Orte" = "Places";
 "Ortszeit" = "Local time";
 "Outlook / Hotmail / MSN" = "Outlook / Hotmail / MSN";
@@ -1019,6 +1021,7 @@
 "Standardliste wiederherstellen" = "Restore the default list";
 "Standort wird bestimmt …" = "Finding your location …";
 "Start" = "Takeoff";
+"Start der Reise" = "Start of the trip";
 "Statistik" = "Statistics";
 "Status per WhatsApp" = "Status via WhatsApp";
 "Status-Link erstellen" = "Create status link";

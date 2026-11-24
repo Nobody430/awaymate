@@ -1248,7 +1248,10 @@
   "%lld Nächte · %lld Plätze": "%lld notti · %lld posti",
   "Campingnacht hinzufügen": "Aggiungi notte in campeggio",
   "Camping": "Campeggio",
-  "Antippen zum Ändern, nach links wischen zum Löschen.": "Tocca per modificare, scorri a sinistra per eliminare."
+  "Antippen zum Ändern, nach links wischen zum Löschen.": "Tocca per modificare, scorri a sinistra per eliminare.",
+  "Ort, an dem ihr losgefahren seid": "Luogo da cui siete partiti",
+  "Start der Reise": "Inizio del viaggio",
+  "Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise.": "Così conta anche la prima tappa. L'app ricorda il luogo per il prossimo viaggio."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

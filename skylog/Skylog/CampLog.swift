@@ -74,6 +74,25 @@ enum CampLog {
         set { UserDefaults.standard.set(newValue, forKey: "campEndedAfter") }
     }
 
+    /// Where camper trips usually start from (home), remembered from the last time it was entered.
+    static var home: String {
+        get { UserDefaults.standard.string(forKey: "campHome") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "campHome") }
+    }
+
+    /// The next night logged is the first of a trip: there is no place before it to measure the drive from.
+    static var startsTrip: Bool { !running }
+
+    /// The drive between two points as the map routes it – an estimate, without detours on the way.
+    private static func drive(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) async -> (km: Double, minutes: Int)? {
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: from))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: to))
+        request.transportType = .automobile
+        guard let route = try? await MKDirections(request: request).calculate().routes.first else { return nil }
+        return (route.distance / 1000, Int(route.expectedTravelTime / 60))
+    }
+
     /// A camper trip is under way: the last logged night is last night or tonight, and it was not ended.
     static var running: Bool {
         guard let last = entries.last else { return false }
@@ -103,7 +122,8 @@ enum CampLog {
 
     /// Logs tonight at this position. Returns the stored entry.
     @discardableResult
-    static func log(at location: CLLocation, name: String, city: String, country: String?, kind: CampKind, note: String) async -> TravelBooking {
+    static func log(at location: CLLocation, name: String, city: String, country: String?, kind: CampKind, note: String,
+                    startedFrom: String = "") async -> TravelBooking {
         let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         if var same = ongoing(at: location) {
             // one more night at the same place
@@ -116,6 +136,7 @@ enum CampLog {
         }
         let before = entries.last
         let fresh = before != nil && endedAfter == before?.id.uuidString
+        let first = startsTrip          // asked before the new night is stored
         var entry = TravelBooking(kind: .hotel, name: name, city: city, start: today, end: nextDay(today))
         entry.camp = kind.rawValue
         entry.lat = location.coordinate.latitude
@@ -124,17 +145,21 @@ enum CampLog {
         entry.note = cleanNote.isEmpty ? nil : cleanNote
         BookingStore.shared.store(entry)
         coverByTrip(entry, fresh: fresh)
-        // the drive from the place before, as the map routes it – an estimate, without detours on the way
-        if !fresh, let before, let lat = before.lat, let lon = before.lon {
-            let request = MKDirections.Request()
-            request.source = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)))
-            request.destination = MKMapItem(placemark: MKPlacemark(coordinate: location.coordinate))
-            request.transportType = .automobile
-            if let route = try? await MKDirections(request: request).calculate().routes.first {
-                entry.driveKm = route.distance / 1000
-                entry.driveMinutes = Int(route.expectedTravelTime / 60)
-                BookingStore.shared.store(entry)
+        // the drive here: from the place before, or – for the first night of a trip – from where the trip started
+        var origin: CLLocationCoordinate2D?
+        if !first, let before, let lat = before.lat, let lon = before.lon {
+            origin = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        } else {
+            let start = startedFrom.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !start.isEmpty {
+                home = start
+                origin = try? await CLGeocoder().geocodeAddressString(start).first?.location?.coordinate
             }
+        }
+        if let origin, let way = await drive(from: origin, to: location.coordinate) {
+            entry.driveKm = way.km
+            entry.driveMinutes = way.minutes
+            BookingStore.shared.store(entry)
         }
         return entry
     }
@@ -166,6 +191,8 @@ struct CampNightView: View {
     @State private var note = ""
     @State private var staying: TravelBooking?
     @State private var saving = false
+    @State private var startedFrom = CampLog.home
+    private let firstNight = CampLog.startsTrip
 
     var body: some View {
         NavigationStack {
@@ -186,6 +213,15 @@ struct CampNightView: View {
                         Section("Wo") {
                             TextField("Name des Platzes", text: $name)
                             TextField("Ort", text: $city)
+                        }
+                    }
+                    if firstNight, staying == nil {
+                        Section {
+                            TextField("Ort, an dem ihr losgefahren seid", text: $startedFrom)
+                        } header: {
+                            Text("Start der Reise")
+                        } footer: {
+                            Text("Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise.")
                         }
                     }
                     Section("Art des Platzes") {
@@ -211,7 +247,8 @@ struct CampNightView: View {
                         saving = true
                         Task {
                             let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? kind.label : name
-                            await CampLog.log(at: location, name: title, city: city, country: country, kind: kind, note: note)
+                            await CampLog.log(at: location, name: title, city: city, country: country, kind: kind, note: note,
+                                              startedFrom: firstNight ? startedFrom : "")
                             dismiss()
                         }
                     }
