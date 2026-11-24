@@ -90,7 +90,7 @@ enum HotelRoute {
         }
         // With an address, the address alone decides where the stay is. Searching for the name finds some place
         // that merely sounds like it – a listing title such as "Urban Horizon in Palermo" is not on any map.
-        if !b.address.isEmpty {
+        if b.hasPlace {
             if let item = await exact(b, near: near) { return item }
         } else if let item = plausible(try? await MKLocalSearch(request: request).start().mapItems.first) {
             return item         // no address: a guess by name, good for an estimate, never for ordering a ride
@@ -112,6 +112,11 @@ enum HotelRoute {
     /// Where the stay's address is – only when the map found that very street and house number. Anything less
     /// certain is nil: this is what a driver gets as the destination.
     static func exact(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
+        if let lat = b.lat, let lon = b.lon {            // logged on the spot: the position itself
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)))
+            item.name = b.name
+            return item
+        }
         guard let first = b.address.split(separator: ",").first.map(String.init) else { return nil }
         func plain(_ t: String) -> String { t.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
         let words = plain(first).split { !$0.isLetter && !$0.isNumber }.map(String.init)

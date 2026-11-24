@@ -60,7 +60,7 @@ struct TripLeg: Identifiable {
 
     /// The stay this way leads to has no address: where it lies is only guessed from its name.
     var guessed: Bool {
-        if case .stay(let b) = to { return b.address.isEmpty }
+        if case .stay(let b) = to { return !b.hasPlace }
         return false
     }
 
@@ -130,7 +130,7 @@ struct StayCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: booking.kind.icon)
+            Image(systemName: booking.symbol)
                 .font(.title3)
                 .foregroundStyle(Theme.accent)
                 .frame(width: 44, height: 44)
@@ -140,6 +140,12 @@ struct StayCard: View {
                 Text(line).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 if !booking.bookingReference.isEmpty {
                     Text("Code \(booking.bookingReference)").font(.caption).foregroundStyle(.secondary)
+                }
+                if let km = booking.driveKm {
+                    Label(String(localized: "\(Fmt.km(km)) Fahrt hierher"), systemImage: "road.lanes").font(.caption).foregroundStyle(.secondary)
+                }
+                if let note = booking.note, !note.isEmpty {
+                    Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(3)
                 }
                 if let w = weather {
                     // what to expect there, in words – and day by day, so one sees which days are the wet or cold ones
@@ -165,7 +171,7 @@ struct StayCard: View {
             if booking.kind == .hotel, !booking.cancelled { weather = await Weather.stay(booking) }
         }
         .contextMenu {
-            if booking.address.isEmpty {
+            if !booking.hasPlace {
                 Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
             } else {
                 Button { Task { await Ride.uber(to: booking) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
@@ -406,8 +412,8 @@ enum Ride {
     /// Uber to a stay. The destination is only filled in when the map found exactly that street and house number;
     /// otherwise Uber opens without one and the address waits in the clipboard – a wrong place is worse than a paste.
     static func uber(to booking: TravelBooking) async {
-        guard !booking.address.isEmpty else { return }
-        let text = HotelRoute.streetAddress(booking)
+        guard booking.hasPlace else { return }
+        let text = booking.address.isEmpty ? booking.name : HotelRoute.streetAddress(booking)
         UIPasteboard.general.string = text
         if let item = await HotelRoute.exact(booking, near: nil) {
             let c = item.placemark.coordinate

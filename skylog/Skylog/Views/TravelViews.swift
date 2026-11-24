@@ -260,11 +260,18 @@ struct TripsView: View {
     @State private var trips = TripStore.shared
     @State private var editing: Trip?
     @State private var toDelete: [UUID] = []
+    @State private var loggingNight = false
     @AppStorage(AppMode.key) private var nerd = false
 
     var body: some View {
         NavigationStack {
             List {
+                // once someone travels by camper, logging tonight's place is the first thing on the page
+                if BookingStore.shared.bookings.contains(where: { $0.camp != nil }) {
+                    Section {
+                        Button { loggingNight = true } label: { Label("Heute Nacht hier", systemImage: "tent.fill").font(.headline) }
+                    }
+                }
                 let suggestions = trips.suggestions(from: flights)
                 if !suggestions.isEmpty {
                     Section("Vorschläge aus deinen Flügen") {
@@ -304,12 +311,18 @@ struct TripsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { if nerd || MailBox.isConnected { MailSyncButton() } }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { editing = Trip(name: "", start: Date(), end: Date().addingTimeInterval(7 * 86400)) } label: {
+                    Menu {
+                        Button { editing = Trip(name: "", start: Date(), end: Date().addingTimeInterval(7 * 86400)) } label: {
+                            Label("Neue Reise", systemImage: "suitcase")
+                        }
+                        Button { loggingNight = true } label: { Label("Heute Nacht hier (Camping)", systemImage: "tent") }
+                    } label: {
                         Image(systemName: "plus.circle.fill").font(.title2)
                     }
                 }
             }
             .sheet(item: $editing) { t in TripEditor(trip: t) }
+            .sheet(isPresented: $loggingNight) { CampNightView() }
             .confirmationDialog("Reise wirklich löschen?", isPresented: Binding(get: { !toDelete.isEmpty }, set: { if !$0 { toDelete = [] } }),
                                 titleVisibility: .visible) {
                 Button("Löschen", role: .destructive) { trips.delete(toDelete); toDelete = [] }

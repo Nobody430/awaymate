@@ -327,8 +327,13 @@ struct StayStats {
             .map { (names[$0.key] ?? $0.key, $0.value) }
     }
 
-    /// Nights per booking platform; stays without one are listed under `other`.
-    func providers(other: String) -> [(String, Int)] { ranked { $0.provider.isEmpty ? other : $0.provider } }
+    /// Nights per booking platform; stays without one are listed under `other`. Camper nights are not bookings.
+    func providers(other: String) -> [(String, Int)] { ranked { $0.camp != nil ? "" : $0.provider.isEmpty ? other : $0.provider } }
+
+    var campNights: [TravelBooking] { stays.filter { $0.camp != nil } }
+    func nights(of kind: CampKind) -> Int { campNights.filter { $0.camp == kind.rawValue }.reduce(0) { $0 + nights($1) } }
+    var campCountries: Set<String> { Set(campNights.compactMap { $0.country?.uppercased() }) }
+    var drives: [Double] { campNights.compactMap { $0.driveKm }.filter { $0 > 0 } }
     var cities: [(String, Int)] { ranked { $0.city } }
 
     /// Nights per month of the year, counted on the night's own date.
@@ -649,6 +654,23 @@ struct StatsView: View {
                 let cities = s.cities
                 if !cities.isEmpty {
                     BoardSection(String(localized: "\(cities.count) Städte")) { BoardRanking(title: String(localized: "Nächte"), items: Array(cities.prefix(6))) }
+                }
+            }
+            if !s.campNights.isEmpty {
+                let drives = s.drives
+                BoardSection(String(localized: "Mit dem Camper")) {
+                    ForEach(CampKind.allCases) { kind in
+                        if s.nights(of: kind) > 0 { BoardRow(label: kind.label, value: String(localized: "\(s.nights(of: kind)) Nächte")) }
+                    }
+                    if !s.campCountries.isEmpty {
+                        BoardRow(label: String(localized: "Länder"), value: String(s.campCountries.count), note: s.campCountries.sorted().joined(separator: " "))
+                    }
+                    if !drives.isEmpty {
+                        BoardRow(label: String(localized: "Gefahren"), value: Fmt.km(drives.reduce(0, +)),
+                                 note: String(localized: "Von Platz zu Platz, wie die Karte die Strecke legt"))
+                        BoardRow(label: String(localized: "Längste Etappe"), value: Fmt.km(drives.max() ?? 0))
+                        BoardRow(label: String(localized: "Etappe im Schnitt"), value: Fmt.km(drives.reduce(0, +) / Double(drives.count)))
+                    }
                 }
             }
             if !s.trips.isEmpty {

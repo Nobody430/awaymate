@@ -45,6 +45,20 @@ struct TravelBooking: Identifiable, Codable, Hashable {
     var manageURL: String? = nil
     /// How to get in: door code, key box, a note from the host. Only for the traveller, never on the shared page.
     var access: String? = nil
+    /// A night in the camper, logged where it was spent: "site" (campsite), "pitch" (camper pitch) or "wild".
+    var camp: String? = nil
+    var lat: Double? = nil
+    var lon: Double? = nil
+    /// Country of the place (ISO code), known for nights logged from the phone's position.
+    var country: String? = nil
+    var note: String? = nil
+    /// The drive here from the place before, as the map routes it.
+    var driveKm: Double? = nil
+    var driveMinutes: Int? = nil
+
+    /// The place is known well enough to hand to a driver or a map: an address, or the logged position.
+    var hasPlace: Bool { !address.isEmpty || (lat != nil && lon != nil) }
+    var symbol: String { camp != nil ? "tent" : kind.icon }
 
     // Bookings are calendar days ("14 Nov"), stored as midnight in the time zone of the device that created them.
     // Read in another time zone that instant is the evening before – after flying west every stay slipped by a day.
@@ -73,6 +87,9 @@ struct TravelBooking: Identifiable, Codable, Hashable {
     /// - Or the same name in the same place with a check-in at most a day apart: mails about one stay differ, one
     ///   has the code, the other the city.
     func isSame(as other: TravelBooking) -> Bool {
+        // nights logged by hand at a position are never the same as another entry: two free nights in one town
+        // carry the same name and neighbouring dates and are still two places
+        if camp != nil || other.camp != nil { return id == other.id }
         guard kind == other.kind else { return false }
         let a = Self.dayIndex(start), b = Self.dayIndex(other.start)
         let near = abs(a - b) <= 1

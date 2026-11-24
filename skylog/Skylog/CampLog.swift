@@ -1,0 +1,214 @@
+import SwiftUI
+import MapKit
+import CoreLocation
+
+/// Where a night in the camper was spent.
+enum CampKind: String, CaseIterable, Identifiable {
+    case site, pitch, wild
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .site: String(localized: "Campingplatz")
+        case .pitch: String(localized: "Stellplatz")
+        case .wild: String(localized: "Frei stehen")
+        }
+    }
+}
+
+/// Asks once for the phone's position.
+@MainActor
+final class OneShotLocation: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var waiting: CheckedContinuation<CLLocation?, Never>?
+
+    func current() async -> CLLocation? {
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        if manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted { return nil }
+        return await withCheckedContinuation { continuation in
+            waiting = continuation
+            if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { manager.requestLocation() }
+        }
+    }
+
+    private func finish(_ location: CLLocation?) {
+        waiting?.resume(returning: location)
+        waiting = nil
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor in
+            guard self.waiting != nil else { return }
+            switch status {
+            case .authorizedWhenInUse, .authorizedAlways: self.manager.requestLocation()
+            case .denied, .restricted: self.finish(nil)
+            default: break
+            }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        let last = locations.last
+        Task { @MainActor in self.finish(last) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in self.finish(nil) }
+    }
+}
+
+/// The diary of nights on the road: one entry per place, extended while one stays.
+@MainActor
+enum CampLog {
+    private static var entries: [TravelBooking] {
+        BookingStore.shared.bookings.filter { $0.camp != nil && !$0.cancelled }.sorted { $0.start < $1.start }
+    }
+
+    private static var today: Date { Calendar.current.startOfDay(for: Date()) }
+    private static func nextDay(_ day: Date) -> Date { Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86400) }
+
+    /// The entry of last night, when the phone is still at that place (within 300 m): the stay just goes on.
+    static func ongoing(at location: CLLocation) -> TravelBooking? {
+        guard let last = entries.last, let lat = last.lat, let lon = last.lon,
+              TravelBooking.dayIndex(last.end) >= TravelBooking.dayIndex(today),
+              location.distance(from: CLLocation(latitude: lat, longitude: lon)) < 300 else { return nil }
+        return last
+    }
+
+    /// Logs tonight at this position. Returns the stored entry.
+    @discardableResult
+    static func log(at location: CLLocation, name: String, city: String, country: String?, kind: CampKind, note: String) async -> TravelBooking {
+        let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if var same = ongoing(at: location) {
+            // one more night at the same place
+            if TravelBooking.dayIndex(same.end) <= TravelBooking.dayIndex(today) { same.end = nextDay(today) }
+            same.camp = kind.rawValue
+            if !cleanNote.isEmpty { same.note = cleanNote }
+            BookingStore.shared.store(same)
+            coverByTrip(same)
+            return same
+        }
+        let before = entries.last
+        var entry = TravelBooking(kind: .hotel, name: name, city: city, start: today, end: nextDay(today))
+        entry.camp = kind.rawValue
+        entry.lat = location.coordinate.latitude
+        entry.lon = location.coordinate.longitude
+        entry.country = country
+        entry.note = cleanNote.isEmpty ? nil : cleanNote
+        BookingStore.shared.store(entry)
+        coverByTrip(entry)
+        // the drive from the place before, as the map routes it – an estimate, without detours on the way
+        if let before, let lat = before.lat, let lon = before.lon {
+            let request = MKDirections.Request()
+            request.source = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)))
+            request.destination = MKMapItem(placemark: MKPlacemark(coordinate: location.coordinate))
+            request.transportType = .automobile
+            if let route = try? await MKDirections(request: request).calculate().routes.first {
+                entry.driveKm = route.distance / 1000
+                entry.driveMinutes = Int(route.expectedTravelTime / 60)
+                BookingStore.shared.store(entry)
+            }
+        }
+        return entry
+    }
+
+    /// Nights on the road belong to a trip: the one that covers today is stretched, otherwise a new one begins.
+    private static func coverByTrip(_ entry: TravelBooking) {
+        let store = TripStore.shared
+        let day = entry.startDay, end = entry.endDay
+        if var trip = store.trips.first(where: { $0.start <= nextDay(day) && $0.end >= day.addingTimeInterval(-86400) }) {
+            guard trip.end < end else { return }
+            trip.end = end
+            store.upsert(trip)
+        } else {
+            store.upsert(Trip(name: String(localized: "Unterwegs \(day.formatted(.dateTime.month(.wide).year()))"), start: day, end: end))
+        }
+    }
+}
+
+/// "Heute Nacht hier": one tap logs where the night is spent.
+struct CampNightView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var locator = OneShotLocation()
+    @State private var location: CLLocation?
+    @State private var failed = false
+    @State private var name = ""
+    @State private var city = ""
+    @State private var country: String?
+    @State private var kind = CampKind.site
+    @State private var note = ""
+    @State private var staying: TravelBooking?
+    @State private var saving = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if failed {
+                    Section {
+                        Label("Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort.", systemImage: "location.slash")
+                            .foregroundStyle(.orange)
+                    }
+                } else if location == nil {
+                    Section { HStack { ProgressView(); Text("Standort wird bestimmt …").foregroundStyle(.secondary) } }
+                } else {
+                    if let staying {
+                        Section {
+                            Label("Du bist noch am selben Platz wie letzte Nacht (\(staying.name)). Der Aufenthalt wird um eine Nacht verlängert.", systemImage: "moon.zzz")
+                        }
+                    } else {
+                        Section("Wo") {
+                            TextField("Name des Platzes", text: $name)
+                            TextField("Ort", text: $city)
+                        }
+                    }
+                    Section("Art des Platzes") {
+                        Picker("Art des Platzes", selection: $kind) {
+                            ForEach(CampKind.allCases) { Text($0.label).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    Section {
+                        TextField("Notiz (z. B. ruhig, Wasser, Preis)", text: $note, axis: .vertical)
+                    } footer: {
+                        Text("Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.")
+                    }
+                }
+            }
+            .navigationTitle("Heute Nacht hier")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Eintragen") {
+                        guard let location else { return }
+                        saving = true
+                        Task {
+                            let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? kind.label : name
+                            await CampLog.log(at: location, name: title, city: city, country: country, kind: kind, note: note)
+                            dismiss()
+                        }
+                    }
+                    .disabled(location == nil || saving)
+                }
+            }
+            .task { await locate() }
+        }
+    }
+
+    private func locate() async {
+        guard let found = await locator.current() else { failed = true; return }
+        if let same = CampLog.ongoing(at: found) {
+            staying = same
+            kind = CampKind(rawValue: same.camp ?? "") ?? .site
+        }
+        if let place = try? await CLGeocoder().reverseGeocodeLocation(found).first {
+            city = place.locality ?? place.subAdministrativeArea ?? place.administrativeArea ?? ""
+            country = place.isoCountryCode
+            // a named place (a campsite) keeps its name; a bare street or field is named after the town
+            let known = place.areasOfInterest?.first
+            name = known ?? ""
+        }
+        location = found
+    }
+}

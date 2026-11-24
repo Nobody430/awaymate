@@ -42,7 +42,7 @@ targets:
           - CFBundleURLName: com.nobody430.skylog.invite
             CFBundleURLSchemes: [awaymate]
         UIBackgroundModes: [fetch, remote-notification, location]
-        NSLocationWhenInUseUsageDescription: Awaymate nutzt deinen ungefähren Standort am Reisetag, um Flugdaten im Hintergrund aktuell zu halten.
+        NSLocationWhenInUseUsageDescription: Awaymate nutzt deinen ungefähren Standort am Reisetag, um Flugdaten aktuell zu halten, und deinen Standort, wenn du einen Übernachtungsplatz einträgst.
         NSLocationAlwaysAndWhenInUseUsageDescription: Am Reisetag hält Awaymate die App über deinen ungefähren Standort wach und aktualisiert Gate, Verspätungen und Landung – auch wenn die App geschlossen ist. Am Flughafen wird automatisch aktualisiert.
         NSMicrophoneUsageDescription: Awaymate nutzt das Mikrofon, damit du die Fragen im Reiseprofil sprechen statt tippen kannst.
         NSSpeechRecognitionUsageDescription: Awaymate wandelt deine gesprochenen Antworten im Reiseprofil in Text um.

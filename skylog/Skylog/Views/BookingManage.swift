@@ -119,10 +119,10 @@ struct BookingEditor: View {
                 }
                 if !isNew, booking.kind == .hotel {
                     Section {
-                        Button { if booking.address.isEmpty { noAddress = true } else { Task { await Ride.uber(to: booking) } } } label: {
+                        Button { if !booking.hasPlace { noAddress = true } else { Task { await Ride.uber(to: booking) } } } label: {
                             Label("Uber von meinem Standort", systemImage: "car.side.fill")
                         }
-                        if noAddress, booking.address.isEmpty {
+                        if noAddress, !booking.hasPlace {
                             Text("Für Uber fehlt die genaue Adresse dieser Unterkunft. Trag sie oben ein, damit du am richtigen Ort ankommst.")
                                 .font(.caption).foregroundStyle(.orange)
                         }
@@ -144,6 +144,12 @@ struct BookingEditor: View {
                     TextField("Name", text: $booking.name)
                     TextField("Ort", text: $booking.city)
                     TextField("Adresse", text: $booking.address, axis: .vertical)
+                    if booking.camp != nil {
+                        Picker("Art des Platzes", selection: Binding(get: { booking.camp ?? CampKind.site.rawValue }, set: { booking.camp = $0 })) {
+                            ForEach(CampKind.allCases) { Text($0.label).tag($0.rawValue) }
+                        }
+                        TextField("Notiz", text: Binding(get: { booking.note ?? "" }, set: { booking.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
+                    }
                 }
                 if booking.kind == .hotel {
                     Section {

@@ -103,7 +103,7 @@ struct BookingRow: View {
     let booking: TravelBooking
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: booking.kind.icon).frame(width: 30, height: 30).background(Theme.card, in: Circle())
+            Image(systemName: booking.symbol).frame(width: 30, height: 30).background(Theme.card, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(booking.name).lineLimit(1)
                 Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
