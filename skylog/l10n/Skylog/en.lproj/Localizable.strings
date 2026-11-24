@@ -21,6 +21,7 @@
 "%@ %@ → %@ am %@" = "%@ %@ → %@ on %@";
 "%@ Flughafen" = "%@ Airport";
 "%@ Jahre" = "%@ years";
+"%@ Nächte" = "%@ nights";
 "%@ am %@ wurde umgebucht auf %@" = "%@ on %@ was rebooked to %@";
 "%@ annulliert" = "%@ cancelled";
 "%@ früher" = "%@ earlier";
@@ -81,12 +82,15 @@
 "%lld Flüge importiert." = "%lld flights imported.";
 "%lld Flüge mit Live-Daten" = "%lld flights with live data";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld flights · avg. %@%lld min";
+"%lld Länder" = "%lld countries";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld countries – filled in on the globe. Drag to turn it.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld emails searched, %lld of them contain flight data.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld emails checked, %lld flights found.";
 "%lld Nächte" = "%lld nights";
 "%lld Punkte hinzugefügt" = "%lld items added";
 "%lld Reise-Mails gefunden." = "%lld travel emails found.";
+"%lld Städte" = "%lld cities";
+"%lld Tage" = "%lld days";
 "%lld Tage · %lld Nächte" = "%lld days · %lld nights";
 "%lld Typen · %lld Flugzeuge" = "%lld types · %lld aircraft";
 "%lld ausgewählt" = "%lld selected";
@@ -101,6 +105,7 @@
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld of %lld lookups this month · %lld devices";
 "%lld von %lld eingepackt" = "%lld of %lld packed";
 "%lld von %lld erledigt" = "%lld of %lld done";
+"%lld von 6" = "%lld of 6";
 "%lld%%" = "%lld%%";
 "%lld/%lld eingepackt" = "%lld/%lld packed";
 "%lldT %lldh" = "%lldd %lldh";
@@ -125,6 +130,7 @@
 "API-Kontingent aufgebraucht (Gratis-Limit erreicht)." = "API quota used up (free limit reached).";
 "API-Kontingent aufgebraucht – automatische Aktualisierung pausiert 6 h. Tipp: in den Einstellungen „Beide kombiniert“ oder FlightAware wählen." = "API quota used up – automatic updates paused for 6 h. Tip: choose “Both combined” or FlightAware in Settings.";
 "Abbrechen" = "Cancel";
+"Abends (17–22 Uhr)" = "Evening (17–22)";
 "Abfall und Kompost rausbringen" = "Take out rubbish and compost";
 "Abflug" = "Departure";
 "Abflug %@" = "Departure %@";
@@ -193,12 +199,14 @@
 "Alter & Details von %@ laden" = "Load age & details of %@";
 "Alternativ steht derselbe Key auf jeder Endpoint-Seite im Feld „X-RapidAPI-Key“." = "Alternatively, the same key is shown on every endpoint page in the “X-RapidAPI-Key” field.";
 "Am Abreisetag" = "On the day you leave";
+"Am Boden" = "On the ground";
 "Am Flughafen" = "At the airport";
 "Am Flughafen sein" = "Be at the airport";
 "Am Gate" = "At the gate";
 "Am Reisetag erscheint das Dokument zuoberst im Flug als „Bordkarte öffnen“." = "On the travel day the document appears at the top of the flight as “Open boarding pass”.";
 "Am besten über das Online-Formular der Airline einreichen (Text hineinkopieren). Kein Rechtsrat – bei Ablehnung helfen Schlichtungsstellen oder Fluggastportale." = "It's best to submit via the airline's online form (paste the text in). Not legal advice – if rejected, arbitration bodies or passenger rights portals can help.";
 "Am häufigsten" = "Most often";
+"Am häufigsten %@ (%lld×)" = "Most often %@ (%lld×)";
 "Analysieren" = "Analyse";
 "Andere" = "Other";
 "Ankunft" = "Arrival";
@@ -226,11 +234,13 @@
 "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam." = "You are entitled if the cancellation was announced less than 14 days before departure and the alternative transport arrived too late.";
 "Anstehend" = "Upcoming";
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Share of flights arriving less than 15 min late. Only flights with known actual times.";
+"Anteil des Jahres" = "Share of the year";
 "Anthropic Console öffnen und ein Konto erstellen (E-Mail oder Google)." = "Open the Anthropic Console and create an account (email or Google).";
 "Antrag erstellen" = "Create claim";
 "Antrag – Gesamt %lld €" = "Claim – total €%lld";
 "Antwort sprechen" = "Speak your answer";
 "Antwort zu lang – bitte nochmal versuchen." = "Response too long – please try again.";
+"Anzahl" = "Count";
 "Anzeige" = "Show";
 "Apple Karten" = "Apple Maps";
 "Art" = "Type";
@@ -303,6 +313,7 @@
 "Buchungscodes und Notizen mitgeben" = "Include booking codes and notes";
 "Budget" = "Budget";
 "Bus" = "Bus";
+"Busfahrten" = "Bus rides";
 "ChatGPT" = "ChatGPT";
 "Check-in" = "Check-in";
 "Check-in, Sitzplatz, Umbuchung bei der Airline" = "Check-in, seat, rebooking with the airline";
@@ -329,6 +340,7 @@
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Search the mailbox for new flights and hotels by itself.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "That is not an invitation code. Paste the whole invitation the way you received it.";
 "Das wird sehr knapp – früh bei der Crew melden." = "This will be very tight – tell the crew early.";
+"Dasselbe Flugzeug mehrmals" = "Same aircraft more than once";
 "Datei (PDF, Wallet-Pass, …)" = "File (PDF, Wallet pass, …)";
 "Datei konnte nicht gelesen werden: %@" = "File could not be read: %@";
 "Daten" = "Data";
@@ -418,6 +430,7 @@
 "Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt." = "You can leave any question empty. The answers stay on your iPhone and only go to the AI when you have a packing list or trip plan created.";
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "You land at %@, but %@ departs from %@. Plan the way between the airports.";
 "Duplikate entfernen (%lld)" = "Remove duplicates (%lld)";
+"Durch Verspätung verloren" = "Lost to delays";
 "E-Mail" = "Email";
 "E-Mail-Adresse" = "Email address";
 "E-Mail-Import" = "Email import";
@@ -494,6 +507,7 @@
 "Flugzeug & Sitz" = "Aircraft & seat";
 "Flugzeug ist gelandet (aus %@)" = "Aircraft has landed (from %@)";
 "Flugzeug-Sammlung" = "Aircraft collection";
+"Flugzeuge" = "Aircraft";
 "Flugzeugtypen" = "Aircraft types";
 "Flugzeugwechsel oder Verspätung möglich" = "Aircraft change or delay possible";
 "Flüge" = "Flights";
@@ -510,6 +524,7 @@
 "Früh erledigen" = "Do early";
 "Funktioniert auch für vergangene Flüge – so baust du deine Flughistorie auf." = "Also works for past flights – a good way to build up your flight history.";
 "Fähre" = "Ferry";
+"Fähren" = "Ferries";
 "Für %lld Nächte ab dem %@ ist keine Unterkunft eingetragen." = "No stay is entered for %lld nights from %@.";
 "Für Bastler. Mit einem eigenen kleinen Server kommen Gate-Wechsel, Verspätungen, Start und Landung sofort – auch wenn das iPhone gesperrt ist – und die Live-Aktivität aktualisiert sich von selbst. Der Server läuft gratis bei Cloudflare und nutzt deine eigenen Flugdaten-Keys. Einmalig ca. 20 Minuten, am besten am Computer. Ohne Server funktioniert Awaymate ganz normal weiter." = "For tinkerers. With a small server of your own, gate changes, delays, takeoff and landing arrive instantly – even when the iPhone is locked – and the Live Activity updates by itself. The server runs for free on Cloudflare and uses your own flight data keys. A one-time setup of about 20 minutes, best done on a computer. Without a server, Awaymate keeps working as usual.";
 "Für Buchungsbestätigungen von Hotels, Mietwagen oder Flügen." = "For booking confirmations of hotels, rental cars or flights.";
@@ -544,6 +559,7 @@
 "Geplant waren %@. " = "Originally planned: %@. ";
 "Geplant · Landung %@" = "Scheduled · Landing %@";
 "Geplante Flüge mitzählen" = "Count planned flights too";
+"Geplante mitzählen" = "Count planned ones";
 "Gepäck" = "Baggage";
 "Gepäckaufgabe schliesst (ca.)" = "Bag drop closes (approx.)";
 "Gepäckband" = "Baggage belt";
@@ -559,6 +575,7 @@
 "Gestartet" = "Took off";
 "Gestartet (Live-Position)" = "Took off (live position)";
 "Gesundheit" = "Health";
+"Gewohnheiten" = "Habits";
 "Gl. %@" = "Plat. %@";
 "Gleiche Flugnummer – in der Regel dasselbe Flugzeug. Der Weiterflug kann nicht ohne diese Maschine starten." = "Same flight number – usually the same aircraft. The onward flight cannot leave without this plane.";
 "Google Maps" = "Google Maps";
@@ -567,6 +584,7 @@
 "Gratis · ca. 5 Minuten" = "Free · about 5 minutes";
 "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten" = "Free credit, possibly a credit card · about 5 minutes";
 "Grössere Verspätungen gemeldet" = "Major delays reported";
+"Grösste Verspätung" = "Longest delay";
 "Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten" = "Credit from $5, usually cents per use · about 5 minutes";
 "Gültig bis" = "Valid until";
 "Günstig" = "Low-cost";
@@ -594,6 +612,7 @@
 "Im Anflug" = "On approach";
 "Im Dashboard einmal „Workers & Pages“ öffnen (legt deine workers.dev-Adresse an). Rechts steht die „Account ID“ – kopieren." = "In the dashboard, open “Workers & Pages” once (this creates your workers.dev address). The “Account ID” is shown on the right – copy it.";
 "Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen." = "In the travel profile (Settings) you tell the app once what you always need. The AI adds what fits the destination, weather and length of this trip. Swipe left to delete an item.";
+"Im Schnitt" = "On average";
 "Im Web suchen" = "Search the web";
 "Import fehlgeschlagen: %@" = "Import failed: %@";
 "Importiere %lld/%lld: %@ …" = "Importing %lld/%lld: %@ …";
@@ -654,6 +673,7 @@
 "Kleidung" = "Clothes";
 "Kombiniert: Kurzfristige Flüge (±2 Tage) und Live-Status über FlightAware, Flüge weiter in der Zukunft über AeroDataBox. Fällt eine Quelle aus, springt die andere ein. Kurz vor Abflug bzw. nach der Landung ergänzt AeroDataBox fehlendes Gate, Terminal, Check-in-Schalter oder Gepäckband." = "Combined: near-term flights (±2 days) and live status via FlightAware, flights further in the future via AeroDataBox. If one source fails, the other steps in. Shortly before departure or after landing, AeroDataBox fills in a missing gate, terminal, check-in desk or baggage belt.";
 "Kommt auf jede Packliste" = "Goes on every packing list";
+"Kontinente" = "Continents";
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Account type: “Accounts in any organizational directory and personal Microsoft accounts” → Register.";
 "Kopfhörer" = "Headphones";
 "Kopien von Pass und Tickets aufs Handy laden" = "Put copies of passport and tickets on your phone";
@@ -666,6 +686,7 @@
 "Kreditkarte & etwas Bargeld" = "Credit card & some cash";
 "Kreditkarte fürs Reiseland freischalten und Limit prüfen" = "Enable your credit card for the country and check the limit";
 "Kurs" = "Heading";
+"Kürzester Flug" = "Shortest flight";
 "Lage in %@" = "Situation in %@";
 "Landesinfo" = "Country info";
 "Landung" = "Landing";
@@ -678,6 +699,7 @@
 "Leichte Verspätungen gemeldet" = "Minor delays reported";
 "Letzte 30 Tage erneut lesen" = "Read the last 30 days again";
 "Letzte Mail-Prüfung fehlgeschlagen – %@" = "Last email check failed – %@";
+"Liebster Wochentag" = "Favourite weekday";
 "Link entfernen" = "Remove link";
 "Link zur Buchung" = "Link to the booking";
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "On the left, “API permissions” → “Add a permission” → Microsoft Graph → Delegated permissions → “Mail.Read” → Add permissions.";
@@ -698,6 +720,8 @@
 "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)" = "Leave by %@ at the latest (at the airport %@ before departure)";
 "Länder" = "Countries";
 "Länder der Flughäfen unbekannt – Flug aktualisieren." = "Airport countries unknown – refresh the flight.";
+"Längste Reise" = "Longest trip";
+"Längster Aufenthalt" = "Longest stay";
 "Längster Flug" = "Longest flight";
 "Längster Flug: %@ → %@ · %@" = "Longest flight: %@ → %@ · %@";
 "Löschen" = "Delete";
@@ -720,9 +744,12 @@
 "Meine Dinge mit KI ableiten" = "Derive my items with AI";
 "Meine Flüge" = "My flights";
 "Meine Flüge auf dieser Strecke" = "My flights on this route";
+"Meiste Flüge an einem Tag" = "Most flights in one day";
+"Meistens mit" = "Mostly with";
 "Meistens mit %@ (%lld×)" = "Mostly with %@ (%lld×)";
 "Microsoft Entra öffnen → App-Registrierungen." = "Open Microsoft Entra → App registrations.";
 "Mietwagen" = "Rental car";
+"Mietwagentage" = "Rental car days";
 "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate)." = "Microphone and speech recognition are not allowed (iPhone Settings → Awaymate).";
 "Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "With address and password (Gmail, iCloud, GMX, Bluewin, Yahoo …). The app then finds new flights in your mails by itself.";
 "Mit Claude oder ChatGPT verbinden" = "Connect to Claude or ChatGPT";
@@ -741,10 +768,12 @@
 "Modell" = "Model";
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Model: the default is “gpt-5-mini” (low-cost). Current model names at platform.openai.com/docs/models.";
 "Monat" = "Month";
+"Morgens (5–9 Uhr)" = "Morning (5–9)";
 "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht." = "FlightAware may ask for a credit card. With the $5 limit nothing will be charged.";
 "Nach" = "To";
 "Nach (Code, z.B. BKK)" = "To (code, e.g. BKK)";
 "Nachbarn oder Familie informieren, Schlüssel abgeben" = "Tell neighbours or family, leave a key";
+"Nachts (22–5 Uhr)" = "Night (22–5)";
 "Name" = "Name";
 "Name (z.B. Buenos Aires)" = "Name (e.g. Buenos Aires)";
 "Name und wie oft am Tag, z.B. «Blutdrucktablette, 1× morgens»" = "Name and how often a day, e.g. “blood pressure tablet, 1× in the morning”";
@@ -754,6 +783,7 @@
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "New from your emails: %lld flights, %lld bookings (new or changed).";
 "Neu erstellen" = "Create new";
 "Neu in deinen Mails gefunden" = "Newly found in your emails";
+"Neu in diesem Jahr" = "New this year";
 "Neue Adresse erzeugen" = "Create new address";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Create a new address? The old one stops working; you have to enter the new one in Claude or ChatGPT.";
 "Neue Buchung: %@" = "New booking: %@";
@@ -778,6 +808,10 @@
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Carry-on only, suitcase, backpack; alone or with someone";
 "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Just for you: how to get in. During the stay, simply shake the iPhone and the access appears in large type on the screen.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Only %lld min to connect to %@ in %@";
+"Nächte" = "Nights";
+"Nächte auswärts" = "Nights away";
+"Nächte pro Monat" = "Nights per month";
+"Nördlichster" = "Northernmost";
 "OK" = "OK";
 "Oben auf „Pricing“ (oder „Change plan“) tippen." = "Tap “Pricing” (or “Change plan”) at the top.";
 "Obsidian" = "Obsidian";
@@ -843,7 +877,10 @@
 "Puffer" = "Buffer";
 "Push-Registrierung fehlgeschlagen: %@" = "Push registration failed: %@";
 "Pünktlich" = "On time";
+"Pünktlich angekommen" = "Arrived on time";
+"Pünktlichkeit" = "Punctuality";
 "Pünktlichkeit deiner Flüge" = "Punctuality of your flights";
+"Pünktlichste Airline" = "Most punctual airline";
 "RapidAPI-Key (AeroDataBox)" = "RapidAPI key (AeroDataBox)";
 "Rechnungen bezahlen, die in dieser Zeit fällig werden" = "Pay bills that fall due while you are away";
 "Regen an %lld von %lld Tagen" = "rain on %lld of %lld days";
@@ -873,6 +910,7 @@
 "Reiseversicherung" = "Travel insurance";
 "Reisezeiten geschätzt, ohne Gewähr." = "Travel times are estimates, no guarantee.";
 "Reisezeiten von Apple Karten, ohne Gewähr." = "Travel times from Apple Maps, no guarantee.";
+"Rekorde" = "Records";
 "Rezepte und Medikamentenvorrat mit dem Arzt klären" = "Sort out prescriptions and medication supply with your doctor";
 "Richtwerte ohne Gewähr. Der Wechselkurs wird bei Verbindung aktualisiert, alles andere ist auch offline da." = "Rough guide, no guarantee. The exchange rate is updated when you are online; everything else is also available offline.";
 "Roaming oder eSIM einrichten" = "Set up roaming or an eSIM";
@@ -915,11 +953,13 @@
 "So bekommst du den OpenAI-Key" = "How to get the OpenAI key";
 "So richtest du Outlook ein" = "How to set up Outlook";
 "So richtest du den Server ein" = "How to set up the server";
+"Sobald Unterkünfte oder Reisen eingetragen sind, erscheinen hier deine Zahlen." = "Your figures appear here once stays or trips are entered.";
 "Sobald die tatsächliche Ankunftszeit bekannt ist, wird erneut geprüft." = "It will be checked again once the actual arrival time is known.";
 "Sobald du Flüge hinzugefügt hast, erscheinen hier deine Zahlen." = "Once you've added flights, your numbers will appear here.";
 "Sonne meist LINKS ☀️ – für Aussicht ohne Blendung rechts sitzen" = "Sun mostly on the LEFT ☀️ – sit on the right for a view without glare";
 "Sonne meist RECHTS ☀️ – für Aussicht ohne Blendung links sitzen" = "Sun mostly on the RIGHT ☀️ – sit on the left for a view without glare";
 "Sonne wechselt die Seite – beide Seiten ähnlich" = "Sun changes sides – both sides similar";
+"Sonstige" = "Other";
 "Sonstiges" = "Other";
 "Speichern und verwenden" = "Save and use";
 "Sport, Wandern, Schwimmen, Fotografieren, Arbeiten …" = "Sports, hiking, swimming, photography, working …";
@@ -936,9 +976,11 @@
 "Status-Link teilen" = "Share status link";
 "Steckdose" = "Power socket";
 "Steigrate" = "Climb rate";
+"Strecke" = "Distance";
 "Strecken" = "Routes";
 "Suche „%@“ … (%lld Mails geprüft)" = "Searching “%@” … (%lld emails checked)";
 "Suche „%@“ … (%lld Mails)" = "Searching “%@” … (%lld emails)";
+"Südlichster" = "Southernmost";
 "T%@" = "T%@";
 "TEIL 1 – Projekt kopieren. Bei GitHub anmelden (oder Konto erstellen), das Awaymate-Projekt öffnen und oben rechts auf „Fork“ tippen. Damit hast du deine eigene Kopie." = "PART 1 – Copy the project. Sign in to GitHub (or create an account), open the Awaymate project and tap “Fork” at the top right. This gives you your own copy.";
 "TEIL 2 – Cloudflare. Gratis-Konto erstellen (keine Kreditkarte nötig)." = "PART 2 – Cloudflare. Create a free account (no credit card needed).";
@@ -946,6 +988,7 @@
 "TEIL 4 – Server starten. In deiner Kopie auf „Actions“ (beim ersten Mal Workflows aktivieren) → links „Deploy push server“ → „Run workflow“. Nach 1–2 Minuten erscheint ein grüner Haken; in der Zusammenfassung steht die Adresse deines Servers (…workers.dev)." = "PART 4 – Start the server. In your copy, go to “Actions” (enable workflows the first time) → “Deploy push server” on the left → “Run workflow”. After 1–2 minutes a green check mark appears; the summary shows your server's address (…workers.dev).";
 "TEIL 5 – Awaymate verbinden. Einstellungen → „Echtzeit-Pushs (eigener Server)“: die Adresse aus Teil 4 und das Passwort aus Secret 3 eintragen. „Verbindung testen“ – es sollte eine Test-Mitteilung kommen." = "PART 5 – Connect Awaymate. Settings → “Real-time push (own server)”: enter the address from Part 4 and the password from Secret 3. “Test connection” – a test notification should arrive.";
 "Tag-für-Tag-Plan ansehen" = "View day-by-day plan";
+"Tagsüber (9–17 Uhr)" = "Daytime (9–17)";
 "Tatsächlich" = "Actual";
 "Taxi %@" = "Taxi %@";
 "Technik" = "Tech";
@@ -974,6 +1017,7 @@
 "Trinkgeld" = "Tipping";
 "Typ" = "Type";
 "Typ %@ · %lld V" = "Type %@ · %lld V";
+"Typen" = "Types";
 "Türcode, Schlüsselbox, Hinweis" = "Door code, key box, note";
 "Uber bestellen" = "Order an Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber and the route start where you are right now. The large address is for showing in a taxi and also works without internet.";
@@ -996,7 +1040,9 @@
 "Unter „Billing“ prüfen, ob API-Guthaben vorhanden ist – sonst z.B. 5 $ aufladen." = "Under “Billing”, check whether you have API credit – otherwise top up, e.g. $5.";
 "Unterkunft" = "Accommodation";
 "Unterkunft oder Buchung hinzufügen" = "Add a stay or booking";
+"Unterkünfte" = "Stays";
 "Unterkünfte & Buchungen" = "Accommodation & bookings";
+"Unterwegs" = "On the road";
 "Unterwegs nach %@." = "On the way to %@.";
 "Vault" = "Vault";
 "Vault trennen" = "Disconnect vault";
@@ -1008,6 +1054,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Connected. %lld mails in the inbox.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Use up perishables from the fridge";
 "Vergangen" = "Past";
+"Verschiedene Typen" = "Different types";
 "Version" = "Version";
 "Verspätet" = "Delayed";
 "Verspätung %@ – unter 3 h" = "Delay %@ – under 3 h";
@@ -1034,6 +1081,7 @@
 "Was machst du unterwegs gern?" = "What do you like doing on trips?";
 "Was sollte die App sonst über dich wissen?" = "What else should the app know about you?";
 "Wasser am Haupthahn abstellen" = "Shut off the water at the main tap";
+"Weg zum Mond" = "Way to the Moon";
 "Weiter" = "Next";
 "Weiter zu %@" = "Continue to %@";
 "Weiter zur nächsten Unterkunft" = "On to the next stay";
@@ -1041,7 +1089,9 @@
 "Welche Geräte nimmst du auf Reisen mit?" = "Which devices do you take on trips?";
 "Welche Medikamente nimmst du regelmässig?" = "Which medication do you take regularly?";
 "Weniger" = "Less";
+"Weniger als 15 Min. zu spät · %lld Flüge mit bekannten Zeiten" = "Less than 15 min late · %lld flights with known times";
 "Weniger anzeigen" = "Show less";
+"Westlichster" = "Westernmost";
 "Wetter bei Ankunft" = "Weather on arrival";
 "Wetter beim Abflug" = "Weather at departure";
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Important: a ChatGPT subscription (Plus/Pro) does not cover the API. You need API credit at platform.openai.com → Billing.";
@@ -1053,6 +1103,7 @@
 "Wird knapp: ca. %lld Min. Verspätung möglich" = "Getting tight: approx. %lld min delay possible";
 "Wirklich alle Flüge löschen?" = "Really delete all flights?";
 "Wo du warst" = "Where you've been";
+"Wo gebucht" = "Booked through";
 "Wo ist mein Flugzeug?" = "Where is my aircraft?";
 "Wähle den Ordner deines Vaults (in der Dateien-App unter iCloud Drive → Obsidian oder Auf meinem iPhone → Obsidian). Nur die ausgewählten Notizen werden genutzt. Packlisten und Reisepläne kannst du zurück in den Vault speichern (Ordner „Awaymate“)." = "Choose your vault's folder (in the Files app under iCloud Drive → Obsidian or On My iPhone → Obsidian). Only the selected notes are used. You can save packing lists and trip plans back to the vault (folder “Awaymate”).";
 "Währung" = "Currency";
@@ -1078,6 +1129,7 @@
 "Zug & Bus" = "Train & bus";
 "Zugang" = "Access";
 "Zugang gross anzeigen" = "Show access in large type";
+"Zugfahrten" = "Train rides";
 "Zuhause" = "Home";
 "Zuletzt: %@ am %@" = "Last: %@ on %@";
 "Zum Löschen eines Punkts nach links wischen." = "Swipe left to delete an item.";
@@ -1128,6 +1180,7 @@
 "ÖV-Route öffnen" = "Open transit route";
 "Öffnen" = "Open";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Opens LiveATC in the browser: the radio between air traffic control and pilots at the airport. Not every airport has a stream, and in some countries listening is not allowed.";
+"Östlichster" = "Easternmost";
 "Über mich" = "About me";
 "Über mich / KI-Erinnerungen" = "About me / AI memories";
 "Übernehmen" = "Add";

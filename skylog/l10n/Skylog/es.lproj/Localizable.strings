@@ -21,6 +21,7 @@
 "%@ %@ → %@ am %@" = "%@ %@ → %@ el %@";
 "%@ Flughafen" = "Aeropuerto de %@";
 "%@ Jahre" = "%@ años";
+"%@ Nächte" = "%@ noches";
 "%@ am %@ wurde umgebucht auf %@" = "%@ del %@ se ha cambiado a %@";
 "%@ annulliert" = "%@ cancelado";
 "%@ früher" = "%@ antes";
@@ -81,12 +82,15 @@
 "%lld Flüge importiert." = "%lld vuelos importados.";
 "%lld Flüge mit Live-Daten" = "%lld vuelos con datos en directo";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld vuelos · de media %@%lld min";
+"%lld Länder" = "%lld países";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld países – coloreados en el globo. Arrastra para girarlo.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld correos revisados; %lld contienen datos de vuelo.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld correos revisados, %lld vuelos encontrados.";
 "%lld Nächte" = "%lld noches";
 "%lld Punkte hinzugefügt" = "%lld elementos añadidos";
 "%lld Reise-Mails gefunden." = "%lld correos de viaje encontrados.";
+"%lld Städte" = "%lld ciudades";
+"%lld Tage" = "%lld días";
 "%lld Tage · %lld Nächte" = "%lld días · %lld noches";
 "%lld Typen · %lld Flugzeuge" = "%lld tipos · %lld aviones";
 "%lld ausgewählt" = "%lld seleccionados";
@@ -101,6 +105,7 @@
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld de %lld consultas este mes · %lld dispositivos";
 "%lld von %lld eingepackt" = "%lld de %lld en la maleta";
 "%lld von %lld erledigt" = "%lld de %lld hechos";
+"%lld von 6" = "%lld de 6";
 "%lld%%" = "%lld%%";
 "%lld/%lld eingepackt" = "%lld/%lld en la maleta";
 "%lldT %lldh" = "%lldd %lldh";
@@ -125,6 +130,7 @@
 "API-Kontingent aufgebraucht (Gratis-Limit erreicht)." = "Cuota de API agotada (límite gratuito alcanzado).";
 "API-Kontingent aufgebraucht – automatische Aktualisierung pausiert 6 h. Tipp: in den Einstellungen „Beide kombiniert“ oder FlightAware wählen." = "Cuota de API agotada: la actualización automática se pausa 6 h. Consejo: elige «Ambas combinadas» o FlightAware en Ajustes.";
 "Abbrechen" = "Cancelar";
+"Abends (17–22 Uhr)" = "Tarde (17–22 h)";
 "Abfall und Kompost rausbringen" = "Sacar la basura y el compost";
 "Abflug" = "Salida";
 "Abflug %@" = "Salida %@";
@@ -193,12 +199,14 @@
 "Alter & Details von %@ laden" = "Cargar antigüedad y detalles de %@";
 "Alternativ steht derselbe Key auf jeder Endpoint-Seite im Feld „X-RapidAPI-Key“." = "Como alternativa, la misma clave aparece en cada página de endpoint, en el campo «X-RapidAPI-Key».";
 "Am Abreisetag" = "El día de la salida";
+"Am Boden" = "En tierra";
 "Am Flughafen" = "En el aeropuerto";
 "Am Flughafen sein" = "Estar en el aeropuerto";
 "Am Gate" = "En la puerta";
 "Am Reisetag erscheint das Dokument zuoberst im Flug als „Bordkarte öffnen“." = "El día del viaje, el documento aparece arriba del todo en el vuelo como «Abrir tarjeta de embarque».";
 "Am besten über das Online-Formular der Airline einreichen (Text hineinkopieren). Kein Rechtsrat – bei Ablehnung helfen Schlichtungsstellen oder Fluggastportale." = "Lo mejor es presentarla mediante el formulario en línea de la aerolínea (pega el texto). No es asesoramiento jurídico; si la rechazan, pueden ayudarte los organismos de mediación o los portales de reclamaciones aéreas.";
 "Am häufigsten" = "Lo más frecuente";
+"Am häufigsten %@ (%lld×)" = "Más veces %@ (%lld×)";
 "Analysieren" = "Analizar";
 "Andere" = "Otros";
 "Ankunft" = "Llegada";
@@ -226,11 +234,13 @@
 "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam." = "Hay derecho si la cancelación se comunicó menos de 14 días antes de la salida y el transporte alternativo llegó demasiado tarde.";
 "Anstehend" = "Próximos";
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Porcentaje de vuelos con menos de 15 min de retraso en la llegada. Solo vuelos con horas reales conocidas.";
+"Anteil des Jahres" = "Parte del año";
 "Anthropic Console öffnen und ein Konto erstellen (E-Mail oder Google)." = "Abre Anthropic Console y crea una cuenta (correo o Google).";
 "Antrag erstellen" = "Crear reclamación";
 "Antrag – Gesamt %lld €" = "Reclamación – Total %lld €";
 "Antwort sprechen" = "Dictar la respuesta";
 "Antwort zu lang – bitte nochmal versuchen." = "Respuesta demasiado larga: inténtalo de nuevo.";
+"Anzahl" = "Cantidad";
 "Anzeige" = "Mostrar";
 "Apple Karten" = "Mapas de Apple";
 "Art" = "Tipo";
@@ -303,6 +313,7 @@
 "Buchungscodes und Notizen mitgeben" = "Incluir códigos de reserva y notas";
 "Budget" = "Presupuesto";
 "Bus" = "Autobús";
+"Busfahrten" = "Viajes en autobús";
 "ChatGPT" = "ChatGPT";
 "Check-in" = "Check-in";
 "Check-in, Sitzplatz, Umbuchung bei der Airline" = "Check-in, asiento y cambios con la aerolínea";
@@ -329,6 +340,7 @@
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Buscar por sí sola en el buzón nuevos vuelos y hoteles.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Eso no es un código de invitación. Pega la invitación completa tal como la recibiste.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Va a ir muy justo: avisa pronto a la tripulación.";
+"Dasselbe Flugzeug mehrmals" = "Mismo avión varias veces";
 "Datei (PDF, Wallet-Pass, …)" = "Archivo (PDF, pase de Wallet…)";
 "Datei konnte nicht gelesen werden: %@" = "No se pudo leer el archivo: %@";
 "Daten" = "Datos";
@@ -418,6 +430,7 @@
 "Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt." = "Puedes dejar cualquier pregunta vacía. Las respuestas se quedan en tu iPhone y solo van a la IA cuando pides una lista de equipaje o un plan de viaje.";
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "Aterrizas en %@, pero %@ sale de %@. Planifica el traslado entre los aeropuertos.";
 "Duplikate entfernen (%lld)" = "Eliminar duplicados (%lld)";
+"Durch Verspätung verloren" = "Perdido por retrasos";
 "E-Mail" = "Correo";
 "E-Mail-Adresse" = "Dirección de correo";
 "E-Mail-Import" = "Importar correos";
@@ -494,6 +507,7 @@
 "Flugzeug & Sitz" = "Avión y asiento";
 "Flugzeug ist gelandet (aus %@)" = "El avión ha aterrizado (desde %@)";
 "Flugzeug-Sammlung" = "Colección de aviones";
+"Flugzeuge" = "Aviones";
 "Flugzeugtypen" = "Tipos de avión";
 "Flugzeugwechsel oder Verspätung möglich" = "Posible cambio de avión o retraso";
 "Flüge" = "Vuelos";
@@ -510,6 +524,7 @@
 "Früh erledigen" = "Hacer con tiempo";
 "Funktioniert auch für vergangene Flüge – so baust du deine Flughistorie auf." = "También funciona con vuelos pasados: así creas tu historial de vuelos.";
 "Fähre" = "Ferri";
+"Fähren" = "Ferris";
 "Für %lld Nächte ab dem %@ ist keine Unterkunft eingetragen." = "No hay alojamiento registrado para %lld noches desde el %@.";
 "Für Bastler. Mit einem eigenen kleinen Server kommen Gate-Wechsel, Verspätungen, Start und Landung sofort – auch wenn das iPhone gesperrt ist – und die Live-Aktivität aktualisiert sich von selbst. Der Server läuft gratis bei Cloudflare und nutzt deine eigenen Flugdaten-Keys. Einmalig ca. 20 Minuten, am besten am Computer. Ohne Server funktioniert Awaymate ganz normal weiter." = "Para manitas. Con un pequeño servidor propio, los cambios de puerta, los retrasos, el despegue y el aterrizaje llegan al instante, incluso con el iPhone bloqueado, y la Actividad en directo se actualiza sola. El servidor funciona gratis en Cloudflare y usa tus propias claves de datos de vuelo. Una sola vez, unos 20 minutos, mejor desde el ordenador. Sin servidor, Awaymate sigue funcionando con total normalidad.";
 "Für Buchungsbestätigungen von Hotels, Mietwagen oder Flügen." = "Para confirmaciones de reserva de hoteles, coches de alquiler o vuelos.";
@@ -544,6 +559,7 @@
 "Geplant waren %@. " = "Estaban previstos %@. ";
 "Geplant · Landung %@" = "Programado · Aterrizaje %@";
 "Geplante Flüge mitzählen" = "Contar también los vuelos previstos";
+"Geplante mitzählen" = "Contar los planificados";
 "Gepäck" = "Equipaje";
 "Gepäckaufgabe schliesst (ca.)" = "Cierre de facturación de equipaje (aprox.)";
 "Gepäckband" = "Cinta de equipaje";
@@ -559,6 +575,7 @@
 "Gestartet" = "Despegado";
 "Gestartet (Live-Position)" = "Despegado (posición en directo)";
 "Gesundheit" = "Salud";
+"Gewohnheiten" = "Hábitos";
 "Gl. %@" = "Vía %@";
 "Gleiche Flugnummer – in der Regel dasselbe Flugzeug. Der Weiterflug kann nicht ohne diese Maschine starten." = "Mismo número de vuelo: normalmente el mismo avión. La continuación no puede salir sin este aparato.";
 "Google Maps" = "Google Maps";
@@ -567,6 +584,7 @@
 "Gratis · ca. 5 Minuten" = "Gratis · unos 5 minutos";
 "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten" = "Crédito gratis, quizá tarjeta de crédito · unos 5 minutos";
 "Grössere Verspätungen gemeldet" = "Retrasos importantes notificados";
+"Grösste Verspätung" = "Mayor retraso";
 "Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten" = "Crédito desde 5 $, normalmente céntimos por uso · unos 5 minutos";
 "Gültig bis" = "Válido hasta";
 "Günstig" = "Económico";
@@ -594,6 +612,7 @@
 "Im Anflug" = "En aproximación";
 "Im Dashboard einmal „Workers & Pages“ öffnen (legt deine workers.dev-Adresse an). Rechts steht die „Account ID“ – kopieren." = "En el dashboard, abre una vez «Workers & Pages» (así se crea tu dirección workers.dev). A la derecha aparece el «Account ID»: cópialo.";
 "Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen." = "En el perfil de viaje (Ajustes) le dices una vez a la app lo que siempre necesitas. La IA añade lo que encaja con el destino, el tiempo y la duración de este viaje. Desliza a la izquierda para borrar un elemento.";
+"Im Schnitt" = "De media";
 "Im Web suchen" = "Buscar en la web";
 "Import fehlgeschlagen: %@" = "Error al importar: %@";
 "Importiere %lld/%lld: %@ …" = "Importando %lld/%lld: %@…";
@@ -654,6 +673,7 @@
 "Kleidung" = "Ropa";
 "Kombiniert: Kurzfristige Flüge (±2 Tage) und Live-Status über FlightAware, Flüge weiter in der Zukunft über AeroDataBox. Fällt eine Quelle aus, springt die andere ein. Kurz vor Abflug bzw. nach der Landung ergänzt AeroDataBox fehlendes Gate, Terminal, Check-in-Schalter oder Gepäckband." = "Combinado: los vuelos próximos (±2 días) y el estado en directo, a través de FlightAware; los vuelos más lejanos, a través de AeroDataBox. Si una fuente falla, la otra toma el relevo. Poco antes de la salida o tras el aterrizaje, AeroDataBox completa la puerta, la terminal, el mostrador de check-in o la cinta de equipaje que falten.";
 "Kommt auf jede Packliste" = "Va en cada lista de equipaje";
+"Kontinente" = "Continentes";
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Tipo de cuenta: «Cuentas en cualquier directorio organizativo y cuentas personales de Microsoft» → Registrar.";
 "Kopfhörer" = "Auriculares";
 "Kopien von Pass und Tickets aufs Handy laden" = "Guardar en el móvil copias del pasaporte y los billetes";
@@ -666,6 +686,7 @@
 "Kreditkarte & etwas Bargeld" = "Tarjeta de crédito y algo de efectivo";
 "Kreditkarte fürs Reiseland freischalten und Limit prüfen" = "Activar la tarjeta de crédito para el país y comprobar el límite";
 "Kurs" = "Rumbo";
+"Kürzester Flug" = "Vuelo más corto";
 "Lage in %@" = "Ubicación en %@";
 "Landesinfo" = "Info del país";
 "Landung" = "Aterrizaje";
@@ -678,6 +699,7 @@
 "Leichte Verspätungen gemeldet" = "Retrasos leves notificados";
 "Letzte 30 Tage erneut lesen" = "Volver a leer los últimos 30 días";
 "Letzte Mail-Prüfung fehlgeschlagen – %@" = "Falló la última comprobación del correo: %@";
+"Liebster Wochentag" = "Día preferido";
 "Link entfernen" = "Eliminar enlace";
 "Link zur Buchung" = "Enlace a la reserva";
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "A la izquierda, «Permisos de API» → «Agregar un permiso» → Microsoft Graph → Permisos delegados → «Mail.Read» → Agregar.";
@@ -698,6 +720,8 @@
 "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)" = "Sal como muy tarde a las %@ (en el aeropuerto %@ antes de la salida)";
 "Länder" = "Países";
 "Länder der Flughäfen unbekannt – Flug aktualisieren." = "Países de los aeropuertos desconocidos: actualiza el vuelo.";
+"Längste Reise" = "Viaje más largo";
+"Längster Aufenthalt" = "Estancia más larga";
 "Längster Flug" = "Vuelo más largo";
 "Längster Flug: %@ → %@ · %@" = "Vuelo más largo: %@ → %@ · %@";
 "Löschen" = "Eliminar";
@@ -720,9 +744,12 @@
 "Meine Dinge mit KI ableiten" = "Deducir mis cosas con IA";
 "Meine Flüge" = "Mis vuelos";
 "Meine Flüge auf dieser Strecke" = "Mis vuelos en esta ruta";
+"Meiste Flüge an einem Tag" = "Más vuelos en un día";
+"Meistens mit" = "Casi siempre con";
 "Meistens mit %@ (%lld×)" = "Casi siempre con %@ (%lld×)";
 "Microsoft Entra öffnen → App-Registrierungen." = "Abre Microsoft Entra → Registros de aplicaciones.";
 "Mietwagen" = "Coche de alquiler";
+"Mietwagentage" = "Días de alquiler";
 "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate)." = "El micrófono y el reconocimiento de voz no están permitidos (Ajustes del iPhone → Awaymate).";
 "Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "Con dirección y contraseña (Gmail, iCloud, GMX, Bluewin, Yahoo …). La app encuentra entonces sola los vuelos nuevos en tus correos.";
 "Mit Claude oder ChatGPT verbinden" = "Conectar con Claude o ChatGPT";
@@ -741,10 +768,12 @@
 "Modell" = "Modelo";
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Modelo: el predeterminado es «gpt-5-mini» (económico). Nombres de modelos actuales en platform.openai.com/docs/models.";
 "Monat" = "Mes";
+"Morgens (5–9 Uhr)" = "Mañana (5–9 h)";
 "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht." = "Puede que FlightAware pida una tarjeta de crédito. Con el límite de 5 $ no se cobra nada.";
 "Nach" = "Hasta";
 "Nach (Code, z.B. BKK)" = "Destino (código, p. ej. BKK)";
 "Nachbarn oder Familie informieren, Schlüssel abgeben" = "Avisar a vecinos o familia, dejar una llave";
+"Nachts (22–5 Uhr)" = "Noche (22–5 h)";
 "Name" = "Nombre";
 "Name (z.B. Buenos Aires)" = "Nombre (p. ej. Buenos Aires)";
 "Name und wie oft am Tag, z.B. «Blutdrucktablette, 1× morgens»" = "Nombre y cuántas veces al día, p. ej. «pastilla para la tensión, 1× por la mañana»";
@@ -754,6 +783,7 @@
 "Neu aus deinen Mails: %lld Flüge, %lld Buchungen (neu oder geändert)." = "Nuevo desde tus correos: %lld vuelos, %lld reservas (nuevas o modificadas).";
 "Neu erstellen" = "Crear de nuevo";
 "Neu in deinen Mails gefunden" = "Nuevo en tus correos";
+"Neu in diesem Jahr" = "Nuevos este año";
 "Neue Adresse erzeugen" = "Crear nueva dirección";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "¿Crear una nueva dirección? La antigua dejará de funcionar; tendrás que introducir la nueva en Claude o ChatGPT.";
 "Neue Buchung: %@" = "Nueva reserva: %@";
@@ -778,6 +808,10 @@
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Solo equipaje de mano, maleta, mochila; solo o con alguien";
 "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Solo para ti: cómo entrar. Durante la estancia basta con agitar el iPhone y el acceso aparece en grande en la pantalla.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Solo quedan %lld min para la conexión con %@ en %@";
+"Nächte" = "Noches";
+"Nächte auswärts" = "Noches fuera";
+"Nächte pro Monat" = "Noches por mes";
+"Nördlichster" = "Más al norte";
 "OK" = "OK";
 "Oben auf „Pricing“ (oder „Change plan“) tippen." = "Arriba, toca «Pricing» (o «Change plan»).";
 "Obsidian" = "Obsidian";
@@ -843,7 +877,10 @@
 "Puffer" = "Margen";
 "Push-Registrierung fehlgeschlagen: %@" = "Error al registrar las notificaciones push: %@";
 "Pünktlich" = "A tiempo";
+"Pünktlich angekommen" = "Llegadas puntuales";
+"Pünktlichkeit" = "Puntualidad";
 "Pünktlichkeit deiner Flüge" = "Puntualidad de tus vuelos";
+"Pünktlichste Airline" = "Aerolínea más puntual";
 "RapidAPI-Key (AeroDataBox)" = "Clave de RapidAPI (AeroDataBox)";
 "Rechnungen bezahlen, die in dieser Zeit fällig werden" = "Pagar las facturas que vencen en ese tiempo";
 "Regen an %lld von %lld Tagen" = "lluvia en %lld de %lld días";
@@ -873,6 +910,7 @@
 "Reiseversicherung" = "Seguro de viaje";
 "Reisezeiten geschätzt, ohne Gewähr." = "Tiempos de viaje estimados, sin garantía.";
 "Reisezeiten von Apple Karten, ohne Gewähr." = "Tiempos de trayecto de Mapas de Apple, sin garantía.";
+"Rekorde" = "Récords";
 "Rezepte und Medikamentenvorrat mit dem Arzt klären" = "Aclarar recetas y reserva de medicamentos con el médico";
 "Richtwerte ohne Gewähr. Der Wechselkurs wird bei Verbindung aktualisiert, alles andere ist auch offline da." = "Valores orientativos sin garantía. El tipo de cambio se actualiza con conexión; todo lo demás también está disponible sin conexión.";
 "Roaming oder eSIM einrichten" = "Configurar roaming o eSIM";
@@ -915,11 +953,13 @@
 "So bekommst du den OpenAI-Key" = "Cómo conseguir la clave de OpenAI";
 "So richtest du Outlook ein" = "Cómo configurar Outlook";
 "So richtest du den Server ein" = "Cómo configurar el servidor";
+"Sobald Unterkünfte oder Reisen eingetragen sind, erscheinen hier deine Zahlen." = "Tus cifras aparecen aquí cuando haya alojamientos o viajes.";
 "Sobald die tatsächliche Ankunftszeit bekannt ist, wird erneut geprüft." = "En cuanto se conozca la hora real de llegada, se volverá a comprobar.";
 "Sobald du Flüge hinzugefügt hast, erscheinen hier deine Zahlen." = "En cuanto añadas vuelos, aquí aparecerán tus cifras.";
 "Sonne meist LINKS ☀️ – für Aussicht ohne Blendung rechts sitzen" = "Sol casi siempre a la IZQUIERDA ☀️ – para tener vistas sin deslumbrarte, siéntate a la derecha";
 "Sonne meist RECHTS ☀️ – für Aussicht ohne Blendung links sitzen" = "Sol casi siempre a la DERECHA ☀️ – para tener vistas sin deslumbrarte, siéntate a la izquierda";
 "Sonne wechselt die Seite – beide Seiten ähnlich" = "El sol cambia de lado: ambos lados son similares";
+"Sonstige" = "Otros";
 "Sonstiges" = "Otros";
 "Speichern und verwenden" = "Guardar y usar";
 "Sport, Wandern, Schwimmen, Fotografieren, Arbeiten …" = "Deporte, senderismo, natación, fotografía, trabajo …";
@@ -936,9 +976,11 @@
 "Status-Link teilen" = "Compartir enlace de estado";
 "Steckdose" = "Enchufe";
 "Steigrate" = "Velocidad de ascenso";
+"Strecke" = "Distancia";
 "Strecken" = "Rutas";
 "Suche „%@“ … (%lld Mails geprüft)" = "Buscando «%@»… (%lld correos revisados)";
 "Suche „%@“ … (%lld Mails)" = "Buscando «%@»… (%lld correos)";
+"Südlichster" = "Más al sur";
 "T%@" = "T%@";
 "TEIL 1 – Projekt kopieren. Bei GitHub anmelden (oder Konto erstellen), das Awaymate-Projekt öffnen und oben rechts auf „Fork“ tippen. Damit hast du deine eigene Kopie." = "PARTE 1 – Copiar el proyecto. Inicia sesión en GitHub (o crea una cuenta), abre el proyecto Awaymate y toca «Fork» arriba a la derecha. Así tendrás tu propia copia.";
 "TEIL 2 – Cloudflare. Gratis-Konto erstellen (keine Kreditkarte nötig)." = "PARTE 2 – Cloudflare. Crea una cuenta gratuita (no hace falta tarjeta de crédito).";
@@ -946,6 +988,7 @@
 "TEIL 4 – Server starten. In deiner Kopie auf „Actions“ (beim ersten Mal Workflows aktivieren) → links „Deploy push server“ → „Run workflow“. Nach 1–2 Minuten erscheint ein grüner Haken; in der Zusammenfassung steht die Adresse deines Servers (…workers.dev)." = "PARTE 4 – Iniciar el servidor. En tu copia, ve a «Actions» (la primera vez, activa los workflows) → a la izquierda «Deploy push server» → «Run workflow». Tras 1–2 minutos aparece una marca verde; en el resumen figura la dirección de tu servidor (…workers.dev).";
 "TEIL 5 – Awaymate verbinden. Einstellungen → „Echtzeit-Pushs (eigener Server)“: die Adresse aus Teil 4 und das Passwort aus Secret 3 eintragen. „Verbindung testen“ – es sollte eine Test-Mitteilung kommen." = "PARTE 5 – Conectar Awaymate. Ajustes → «Push en tiempo real (servidor propio)»: introduce la dirección de la parte 4 y la contraseña del secret 3. «Probar conexión»: debería llegar una notificación de prueba.";
 "Tag-für-Tag-Plan ansehen" = "Ver el plan día a día";
+"Tagsüber (9–17 Uhr)" = "Día (9–17 h)";
 "Tatsächlich" = "Real";
 "Taxi %@" = "Taxi %@";
 "Technik" = "Tecnología";
@@ -974,6 +1017,7 @@
 "Trinkgeld" = "Propina";
 "Typ" = "Tipo";
 "Typ %@ · %lld V" = "Tipo %@ · %lld V";
+"Typen" = "Tipos";
 "Türcode, Schlüsselbox, Hinweis" = "Código de puerta, caja de llaves, nota";
 "Uber bestellen" = "Pedir un Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber y la ruta salen de donde estás ahora. La dirección en grande es para enseñar en el taxi y también funciona sin internet.";
@@ -996,7 +1040,9 @@
 "Unter „Billing“ prüfen, ob API-Guthaben vorhanden ist – sonst z.B. 5 $ aufladen." = "En «Billing», comprueba si hay saldo de API; si no, recarga p. ej. 5 $.";
 "Unterkunft" = "Alojamiento";
 "Unterkunft oder Buchung hinzufügen" = "Añadir alojamiento o reserva";
+"Unterkünfte" = "Alojamientos";
 "Unterkünfte & Buchungen" = "Alojamientos y reservas";
+"Unterwegs" = "De viaje";
 "Unterwegs nach %@." = "De camino a %@.";
 "Vault" = "Vault";
 "Vault trennen" = "Desconectar vault";
@@ -1008,6 +1054,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Conectado. %lld correos en la bandeja de entrada.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Gastar lo perecedero de la nevera";
 "Vergangen" = "Pasados";
+"Verschiedene Typen" = "Tipos distintos";
 "Version" = "Versión";
 "Verspätet" = "Retrasado";
 "Verspätung %@ – unter 3 h" = "Retraso de %@ – menos de 3 h";
@@ -1034,6 +1081,7 @@
 "Was machst du unterwegs gern?" = "¿Qué te gusta hacer de viaje?";
 "Was sollte die App sonst über dich wissen?" = "¿Qué más debería saber la app sobre ti?";
 "Wasser am Haupthahn abstellen" = "Cerrar el agua en la llave de paso";
+"Weg zum Mond" = "Camino a la Luna";
 "Weiter" = "Siguiente";
 "Weiter zu %@" = "Continuar a %@";
 "Weiter zur nächsten Unterkunft" = "Hacia el siguiente alojamiento";
@@ -1041,7 +1089,9 @@
 "Welche Geräte nimmst du auf Reisen mit?" = "¿Qué dispositivos llevas de viaje?";
 "Welche Medikamente nimmst du regelmässig?" = "¿Qué medicamentos tomas con regularidad?";
 "Weniger" = "Menos";
+"Weniger als 15 Min. zu spät · %lld Flüge mit bekannten Zeiten" = "Menos de 15 min de retraso · %lld vuelos con horarios conocidos";
 "Weniger anzeigen" = "Mostrar menos";
+"Westlichster" = "Más al oeste";
 "Wetter bei Ankunft" = "Tiempo a la llegada";
 "Wetter beim Abflug" = "Tiempo a la salida";
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Importante: una suscripción a ChatGPT (Plus/Pro) no sirve para la API. Hace falta saldo de API en platform.openai.com → Billing.";
@@ -1053,6 +1103,7 @@
 "Wird knapp: ca. %lld Min. Verspätung möglich" = "Irá justo: posible retraso de unos %lld min";
 "Wirklich alle Flüge löschen?" = "¿Seguro que quieres eliminar todos los vuelos?";
 "Wo du warst" = "Dónde has estado";
+"Wo gebucht" = "Reservado en";
 "Wo ist mein Flugzeug?" = "¿Dónde está mi avión?";
 "Wähle den Ordner deines Vaults (in der Dateien-App unter iCloud Drive → Obsidian oder Auf meinem iPhone → Obsidian). Nur die ausgewählten Notizen werden genutzt. Packlisten und Reisepläne kannst du zurück in den Vault speichern (Ordner „Awaymate“)." = "Elige la carpeta de tu vault (en la app Archivos, en iCloud Drive → Obsidian o En mi iPhone → Obsidian). Solo se usan las notas seleccionadas. Puedes guardar las listas de equipaje y los planes de viaje de vuelta en el vault (carpeta «Awaymate»).";
 "Währung" = "Moneda";
@@ -1078,6 +1129,7 @@
 "Zug & Bus" = "Tren y autobús";
 "Zugang" = "Acceso";
 "Zugang gross anzeigen" = "Mostrar el acceso en grande";
+"Zugfahrten" = "Viajes en tren";
 "Zuhause" = "Casa";
 "Zuletzt: %@ am %@" = "Último: %@ el %@";
 "Zum Löschen eines Punkts nach links wischen." = "Desliza a la izquierda para eliminar un elemento.";
@@ -1128,6 +1180,7 @@
 "ÖV-Route öffnen" = "Abrir ruta en transporte público";
 "Öffnen" = "Abrir";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Abre LiveATC en el navegador: la radio entre el control aéreo y los pilotos en el aeropuerto. No todos los aeropuertos tienen emisión y en algunos países no está permitido escucharla.";
+"Östlichster" = "Más al este";
 "Über mich" = "Sobre mí";
 "Über mich / KI-Erinnerungen" = "Sobre mí / memorias de IA";
 "Übernehmen" = "Añadir";
