@@ -1,0 +1,613 @@
+# Awaymate ✈️
+
+[English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Italiano** · [Español](README.es.md)
+
+Un compagno di volo e di viaggio per iPhone (SwiftUI, iOS 17+). Niente abbonamento e nessun servizio centrale: ognuno
+usa le proprie chiavi API e tutti i dati restano sul dispositivo. Se vuoi, puoi anche gestire un tuo piccolo server push.
+
+L'app è disponibile in tedesco, inglese, francese, italiano e spagnolo.
+
+> **A proposito del nome:** l'app si chiamava *Skylog*. Le cartelle, il target Xcode, il bundle ID
+> (`com.nobody430.skylog`) e gli indirizzi dei server (`skylog-push`, `skylog-relay`) mantengono il vecchio nome,
+> così le installazioni e i dati esistenti continuano a funzionare.
+
+- [L'app in breve](#lapp-in-breve)
+- [Voli](#voli)
+- [Notifiche, Attività in tempo reale e widget](#notifiche-attività-in-tempo-reale-e-widget)
+- [Viaggi](#viaggi)
+- [Alloggi e altre prenotazioni](#alloggi-e-altre-prenotazioni)
+- [Come arrivare: percorsi e corse](#come-arrivare-percorsi-e-corse)
+- [La scheda "Adesso"](#la-scheda-adesso)
+- [Diario del camper](#diario-del-camper)
+- [Statistiche](#statistiche)
+- [La mappa da grattare](#la-mappa-da-grattare)
+- [Importazione e-mail](#importazione-e-mail)
+- [Condividere con famiglia e amici](#condividere-con-famiglia-e-amici)
+- [Connettore per assistenti IA](#connettore-per-assistenti-ia)
+- [Impostazioni](#impostazioni)
+- [Per iniziare](#per-iniziare)
+- [Chiavi e servizi](#chiavi-e-servizi)
+- [Il tuo server push](#il-tuo-server-push-facoltativo)
+- [Quanto sono aggiornati i dati?](#quanto-sono-aggiornati-i-dati)
+- [Dove si trova l'IA](#dove-si-trova-lia)
+- [Privacy](#privacy)
+- [Compilarla da te](#compilarla-da-te)
+- [Struttura del codice](#struttura-del-codice)
+- [Limiti](#limiti)
+- [Build](#build)
+- [Relay](#relay)
+- [Sicurezza](#sicurezza)
+
+## L'app in breve
+
+Awaymate ha quattro schede in basso:
+
+| Scheda | A cosa serve |
+|---|---|
+| **Voli** | tutti i voli, prima quelli in arrivo, con lo stato in tempo reale. Toccane uno per aprire la sua pagina. Il **+** aggiunge un volo. |
+| **Viaggi** | voli, alloggi e spostamenti che vanno insieme, in un'unica sequenza per viaggio, con lista bagagli, checklist per la casa e info sul paese. |
+| **Statistiche** | la somma di tutto quanto, nello stile di un tabellone delle partenze, con la mappa da grattare dei paesi in cui sei stato. |
+| **Impostazioni** | fonti di dati e chiavi, casella di posta, notifiche, condivisione, connettore, profilo, esportazione dei dati. |
+
+Due cose funzionano da qualsiasi punto dell'app: **scuotendo il telefono** si apre la [scheda "Adesso"](#la-scheda-adesso), e i
+file condivisi con Awaymate da altre app (PDF, immagini, pass di Wallet) vengono allegati a un volo o letti come prenotazione.
+
+L'app ha due modalità. La **modalità semplice** non richiede né configurazione né chiavi; la **modalità nerd** aggiunge
+i dati in tempo reale da fonti a pagamento, l'importazione e-mail e le funzioni del server. Vedi [Per iniziare](#per-iniziare).
+
+## Voli
+
+### Aggiungere un volo
+
+- **Con numero di volo e data** (modalità nerd, oppure con un invito): l'app cerca il volo. Un numero che in un
+  giorno viene volato in più tratte (ad es. ZRH→GRU e GRU→EZE) mostra tutte le tratte tra cui scegliere.
+- **A mano** (sempre): scrivi la città, scegli l'aeroporto, inserisci gli orari. I nomi tedeschi delle città vengono
+  capiti ("Mailand", "Genf").
+- **Dal calendario dell'iPhone:** le voci che contengono un numero di volo vengono proposte per l'importazione. Una voce
+  con entrambi gli aeroporti viene ripresa così com'è; le altre vengono verificate con la fonte dei dati di volo.
+- **Dalle e-mail:** vedi [Importazione e-mail](#importazione-e-mail).
+- **Da un testo incollato o da un PDF:** le conferme di prenotazione vengono lette come le e-mail.
+- **Da un'esportazione JSON** di questa app.
+
+Due voci per lo stesso volo vengono riconosciute e unite in una sola; note, posto e codice di prenotazione restano.
+
+### La pagina del volo
+
+La pagina mostra ciò che conta nella fase attuale e tiene il resto dietro "Mostra altro":
+
+| Fase | Cosa c'è in alto |
+|---|---|
+| Prima del giorno del viaggio | orari, prenotazione, documenti, il viaggio a cui appartiene |
+| Il giorno del viaggio | quando partire, terminal, gate, banco check-in, l'aereo in arrivo, la situazione in aeroporto |
+| In volo | posizione in tempo reale sulla mappa, arrivo stimato, altitudine e velocità |
+| Dopo l'atterraggio | nastro bagagli, il tragitto fino all'alloggio |
+
+Sempre visibili: stato, ritardo e orari programmato / previsto / effettivo nell'**ora locale dell'aeroporto**.
+
+Dettagli della pagina:
+
+- **Stato** con un "Rullaggio" a parte tra l'uscita dal gate e il decollo; "Decollato" solo dopo il distacco da terra.
+  Uno stato non torna mai indietro perché una fonte più lenta riporta ancora quello precedente.
+- **Gate, terminal, banco check-in, nastro bagagli.** I gate vengono verificati con una seconda fonte poco prima
+  della partenza; se le fonti non concordano compare un avviso.
+- **"Orari in dettaglio":** uscita dal gate, rullaggio, decollo, atterraggio, arrivo al gate, durata del volo.
+- **"Dov’è il mio aereo?":** il volo in arrivo e quelli che lo precedono, con una stima se il tempo basta
+  per la rotazione.
+- **Scheda della coincidenza** con il tempo di cambio e un avviso quando i tempi si fanno stretti.
+- **Posizione in tempo reale.** Le posizioni non plausibili (molto fuori rotta, o il segnaposto 0°/0°) non vengono
+  disegnate; l'aereo viene allora mostrato nel punto stimato, mentre altitudine e velocità restano visibili.
+- **Registro delle modifiche** per ogni volo: ogni cambio di gate, orario e stato con la relativa ora.
+- **"Gestisci prenotazione":** copia il codice di prenotazione e apre una ricerca della pagina prenotazioni della compagnia.
+- **Documenti:** carta d'imbarco, conferma di prenotazione, qualsiasi PDF o immagine. Il giorno del viaggio compaiono
+  in alto come "Apri carta d’imbarco".
+- **Info sulla destinazione:** ora locale, differenza di fuso, meteo all'arrivo, tasso di cambio, prese elettriche.
+- **Situazione all'aeroporto di partenza:** meteo all'ora della partenza e ritardi segnalati (lievi / forti, con il motivo).
+- **Treno e autobus** da e verso la tua fermata di casa (Svizzera).
+- **Risarcimento secondo il regolamento UE 261/2004:** una valutazione e un testo di richiesta in tedesco o in inglese.
+- **Riprenotazioni:** quando una nuova e-mail sostituisce un volo, l'app chiede "sostituisce il volo … – sostituire?".
+
+## Notifiche, Attività in tempo reale e widget
+
+- **Modifiche:** cambio di gate, nuovo orario di partenza (compresi i ritardi che crescono poco a poco), aereo in arrivo
+  decollato / atterrato / in ritardo, decollo, atterraggio, nastro bagagli, cancellazione.
+- **Promemoria:** 3 h e 45 min prima della partenza, 20 min prima dell'atterraggio, "verso l'alloggio" dopo l'atterraggio,
+  e "è ora di partire per l'aeroporto" 20 minuti prima di doverti muovere (quando il tragitto dall'alloggio è noto).
+- **Tre giorni prima di un viaggio** un promemoria elenca cosa è ancora aperto nella lista bagagli e nella checklist per la casa.
+- **Attività in tempo reale** sulla schermata di blocco e nella Dynamic Island: conto alla rovescia, gate, ritardo per
+  aeroporto, aereo in arrivo. Può avviarsi da sola quattro ore prima della partenza.
+- **Widget:** schermata Home (piccolo, medio) e schermata di blocco (una riga sopra l'orologio, un blocco sotto).
+
+Senza un tuo server, gli aggiornamenti arrivano mentre l'app è aperta o quando iOS la lascia lavorare in background
+("modalità viaggio"). Con [il tuo server push](#il-tuo-server-push-facoltativo) arrivano subito.
+
+## Viaggi
+
+Un viaggio è un periodo con un nome. Ogni volo, alloggio e spostamento le cui date vi rientrano ne fa parte; non
+bisogna assegnare nulla a mano.
+
+- **I viaggi si creano da soli.** I voli che vanno insieme diventano un viaggio: un nuovo volo prolunga il viaggio aperto
+  se parte da dove è atterrato l'ultimo. Altre proposte sono elencate in cima alla scheda Viaggi; il **+** crea un
+  viaggio a mano.
+- **La sequenza** ("Programma") mostra volo, alloggio, volo, alloggio … in ordine. Tra due tappe mostra il tragitto
+  dall'ultima (aeroporto → alloggio, alloggio → alloggio, alloggio → aeroporto) con i tempi di mezzi pubblici, taxi e a piedi.
+- **Avvisi:** notti senza alloggio, alloggi che si sovrappongono, un altro aeroporto per il volo successivo, arrivi
+  molto tardi o molto presto, un passaporto che scade entro sei mesi. Treni, autobus e traghetti contano come copertura di una notte.
+- **Note:** testo libero per ogni viaggio, chiuso per impostazione predefinita, con grassetto, corsivo e link.
+- **Piano di viaggio:** un piano giorno per giorno scritto dal tuo assistente tramite il connettore; l'app lo mostra soltanto.
+- **Lista bagagli:** raggruppata per categoria (documenti, salute, tecnologia, abbigliamento, igiene, altro), con
+  l'avanzamento. Le voci segnate "al giorno" vengono calcolate sulla durata del viaggio. "Tutto in valigia" spunta tutto
+  con un tocco. Un PDF stampabile ha le caselle da spuntare. I nuovi viaggi partono dalla tua lista personale del profilo di viaggio.
+- **Prima della partenza:** una checklist per la casa (posta, piante, congelatore, ordini permanenti …) in tre gruppi (per
+  tempo, nella settimana prima, il giorno stesso). Cresce con la durata del viaggio e con i viaggi all'estero; anche in PDF.
+- **Info paese:** per ogni paese del viaggio, numeri di emergenza, prese elettriche, valuta e cambio, differenza di fuso,
+  mancia. Tutto tranne il cambio funziona offline.
+- **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti.
+- **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app.
+
+### Profilo di viaggio
+
+Dieci domande su medicinali, allergie, ausili, dispositivi e ciò che non deve mai mancare, a cui rispondi scrivendo o a
+voce. Dalle risposte nasce l'elenco delle cose che finiscono in ogni lista bagagli; per i dispositivi indicati vengono
+aggiunti caricatori e cavi. Il profilo contiene anche la data di scadenza del passaporto e un testo libero "su di me".
+Può essere compilato a mano o dal tuo assistente tramite il connettore.
+
+## Alloggi e altre prenotazioni
+
+Una prenotazione è un alloggio (hotel, appartamento), un'auto a noleggio, un treno, un autobus, un traghetto o un'attività.
+Le prenotazioni arrivano dalle e-mail, da un PDF condiviso, dal tuo assistente, oppure le inserisci a mano in un viaggio ("Aggiungi alloggio o prenotazione").
+
+- **Modifica:** tocca una prenotazione per aprire la sua pagina: nome, località, indirizzo, date, codice di prenotazione,
+  piattaforma, link alla prenotazione. Scorri per eliminare.
+- **Una prenotazione inserita due volte:** l'app unisce i doppioni in uno solo. Due voci sono la stessa quando hanno lo
+  stesso codice di prenotazione e le date si toccano, quando nome e località coincidono con un check-in distante al massimo
+  un giorno, oppure quando un alloggio ha esattamente lo stesso check-in e check-out nella stessa città e i nomi hanno in
+  comune una parola significativa (un'e-mail riporta il titolo originale dell'annuncio, un'altra quello tradotto).
+- **Nota di accesso:** come si entra – codice della porta, cassetta delle chiavi, il messaggio dell'host. Viene mostrata
+  in grande nella pagina della prenotazione e nella [scheda "Adesso"](#la-scheda-adesso). Non fa mai parte della pagina del viaggio condivisa.
+- **Scheda dell'indirizzo:** nome e indirizzo in grande da mostrare a un autista; funziona senza connessione.
+- **Meteo:** per ogni alloggio la previsione dei suoi giorni a parole ("da 16 a 29 gradi, quasi niente pioggia") e giorno per giorno.
+- **Calendario:** alloggi e voli possono essere scritti nel calendario dell'iPhone e lì vengono tenuti aggiornati.
+
+## Come arrivare: percorsi e corse
+
+Ogni percorso e ogni corsa parte da **dove si trova il telefono in questo momento**, non da dove dovresti essere secondo il piano.
+
+- **App di mappe:** Google Maps o Mappe di Apple, a scelta nelle impostazioni; Google Maps è quella predefinita se è installata.
+- **Percorso:** dalla pagina di un alloggio, dalla sequenza del viaggio o dalla scheda "Adesso".
+- **Uber:** la destinazione viene compilata solo quando è certa. Per un alloggio con indirizzo, appartamento e piano
+  ("Depto 808") vengono tolti, l'indirizzo viene cercato sulla mappa e il risultato viene usato solo se la mappa restituisce
+  proprio quella via e quel numero civico. Altrimenti Uber si apre senza destinazione, l'indirizzo è negli appunti e una
+  notifica ti dice di incollarlo. Un alloggio senza indirizzo non offre alcuna corsa. Ciò che è stato passato a Uber viene
+  scritto nel registro diagnostico.
+- **Bolt, Cabify, FREE NOW:** si aprono con l'indirizzo di destinazione negli appunti.
+- **Quando partire** per l'aeroporto: partenza meno il tempo che hai scelto di passare in aeroporto, meno il tragitto
+  dall'alloggio, meno dieci minuti di riserva.
+
+## La scheda "Adesso"
+
+Scuoti il telefono mentre l'app è aperta e una scheda mostra cosa c'è adesso:
+
+| Situazione | La scheda mostra |
+|---|---|
+| Un volo nelle prossime 24 ore | orario di partenza, gate e terminal in grande, stato |
+| Un volo in aria | orario di atterraggio, nastro bagagli se noto |
+| Atterrato nelle ultime quattro ore | nastro bagagli in grande, e l'alloggio in cui fai il check-in dopo questo volo |
+| Nessun volo, ma un alloggio oggi | l'alloggio di oggi |
+
+Per un alloggio la scheda mostra la nota di accesso in grande, l'indirizzo e i pulsanti per Uber e per un percorso da
+dove ti trovi. Se non c'è niente in programma, scuotere non fa nulla.
+
+iOS non permette a nessuna app di accorgersi di una scossa quando non è sullo schermo. Per questo c'è l'azione **"Mostra adesso"**
+nell'app Comandi Rapidi: assegnala al tasto Azione o a un doppio tocco sul retro del telefono
+(Impostazioni → Accessibilità → Tocco → Tocco posteriore) e la scheda si apre da ovunque. Il link `awaymate://now` fa lo stesso.
+
+## Diario del camper
+
+Per chi viaggia in camper, dove non ci sono e-mail di prenotazione da leggere.
+
+- **"Stanotte qui"** (Viaggi → **+** → "Stanotte qui (campeggio)"; una volta registrata la prima notte, un grande pulsante in
+  cima alla scheda Viaggi): l'app prende la posizione del telefono, propone località e nome e salva la notte come campeggio,
+  area di sosta o sosta libera, con una nota facoltativa.
+- **Restare ancora:** se il telefono è ancora entro 300 metri dal posto della notte scorsa, la voce viene prolungata di
+  una notte invece di crearne una nuova.
+- **Il tragitto:** dal posto precedente a quello nuovo l'app chiede alla mappa il percorso in auto e salva
+  chilometri e tempo. È il percorso che la mappa propone, non quello realmente fatto; le deviazioni non sono comprese.
+- **Inizio del viaggio:** la prima notte di un viaggio chiede da dove sei partito, così conta anche la prima tappa. Il luogo
+  viene ricordato per il viaggio successivo.
+- **Il viaggio:** le notti appartengono al viaggio che copre quel giorno; se non ce n'è nessuno, l'app ne crea uno ("In viaggio
+  novembre 2026") e lo allunga notte dopo notte.
+- **Terminare un viaggio:** "Termina il viaggio in campeggio" chiude il viaggio con l'ultima notte registrata; la notte
+  registrata dopo ne apre uno nuovo. Un viaggio finisce anche semplicemente quando non vengono più registrate notti.
+- **Nel viaggio:** una sezione "Campeggio" riassume notti, posti e chilometri, elenca ogni posto da aprire e modificare,
+  elimina con uno scorrimento e aggiunge a mano una notte per un giorno passato.
+- **Nelle statistiche:** notti per tipo di posto, paesi, chilometri percorsi, tappa più lunga e tappa media.
+
+Le notti aggiunte a mano non hanno una posizione salvata: per loro non viene calcolato alcun tragitto e non accendono nessun paese sulla mappa.
+
+## Statistiche
+
+La scheda Statistiche ha due parti, che si cambiano in alto, nello stile di un tabellone delle partenze. I chip degli anni
+e "Conta i pianificati" valgono per entrambe.
+
+**Voli**
+
+| Sezione | Cosa mostra |
+|---|---|
+| Numero | numero di voli su palette a scatto |
+| Mappa da grattare | vedi [La mappa da grattare](#la-mappa-da-grattare) |
+| Distanza | chilometri, tempo in volo, giri intorno alla Terra, quota del tragitto fino alla Luna |
+| Record | volo più lungo e più breve, aeroporto più a nord / a sud / a est / a ovest, più voli in un giorno, ritardo maggiore |
+| Paesi | codici dei paesi come timbri, aeroporti e – con un anno selezionato – i paesi nuovi di quell'anno |
+| Abitudini | giorno della settimana preferito, quota di partenze al mattino / di giorno / di sera / di notte, voli per mese dell'anno |
+| Più spesso | compagnie, aeroporti, tratte |
+| Puntualità | quota di arrivi con meno di 15 minuti di ritardo, tempo perso per i ritardi, la compagnia più puntuale (volata almeno tre volte) |
+| Aerei | numero di modelli, lo stesso aereo (per marche di immatricolazione) volato più di una volta, modelli più frequenti |
+| Riepilogo | un'immagine con le cifre principali da condividere |
+
+I voli cancellati non contano mai. Per i voli senza orari noti il tempo in volo viene stimato dalla distanza.
+
+**In viaggio**
+
+| Sezione | Cosa mostra |
+|---|---|
+| Numero | notti fuori casa su palette a scatto |
+| Alloggi | numero, quota dell'anno scelto, durata media, soggiorno più lungo, notti per mese |
+| Prenotato tramite | notti per piattaforma di prenotazione |
+| Città | città per numero di notti |
+| In camper | vedi [Diario del camper](#diario-del-camper) |
+| Viaggi | numero di viaggi, viaggio più lungo |
+| A terra | viaggi in treno, viaggi in autobus, traghetti, giorni di noleggio auto |
+| Cosa viene contato | ogni voce contata, da aprire e correggere o eliminare |
+
+Vengono contati solo gli alloggi e gli spostamenti che **rientrano in uno dei tuoi viaggi**. Le e-mail portano anche prenotazioni
+di altre persone o mai utilizzate; fuori da un viaggio erano invisibili e non si potevano correggere, quindi non contano più.
+
+## La mappa da grattare
+
+Il mondo come una griglia di punti, in cima alle statistiche dei voli. Ogni paese in cui sei stato è acceso.
+
+- **Da soli** si accendono i paesi dei tuoi voli (seguendo il filtro dell'anno) e delle notti in camper registrate
+  con una posizione.
+- **A mano:** tocca un paese; compare il suo nome con il pulsante "Ci sono stato". Serve per i paesi a cui non porta nessun
+  volo nell'app. Un segno si può togliere di nuovo. I segni messi a mano sono sempre accesi, qualunque anno sia scelto.
+- **Da Google Maps:** "Importa da Google Maps" legge un'esportazione degli Spostamenti (Timeline) di Google Maps (Google Maps →
+  foto del profilo → Impostazioni → Contenuti personali → Esporta i dati degli Spostamenti → salva in File) e propone i paesi
+  trovati. Vengono usati solo i luoghi in cui ti sei fermato, non i percorsi in mezzo, così un volo non accende i paesi che
+  ha sorvolato. Il file viene letto sul telefono e non viene conservato.
+- Le tratte sono linee punteggiate, gli aeroporti piccoli quadrati, i posti registrati anelli, un volo in aria un punto luminoso.
+- Sotto la mappa: "x su 195 paesi" con la quota del mondo, e i continenti.
+- Un doppio tocco passa dal mondo intero alla parte in cui si trovano i tuoi dati e viceversa.
+
+## Importazione e-mail
+
+In modalità nerd, con una casella di posta collegata:
+
+- **Casella:** qualsiasi casella via IMAP (indirizzo e password; Gmail, iCloud e Yahoo con una password per app), oppure
+  accedi con un account Microsoft. Le e-mail vengono solo lette, mai modificate né segnate come lette.
+- **Cosa viene trovato:** voli (conferme, modifiche, cancellazioni, e-mail di check-in, carte d'imbarco) e prenotazioni
+  (alloggi, auto a noleggio, treni, autobus, traghetti, attività).
+- **Le prenotazioni di chi:** se hai inserito il tuo nome, vengono prese solo le prenotazioni in cui sei passeggero o ospite;
+  le e-mail inoltrate indirizzate a qualcun altro vengono tralasciate.
+- **Senza una chiave IA** vengono riconosciuti solo i voli, gratis. **Con una chiave IA** (Claude o OpenAI) il testo delle
+  e-mail che sembrano di viaggio viene letto dall'IA, che trova anche alloggi e spostamenti. I nomi vengono presi come sono scritti, non tradotti.
+- **Controllo automatico** in background, e un pulsante che controlla subito o rilegge gli ultimi 30 giorni.
+- **Robustezza:** un'e-mail illeggibile non blocca le altre; un'e-mail fallita due volte non viene inviata di nuovo.
+
+## Condividere con famiglia e amici
+
+- **Messaggio di stato** di un volo, come testo.
+- **Piano di volo o di viaggio in PDF.**
+- **File calendario** (.ics) di un viaggio.
+- **Link di stato** (con il tuo server): una pagina nel browser, senza bisogno dell'app, nella lingua di chi la riceve: orari
+  con ritardo, gate, terminal, nastro bagagli, mappa live con la posizione dell'aereo, e altitudine, velocità e distanza
+  rimanente durante il volo. Il link non si può indovinare e può essere revocato.
+- **Link del viaggio** (con il tuo server): una pagina per un intero viaggio con tutti i voli e gli alloggi in ordine, dove
+  si trova il viaggiatore in questo momento e la pagina live di ogni volo. Mostra nomi, città e date degli alloggi – niente
+  indirizzi, codici di prenotazione o note di accesso.
+- **Inviti** (con il tuo server): invita qualcuno con un link (`awaymate://invite?…`). La sua app cerca poi i voli,
+  mostra lo stato in tempo reale e riceve le notifiche tramite il tuo server e le tue chiavi, senza dover configurare nulla
+  dalla sua parte. Un limite mensile per persona protegge il tuo credito; un invito può essere ritirato.
+- **Sincronizzazione tra i tuoi dispositivi** (con il tuo server): voli, viaggi, prenotazioni e profilo personale restano
+  uguali su iPhone e iPad. Documenti e chiavi non vengono trasferiti.
+
+## Connettore per assistenti IA
+
+Con il tuo server e la sincronizzazione dei dispositivi attivata, Claude, ChatGPT o un altro assistente può lavorare con i
+tuoi dati di viaggio tramite un endpoint MCP.
+
+- **Spento finché non lo attivi** (Impostazioni → connettore). Imposti una password del connettore; un assistente accede con
+  quella una sola volta (OAuth). Puoi disconnettere tutti gli assistenti in qualsiasi momento; una nuova password fa lo stesso.
+- **Lettura:** viaggi, voli, prenotazioni, lista bagagli, checklist, profilo.
+- **Scrittura** (solo se lo consenti): aggiungere, modificare ed eliminare prenotazioni, viaggi e voli; scrivere il piano di
+  viaggio; spuntare o aggiungere voci della checklist e della lista bagagli; compilare il profilo; impostare la nota di accesso di un alloggio.
+- **"Includi i codici di prenotazione":** codici di prenotazione, note, piano giornaliero, note di accesso e profilo personale
+  restano fuori da ciò che l'assistente legge, a meno che questa opzione non sia attiva.
+- **Usi tipici:** "pianifica tre giorni a Lisbona e mettili nel mio viaggio", "inserisci questa prenotazione" con uno screenshot,
+  "salva nel mio alloggio il codice della porta di questo messaggio".
+- Una modifica arriva sul telefono alla sincronizzazione successiva. Quando il connettore acquisisce nuove capacità, scollegalo
+  e ricollegalo nell'assistente e avvia una nuova chat, perché gli assistenti ricordano l'elenco degli strumenti.
+
+- **Aiuto con la configurazione:** l'assistente può vedere che cosa è configurato nell'app – come sì/no, mai una
+  chiave – e ha le guide passo per passo, quindi può dirti che cosa manca ancora e accompagnarti.
+
+Dettagli: [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
+
+### Configurare l'app con un assistente
+
+Senza server e senza il connettore: dai al tuo assistente il link a
+[`docs/ASSISTANT-SETUP.md`](docs/ASSISTANT-SETUP.md) e digli «aiutami a configurare Awaymate con questa guida». La
+pagina è scritta per un assistente: chiede che cosa vuoi usare, ti guida tra dati dei voli, casella di posta, chiave
+IA, calendario e server push un passo alla volta, e ha l'istruzione di non chiedere mai una chiave o una password in chat.
+
+## Impostazioni
+
+| Area | Cosa si imposta |
+|---|---|
+| Modalità nerd | attiva o disattiva le parti avanzate |
+| Dati di volo | fonte dei dati (FlightAware, AeroDataBox, entrambe combinate), chiavi, con una guida accanto a ogni campo |
+| Casa e viaggiatore | aeroporto di casa, fermata di casa, il tuo nome come sul biglietto, con quanto anticipo vuoi essere in aeroporto |
+| Notifiche | notifiche delle modifiche, promemoria, Attività in tempo reale, modalità viaggio, aggiornamento automatico |
+| E-mail | casella (IMAP o Microsoft), controllo automatico, aggiungere i voli trovati senza chiedere, fornitore e chiave IA |
+| Calendario | scrivere voli e alloggi nel calendario; importarne i voli |
+| App di mappe | Google Maps o Mappe di Apple |
+| Notifiche push in tempo reale | indirizzo e password del tuo server, sincronizzazione dei dispositivi, inviti, connettore |
+| Profilo | passaporto, "su di me", domande di viaggio, cose per ogni lista bagagli |
+| Dati | esportazione e importazione JSON, registro diagnostico, eliminare tutti i voli |
+
+"Configurazione passo per passo" elenca in ordine ciò che si può configurare, con ciò che ogni cosa offre e quanto costa.
+
+**Registro diagnostico** (Impostazioni → Dati): cosa ha chiesto l'app per ultimo e cosa hanno risposto le fonti – aggiornamenti,
+scelta della fonte, posizioni live, sincronizzazione, controlli della posta, ciò che è stato passato a Uber. Non contiene chiavi,
+password né contenuti delle e-mail e serve da condividere quando qualcosa non funziona.
+
+**Lingue:** tedesco, inglese, francese, italiano, spagnolo (segue la lingua dell'iPhone).
+
+## Per iniziare
+
+L'app ha due modalità.
+
+**Modalità semplice** (quella con cui parte una nuova installazione): niente da configurare. Una pagina di benvenuto ti
+chiede il nome e la città da cui parti di solito. I voli si inseriscono a mano – scrivi la città, scegli l'aeroporto – oppure
+si riprendono dal calendario dell'iPhone. Decollo, posizione e atterraggio arrivano dalle reti ADS-B gratuite; funzionano
+anche viaggi, lista bagagli, checklist per la casa, info paese, meteo, promemoria, diario del camper e statistiche. Gate e
+ritardi arrivano con un invito o con la modalità nerd; l'importazione e-mail richiede la modalità nerd.
+
+**Modalità nerd** (Impostazioni → Modalità nerd; si attiva da sola una volta inserite delle chiavi):
+
+1. **Impostazioni → Dati di volo:** scegli la fonte dei dati e inserisci la tua chiave. Consigliato: "Entrambe combinate".
+   Sotto ogni campo, "Come ottenere la chiave" ti guida passo per passo nella registrazione.
+2. **Impostazioni → Casa:** aeroporto di casa e fermata di casa.
+3. **Impostazioni → Viaggiatore:** il tuo nome come sul biglietto (così dalle e-mail vengono presi solo i tuoi voli).
+4. Aggiungi un volo: tocca **+** nell'elenco dei voli.
+5. Facoltativo: chiave IA per l'importazione e-mail, collegare una casella di posta, attivare il calendario, il tuo server push.
+
+Tutte le guide sono anche nell'app, proprio accanto al campo a cui si riferiscono.
+
+## Chiavi e servizi
+
+| A cosa serve | Servizio | Costo | Necessario? |
+|---|---|---|---|
+| Stato del volo, orari, aereo in arrivo | [FlightAware AeroAPI](https://www.flightaware.com/aeroapi/portal/) ("Personal") | credito mensile gratuito, poi a richiesta | una delle due fonti |
+| Stato del volo, gate, voli molto in là nel tempo | [AeroDataBox](https://rapidapi.com/aedbx-aedbx/api/aerodatabox) tramite RapidAPI | piano gratuito con poche richieste | una delle due fonti |
+| Posizione live, decollo, atterraggio | adsb.lol, airplanes.live, OpenSky | gratis, senza chiave | automatico |
+| Leggere hotel, auto e treni nelle nuove e-mail e nei PDF condivisi | Claude (Anthropic) o OpenAI | a consumo, di solito centesimi | facoltativo |
+| Cercare nella casella di posta | qualsiasi casella via IMAP (indirizzo e password; Gmail, iCloud, Yahoo con una password per app), oppure accesso con un account Microsoft | gratis | facoltativo |
+| Meteo, tasso di cambio, mezzi pubblici | Open-Meteo, Coinbase, transport.opendata.ch | gratis, senza chiave | automatico |
+
+**"Entrambe combinate"** usa FlightAware per i prossimi due giorni e per lo stato in tempo reale, AeroDataBox per i voli più
+lontani e per gate, terminal, check-in e nastro bagagli. Se una fonte non risponde, subentra l'altra.
+
+**Credito IA:** l'IA viene usata per una cosa sola: leggere le nuove e-mail di viaggio (voli, alloggi, auto a noleggio, treni)
+e i PDF condivisi. Il controllo della posta in background legge solo le nuove e-mail che sembrano di viaggio; senza e-mail del
+genere non costa nulla. Senza una chiave IA vengono riconosciuti solo i voli, gratis. Piani di viaggio e liste bagagli non
+vengono creati da un'IA dentro l'app; per questo c'è il [connettore](#connettore-per-assistenti-ia).
+
+**Casella Microsoft:** "Accedi con Microsoft" funziona senza alcuna configurazione; l'app ha una propria registrazione
+(un client ID pubblico, nessun segreto). Se compili l'app con un tuo bundle ID ti serve una tua registrazione:
+[entra.microsoft.com](https://entra.microsoft.com) → Registrazioni app → Nuova registrazione → tipo di account "account
+Microsoft personali" → piattaforma "iOS/macOS" con il tuo bundle ID → autorizzazioni `Mail.Read`, `User.Read` → inserisci il
+client ID nell'app.
+
+## Il tuo server push (facoltativo)
+
+Senza un server, Awaymate si aggiorna mentre l'app è aperta o quando iOS la lascia lavorare in background
+("modalità viaggio"). Con il tuo server le notifiche arrivano subito, anche su un iPhone bloccato, e l'Attività in tempo
+reale si aggiorna da sola.
+
+- Funziona **gratis su Cloudflare Workers** (o come container Docker ovunque).
+- Scrive le notifiche nella lingua dell'iPhone (tedesco, inglese, francese, italiano, spagnolo).
+- Dati live per la pagina di stato: prima le reti gratuite (per nominativo, codice transponder e marche di immatricolazione),
+  più la posizione che l'app stessa vede in quel momento; se non si trova nulla, il server chiede a FlightAware la posizione
+  dei voli condivisi al massimo ogni 5 min (ogni richiesta costa un po' del tuo credito).
+- Fornisce anche la **pagina di stato** (`/s/<random code>`) e la **pagina del viaggio** (`/t/<random code>`) per famiglia e
+  amici, e conserva il documento per la **sincronizzazione tra i tuoi dispositivi** (`/data`, solo con la password del server).
+- Usa la **tua** chiave FlightAware; senza chiave segnala decollo e atterraggio tramite ADS-B.
+- Le notifiche arrivano ad Apple attraverso un **relay** gestito dall'editore dell'app (Apple le accetta solo
+  dall'editore). Il relay non vede né chiavi né elenchi di voli.
+
+In breve: fai un fork del progetto → account Cloudflare → quattro secret nel tuo fork
+(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SERVER_TOKEN`, `RELAY_URL`) → avvia il workflow
+"Deploy push server" → inserisci indirizzo e password in Awaymate in *Impostazioni → Notifiche push in tempo reale*.
+
+Passo per passo: nell'app in *Impostazioni → Notifiche push in tempo reale → Come configurare il server*.
+Dettagli tecnici e Docker: [`server/README.md`](server/README.md). Indirizzo del relay: vedi [Relay](#relay).
+
+## Quanto sono aggiornati i dati?
+
+| Fase | I dati di volo vengono richiesti |
+|---|---|
+| più di 24 h prima della partenza | ogni 12 h |
+| da 24 h a 4 h | ogni 2 h |
+| da 4 h a 75 min | ogni 15 min |
+| da 75 min prima della partenza fino al decollo | ogni 5 min (anche oltre l'orario programmato, e durante il rullaggio) |
+| in volo | ogni 15 min, ogni 5 min negli ultimi 40 min |
+| dopo l'atterraggio | ogni 10 min finché il nastro bagagli non è noto (max. 1 h) |
+
+A questo si aggiunge la posizione live gratuita ogni minuto, una volta che il volo è in aria. Le richieste fallite vengono
+ripetute a intervalli crescenti; una quota esaurita mette in pausa solo la fonte interessata. Un volo tipico richiede circa
+15–40 richieste a pagamento. Con il tuo server push, il server controlla ogni minuto.
+
+## Dove si trova l'IA
+
+L'app in sé usa un'IA per una cosa sola: leggere da sola le nuove e-mail di viaggio e i PDF condivisi, così le prenotazioni
+compaiono senza che nessuno lo chieda. Tutto ciò che è una conversazione – un piano di viaggio, una lista bagagli adatta al
+viaggio, compilare il profilo, inserire una prenotazione da un documento – lo fa il tuo assistente (Claude, ChatGPT) tramite
+il connettore, con l'abbonamento che hai già.
+
+## Privacy
+
+- Voli, viaggi, prenotazioni, documenti e tutte le chiavi sono salvati **solo sull'iPhone** (le chiavi nel portachiavi o
+  nelle impostazioni dell'app). Non c'è nessun account e nessun server centrale.
+- Le richieste vanno direttamente dal dispositivo ai servizi di cui hai inserito le chiavi.
+- Per il riconoscimento con l'IA, il testo delle e-mail di viaggio viene inviato al fornitore di IA che hai scelto.
+- Una casella IMAP viene letta direttamente dall'iPhone; la sua password è conservata nel portachiavi e inviata solo al
+  fornitore di posta. Le e-mail non vengono né modificate né segnate come lette.
+- Il tuo server push riceve i prossimi voli e, se le hai inserite, le tue chiavi FlightAware e AeroDataBox.
+- Con "Sincronizza dispositivi", voli, viaggi, prenotazioni e profilo personale (compreso ciò che hai inserito su
+  medicinali e allergie) vengono salvati anche sul tuo server.
+- Un link di stato mostra il volo a chiunque abbia il link; un link del viaggio mostra tutti i voli e i nomi, le città
+  e le date degli alloggi di quel viaggio – niente indirizzi, codici di prenotazione o note di accesso. La mappa carica le
+  tessere da OpenStreetMap e la libreria della mappa da unpkg.com.
+- Le risposte del profilo di viaggio restano sull'iPhone (e, con la sincronizzazione dei dispositivi, sul tuo server). La voce
+  viene trasformata in testo sul dispositivo dove l'iPhone lo supporta per quella lingua; altrimenti viene usato il
+  riconoscimento vocale di Apple e la registrazione va ad Apple. L'app non invia il profilo a nessun fornitore di IA.
+- **Posizione:** l'app usa la posizione approssimativa nel giorno del viaggio per tenere aggiornati i dati di volo, e la
+  posizione esatta quando registri una notte in camper o chiedi un percorso o una corsa. Una notte registrata salva la sua
+  posizione con la prenotazione. La ricerca di un indirizzo o di un percorso in auto invia l'indirizzo o le due posizioni al servizio di mappe di Apple.
+- **Note di accesso** (codici delle porte): sono salvate con la prenotazione, sull'iPhone e, con la sincronizzazione dei
+  dispositivi, sul tuo server. Un assistente le legge solo con "Includi i codici di prenotazione" attivo.
+- **Mappa da grattare:** i paesi segnati a mano restano solo su questo iPhone. Un'esportazione degli Spostamenti di Google Maps
+  viene letta sul telefono, vengono tenuti solo i paesi trovati e il file in sé non viene salvato né inviato da nessuna parte.
+- I voli e le ricerche di un ospite passano dal server di chi l'ha invitato, e dalle chiavi di quella persona.
+- Con il connettore per assistenti IA attivo, un assistente che ha effettuato l'accesso con la password del connettore legge
+  voli, viaggi, prenotazioni e liste dal tuo server, e li modifica se lo hai consentito. Per impostazione predefinita è spento.
+- I dati fanno parte del normale backup dell'iPhone; c'è inoltre l'esportazione JSON.
+
+## Compilarla da te
+
+Con un Mac e Xcode:
+
+```
+brew install xcodegen
+cd skylog && xcodegen generate && open Skylog.xcodeproj
+```
+
+Scegli il tuo team in *Signing & Capabilities*. Se usi un tuo bundle ID, cambialo in `project.yml`
+(app, widget, app group); il server push ha allora bisogno di una **tua** chiave push Apple al posto del relay
+(vedi `server/README.md`).
+
+Senza un Mac: il progetto viene compilato con GitHub Actions e caricato su TestFlight (vedi [Build](#build)).
+Ti serve un account Apple Developer.
+
+## Struttura del codice
+
+I percorsi sono relativi alla cartella `skylog/` (l'app), salvo diversa indicazione. I testi sorgente nel codice sono in
+tedesco; le altre lingue vengono generate da `l10n/`.
+
+| Dove | Cosa |
+|---|---|
+| `Skylog/Models.swift` | volo, estremi della tratta, stato, aereo in arrivo, orari in dettaglio |
+| `Skylog/FlightStore.swift` | archiviazione, aggiornamento per fase del volo, doppioni, coincidenze, aereo in arrivo |
+| `Skylog/FlightAware.swift`, `API.swift` | fonti dei dati e la richiesta combinata |
+| `Skylog/LiveADSB.swift` | dati live gratuiti (decollo, posizione, atterraggio) |
+| `Skylog/MailAI.swift`, `OutlookMail.swift`, `MailWatcher.swift` | importazione e-mail con IA, riprenotazioni e cancellazioni |
+| `Skylog/LiveFlight.swift`, `SkylogWidgets/` | Attività in tempo reale e widget |
+| `Skylog/PushClient.swift`, `/server/`, `/relay/` | il tuo server push e il relay |
+| `/server/guides.mjs`, `/docs/ASSISTANT-SETUP.md` | guide di configurazione per assistenti IA; la pagina è generata dal modulo (`node server/make-guide.mjs > docs/ASSISTANT-SETUP.md`) |
+| `Skylog/DeviceSync.swift` | sincronizzazione tra i tuoi dispositivi tramite il tuo server |
+| `Skylog/CalendarSync.swift` | scrivere voli e hotel nel calendario; importare voli dal calendario |
+| `Skylog/DiagLog.swift` | registro diagnostico sul dispositivo |
+| `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | viaggi; prenotazioni e le regole che uniscono i doppioni; localizzazione di un alloggio (solo indirizzo, via e numero confermati), tragitto fino all'alloggio, quando partire |
+| `Skylog/CampLog.swift` | diario del camper: posizione una tantum, registrazione di una notte, tragitto tra i posti, fine di un viaggio |
+| `Skylog/TimelineImport.swift` | lettura di un'esportazione degli Spostamenti di Google Maps per ricavarne i paesi |
+| `Skylog/Maps.swift` | l'app di mappe scelta (Google Maps o Mappe di Apple) per percorsi e luoghi |
+| `Skylog/Invite.swift`, `IMAPMail.swift` | inviti; lettura di una casella via IMAP |
+| `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | avvisi del viaggio, dati sui paesi, file calendario; checklist prima della partenza, PDF della checklist, indirizzo del connettore; profilo di viaggio e dettatura |
+| `Skylog/Views/` | tutte le viste; `TripTimeline.swift` (sequenza del viaggio, tappe, link del viaggio, corse), `BookingManage.swift` (editor delle prenotazioni, link di gestione), `KeyGuides.swift` (le guide nell'app), `SimpleMode.swift` (modalità semplice e nerd, pagina di benvenuto) |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistiche nello stile tabellone: componenti, cifre per voli e alloggi, l'immagine di riepilogo |
+| `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | la mappa del mondo a punti e la mappa da grattare costruita su di essa |
+| `Skylog/Views/TripExtrasViews.swift` | avvisi del viaggio, scheda dell'indirizzo, info paese, scheda di accesso, la scheda "Adesso" e la sua azione di Comandi Rapidi |
+| `docs/superpowers/` (radice del repository) | note di progettazione e piani per le modifiche più grandi |
+| `Skylog/*.lproj/` | traduzioni (chiave = testo tedesco) |
+| `l10n/` | traduzioni in JSON, uno strumento di controllo e il generatore dei file `.lproj` |
+| `design/icon.svg` | sorgente vettoriale dell'icona dell'app |
+
+Database degli aeroporti: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, vedi `Skylog/Resources/airports-LICENSE.txt`).
+
+## Limiti
+
+- **Info paese:** numeri di emergenza e abitudini sulla mancia sono un'indicazione di massima, non verificata con una fonte ufficiale.
+- **Avvisi per viaggio:** l'app non conosce gli orari della reception; segnala gli arrivi dopo le 22:00 e prima delle 10:00.
+- **Connettore per assistenti IA:** i passaggi per aggiungere un connettore personalizzato cambiano da un assistente all'altro
+  e nel tempo; ciò che un assistente modifica arriva sul telefono solo alla sincronizzazione successiva.
+- **Stato dell'imbarco:** con una chiave AeroDataBox, "Imbarco" e "Gate chiuso" arrivano dal feed dell'aeroporto nell'ultima
+  ora prima della partenza (ogni 6 min), dove l'aeroporto li pubblica. Altrimenti "Imbarco (stim.)" è una
+  stima basata sull'orario di partenza.
+- **I gate** arrivano dalle fonti dei dati e possono essere sbagliati o non aggiornati; fa fede il tabellone in aeroporto.
+- **Le previsioni** (come nelle app commerciali) e le statistiche di puntualità dei singoli voli non sono comprese;
+  richiederebbero costosi contratti per i dati.
+- **Background senza server:** è iOS a decidere quanto spesso l'app può lavorare. Gli aggiornamenti immediati sono affidabili
+  solo con il tuo server push.
+- I dati live gratuiti sono pensati per un uso privato e non commerciale e provengono da ricevitori di volontari; alcune
+  regioni sono poco coperte (ad es. parti dell'Asia). Senza una chiave FlightAware lì c'è solo la posizione stimata.
+- **I ritardi negli aeroporti** non vengono forniti da FlightAware per tutti gli aeroporti; fuori dagli USA l'indicazione
+  resta spesso su "nessun ritardo".
+- **App per le corse:** solo Uber riceve partenza e destinazione già compilate, e la destinazione solo quando la mappa conferma
+  la via e il numero civico dell'indirizzo dell'alloggio; altrimenti l'indirizzo è negli appunti. Bolt, Cabify e
+  FREE NOW si aprono sempre con l'indirizzo di destinazione negli appunti. Controlla la destinazione mostrata nell'app
+  della corsa prima di ordinare.
+- **Diario del camper:** i chilometri sono il percorso che la mappa propone tra due posti registrati, non la distanza percorsa.
+- **Mappa da grattare:** i paesi molto piccoli sono troppo piccoli per un punto; contano ma non si accendono. I contorni sono
+  semplificati, quindi un luogo proprio sul confine può essere attribuito al paese vicino. I segni messi a mano non vengono
+  sincronizzati tra i dispositivi. "195 paesi" è il conteggio abituale degli stati sovrani; i territori raggiunti con un volo contano in più.
+- **Importazione da Google Maps:** il formato dell'esportazione non è documentato da Google ed è già cambiato in passato; il
+  lettore accetta le varianti note (iPhone, Android, vecchi file di Takeout). I nomi dei menu in Google Maps possono essere diversi.
+- **Statistiche in viaggio:** un alloggio è preciso quanto la sua e-mail. Gli alloggi non hanno un paese, solo una città,
+  quindi i paesi vengono dai voli e dalle notti in camper registrate. L'app non distingue un hotel da un appartamento, solo la piattaforma di prenotazione.
+- **La scheda "Adesso" con la scossa** funziona solo mentre l'app è sullo schermo; da altrove usa l'azione di Comandi Rapidi.
+- **Gestisci prenotazione:** le compagnie non hanno un formato di link comune, quindi l'app apre una ricerca web della pagina della compagnia.
+- **Le traduzioni** sono fatte a macchina e controllate automaticamente per completezza e segnaposto, ma non sono state
+  lette da madrelingua. Per correggerne una: modifica `l10n/tr_<language>.json`, poi esegui `python3 l10n/validate.py <language>`
+  e `python3 l10n/write_strings.py . en fr it es`.
+- **I nomi delle compagnie** arrivano dalle fonti dei dati e possono essere superati quando un codice è stato riassegnato;
+  i casi noti sono in un piccolo elenco di correzioni (`Models.swift`, `airlineNameFixes`).
+- **Un'unica scala dei ritardi:** sotto i 5 min in orario (verde), da 5 min arancione, da 15 min rosso.
+
+## Build
+
+- Ogni push che tocca la cartella `skylog/` compila l'app e la carica su TestFlight
+  (`.github/workflows/testflight.yml`). Le modifiche a `server/` o `relay/` ridistribuiscono solo il server.
+- Secret del repository necessari: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`
+  (chiave API di App Store Connect con il ruolo Admin).
+- Bundle ID, capability, certificato e profili vengono configurati tramite l'API (`.github/scripts/`).
+- Il numero di build è `100 + run number` del workflow.
+- L'app viene compilata sul runner `xcode-27` di GitHub con Xcode 27 e l'SDK di iOS 27 (Apple richiede questo SDK per i
+  caricamenti da aprile 2027). Un push mentre una build è in corso la annulla; le sue modifiche finiscono nella successiva.
+- Fuori dalla build non c'è una toolchain Swift: la compilazione sul runner è l'unica verifica del codice dell'app.
+  Il server (`server/*.mjs`) viene testato in locale con Node.
+- Se fai un fork del progetto e vuoi distribuirlo tu, ti servono un tuo account Apple Developer, i tuoi
+  bundle ID (in `skylog/project.yml` e `.github/scripts/`) e una tua scheda dell'app in App Store Connect.
+
+| Dove | Cosa |
+|---|---|
+| `skylog/` | l'app (progetto XcodeGen, `project.yml`), widget, traduzioni |
+| `server/` | server push (Cloudflare Workers o Docker), vedi [`server/README.md`](server/README.md) |
+| `relay/` | relay che inoltra le notifiche ad Apple (solo per l'editore dell'app) |
+| `.github/workflows/` | `testflight.yml` (app), `server.yml` (server e relay), `l10n.yml` (raccolta dei testi), `ios.yml` (build di prova non firmata) |
+
+## Relay
+
+Apple accetta le notifiche per un'app solo dal suo editore. Per questo c'è un piccolo relay (`relay/`) che
+inoltra ad Apple le notifiche già pronte provenienti dai server degli utenti. Non vede né le chiavi dei dati di volo né
+gli elenchi di voli e invia solo all'app Awaymate.
+
+**Indirizzo del relay (`RELAY_URL`):** `https://skylog-relay.ranobody.workers.dev`
+
+Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+`APNS_KEY_ID`, `APNS_KEY_P8`, `APPLE_TEAM_ID`, `SERVER_TOKEN`.
+
+## Sicurezza
+
+- Nessuna chiave, token o password nel repository; tutto si trova nei secret di GitHub o sul dispositivo.
+- Se trovi un bug che riguarda la sicurezza, segnalalo tramite un advisory privato di GitHub invece che pubblicamente.
