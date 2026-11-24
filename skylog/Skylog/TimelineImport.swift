@@ -13,6 +13,24 @@ enum TimelineImport {
     private static let onTheWay: Set<String> = ["timelinePath", "activity", "activitySegment", "waypointPath", "simplifiedRawPath",
                                                 "rawSignals", "rawPath", "roadSegment", "transitPath", "timelineMemory"]
 
+    /// Small countries the bundled outlines leave out: centre and radius in kilometres. Checked first, or a visit to
+    /// Singapore would count as Malaysia.
+    private static let small: [(code: String, lat: Double, lon: Double, km: Double)] = [
+        ("SG", 1.35, 103.82, 26), ("HK", 22.32, 114.17, 32), ("MO", 22.16, 113.56, 8), ("MC", 43.738, 7.424, 1.6),
+        ("LI", 47.16, 9.55, 5), ("AD", 42.55, 1.58, 16), ("SM", 43.94, 12.46, 5), ("VA", 41.903, 12.453, 0.6),
+        ("MT", 35.94, 14.38, 24), ("BH", 26.03, 50.55, 30), ("MV", 3.2, 73.22, 420), ("MU", -20.28, 57.55, 40),
+        ("SC", -4.68, 55.49, 60), ("BB", 13.19, -59.54, 20), ("AG", 17.2, -61.8, 45), ("LC", 13.9, -60.97, 26),
+        ("GD", 12.12, -61.68, 24), ("DM", 15.42, -61.35, 26), ("KN", 17.3, -62.72, 26), ("VC", 13.1, -61.2, 45),
+        ("CV", 16.0, -24.0, 190), ("MQ", 14.64, -61.02, 36), ("GP", 16.2, -61.5, 50), ("RE", -21.12, 55.53, 40),
+    ]
+
+    private static func smallCountry(_ lat: Double, _ lon: Double) -> String? {
+        small.first { place in
+            let dLat = (lat - place.lat) * 111.0, dLon = (lon - place.lon) * 111.0 * cos(place.lat * .pi / 180)
+            return dLat * dLat + dLon * dLon <= place.km * place.km
+        }?.code
+    }
+
     private struct Ring {
         let code: String
         let points: [Double]
@@ -46,7 +64,10 @@ enum TimelineImport {
             if seen.insert(cell).inserted { result.places += 1 }
             let code: String
             if let known = cells[cell] { code = known } else {
-                code = rings.first { lat >= $0.south && lat <= $0.north && lon >= $0.west && lon <= $0.east && inside($0.points, lat, lon) }?.code ?? ""
+                if let tiny = smallCountry(lat, lon) { code = tiny } else {
+                    let ring = rings.first { lat >= $0.south && lat <= $0.north && lon >= $0.west && lon <= $0.east && inside($0.points, lat, lon) }
+                    code = ring?.code ?? ""
+                }
                 cells[cell] = code
             }
             if !code.isEmpty { result.countries[code, default: 0] += 1 }
