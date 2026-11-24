@@ -113,6 +113,10 @@ Détails de la page :
 - **Rappels :** 3 h et 45 min avant le départ, 20 min avant l'atterrissage, « en route vers l'hébergement » après l'atterrissage, et « il est temps de
   partir à l'aéroport » 20 minutes avant de devoir te mettre en route (dès que le trajet depuis l'hébergement est connu).
 - **Trois jours avant un voyage**, un rappel indique ce qui reste à faire sur la liste de bagages et la checklist pour la maison.
+- **Les rappels suivent le plan.** Supprimer un vol supprime tous ses rappels, y compris les deux qui concernent
+  l'hébergement. Ajouter, modifier ou supprimer un hébergement replanifie les rappels d'hébergement de tous les vols à
+  venir, pour qu'aucun ne mentionne un hébergement qui n'existe plus. À chaque démarrage, l'app retire les rappels dont
+  le vol n'existe plus, est terminé ou a été annulé ; leur nombre figure dans le journal de diagnostic.
 - **Activité en direct** sur l'écran verrouillé et dans la Dynamic Island : compte à rebours, porte, retard par aéroport, avion à l'arrivée.
   Elle peut démarrer toute seule quatre heures avant le départ.
 - **Widgets :** écran d'accueil (petit, moyen) et écran verrouillé (une ligne au-dessus de l'horloge, un bloc en dessous).

@@ -113,6 +113,10 @@ Detalles de la página:
 - **Recordatorios:** 3 h y 45 min antes de la salida, 20 min antes del aterrizaje, "hacia el alojamiento" después de aterrizar, y "hora de
   salir hacia el aeropuerto" 20 minutos antes de que tengas que irte (cuando se conoce el camino desde el alojamiento).
 - **Tres días antes de un viaje** un recordatorio indica lo que aún queda pendiente en la lista de equipaje y en la lista de tareas para casa.
+- **Los recordatorios siguen el plan.** Al borrar un vuelo desaparecen todos sus recordatorios, también los dos del
+  alojamiento. Al añadir, cambiar o borrar un alojamiento, la app vuelve a planificar los recordatorios de alojamiento
+  de todos los vuelos próximos, para que ninguno nombre un alojamiento que ya no existe. En cada arranque la app quita
+  los recordatorios cuyo vuelo ya no existe, ha pasado o fue cancelado; cuántos eran figura en el registro de diagnóstico.
 - **Live Activity** en la pantalla de bloqueo y en la Dynamic Island: cuenta atrás, puerta, retraso por aeropuerto, avión anterior.
   Puede empezar sola cuatro horas antes de la salida.
 - **Widgets:** pantalla de inicio (pequeño, mediano) y pantalla de bloqueo (una línea encima del reloj, un bloque debajo).

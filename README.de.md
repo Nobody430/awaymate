@@ -113,6 +113,11 @@ Details auf der Seite:
 - **Erinnerungen:** 3 h und 45 Min. vor dem Abflug, 20 Min. vor der Landung, „weiter zur Unterkunft“ nach der Landung und „Zeit,
   zum Flughafen aufzubrechen“ 20 Minuten bevor du los musst (sobald der Weg von der Unterkunft bekannt ist).
 - **Drei Tage vor einer Reise** nennt eine Erinnerung, was auf der Packliste und der Checkliste für zu Hause noch offen ist.
+- **Erinnerungen folgen dem Plan.** Wird ein Flug gelöscht, verschwinden alle seine Erinnerungen, auch die zwei zur
+  Unterkunft. Wird eine Unterkunft hinzugefügt, geändert oder gelöscht, plant die App die Unterkunfts-Erinnerungen aller
+  kommenden Flüge neu, damit keine eine Unterkunft nennt, die es nicht mehr gibt. Bei jedem Start entfernt die App
+  Erinnerungen, deren Flug nicht mehr existiert, vorbei ist oder annulliert wurde; wie viele es waren, steht im
+  Diagnoseprotokoll.
 - **Live-Aktivität** auf dem Sperrbildschirm und in der Dynamic Island: Countdown, Gate, Verspätung pro Flughafen, Zubringer.
   Sie kann vier Stunden vor dem Abflug von selbst starten.
 - **Widgets:** Home-Bildschirm (klein, mittel) und Sperrbildschirm (eine Zeile über der Uhr, ein Block darunter).

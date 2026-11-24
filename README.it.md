@@ -113,6 +113,10 @@ Dettagli della pagina:
 - **Promemoria:** 3 h e 45 min prima della partenza, 20 min prima dell'atterraggio, "verso l'alloggio" dopo l'atterraggio,
   e "è ora di partire per l'aeroporto" 20 minuti prima di doverti muovere (quando il tragitto dall'alloggio è noto).
 - **Tre giorni prima di un viaggio** un promemoria elenca cosa è ancora aperto nella lista bagagli e nella checklist per la casa.
+- **I promemoria seguono il piano.** Eliminando un volo spariscono tutti i suoi promemoria, compresi i due
+  sull'alloggio. Aggiungendo, modificando o eliminando un alloggio, l'app ripianifica i promemoria sull'alloggio di tutti
+  i voli in arrivo, così nessuno nomina un alloggio che non c'è più. A ogni avvio l'app rimuove i promemoria il cui volo
+  non esiste più, è passato o è stato cancellato; quanti erano è scritto nel registro di diagnosi.
 - **Attività in tempo reale** sulla schermata di blocco e nella Dynamic Island: conto alla rovescia, gate, ritardo per
   aeroporto, aereo in arrivo. Può avviarsi da sola quattro ore prima della partenza.
 - **Widget:** schermata Home (piccolo, medio) e schermata di blocco (una riga sopra l'orologio, un blocco sotto).

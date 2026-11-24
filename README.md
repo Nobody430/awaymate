@@ -113,6 +113,10 @@ Details on the page:
 - **Reminders:** 3 h and 45 min before departure, 20 min before landing, "on to the stay" after landing, and "time to
   leave for the airport" 20 minutes before you have to go (once the way from the stay is known).
 - **Three days before a trip** a reminder names what is still open on the packing list and the checklist for home.
+- **Reminders follow the plan.** Deleting a flight removes all of its reminders, including the two about the stay.
+  Adding, changing or deleting a stay plans the stay reminders of all coming flights afresh, so none names a stay
+  that is gone. At every start the app removes reminders whose flight no longer exists, is over or was cancelled;
+  how many it removed is in the diagnostic log.
 - **Live Activity** on the lock screen and in the Dynamic Island: countdown, gate, delay per airport, inbound aircraft.
   It can start by itself four hours before departure.
 - **Widgets:** home screen (small, medium) and lock screen (a line above the clock, a block below it).
