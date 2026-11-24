@@ -328,7 +328,17 @@ data through an MCP endpoint.
 - A change reaches the phone at its next sync. After the connector gains new abilities, disconnect and reconnect it in
   the assistant and start a new chat, because assistants remember the list of tools.
 
+- **Help with the setup:** the assistant can see what is set up in the app – as yes/no, never a key – and has the
+  step-by-step guides, so it can say what is still missing and walk you through it.
+
 Details: [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
+
+### Setting the app up with an assistant
+
+Without a server and without the connector: give your assistant the link to
+[`docs/ASSISTANT-SETUP.md`](docs/ASSISTANT-SETUP.md) and say "help me set up Awaymate with this guide". The page is
+written for an assistant: it asks what you want to use, takes you through flight data, mailbox, AI key, calendar and
+the push server one step at a time, and is told never to ask for a key or password in the chat.
 
 ## Settings
 
@@ -504,6 +514,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/MailAI.swift`, `OutlookMail.swift`, `MailWatcher.swift` | email import with AI, re-bookings and cancellations |
 | `Skylog/LiveFlight.swift`, `SkylogWidgets/` | Live Activity and widgets |
 | `Skylog/PushClient.swift`, `/server/`, `/relay/` | your own push server and the relay |
+| `/server/guides.mjs`, `/docs/ASSISTANT-SETUP.md` | setup guides for AI assistants; the page is generated from the module (`node server/make-guide.mjs > docs/ASSISTANT-SETUP.md`) |
 | `Skylog/DeviceSync.swift` | sync between your own devices through your own server |
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |

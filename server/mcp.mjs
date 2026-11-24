@@ -4,7 +4,13 @@
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
+import { RULES, GUIDES, nextSteps } from "./guides.mjs";
+
 const READ_TOOLS = [
+  { name: "setup_status", description: "What is set up in the traveller's Awaymate app (flight-data keys, mailbox, AI key, calendar, sync, invitations) as yes/no, and what is still open. Never contains keys. Use it when the person asks for help with the setup.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "get_setup_guide", description: "Step-by-step guide for setting up one part of Awaymate, with the rules for helping (never ask for keys in the chat). Topics: " + Object.keys(GUIDES).join(", ") + ". Start with overview.",
+    inputSchema: { type: "object", properties: { topic: { type: "string", enum: Object.keys(GUIDES) } }, required: ["topic"], additionalProperties: false } },
   { name: "list_trips", description: "All trips of the traveller with dates, newest first. Use get_trip for the details of one.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "get_trip", description: "One trip in full: its flights and bookings (hotels, cars, trains …) in order, notes, packing list, preparation checklist and the day-by-day plan if there is one.",
@@ -343,6 +349,18 @@ export async function mcp(message, ctx) {
   if (method === "tools/list") return ok({ tools });
   if (method === "tools/call") {
     if (!tools.some((t) => t.name === params.name)) return bad(-32602, "unknown tool");
+    // setup help needs no travel data
+    if (params.name === "setup_status") {
+      const { at, ...flags } = ctx.setup || {};
+      const result = { reported: at ? new Date(at).toISOString() : null, ...flags, connector: { on: true, mayWrite: !!ctx.write, sharesCodes: !!ctx.codes },
+                       pushServer: true, open: nextSteps(ctx.setup), rules: RULES };
+      return ok({ content: [{ type: "text", text: JSON.stringify(result, null, 1) }] });
+    }
+    if (params.name === "get_setup_guide") {
+      const g = GUIDES[(params.arguments || {}).topic];
+      if (!g) return ok({ content: [{ type: "text", text: "Unknown topic. Topics: " + Object.keys(GUIDES).join(", ") }], isError: true });
+      return ok({ content: [{ type: "text", text: `${RULES}\n\n# ${g.title}\n\n${g.text}` }] });
+    }
     const raw = await ctx.load();
     if (!raw || typeof raw !== "object") {
       return ok({ content: [{ type: "text", text: "No data on the server yet. Switch on the sync between devices in the Awaymate settings and open the app once." }], isError: true });

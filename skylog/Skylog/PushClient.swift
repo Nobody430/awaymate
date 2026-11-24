@@ -139,6 +139,19 @@ enum PushClient {
         if !isGuest, !Settings.apiKey.isEmpty, FlightProvider.current != .flightaware { body["aerodataboxKey"] = Settings.apiKey }
         // Connector for AI assistants: only a device where it was switched on or off says anything about it
         if !isGuest, let state = AssistantConnector.serverState { body["mcp"] = state }
+        // What is set up, as yes/no – so an assistant helping through the connector can say what is still missing.
+        // Never a key, an address or a name.
+        if !isGuest {
+            let d = UserDefaults.standard
+            body["setup"] = [
+                "flightaware": !FlightAware.apiKey.isEmpty, "aerodatabox": !Settings.apiKey.isEmpty,
+                "mailbox": IMAPAccount.isConnected ? "imap" : OutlookAuth.shared.isConnected ? "microsoft" : "none",
+                "aiKey": AIClient.hasKey, "calendar": CalendarSync.enabled, "deviceSync": DeviceSync.enabled,
+                "name": !(d.string(forKey: "passengerName") ?? "").isEmpty, "homeAirport": !HotelRoute.homeAirport.isEmpty,
+                "nerdMode": d.bool(forKey: AppMode.key), "reminders": Settings.reminders, "notifyChanges": Settings.notifyChanges,
+                "build": Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "",
+            ] as [String: Any]
+        }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20

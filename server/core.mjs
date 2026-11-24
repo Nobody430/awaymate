@@ -667,6 +667,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       try { message = JSON.parse(req.body || ""); } catch { return { status: 400, json: { jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } } }; }
       const ctx = {
         codes: !!state.mcp.codes, write: !!state.mcp.write,
+        setup: { ...(state.setup || {}), guests: Object.keys(state.guests || {}).length },
         load: async () => { try { return JSON.parse((await store.get())?.data || "null"); } catch { return null; } },
         // a change is a new revision of the sync document: the phone merges it at its next sync
         save: async (doc) => { const cur = await store.get(); await store.put({ rev: (cur?.rev || 0) + 1, data: JSON.stringify(doc) }); },
@@ -763,6 +764,15 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       }
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
       if (!guestCode) await setConnector(body.mcp);
+      // what is set up on the phone, as yes/no (for the connector's setup help) – only known flags are kept
+      if (!guestCode && body.setup && typeof body.setup === "object") {
+        const flags = ["flightaware", "aerodatabox", "aiKey", "calendar", "deviceSync", "name", "homeAirport", "nerdMode", "reminders", "notifyChanges"];
+        const setup = { at: Date.now() };
+        for (const f of flags) setup[f] = body.setup[f] === true;
+        setup.mailbox = ["imap", "microsoft"].includes(body.setup.mailbox) ? body.setup.mailbox : "none";
+        setup.build = String(body.setup.build || "").slice(0, 12);
+        state.setup = setup;
+      }
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];

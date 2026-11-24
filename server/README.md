@@ -15,6 +15,7 @@ the Live Activity.
 |---|---|
 | `core.mjs` | all the logic, platform-independent |
 | `mcp.mjs` | connector for AI assistants: the tools that read and change the data |
+| `guides.mjs`, `make-guide.mjs` | setup guides for assistants, and the script that writes `docs/ASSISTANT-SETUP.md` from them |
 | `apns.mjs` | signing and sending notifications (directly or via the relay) |
 | `worker.mjs` + `wrangler.toml` | Cloudflare Workers (free; cron every minute, state in a Durable Object) |
 | `server.mjs` + `Dockerfile` | Node 20 / Docker (Fly.io, VPS, Raspberry Pi …), state in `/data/state.json` |
@@ -102,7 +103,7 @@ between devices must be switched on; a change is stored as a new revision and re
 `POST /oauth/token` (authorization code and rotating refresh tokens; access tokens last an hour). Without a valid
 token `/mcp` answers 401 and points to the metadata. While the connector is off, all of these answer 404.
 
-**Tools:** `list_trips`, `get_trip`, `list_flights`, `list_bookings`, `get_profile`; with `write` also `update_profile`, `add_booking`,
+**Tools:** `setup_status` (what is set up in the app, as yes/no flags the app reports with `/sync`, and what is still open), `get_setup_guide` (the guides from `guides.mjs`), `list_trips`, `get_trip`, `list_flights`, `list_bookings`, `get_profile`; with `write` also `update_profile`, `add_booking`,
 `update_booking`, `delete_booking`, `add_trip`, `update_trip`, `delete_trip`, `set_trip_plan`, `update_checklist`, `add_flight`,
 `update_flight`, `delete_flight`. `add_booking` and `update_booking` also take `access` (how to get into a stay: door
 code, key box). Booking codes, notes, access notes and the day plan are left out of the answers unless `codes` is
