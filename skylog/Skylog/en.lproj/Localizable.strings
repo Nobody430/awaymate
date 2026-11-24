@@ -85,6 +85,7 @@
 "%lld Flüge mit Live-Daten" = "%lld flights with live data";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld flights · avg. %@%lld min";
 "%lld Länder" = "%lld countries";
+"%lld Länder auf der Karte markieren" = "Mark %lld countries on the map";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld countries – filled in on the globe. Drag to turn it.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld emails searched, %lld of them contain flight data.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld emails checked, %lld flights found.";
@@ -124,9 +125,13 @@
 ". Hinzufügen?" = ". Add?";
 ". In Awaymate ersetzt." = ". Replaced in Awaymate.";
 "1 CHF =" = "1 CHF =";
+"1. Google Maps öffnen und oben rechts dein Profilbild antippen." = "1. Open Google Maps and tap your profile picture at the top right.";
 "15–20 Prozent" = "15–20 percent";
+"2. Einstellungen → Persönliche Inhalte → Zeitachsendaten exportieren." = "2. Settings → Personal content → Export Timeline data.";
 "24–4 h vor Abflug alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor Landung alle 5 Min., danach bis zum Gepäckband. Ca. 40 Abfragen pro Flug. Mit Reisemodus läuft das auch im Hintergrund." = "From 24 to 4 h before departure every 2 h, then every 15 min, and from 75 min before departure until takeoff every 5 min (even past the scheduled time, so delays show up right away). In the air every 15 min, shortly before landing every 5 min, then until the baggage belt. About 40 requests per flight. With Travel mode this also runs in the background.";
 "3-Buchstaben-Code des Flughafens. Den findest du auf Ticket oder Bordkarte." = "3-letter airport code. You'll find it on your ticket or boarding pass.";
+"3. „In Dateien sichern“ wählen." = "3. Choose “Save to Files”.";
+"4. Hier die gesicherte Datei auswählen." = "4. Choose the saved file here.";
 "ABFLUG" = "DEPARTURE";
 "ANKUNFT" = "ARRIVAL";
 "API-Key ungültig." = "Invalid API key.";
@@ -188,6 +193,7 @@
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "All times in the local time of each airport. As of: %@ · created with Awaymate";
 "Alle abmelden" = "Sign out all";
 "Alle anzeigen" = "Show all";
+"Alle diese Länder leuchten auf deiner Karte schon." = "All of these countries are already lit on your map.";
 "Alle löschen" = "Delete all";
 "Alle zurücksetzen" = "Reset all";
 "Alles eingepackt" = "Everything packed";
@@ -257,6 +263,8 @@
 "Aufnahme beenden" = "Stop recording";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Clean up: delete %lld incomplete flights";
 "Aus E-Mails importieren" = "Import from emails";
+"Aus Google Maps" = "From Google Maps";
+"Aus Google Maps übernehmen" = "Take over from Google Maps";
 "Aus Kalender übernehmen" = "Take over from calendar";
 "Aus Zwischenablage" = "From clipboard";
 "Aus dem Kalender" = "From the calendar";
@@ -348,7 +356,9 @@
 "Das wird sehr knapp – früh bei der Crew melden." = "This will be very tight – tell the crew early.";
 "Dasselbe Flugzeug mehrmals" = "Same aircraft more than once";
 "Datei (PDF, Wallet-Pass, …)" = "File (PDF, Wallet pass, …)";
+"Datei auswählen" = "Choose file";
 "Datei konnte nicht gelesen werden: %@" = "File could not be read: %@";
+"Datei wird gelesen …" = "Reading the file …";
 "Daten" = "Data";
 "Daten aus Apple Maps – Lage im Terminal (landside/airside) bitte vor Ort prüfen." = "Data from Apple Maps – please check the location in the terminal (landside/airside) on site.";
 "Datenquelle" = "Data source";
@@ -400,6 +410,7 @@
 "Die Anfrage wurde abgelehnt." = "The request was rejected.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "The app looks at new mails when it is opened and now and then in the background, and suggests the flights it finds. Nothing is marked as read and nothing is changed.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "For a trip abroad, the app warns you when your passport is then valid for less than 6 months.";
+"Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "The file is only read on this iPhone and not kept. Only the countries you stayed in are taken over, not the individual places. The menu items in Google Maps may be named slightly differently.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "EU air passenger rights apply to departures from the EU/EEA/Switzerland and to flights there with a European airline.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "The AI returned no content last time.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "The AI did not return a usable plan. Please try again or choose a different AI model in Settings.\n\nResponse: ";
@@ -559,6 +570,7 @@
 "Gates können kurzfristig wechseln – die Anzeige am Flughafen gilt." = "Gates can change at short notice – the airport displays take precedence.";
 "Gebucht über (z.B. Booking.com)" = "Booked via (e.g. Booking.com)";
 "Gefahren" = "Driven";
+"Gefunden" = "Found";
 "Gefunden – zum Hinzufügen antippen" = "Found – tap to add";
 "Gefundene Flüge (%lld)" = "Flights found (%lld)";
 "Gefundene Flüge ohne Nachfrage hinzufügen" = "Add found flights without asking";
@@ -639,6 +651,7 @@
 "In der Luft" = "In the air";
 "In der Luft · Landung %@" = "In the air · Landing %@";
 "In der Woche davor" = "In the week before";
+"In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei)." = "No places were found in this file. It has to be the Timeline export from Google Maps (a .json file).";
 "Infos" = "Info";
 "Innenplan (Karten)" = "Indoor map (Maps)";
 "Interessen" = "Interests";
@@ -806,6 +819,7 @@
 "Neu erstellen" = "Create new";
 "Neu in deinen Mails gefunden" = "Newly found in your emails";
 "Neu in diesem Jahr" = "New this year";
+"Neu: %@" = "New: %@";
 "Neue Adresse erzeugen" = "Create new address";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Create a new address? The old one stops working; you have to enter the new one in Claude or ChatGPT.";
 "Neue Buchung: %@" = "New booking: %@";
@@ -947,6 +961,7 @@
 "Rufzeichen" = "Callsign";
 "Rückblick" = "Recap";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Switch off = not flown / don't import.";
+"Schliessen" = "Close";
 "Schlüssel" = "Key";
 "Schlüssel hier einfügen" = "Paste the key here";
 "Schritte" = "Steps";
@@ -976,6 +991,7 @@
 "So bekommst du den FlightAware-Key" = "How to get the FlightAware key";
 "So bekommst du den Key" = "How to get the key";
 "So bekommst du den OpenAI-Key" = "How to get the OpenAI key";
+"So kommst du an die Datei" = "How to get the file";
 "So richtest du Outlook ein" = "How to set up Outlook";
 "So richtest du den Server ein" = "How to set up the server";
 "Sobald Unterkünfte oder Reisen eingetragen sind, erscheinen hier deine Zahlen." = "Your figures appear here once stays or trips are entered.";

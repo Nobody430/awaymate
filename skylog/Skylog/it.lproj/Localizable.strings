@@ -85,6 +85,7 @@
 "%lld Flüge mit Live-Daten" = "%lld voli con dati live";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld voli · in media %@%lld min";
 "%lld Länder" = "%lld paesi";
+"%lld Länder auf der Karte markieren" = "Segna %lld paesi sulla mappa";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld paesi – colorati sul globo. Trascina per ruotarlo.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld e-mail analizzate, %lld contengono dati di volo.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld e-mail controllate, %lld voli trovati.";
@@ -124,9 +125,13 @@
 ". Hinzufügen?" = ". Aggiungere?";
 ". In Awaymate ersetzt." = ". Sostituito in Awaymate.";
 "1 CHF =" = "1 CHF =";
+"1. Google Maps öffnen und oben rechts dein Profilbild antippen." = "1. Apri Google Maps e tocca la tua immagine del profilo in alto a destra.";
 "15–20 Prozent" = "15–20 per cento";
+"2. Einstellungen → Persönliche Inhalte → Zeitachsendaten exportieren." = "2. Impostazioni → Contenuti personali → Esporta i dati della cronologia.";
 "24–4 h vor Abflug alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor Landung alle 5 Min., danach bis zum Gepäckband. Ca. 40 Abfragen pro Flug. Mit Reisemodus läuft das auch im Hintergrund." = "Da 24 a 4 h prima della partenza ogni 2 h, poi ogni 15 min, da 75 min prima della partenza fino al decollo ogni 5 min (anche oltre l’orario previsto, così i ritardi compaiono subito). In volo ogni 15 min, poco prima dell’atterraggio ogni 5 min, poi fino al nastro bagagli. Circa 40 richieste per volo. Con la modalità viaggio funziona anche in background.";
 "3-Buchstaben-Code des Flughafens. Den findest du auf Ticket oder Bordkarte." = "Codice di 3 lettere dell’aeroporto. Lo trovi sul biglietto o sulla carta d’imbarco.";
+"3. „In Dateien sichern“ wählen." = "3. Scegli «Salva su File».";
+"4. Hier die gesicherte Datei auswählen." = "4. Scegli qui il file salvato.";
 "ABFLUG" = "PARTENZA";
 "ANKUNFT" = "ARRIVO";
 "API-Key ungültig." = "Chiave API non valida.";
@@ -188,6 +193,7 @@
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "Tutti gli orari sono nell’ora locale del rispettivo aeroporto. Aggiornato al: %@ · creato con Awaymate";
 "Alle abmelden" = "Disconnetti tutti";
 "Alle anzeigen" = "Mostra tutti";
+"Alle diese Länder leuchten auf deiner Karte schon." = "Tutti questi paesi sono già accesi sulla tua mappa.";
 "Alle löschen" = "Elimina tutto";
 "Alle zurücksetzen" = "Reimposta tutto";
 "Alles eingepackt" = "Tutto in valigia";
@@ -257,6 +263,8 @@
 "Aufnahme beenden" = "Termina registrazione";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Pulizia: elimina %lld voli incompleti";
 "Aus E-Mails importieren" = "Importa dalle e-mail";
+"Aus Google Maps" = "Da Google Maps";
+"Aus Google Maps übernehmen" = "Importa da Google Maps";
 "Aus Kalender übernehmen" = "Prendi dal calendario";
 "Aus Zwischenablage" = "Dagli appunti";
 "Aus dem Kalender" = "Dal calendario";
@@ -348,7 +356,9 @@
 "Das wird sehr knapp – früh bei der Crew melden." = "Tempi strettissimi – avvisa subito l’equipaggio.";
 "Dasselbe Flugzeug mehrmals" = "Stesso aereo più volte";
 "Datei (PDF, Wallet-Pass, …)" = "File (PDF, pass di Wallet, …)";
+"Datei auswählen" = "Scegli file";
 "Datei konnte nicht gelesen werden: %@" = "Impossibile leggere il file: %@";
+"Datei wird gelesen …" = "Lettura del file …";
 "Daten" = "Dati";
 "Daten aus Apple Maps – Lage im Terminal (landside/airside) bitte vor Ort prüfen." = "Dati da Mappe di Apple – verifica sul posto la posizione nel terminal (landside/airside).";
 "Datenquelle" = "Fonte dati";
@@ -400,6 +410,7 @@
 "Die Anfrage wurde abgelehnt." = "La richiesta è stata rifiutata.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "L’app guarda le nuove e-mail all’apertura e ogni tanto in background e propone i voli trovati. Nulla viene segnato come letto né modificato.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "Per un viaggio all’estero l’app ti avvisa se il passaporto è valido per meno di 6 mesi.";
+"Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "Il file viene solo letto su questo iPhone e non viene conservato. Vengono ripresi soltanto i paesi in cui sei stato, non i singoli luoghi. Le voci di menu in Google Maps possono chiamarsi in modo leggermente diverso.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "I diritti dei passeggeri UE valgono per le partenze da UE/SEE/Svizzera e per i voli verso questi Paesi con una compagnia aerea europea.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "L’ultima volta l’IA non ha fornito alcun contenuto.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "L’IA non ha fornito un piano utilizzabile. Riprova oppure scegli un altro modello IA nelle Impostazioni.\n\nRisposta: ";
@@ -559,6 +570,7 @@
 "Gates können kurzfristig wechseln – die Anzeige am Flughafen gilt." = "I gate possono cambiare all’ultimo momento – fanno fede i tabelloni in aeroporto.";
 "Gebucht über (z.B. Booking.com)" = "Prenotato tramite (ad es. Booking.com)";
 "Gefahren" = "Percorsi";
+"Gefunden" = "Trovato";
 "Gefunden – zum Hinzufügen antippen" = "Trovato – tocca per aggiungere";
 "Gefundene Flüge (%lld)" = "Voli trovati (%lld)";
 "Gefundene Flüge ohne Nachfrage hinzufügen" = "Aggiungi i voli trovati senza chiedere";
@@ -639,6 +651,7 @@
 "In der Luft" = "In volo";
 "In der Luft · Landung %@" = "In volo · Atterraggio %@";
 "In der Woche davor" = "Nella settimana prima";
+"In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei)." = "In questo file non sono stati trovati luoghi. Deve essere l'esportazione della cronologia di Google Maps (un file .json).";
 "Infos" = "Info";
 "Innenplan (Karten)" = "Mappa interna (Mappe)";
 "Interessen" = "Interessi";
@@ -806,6 +819,7 @@
 "Neu erstellen" = "Crea di nuovo";
 "Neu in deinen Mails gefunden" = "Novità trovate nelle tue e-mail";
 "Neu in diesem Jahr" = "Nuovi quest'anno";
+"Neu: %@" = "Nuovi: %@";
 "Neue Adresse erzeugen" = "Crea nuovo indirizzo";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Creare un nuovo indirizzo? Quello vecchio non funzionerà più; dovrai inserire il nuovo in Claude o ChatGPT.";
 "Neue Buchung: %@" = "Nuova prenotazione: %@";
@@ -947,6 +961,7 @@
 "Rufzeichen" = "Nominativo";
 "Rückblick" = "Riepilogo";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interruttore spento = non volato o da non importare.";
+"Schliessen" = "Chiudi";
 "Schlüssel" = "Chiave";
 "Schlüssel hier einfügen" = "Incolla qui la chiave";
 "Schritte" = "Passaggi";
@@ -976,6 +991,7 @@
 "So bekommst du den FlightAware-Key" = "Come ottenere la chiave FlightAware";
 "So bekommst du den Key" = "Come ottenere la chiave";
 "So bekommst du den OpenAI-Key" = "Come ottenere la chiave OpenAI";
+"So kommst du an die Datei" = "Come ottenere il file";
 "So richtest du Outlook ein" = "Come configurare Outlook";
 "So richtest du den Server ein" = "Come configurare il server";
 "Sobald Unterkünfte oder Reisen eingetragen sind, erscheinen hier deine Zahlen." = "I tuoi numeri appaiono qui quando ci sono alloggi o viaggi.";

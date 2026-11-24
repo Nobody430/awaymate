@@ -30,6 +30,7 @@ struct ScratchMap: View {
     let flights: [Flight]
     @State private var picked: String?
     @State private var byHand = Scratched.countries
+    @State private var importing = false
 
     var body: some View {
         let stats = FlightStats(flights: flights)
@@ -48,7 +49,12 @@ struct ScratchMap: View {
             BoardRow(label: String(localized: "Länder"), value: String(localized: "\(visited.count) von 195"),
                      note: String(localized: "\(share) der Welt · tippe ein Land an, um es zu markieren"))
             BoardRow(label: String(localized: "Kontinente"), value: String(localized: "\(continents) von 6"))
+            Button { importing = true } label: {
+                BoardRow(label: String(localized: "Aus Google Maps übernehmen"), value: "→")
+            }
+            .buttonStyle(.plain)
         }
+        .sheet(isPresented: $importing, onDismiss: { byHand = Scratched.countries }) { TimelineImportView(known: visited) }
     }
 
     /// What was tapped, and the one thing to do with it.

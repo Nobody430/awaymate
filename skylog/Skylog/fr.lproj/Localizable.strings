@@ -85,6 +85,7 @@
 "%lld Flüge mit Live-Daten" = "%lld vols avec données en direct";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld vols · en moyenne %@%lld min";
 "%lld Länder" = "%lld pays";
+"%lld Länder auf der Karte markieren" = "Marquer %lld pays sur la carte";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld pays – colorés sur le globe. Fais glisser pour le tourner.";
 "%lld Mails durchsucht, %lld davon enthalten Flugdaten." = "%lld e-mails parcourus, dont %lld contiennent des données de vol.";
 "%lld Mails geprüft, %lld Flüge gefunden." = "%lld e-mails vérifiés, %lld vols trouvés.";
@@ -124,9 +125,13 @@
 ". Hinzufügen?" = ". Ajouter ?";
 ". In Awaymate ersetzt." = ". Remplacé dans Awaymate.";
 "1 CHF =" = "1 CHF =";
+"1. Google Maps öffnen und oben rechts dein Profilbild antippen." = "1. Ouvre Google Maps et touche ta photo de profil en haut à droite.";
 "15–20 Prozent" = "15–20 pour cent";
+"2. Einstellungen → Persönliche Inhalte → Zeitachsendaten exportieren." = "2. Paramètres → Contenu personnel → Exporter les données de vos trajets.";
 "24–4 h vor Abflug alle 2 h, danach alle 15 Min., ab 75 Min. vor Abflug bis zum Start alle 5 Min. (auch über die geplante Zeit hinaus, damit Verspätungen sofort auftauchen). In der Luft alle 15 Min., kurz vor Landung alle 5 Min., danach bis zum Gepäckband. Ca. 40 Abfragen pro Flug. Mit Reisemodus läuft das auch im Hintergrund." = "De 24 à 4 h avant le départ toutes les 2 h, ensuite toutes les 15 min, puis dès 75 min avant le départ et jusqu'au décollage toutes les 5 min (même au-delà de l'heure prévue, pour que les retards apparaissent tout de suite). En vol toutes les 15 min, peu avant l'atterrissage toutes les 5 min, puis jusqu'au tapis à bagages. Env. 40 requêtes par vol. Avec le mode voyage, cela fonctionne aussi en arrière-plan.";
 "3-Buchstaben-Code des Flughafens. Den findest du auf Ticket oder Bordkarte." = "Code à 3 lettres de l'aéroport. Tu le trouves sur le billet ou la carte d'embarquement.";
+"3. „In Dateien sichern“ wählen." = "3. Choisis « Enregistrer dans Fichiers ».";
+"4. Hier die gesicherte Datei auswählen." = "4. Choisis ici le fichier enregistré.";
 "ABFLUG" = "DÉPART";
 "ANKUNFT" = "ARRIVÉE";
 "API-Key ungültig." = "Clé API invalide.";
@@ -188,6 +193,7 @@
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "Toutes les heures sont en heure locale de l'aéroport concerné. État : %@ · créé avec Awaymate";
 "Alle abmelden" = "Tout déconnecter";
 "Alle anzeigen" = "Tout afficher";
+"Alle diese Länder leuchten auf deiner Karte schon." = "Tous ces pays sont déjà allumés sur ta carte.";
 "Alle löschen" = "Tout supprimer";
 "Alle zurücksetzen" = "Tout réinitialiser";
 "Alles eingepackt" = "Tout est emballé";
@@ -257,6 +263,8 @@
 "Aufnahme beenden" = "Arrêter l’enregistrement";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Nettoyer : supprimer %lld vols incomplets";
 "Aus E-Mails importieren" = "Importer depuis les e-mails";
+"Aus Google Maps" = "Depuis Google Maps";
+"Aus Google Maps übernehmen" = "Reprendre depuis Google Maps";
 "Aus Kalender übernehmen" = "Reprendre du calendrier";
 "Aus Zwischenablage" = "Depuis le presse-papiers";
 "Aus dem Kalender" = "Depuis le calendrier";
@@ -348,7 +356,9 @@
 "Das wird sehr knapp – früh bei der Crew melden." = "Ça va être très juste – signale-toi rapidement à l'équipage.";
 "Dasselbe Flugzeug mehrmals" = "Même avion plusieurs fois";
 "Datei (PDF, Wallet-Pass, …)" = "Fichier (PDF, carte Wallet…)";
+"Datei auswählen" = "Choisir le fichier";
 "Datei konnte nicht gelesen werden: %@" = "Impossible de lire le fichier : %@";
+"Datei wird gelesen …" = "Lecture du fichier …";
 "Daten" = "Données";
 "Daten aus Apple Maps – Lage im Terminal (landside/airside) bitte vor Ort prüfen." = "Données d'Apple Plans – vérifie sur place l'emplacement dans le terminal (côté ville/côté piste).";
 "Datenquelle" = "Source de données";
@@ -400,6 +410,7 @@
 "Die Anfrage wurde abgelehnt." = "La demande a été refusée.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "L’app consulte les nouveaux e-mails à l’ouverture et de temps en temps en arrière-plan, et propose les vols trouvés. Rien n’est marqué comme lu ni modifié.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "Pour un voyage à l’étranger, l’app t’avertit si ton passeport est alors valable moins de 6 mois.";
+"Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "Le fichier est seulement lu sur cet iPhone et n'est pas conservé. Seuls les pays où tu as séjourné sont repris, pas les lieux. Les menus de Google Maps peuvent porter un nom légèrement différent.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Les droits des passagers aériens de l'UE s'appliquent aux départs de l'UE/EEE/Suisse et aux vols vers ces pays avec une compagnie européenne.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "La dernière fois, l'IA n'a renvoyé aucun contenu.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "L'IA n'a pas fourni de plan exploitable. Réessaie ou choisis un autre modèle d'IA dans les Réglages.\n\nRéponse : ";
@@ -559,6 +570,7 @@
 "Gates können kurzfristig wechseln – die Anzeige am Flughafen gilt." = "Les portes peuvent changer à la dernière minute – l'affichage de l'aéroport fait foi.";
 "Gebucht über (z.B. Booking.com)" = "Réservé via (p. ex. Booking.com)";
 "Gefahren" = "Parcouru";
+"Gefunden" = "Trouvé";
 "Gefunden – zum Hinzufügen antippen" = "Trouvé – touche pour ajouter";
 "Gefundene Flüge (%lld)" = "Vols trouvés (%lld)";
 "Gefundene Flüge ohne Nachfrage hinzufügen" = "Ajouter les vols trouvés sans demander";
@@ -639,6 +651,7 @@
 "In der Luft" = "En vol";
 "In der Luft · Landung %@" = "En vol · Atterrissage %@";
 "In der Woche davor" = "La semaine précédente";
+"In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei)." = "Aucun lieu trouvé dans ce fichier. Il doit s'agir de l'export des trajets de Google Maps (un fichier .json).";
 "Infos" = "Infos";
 "Innenplan (Karten)" = "Plan intérieur (Plans)";
 "Interessen" = "Centres d'intérêt";
@@ -806,6 +819,7 @@
 "Neu erstellen" = "Recréer";
 "Neu in deinen Mails gefunden" = "Nouveau dans tes e-mails";
 "Neu in diesem Jahr" = "Nouveaux cette année";
+"Neu: %@" = "Nouveaux : %@";
 "Neue Adresse erzeugen" = "Créer une nouvelle adresse";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Créer une nouvelle adresse ? L’ancienne ne fonctionnera plus ; tu devras saisir la nouvelle dans Claude ou ChatGPT.";
 "Neue Buchung: %@" = "Nouvelle réservation : %@";
@@ -947,6 +961,7 @@
 "Rufzeichen" = "Indicatif";
 "Rückblick" = "Rétrospective";
 "Schalter aus = nicht geflogen bzw. nicht importieren." = "Interrupteur désactivé = vol non effectué ou à ne pas importer.";
+"Schliessen" = "Fermer";
 "Schlüssel" = "Clé";
 "Schlüssel hier einfügen" = "Colle la clé ici";
 "Schritte" = "Étapes";
@@ -976,6 +991,7 @@
 "So bekommst du den FlightAware-Key" = "Comment obtenir la clé FlightAware";
 "So bekommst du den Key" = "Comment obtenir la clé";
 "So bekommst du den OpenAI-Key" = "Comment obtenir la clé OpenAI";
+"So kommst du an die Datei" = "Comment obtenir le fichier";
 "So richtest du Outlook ein" = "Comment configurer Outlook";
 "So richtest du den Server ein" = "Comment configurer le serveur";
 "Sobald Unterkünfte oder Reisen eingetragen sind, erscheinen hier deine Zahlen." = "Tes chiffres apparaissent ici dès que des logements ou des voyages sont saisis.";
