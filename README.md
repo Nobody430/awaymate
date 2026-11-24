@@ -9,11 +9,25 @@ The app is available in German, English, French, Italian and Spanish.
 > (`com.nobody430.skylog`) and the server addresses (`skylog-push`, `skylog-relay`) keep the old name so that
 > existing installations and data keep working.
 
-- [Features](#features)
+- [The app at a glance](#the-app-at-a-glance)
+- [Flights](#flights)
+- [Notifications, Live Activity and widgets](#notifications-live-activity-and-widgets)
+- [Trips](#trips)
+- [Stays and other bookings](#stays-and-other-bookings)
+- [Getting there: routes and rides](#getting-there-routes-and-rides)
+- [The "Now" card](#the-now-card)
+- [Camper diary](#camper-diary)
+- [Statistics](#statistics)
+- [The scratch map](#the-scratch-map)
+- [Email import](#email-import)
+- [Sharing with family and friends](#sharing-with-family-and-friends)
+- [Connector for AI assistants](#connector-for-ai-assistants)
+- [Settings](#settings)
 - [Getting started](#getting-started)
 - [Keys and services](#keys-and-services)
 - [Your own push server](#your-own-push-server-optional)
 - [How fresh is the data?](#how-fresh-is-the-data)
+- [Where the AI is](#where-the-ai-is)
 - [Privacy](#privacy)
 - [Building it yourself](#building-it-yourself)
 - [Code layout](#code-layout)
@@ -22,92 +36,318 @@ The app is available in German, English, French, Italian and Spanish.
 - [Relay](#relay)
 - [Security](#security)
 
-## Features
+## The app at a glance
+
+Awaymate has four tabs at the bottom:
+
+| Tab | What it is for |
+|---|---|
+| **Flights** | every flight, upcoming first, with live status. Tap one for its page. The **+** adds a flight. |
+| **Trips** | flights, stays and rides that belong together, as one timeline per trip, with packing list, checklist for home and country info. |
+| **Statistics** | what all of it adds up to, in the look of a departure board, with the scratch map of the countries you have been to. |
+| **Settings** | data sources and keys, mailbox, notifications, sharing, connector, profile, data export. |
+
+Two things work from anywhere in the app: **shaking the phone** opens the ["Now" card](#the-now-card), and files
+shared to Awaymate from other apps (PDFs, images, Wallet passes) are attached to a flight or read as a booking.
+
+The app has two modes. **Simple mode** needs no setup and no keys; **nerd mode** adds live data from paid sources,
+the email import and the server features. See [Getting started](#getting-started).
+
+## Flights
+
+### Adding a flight
+
+- **By flight number and date** (nerd mode, or with an invitation): the app looks the flight up. A number that is
+  flown in several legs on one day (e.g. ZRH→GRU and GRU→EZE) shows every leg to choose from.
+- **By hand** (always): type the city, pick the airport, enter the times. German city names are understood
+  ("Mailand", "Genf").
+- **From the iPhone calendar:** entries that contain a flight number are offered for import. An entry with both
+  airports is taken over as it is; others are checked against the flight data source.
+- **From emails:** see [Email import](#email-import).
+- **From pasted text or a PDF:** booking confirmations are read the same way as emails.
+- **From a JSON export** of this app.
+
+Two entries for the same flight are recognised and folded into one; notes, seat and booking code are kept.
+
+### The flight page
+
+The page shows what matters in the current phase and keeps the rest behind "Show more":
+
+| Phase | What is on top |
+|---|---|
+| Before the travel day | times, booking, documents, the trip it belongs to |
+| On the travel day | when to leave, terminal, gate, check-in desk, the inbound aircraft, conditions at the airport |
+| In the air | live position on the map, estimated arrival, altitude and speed |
+| After landing | baggage belt, the way to the stay |
+
+Always shown: status, delay, and scheduled / expected / actual times in the **airport's local time**.
+
+Details on the page:
+
+- **Status** with a separate "Taxiing" between leaving the gate and take-off; "Departed" only after lift-off. A
+  status never moves backwards because a slower source still reports the earlier one.
+- **Gate, terminal, check-in desk, baggage belt.** Gates are checked against a second source shortly before
+  departure; a note appears when the sources disagree.
+- **"Times in detail":** left the gate, taxi, take-off, landing, at the gate, flight time.
+- **"Where is my plane?":** the inbound flight and the flights before it, with an estimate of whether there is
+  enough time for the turnaround.
+- **Connection card** with the transfer time and a warning when it gets tight.
+- **Live position.** Implausible positions (far off the route, or the 0°/0° placeholder) are not drawn; the plane is
+  then shown at its estimated place while altitude and speed stay visible.
+- **Change log** per flight: every gate, time and status change with its time.
+- **"Manage booking":** copies the booking code and opens a search for the airline's booking page.
+- **Documents:** boarding pass, booking confirmation, any PDF or image. On the travel day they appear on top as
+  "Open boarding pass".
+- **Destination info:** local time, time difference, weather on arrival, exchange rate, power sockets.
+- **Conditions at the departure airport:** weather at departure time and reported delays (minor / major, with reason).
+- **Train and bus** from and to your home stop (Switzerland).
+- **Compensation under EU 261/2004:** an assessment and a claim text in German or English.
+- **Re-bookings:** when a new email replaces a flight, the app asks "replaces flight … – replace?".
+
+## Notifications, Live Activity and widgets
+
+- **Changes:** gate change, new departure time (including creeping delays), inbound aircraft departed / landed / late,
+  take-off, landing, baggage belt, cancellation.
+- **Reminders:** 3 h and 45 min before departure, 20 min before landing, "on to the stay" after landing, and "time to
+  leave for the airport" 20 minutes before you have to go (once the way from the stay is known).
+- **Three days before a trip** a reminder names what is still open on the packing list and the checklist for home.
+- **Live Activity** on the lock screen and in the Dynamic Island: countdown, gate, delay per airport, inbound aircraft.
+  It can start by itself four hours before departure.
+- **Widgets:** home screen (small, medium) and lock screen (a line above the clock, a block below it).
+
+Without your own server, updates arrive while the app is open or when iOS lets it run in the background ("travel
+mode"). With [your own push server](#your-own-push-server-optional) they arrive at once.
+
+## Trips
+
+A trip is a period with a name. Every flight, stay and ride whose dates fall into it belongs to it; nothing has to be
+assigned by hand.
+
+- **Trips create themselves.** Flights that belong together become a trip: a new flight extends the open trip when it
+  departs where the last one landed. Further suggestions are listed on top of the Trips tab; the **+** creates a trip
+  by hand.
+- **The timeline** ("Ablauf") shows flight, stay, flight, stay … in order. Between two stops it shows the way from the
+  last one (airport → stay, stay → stay, stay → airport) with public transport, taxi and walking times.
+- **Hints:** nights without a stay, overlapping stays, another airport for the next flight, very late or early
+  arrivals, a passport that runs out within six months. Trains, buses and ferries count as cover for a night.
+- **Notes:** free text per trip, folded by default, with bold, italics and links.
+- **Trip plan:** a day-by-day plan written by your assistant through the connector; the app only shows it.
+- **Packing list:** grouped by category (documents, health, tech, clothes, hygiene, other), with progress. Items
+  marked "per day" are counted for the length of the trip. "All packed" ticks everything in one tap. A printable PDF
+  has boxes to tick. New trips start with your personal list from the travel profile.
+- **Before leaving:** a checklist for home (mail, plants, freezer, standing orders …) in three groups (early, in the
+  week before, on the day). It grows with the length of the trip and with trips abroad; also as a PDF.
+- **Country info:** per country of the trip, emergency numbers, power sockets, currency and rate, time difference,
+  tipping. Everything except the rate works offline.
+- **Trip length** in days and nights, for counting medication and clothes.
+- **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app.
+
+### Travel profile
+
+Ten questions about medication, allergies, aids, devices and what must never be missing, answered by typing or by
+voice. From the answers comes the list of things that go on every packing list; chargers and cables are added for
+the devices named. The profile also holds the passport's expiry date and a free text "about me". It can be filled in
+by hand or by your assistant through the connector.
+
+## Stays and other bookings
+
+A booking is a stay (hotel, flat), a rental car, a train, a bus, a ferry or an activity. Bookings come from emails,
+from a shared PDF, from your assistant, or are entered by hand in a trip ("Add stay or booking").
+
+- **Editing:** tap a booking for its page: name, place, address, dates, booking code, platform, link to the booking.
+  Swipe to delete.
+- **One booking, entered twice:** the app folds duplicates into one. Two entries are the same when they share a
+  booking code and their dates touch, when name and place match with a check-in at most a day apart, or when a stay
+  has the very same check-in and check-out in the same city and the names share a telling word (one mail carries the
+  listing's original title, another a translated one).
+- **Access note:** how to get in – door code, key box, the host's note. It is shown in large letters on the booking
+  page and on the ["Now" card](#the-now-card). It is never part of the shared trip page.
+- **Address card:** name and address in large letters to hold up to a driver; works without a connection.
+- **Weather:** for each stay the forecast of its days in words ("16 to 29 degrees, hardly any rain") and day by day.
+- **Calendar:** stays and flights can be written into the iPhone calendar and are kept up to date there.
+
+## Getting there: routes and rides
+
+Every route and every ride starts **where the phone is right now**, not where the plan says you should be.
+
+- **Map app:** Google Maps or Apple Maps, chosen in the settings; Google Maps is the default when it is installed.
+- **Route:** from a stay's page, from the timeline, or from the "Now" card.
+- **Uber:** the destination is filled in only when it is certain. For a stay with an address, flat and floor
+  ("Depto 808") are removed, the street address is looked up, and the result is used only if the map returns that very
+  street and house number. Otherwise Uber opens without a destination, the address is on the clipboard, and a
+  notification says to paste it. A stay without an address offers no ride at all. What was handed to Uber is written
+  to the diagnostic log.
+- **Bolt, Cabify, FREE NOW:** opened with the destination address on the clipboard.
+- **When to leave** for the airport: departure minus your chosen time at the airport, minus the way from the stay,
+  minus ten minutes in reserve.
+
+## The "Now" card
+
+Shake the phone while the app is open, and a card shows what is on right now:
+
+| Situation | The card shows |
+|---|---|
+| A flight within the next 24 hours | departure time, gate and terminal in large letters, status |
+| A flight in the air | landing time, baggage belt if known |
+| Landed within the last four hours | baggage belt in large letters, and the stay you check into after this flight |
+| No flight, but a stay today | today's stay |
+
+For a stay the card shows the access note in large letters, the address, and buttons for Uber and for a route from
+where you are. If nothing is on, a shake does nothing.
+
+iOS lets no app notice a shake while it is not on screen. For that there is the action **"Jetzt anzeigen"** in the
+Shortcuts app: put it on the Action Button or on a double tap on the back of the phone
+(Settings → Accessibility → Touch → Back Tap) and the card opens from anywhere. The link `awaymate://now` does the same.
+
+## Camper diary
+
+For travelling by camper van, where there are no booking emails to read.
+
+- **"Tonight here"** (Trips → **+** → "Tonight here (camping)"; once the first night is logged, a large button on top of
+  the Trips tab): the app takes the phone's position, suggests place and name, and stores the night as a campsite, a
+  camper pitch or wild camping, with an optional note.
+- **Staying on:** if the phone is still within 300 metres of last night's place, the entry is extended by a night
+  instead of creating a new one.
+- **The drive:** from the previous place to the new one the app asks the map for the driving route and stores
+  kilometres and time. This is the route the map suggests, not the one actually driven; detours are not included.
+- **Start of the trip:** the first night of a trip asks where you set off from, so the first leg counts. The place is
+  remembered for the next trip.
+- **The trip:** nights belong to the trip that covers the day; if there is none, the app creates one ("Unterwegs
+  November 2026") and stretches it night by night.
+- **Ending a trip:** "End camping trip" closes the trip with the last logged night; the next night logged starts a
+  new trip. A trip also simply ends when no more nights are logged.
+- **In the trip:** a section "Camping" sums up nights, places and kilometres, lists every place to open and change,
+  deletes with a swipe, and adds a night by hand for a past day.
+- **In the statistics:** nights per kind of place, countries, kilometres driven, longest and average leg.
+
+Nights added by hand have no stored position: no drive is calculated for them and they light no country on the map.
+
+## Statistics
+
+The Statistics tab has two parts, switched at the top, in the look of a departure board. Year chips and "count
+planned ones" apply to both.
 
 **Flights**
-- Add by flight number and date, by hand, from emails (Outlook mailbox, pasted text, PDF) or from the iPhone
-  calendar (entries with a flight number). A flight number with several legs a day (e.g. ZRH→GRU and GRU→EZE)
-  shows every leg to choose from.
-- Status, delay, scheduled / expected / actual times, always in the airport's local time.
-- Terminal, gate, check-in desk, baggage belt. Gates are checked against a second source shortly before
-  departure; a note appears if the sources disagree.
-- "Times in detail": left the gate, taxi, take-off, landing, at the gate, flight time.
-- "Where is my plane?": the inbound flight and the flights before it, with an estimate of whether there is enough time.
-- Connection card with transfer time and a warning when it gets tight.
-- Live position on the map, estimated arrival from position and speed. Implausible positions (far off the route,
-  or the 0°/0° placeholder) are not drawn; the plane is then shown at its estimated place while altitude and
-  speed stay visible.
-- A separate status **"Taxiing"** between leaving the gate and take-off; "Departed" only after lift-off.
-- Change log per flight (gate, times, status).
-- "Manage booking": copies the booking code and opens a search for the airline's booking page.
 
-**Notifications and lock screen**
-- Gate change, new departure time (including creeping delays), inbound aircraft departed / landed / late,
-  take-off, landing, baggage belt, cancellation.
-- Reminders: 3 h and 45 min before departure, 20 min before landing, "on to the hotel", "time to leave for the airport".
-- Live Activity (lock screen and Dynamic Island) with countdown, gate, delay per airport and inbound aircraft.
-- Widgets: home screen (small, medium) and lock screen (line above the clock, block below it).
+| Section | What it shows |
+|---|---|
+| Count | number of flights on split flaps |
+| Scratch map | see [The scratch map](#the-scratch-map) |
+| Distance | kilometres, time in the air, times round the Earth, share of the way to the Moon |
+| Records | longest and shortest flight, northernmost / southernmost / easternmost / westernmost airport, most flights in one day, longest delay |
+| Countries | country codes as stamps, airports, and – with a year chosen – the countries new in that year |
+| Habits | favourite weekday, share of departures in the morning / daytime / evening / night, flights per month of the year |
+| Most frequent | airlines, airports, routes |
+| Punctuality | share of arrivals less than 15 minutes late, time lost to delays, the most punctual airline (flown at least three times) |
+| Aircraft | number of types, the same aircraft (by registration) flown more than once, most frequent types |
+| Review | a picture of the main figures to share |
 
-**Trips**
-- Trips are suggested from upcoming flights; hotels, rental cars and trains from emails are assigned to them.
-- One timeline per trip: flight, stay, flight, stay … with the way from the last stop in between (airport → hotel,
-  hotel → hotel, hotel → airport) including public transport, taxi and walking times. A tap offers the route in
-  Apple Maps, an Uber request with pickup and destination filled in, and Bolt, Cabify and FREE NOW.
-- Stays and other bookings can be added, edited and deleted by hand; each has a "manage booking" link.
-- Trip length in days and nights (for counting medication and clothes).
-- Travel-day plan (be at the airport, bag drop, boarding, departure, landing, baggage) with an automatic buffer.
-- Conditions at the departure airport: weather at departure time; reported delays at the airport (minor / major, with reason).
-- Destination info: local time, time difference, weather on arrival, exchange rate, power sockets.
-- Train and bus from and to your home stop (Switzerland).
-- A day-by-day trip plan, written by your assistant through the connector and shown in the trip.
-- **Travel profile:** ten questions about medication, allergies, devices and what must never be missing, answered
-  by typing or by voice, plus the list of things that go on every packing list – entered by hand or filled in by
-  your assistant.
-- **Packing list** grouped by category, with progress, per-day items counted for the length of the trip, "all
-  packed" in one tap and a printable PDF with boxes to tick.
-- **Less to tap:** flights that belong together become a trip by themselves, new trips start with the personal
-  packing list and the checklist for home, and three days before a trip a reminder names what is still open.
-  The flight page shows what matters in the current phase (before the travel day, on the travel day, in the air,
-  after landing) and keeps the rest behind "Show more".
-- **Before leaving:** a checklist for home (mail, plants, freezer, standing orders …) that grows with the length of
-  the trip and with trips abroad; also as a PDF.
-- **Hints per trip:** nights without a stay, overlapping stays, another airport for the next flight, very late or
-  early arrivals, a passport that runs out within six months.
-- **When to leave** for the airport from the stay, with a reminder 20 minutes before.
-- Per stay: the forecast for its days, and the address in large letters to show a driver (works offline).
-- For camper trips: "Tonight here" logs the night at the phone's position (campsite, pitch or wild), with a note. The drive from the previous place is estimated with the map, and the nights and kilometres appear in the statistics.
-- A note on how to get into a stay (door code, key box). Shake the phone and a card shows what is on right now: the flight with gate or baggage belt, the stay with its access note, and Uber or a route there. It is never part of the shared trip page.
-- **Country info** per trip: emergency numbers, power sockets, currency and rate, time difference, tipping.
-- A trip as a calendar file (.ics) to share with people who do not use the app.
-- Documents per flight (boarding pass, booking); on the travel day they appear on top as "Open boarding pass".
-  PDFs, images and Wallet passes can be shared to Awaymate from other apps; a shared PDF can also be read as a booking.
-- Calendar sync for flights and hotels (optional).
-- Re-bookings from new emails: "replaces flight … – replace?".
-- A button checks the mailbox right away for new flights and bookings; it can also re-read the last 30 days.
+Cancelled flights never count. Flights without known times are estimated from the distance for the time in the air.
 
-**Statistics and sharing**
-- Statistics: flights, distance, flight time, airports, countries (tappable), airlines, routes, aircraft types, per year.
-- Year in review as an image to share, punctuality per airline, aircraft collection, "my flights on this route".
-- Compensation under EU 261/2004: assessment and claim text (German / English).
-- Tell family & friends: status message and live links; flight or trip plan as a PDF.
-- **Status link** (with your own push server): a page in the browser, no app needed, in the recipient's language:
-  times with delay, gate, terminal, baggage belt, live map with the plane's position, and altitude, speed and
-  remaining distance during the flight. The link cannot be guessed and can be revoked.
-- **Trip link** (with your own push server): one page for a whole trip with all flights and stays in order, where
-  the traveller is right now, and the live page for every flight the server is watching.
-- **Sync between your own devices** (with your own push server): flights, trips, bookings and the personal
-  profile stay the same on iPhone and iPad. Documents and keys are not transferred.
-- **Invitations** (with your own push server): invite family and friends with a link. Their app then searches
+**On the road**
+
+| Section | What it shows |
+|---|---|
+| Count | nights away on split flaps |
+| Stays | number, share of the chosen year, average length, longest stay, nights per month |
+| Booked through | nights per booking platform |
+| Cities | cities by nights |
+| By camper | see [Camper diary](#camper-diary) |
+| Trips | number of trips, longest trip |
+| On the ground | train rides, bus rides, ferries, rental car days |
+| What is counted | every counted entry, to open and correct or delete |
+
+Only stays and rides that **lie within one of your trips** are counted. Emails also bring bookings of other people or
+ones never taken; outside a trip they were invisible and could not be corrected, so they no longer count.
+
+## The scratch map
+
+The world as a grid of dots, at the top of the flight statistics. Every country you have been to is lit.
+
+- **By themselves** light up the countries of your flights (following the year filter) and of camper nights logged
+  at a position.
+- **By hand:** tap a country; its name appears with the button "I've been there". This is for countries no flight in
+  the app leads to. A mark can be removed again. Marks made by hand are always lit, whatever year is chosen.
+- **From Google Maps:** "Take over from Google Maps" reads an export of the Google Maps Timeline (Google Maps →
+  profile picture → Settings → Personal content → Export Timeline data → save to Files) and offers the countries
+  found. Only places you stayed at are used, not the paths in between, so a flight does not light the countries it
+  crossed. The file is read on the phone and not kept.
+- Routes are dotted lines, airports small squares, logged places rings, a flight in the air a bright dot.
+- Below the map: "x of 195 countries" with the share of the world, and continents.
+- A double tap switches between the whole world and the part your data lies in.
+
+## Email import
+
+In nerd mode, with a mailbox connected:
+
+- **Mailbox:** any mailbox over IMAP (address and password; Gmail, iCloud and Yahoo with an app password), or sign in
+  with a Microsoft account. Mails are only read, never changed or marked as read.
+- **What is found:** flights (confirmations, changes, cancellations, check-in mails, boarding passes) and bookings
+  (stays, rental cars, trains, buses, ferries, activities).
+- **Whose bookings:** with your name entered, only bookings with you as passenger or guest are taken; forwarded mails
+  addressed to someone else are left out.
+- **Without an AI key** only flights are recognised, for free. **With an AI key** (Claude or OpenAI) the text of
+  mails that look like travel is read by the AI, which also finds stays and rides. Names are taken as written, not translated.
+- **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days.
+- **Robustness:** one unreadable mail does not block the others; a mail that failed twice is not sent again.
+
+## Sharing with family and friends
+
+- **Status message** for a flight, as text.
+- **Flight or trip plan as a PDF.**
+- **Calendar file** (.ics) of a trip.
+- **Status link** (with your own server): a page in the browser, no app needed, in the recipient's language: times
+  with delay, gate, terminal, baggage belt, live map with the plane's position, and altitude, speed and remaining
+  distance during the flight. The link cannot be guessed and can be revoked.
+- **Trip link** (with your own server): one page for a whole trip with all flights and stays in order, where the
+  traveller is right now, and the live page for every flight. It shows the names, cities and dates of stays – no
+  addresses, booking codes or access notes.
+- **Invitations** (with your own server): invite someone with a link (`awaymate://invite?…`). Their app then searches
   flights, shows live status and gets notifications through your server and your keys, with nothing to set up on
-  their side; a monthly limit per person keeps your allowance safe.
-- **Connector for AI assistants** (with your own push server): an MCP endpoint so that Claude, ChatGPT or
-  another assistant can look up your flights, trips, bookings and lists – and, if you allow it, add, edit and
-  delete them. Off until you switch it on; an assistant signs in with a connector password you set in the app,
-  and you can sign all of them out at any time. See
-  [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
-- Export and import of all flights as JSON.
-- **Diagnostic log** (Settings → Data): what the app asked last and what the sources answered, to share when
-  something goes wrong. Contains no keys, passwords or email content.
+  their side. A monthly limit per person keeps your allowance safe; an invitation can be taken back.
+- **Sync between your own devices** (with your own server): flights, trips, bookings and the personal profile stay
+  the same on iPhone and iPad. Documents and keys are not transferred.
+
+## Connector for AI assistants
+
+With your own server and the device sync switched on, Claude, ChatGPT or another assistant can work with your travel
+data through an MCP endpoint.
+
+- **Off until you switch it on** (Settings → connector). You set a connector password; an assistant signs in with it
+  once (OAuth). You can sign all assistants out at any time; a new password does the same.
+- **Reading:** trips, flights, bookings, packing list, checklist, profile.
+- **Writing** (only if you allow it): add, change and delete bookings, trips and flights; write the trip plan; tick or
+  add checklist and packing items; fill in the profile; set a stay's access note.
+- **"Share codes":** booking codes, notes, the day plan, access notes and the personal profile are left out of what the
+  assistant reads unless this is switched on.
+- **Typical uses:** "plan three days in Lisbon and put it into my trip", "enter this booking" with a screenshot,
+  "store the door code from this message with my stay".
+- A change reaches the phone at its next sync. After the connector gains new abilities, disconnect and reconnect it in
+  the assistant and start a new chat, because assistants remember the list of tools.
+
+Details: [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp).
+
+## Settings
+
+| Area | What is set there |
+|---|---|
+| Nerd mode | switches the advanced parts on or off |
+| Flight data | data source (FlightAware, AeroDataBox, both combined), keys, with a guide next to each field |
+| Home and traveller | home airport, home stop, your name as on the ticket, time you want to be at the airport |
+| Notifications | change notifications, reminders, Live Activity, travel mode, automatic refresh |
+| Mail | mailbox (IMAP or Microsoft), automatic check, add found flights without asking, AI provider and key |
+| Calendar | write flights and stays into the calendar; import flights from it |
+| Map app | Google Maps or Apple Maps |
+| Real-time pushes | address and password of your own server, device sync, invitations, connector |
+| Profile | passport, "about me", travel questions, things for every packing list |
+| Data | JSON export and import, diagnostic log, delete all flights |
+
+"Setup step by step" lists what can be set up, in order, with what each brings and costs.
+
+**Diagnostic log** (Settings → Data): what the app asked last and what the sources answered – refreshes, source
+choice, live positions, sync, mail checks, what was handed to Uber. It contains no keys, passwords or email content
+and is there to share when something goes wrong.
 
 **Languages:** German, English, French, Italian, Spanish (follows the iPhone's language).
 
@@ -118,7 +358,8 @@ The app has two modes.
 **Simple mode** (what a fresh install starts in): nothing to set up. A welcome page asks for your name and the
 city you usually fly from. Flights are entered by hand – type the city, pick the airport – or taken over from the
 iPhone calendar. Take-off, position and landing come from the free ADS-B networks; trips, packing list, checklist
-for home, country info, weather and reminders work as well. Gates and delays come with an invitation (see below) or the nerd mode; the email import needs the nerd mode.
+for home, country info, weather, reminders, the camper diary and the statistics work as well. Gates and delays come
+with an invitation or the nerd mode; the email import needs the nerd mode.
 
 **Nerd mode** (Settings → Nerd mode; on by itself once keys were entered):
 
@@ -127,10 +368,7 @@ for home, country info, weather and reminders work as well. Gates and delays com
 2. **Settings → Home:** home airport and home stop.
 3. **Settings → Traveller:** your name as on the ticket (so that only your own flights are taken from emails).
 4. Add a flight: tap **+** in the flight list.
-5. Optional: AI key for the email import, connect Outlook, switch on the calendar, your own push server.
-
-Settings → "Setup step by step" lists these in order, with what each brings and costs; every guide lets you paste
-the key on its own page.
+5. Optional: AI key for the email import, connect a mailbox, switch on the calendar, your own push server.
 
 All guides are also in the app, right next to the field they belong to.
 
@@ -148,14 +386,16 @@ All guides are also in the app, right next to the field they belong to.
 **"Both combined"** uses FlightAware for the next two days and the live status, AeroDataBox for flights further
 ahead and for gate, terminal, check-in and baggage belt. If one source fails, the other steps in.
 
-**AI credit:** the AI is used for reading new travel emails (flights, hotels, rental cars, trains), recognising
-shared PDFs, the trip plan and the personal packing list. The background mail check only reads new emails that look
-like travel; without such emails it costs nothing. Without an AI key only flights are recognised, for free.
+**AI credit:** the AI is used for one thing only: reading new travel emails (flights, stays, rental cars, trains)
+and shared PDFs. The background mail check only reads new emails that look like travel; without such emails it costs
+nothing. Without an AI key only flights are recognised, for free. Trip plans and packing lists are not made by an AI
+inside the app; that is what the [connector](#connector-for-ai-assistants) is for.
 
-**Setting up Outlook** (once, about 5 min): [entra.microsoft.com](https://entra.microsoft.com) →
-App registrations → New registration → account type "personal Microsoft accounts" → platform "iOS/macOS" with
-bundle ID `com.nobody430.skylog` → permissions `Mail.Read`, `User.Read` → enter the client ID in Awaymate.
-The detailed version is in the app.
+**Microsoft mailbox:** "Sign in with Microsoft" works without any setup; the app carries its own registration
+(a public client ID, no secret). If you build the app under your own bundle ID you need your own registration:
+[entra.microsoft.com](https://entra.microsoft.com) → App registrations → New registration → account type "personal
+Microsoft accounts" → platform "iOS/macOS" with your bundle ID → permissions `Mail.Read`, `User.Read` → enter the
+client ID in the app.
 
 ## Your own push server (optional)
 
@@ -214,12 +454,19 @@ connector, with the subscription you already have.
 - Your own push server receives the upcoming flights and, if entered, your FlightAware and AeroDataBox keys.
 - With "sync devices", flights, trips, bookings and the personal profile (including what you entered about
   medication and allergies) are also stored on your own server.
-- A status link shows the flight to anyone who has the link; a trip link shows all flights and the names of the
-  stays of that trip. The map loads map tiles from OpenStreetMap and the map library from unpkg.com.
-- The answers of the travel profile stay on the iPhone (and in its keychain backup). Speech is turned into text
-  on the device where the iPhone supports that for the language; otherwise Apple's speech recognition is used and
-  the recording goes to Apple. The answers are sent to the AI provider only when a packing list or trip plan is
-  created.
+- A status link shows the flight to anyone who has the link; a trip link shows all flights and the names, cities
+  and dates of the stays of that trip – no addresses, booking codes or access notes. The map loads map tiles from
+  OpenStreetMap and the map library from unpkg.com.
+- The answers of the travel profile stay on the iPhone (and, with the device sync, on your own server). Speech is
+  turned into text on the device where the iPhone supports that for the language; otherwise Apple's speech
+  recognition is used and the recording goes to Apple. The app sends the profile to no AI provider.
+- **Location:** the app uses the approximate location on the travel day to keep flight data fresh, and the exact
+  position when you log a camper night or ask for a route or ride. A logged night stores its position with the
+  booking. Looking up an address or a driving route sends the address or the two positions to Apple's map service.
+- **Access notes** (door codes) are stored with the booking, on the iPhone and, with the device sync, on your own
+  server. An assistant reads them only with "share codes" switched on.
+- **Scratch map:** countries marked by hand are kept on this iPhone only. A Google Maps Timeline export is read on
+  the phone, only the countries found are kept, and the file itself is not stored or sent anywhere.
 - A guest's flights and lookups go through the server of the person who invited them, and that person's keys.
 - With the connector for AI assistants switched on, an assistant that signed in with the connector password reads
   flights, trips, bookings and lists from your server, and changes them if you allowed that. It is off by default.
@@ -258,9 +505,17 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/DeviceSync.swift` | sync between your own devices through your own server |
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |
-| `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | trips, bookings, way to the hotel |
+| `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | trips; bookings and the rules that fold duplicates; locating a stay (address only, confirmed street and number), way to the stay, when to leave |
+| `Skylog/CampLog.swift` | camper diary: one-shot location, logging a night, drive between places, ending a trip |
+| `Skylog/TimelineImport.swift` | reading a Google Maps Timeline export into countries |
+| `Skylog/Maps.swift` | the chosen map app (Google Maps or Apple Maps) for routes and places |
+| `Skylog/Invite.swift`, `IMAPMail.swift` | invitations; reading a mailbox over IMAP |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | trip hints, country facts, calendar file; checklist before leaving, checklist PDF, connector address; travel profile and dictation |
-| `Skylog/Views/` | all views; `TripTimeline.swift` (trip timeline, legs, trip link), `BookingManage.swift` (booking editor, manage links), `KeyGuides.swift` (the guides in the app) |
+| `Skylog/Views/` | all views; `TripTimeline.swift` (trip timeline, legs, trip link, rides), `BookingManage.swift` (booking editor, manage links), `KeyGuides.swift` (the guides in the app), `SimpleMode.swift` (simple and nerd mode, welcome page) |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistics in the board look: components, figures for flights and stays, the review picture |
+| `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | the dotted world map and the scratch map built on it |
+| `Skylog/Views/TripExtrasViews.swift` | trip hints, address card, country info, access card, the "Now" card and its Shortcuts action |
+| `docs/superpowers/` (repository root) | design notes and plans for larger changes |
 | `Skylog/*.lproj/` | translations (key = German text) |
 | `l10n/` | translations as JSON, a checker and the generator for the `.lproj` files |
 | `design/icon.svg` | vector source of the app icon |
@@ -285,8 +540,19 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
   are thinly covered (e.g. parts of Asia). Without a FlightAware key there is only the estimated position there.
 - **Airport delays** are not provided by FlightAware for all airports; outside the USA the display often stays at
   "no delays".
-- **Ride apps:** only Uber gets pickup and destination filled in. Bolt, Cabify and FREE NOW are opened with the
-  destination address on the clipboard.
+- **Ride apps:** only Uber gets pickup and destination filled in, and the destination only when the map confirms
+  the street and house number of the stay's address; otherwise the address is on the clipboard. Bolt, Cabify and
+  FREE NOW are always opened with the destination address on the clipboard. Check the destination shown in the ride
+  app before ordering.
+- **Camper diary:** kilometres are the route the map suggests between two logged places, not the distance driven.
+- **Scratch map:** very small countries are too small for a dot; they count but are not lit. The outlines are
+  simplified, so a place right at a border can be attributed to the neighbour. Marks made by hand are not synced
+  between devices. "195 countries" is the usual count of sovereign states; territories reached by a flight count on top.
+- **Google Maps import:** the export format is not documented by Google and has changed before; the reader accepts
+  the known variants (iPhone, Android, older Takeout files). The menu names in Google Maps may differ.
+- **Statistics on the road:** a stay is only as good as its email. Stays have no country, only a city, so countries
+  come from flights and logged camper nights. The app cannot tell a hotel from a flat, only the booking platform.
+- **The "Now" card by shake** works only while the app is on screen; from elsewhere use the Shortcuts action.
 - **Manage booking:** airlines have no common link format, so the app opens a web search for the airline's page.
 - **Translations** are machine-made and checked automatically for completeness and placeholders, but not read by
   native speakers. To correct one: edit `l10n/tr_<language>.json`, then run `python3 l10n/validate.py <language>`
@@ -303,6 +569,10 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
   (App Store Connect API key with the Admin role).
 - Bundle IDs, capabilities, certificate and profiles are set up through the API (`.github/scripts/`).
 - The build number is `100 + run number` of the workflow.
+- The app is built on GitHub's `xcode-27` runner with Xcode 27 and the iOS 27 SDK (Apple requires that SDK for
+  uploads from April 2027). A push while a build is running cancels that build; its changes are in the next one.
+- There is no Swift toolchain outside the build: the compile on the runner is the only check of the app's code.
+  The server (`server/*.mjs`) is tested locally with Node.
 - If you fork the project and want to distribute it yourself, you need your own Apple Developer account, your own
   bundle IDs (in `skylog/project.yml` and `.github/scripts/`) and your own app record in App Store Connect.
 
