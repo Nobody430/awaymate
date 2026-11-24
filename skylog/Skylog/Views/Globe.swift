@@ -9,7 +9,7 @@ enum CountryShapes {
     }
 
     /// Country code → rings, each a flat list of latitude, longitude, latitude, longitude …
-    private static let all: [String: [[Double]]] = {
+    static let all: [String: [[Double]]] = {
         guard let url = Bundle.main.url(forResource: "countries", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let dict = try? JSONDecoder().decode([String: [[Double]]].self, from: data) else { return [:] }

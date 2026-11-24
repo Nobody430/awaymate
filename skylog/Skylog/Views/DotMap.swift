@@ -1,0 +1,199 @@
+import SwiftUI
+import CoreLocation
+
+/// The land of the world as a grid of dots, each knowing its country. Built once from the bundled outlines.
+struct DotGrid: Sendable {
+    struct Dot: Sendable {
+        let lat: Double
+        let lon: Double
+        let code: String
+    }
+
+    static let step = 2.2
+    let dots: [Dot]
+
+    @MainActor private static var cached: DotGrid?
+
+    @MainActor
+    static func load() async -> DotGrid {
+        if let cached { return cached }
+        let outlines = CountryShapes.all
+        let grid = await Task.detached(priority: .userInitiated) { DotGrid.build(outlines) }.value
+        cached = grid
+        return grid
+    }
+
+    private struct Ring {
+        let code: String
+        let points: [Double]            // latitude, longitude, latitude, longitude …
+        let south: Double, north: Double, west: Double, east: Double
+    }
+
+    static func build(_ outlines: [String: [[Double]]]) -> DotGrid {
+        var rings: [Ring] = []
+        for (code, list) in outlines {
+            for ring in list where ring.count >= 6 {
+                var south = 90.0, north = -90.0, west = 180.0, east = -180.0
+                var i = 0
+                while i + 1 < ring.count {
+                    south = min(south, ring[i]); north = max(north, ring[i])
+                    west = min(west, ring[i + 1]); east = max(east, ring[i + 1])
+                    i += 2
+                }
+                rings.append(Ring(code: code, points: ring, south: south, north: north, west: west, east: east))
+            }
+        }
+        var dots: [Dot] = []
+        var lat = 82.0
+        while lat >= -58 {
+            var lon = -179.0
+            while lon <= 180 {
+                for ring in rings where lat >= ring.south && lat <= ring.north && lon >= ring.west && lon <= ring.east {
+                    if inside(ring.points, lat, lon) { dots.append(Dot(lat: lat, lon: lon, code: ring.code)); break }
+                }
+                lon += step
+            }
+            lat -= step
+        }
+        return DotGrid(dots: dots)
+    }
+
+    /// Is the point inside the ring? (a ray to the east crosses the outline an odd number of times)
+    private static func inside(_ ring: [Double], _ lat: Double, _ lon: Double) -> Bool {
+        var hit = false
+        let n = ring.count / 2
+        var j = n - 1
+        for i in 0..<n {
+            let yi = ring[2 * i], xi = ring[2 * i + 1], yj = ring[2 * j], xj = ring[2 * j + 1]
+            if (yi > lat) != (yj > lat), lon < (xj - xi) * (lat - yi) / (yj - yi) + xi { hit.toggle() }
+            j = i
+        }
+        return hit
+    }
+}
+
+/// The world in the look of the departure board: land as dim dots, the countries one has been to lit in amber,
+/// routes as dotted lines. Shows the part of the world the data lies in; a double tap shows the whole world.
+struct DotWorldMap: View {
+    var lit: Set<String>
+    var routes: [MapRoute] = []
+    var airports: [CLLocationCoordinate2D] = []
+    /// Places stayed at (stays logged with a position)
+    var places: [CLLocationCoordinate2D] = []
+    var planes: [CLLocationCoordinate2D] = []
+
+    @State private var grid: DotGrid?
+    @State private var whole = false
+
+    static func routes(_ flights: [Flight]) -> [MapRoute] {
+        var byKey: [String: MapRoute] = [:]
+        for f in flights {
+            guard let a = f.departure.coordinate, let b = f.arrival.coordinate else { continue }
+            let key = [f.departure.code, f.arrival.code].sorted().joined(separator: "-")
+            var r = byKey[key] ?? MapRoute(id: key, from: a, to: b, count: 0)
+            r.count += 1
+            if !f.isPast { r.upcoming = true }
+            byKey[key] = r
+        }
+        return Array(byKey.values)
+    }
+
+    static func airports(_ flights: [Flight]) -> [CLLocationCoordinate2D] {
+        var seen: [String: CLLocationCoordinate2D] = [:]
+        for f in flights { for e in [f.departure, f.arrival] { if let c = e.coordinate { seen[e.code] = c } } }
+        return Array(seen.values)
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            draw(&context, size)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) { whole.toggle() }
+        .task { if grid == nil { grid = await DotGrid.load() } }
+    }
+
+    /// West, east, south, north of what is shown.
+    private func bounds() -> (west: Double, east: Double, south: Double, north: Double) {
+        let all = airports + places + planes
+        guard !whole, !all.isEmpty else { return (-170, 180, -58, 80) }
+        var west = all.map(\.longitude).min() ?? -170, east = all.map(\.longitude).max() ?? 180
+        var south = all.map(\.latitude).min() ?? -58, north = all.map(\.latitude).max() ?? 80
+        west -= 12; east += 12; south -= 10; north += 10
+        if east - west < 50 { let mid = (east + west) / 2; west = mid - 25; east = mid + 25 }
+        if north - south < 34 { let mid = (north + south) / 2; south = mid - 17; north = mid + 17 }
+        return (max(west, -180), min(east, 180), max(south, -62), min(north, 84))
+    }
+
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
+        guard size.width > 10, size.height > 10 else { return }
+        let b = bounds()
+        // one scale for both directions; the smaller side of the data is centred and the view filled around it
+        let scale = min(size.width / (b.east - b.west), size.height / (b.north - b.south))
+        let midLon = (b.west + b.east) / 2, midLat = (b.south + b.north) / 2
+        func point(_ lat: Double, _ lon: Double) -> CGPoint {
+            CGPoint(x: size.width / 2 + (lon - midLon) * scale, y: size.height / 2 - (lat - midLat) * scale)
+        }
+        let frame = CGRect(origin: .zero, size: size).insetBy(dx: -4, dy: -4)
+
+        if let grid {
+            let r = min(3.2, max(0.9, scale * DotGrid.step * 0.3))
+            var land = Path(), mine = Path()
+            for dot in grid.dots {
+                let p = point(dot.lat, dot.lon)
+                guard frame.contains(p) else { continue }
+                if lit.contains(dot.code) {
+                    mine.addEllipse(in: CGRect(x: p.x - r * 1.25, y: p.y - r * 1.25, width: r * 2.5, height: r * 2.5))
+                } else {
+                    land.addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+                }
+            }
+            context.fill(land, with: .color(Color(red: 0.23, green: 0.21, blue: 0.17)))
+            context.fill(mine, with: .color(Board.amber))
+        }
+
+        for route in routes {
+            var path = Path()
+            var last: CGPoint?
+            for c in Self.arc(route.from, route.to) {
+                let p = point(c.latitude, c.longitude)
+                // a route across the date line would be drawn straight across the whole map: lift the pen instead
+                if let last, abs(p.x - last.x) < size.width / 2 { path.addLine(to: p) } else { path.move(to: p) }
+                last = p
+            }
+            context.stroke(path, with: .color(route.upcoming ? Board.amber : Board.fg.opacity(0.85)),
+                           style: StrokeStyle(lineWidth: 1.1, lineCap: .round, dash: [1, 4]))
+        }
+        for c in airports {
+            let p = point(c.latitude, c.longitude)
+            context.fill(Path(CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)), with: .color(Board.fg))
+        }
+        for c in places {
+            let p = point(c.latitude, c.longitude)
+            context.fill(Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8)), with: .color(Board.bg))
+            context.stroke(Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8)), with: .color(Board.fg), lineWidth: 1.5)
+        }
+        for c in planes {
+            let p = point(c.latitude, c.longitude)
+            context.fill(Path(ellipseIn: CGRect(x: p.x - 5, y: p.y - 5, width: 10, height: 10)), with: .color(Board.amber))
+            context.stroke(Path(ellipseIn: CGRect(x: p.x - 8, y: p.y - 8, width: 16, height: 16)), with: .color(Board.amber.opacity(0.5)), lineWidth: 1)
+        }
+    }
+
+    /// Points along the shortest way over the globe from one place to another.
+    private static func arc(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D, steps: Int = 40) -> [CLLocationCoordinate2D] {
+        func vector(_ c: CLLocationCoordinate2D) -> (Double, Double, Double) {
+            let lat = c.latitude * .pi / 180, lon = c.longitude * .pi / 180
+            return (cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat))
+        }
+        let p = vector(a), q = vector(b)
+        let angle = acos(min(1, max(-1, p.0 * q.0 + p.1 * q.1 + p.2 * q.2)))
+        guard angle > 0.0001 else { return [a, b] }
+        return (0...steps).map { i in
+            let t = Double(i) / Double(steps)
+            let s1 = sin((1 - t) * angle) / sin(angle), s2 = sin(t * angle) / sin(angle)
+            let x = s1 * p.0 + s2 * q.0, y = s1 * p.1 + s2 * q.1, z = s1 * p.2 + s2 * q.2
+            return CLLocationCoordinate2D(latitude: atan2(z, (x * x + y * y).squareRoot()) * 180 / .pi, longitude: atan2(y, x) * 180 / .pi)
+        }
+    }
+}

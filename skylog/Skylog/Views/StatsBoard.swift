@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 
 /// The look of a departure board: amber on black, monospaced, one row per fact.
 enum Board {
@@ -476,6 +477,8 @@ struct StatsView: View {
                 FlapNumber(text: String(s.count))
                 Text(verbatim: String(localized: "Flüge")).font(Board.mono(11)).tracking(3).textCase(.uppercase).foregroundStyle(Board.dim)
             }
+            DotWorldMap(lit: s.countries, routes: DotWorldMap.routes(s.flights), airports: DotWorldMap.airports(s.flights))
+                .frame(height: 240)
             distance(s)
             records(s)
             countries(s)
@@ -634,6 +637,13 @@ struct StatsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 FlapNumber(text: String(nights))
                 Text(verbatim: String(localized: "Nächte auswärts")).font(Board.mono(11)).tracking(3).textCase(.uppercase).foregroundStyle(Board.dim)
+            }
+            let spots = s.stays.compactMap { b -> CLLocationCoordinate2D? in
+                guard let lat = b.lat, let lon = b.lon else { return nil }
+                return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            }
+            if !spots.isEmpty {
+                DotWorldMap(lit: s.campCountries, places: spots).frame(height: 240)
             }
             if !s.stays.isEmpty {
                 BoardSection(String(localized: "Unterkünfte")) {
