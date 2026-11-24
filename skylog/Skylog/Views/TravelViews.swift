@@ -261,6 +261,8 @@ struct TripsView: View {
     @State private var editing: Trip?
     @State private var toDelete: [UUID] = []
     @State private var loggingNight = false
+    @State private var endingCamp = false
+    @State private var campRunning = CampLog.running
     @AppStorage(AppMode.key) private var nerd = false
 
     var body: some View {
@@ -270,6 +272,9 @@ struct TripsView: View {
                 if BookingStore.shared.bookings.contains(where: { $0.camp != nil }) {
                     Section {
                         Button { loggingNight = true } label: { Label("Heute Nacht hier", systemImage: "tent.fill").font(.headline) }
+                        if campRunning {
+                            Button { endingCamp = true } label: { Label("Camping-Reise beenden", systemImage: "flag.checkered") }
+                        }
                     }
                 }
                 let suggestions = trips.suggestions(from: flights)
@@ -322,7 +327,12 @@ struct TripsView: View {
                 }
             }
             .sheet(item: $editing) { t in TripEditor(trip: t) }
-            .sheet(isPresented: $loggingNight) { CampNightView() }
+            .sheet(isPresented: $loggingNight, onDismiss: { campRunning = CampLog.running }) { CampNightView() }
+            .onAppear { campRunning = CampLog.running }
+            .confirmationDialog("Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.",
+                                isPresented: $endingCamp, titleVisibility: .visible) {
+                Button("Camping-Reise beenden") { CampLog.end(); campRunning = false }
+            }
             .confirmationDialog("Reise wirklich löschen?", isPresented: Binding(get: { !toDelete.isEmpty }, set: { if !$0 { toDelete = [] } }),
                                 titleVisibility: .visible) {
                 Button("Löschen", role: .destructive) { trips.delete(toDelete); toDelete = [] }

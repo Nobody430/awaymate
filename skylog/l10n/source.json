@@ -1241,7 +1241,9 @@
   "Aus Google Maps",
   "Schliessen",
   "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei).",
-  "Aus Google Maps übernehmen"
+  "Aus Google Maps übernehmen",
+  "Camping-Reise beenden",
+  "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

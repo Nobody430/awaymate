@@ -68,6 +68,31 @@ enum CampLog {
     private static var today: Date { Calendar.current.startOfDay(for: Date()) }
     private static func nextDay(_ day: Date) -> Date { Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86400) }
 
+    /// The entry after which the trip was ended by hand: the next night begins a new trip.
+    private static var endedAfter: String? {
+        get { UserDefaults.standard.string(forKey: "campEndedAfter") }
+        set { UserDefaults.standard.set(newValue, forKey: "campEndedAfter") }
+    }
+
+    /// A camper trip is under way: the last logged night is last night or tonight, and it was not ended.
+    static var running: Bool {
+        guard let last = entries.last else { return false }
+        return TravelBooking.dayIndex(last.end) >= TravelBooking.dayIndex(today) && endedAfter != last.id.uuidString
+    }
+
+    /// Ends the camper trip with the last logged night. Whatever is logged next starts a new trip.
+    static func end() {
+        guard var last = entries.last else { return }
+        // a stay booked past today ends today – unless tonight was just logged
+        if last.end > nextDay(today) { last.end = nextDay(today); BookingStore.shared.store(last) }
+        let store = TripStore.shared
+        if var trip = store.trips.first(where: { $0.start <= last.endDay && $0.end >= last.startDay }), trip.end > last.endDay {
+            trip.end = last.endDay
+            store.upsert(trip)
+        }
+        endedAfter = last.id.uuidString
+    }
+
     /// The entry of last night, when the phone is still at that place (within 300 m): the stay just goes on.
     static func ongoing(at location: CLLocation) -> TravelBooking? {
         guard let last = entries.last, let lat = last.lat, let lon = last.lon,
@@ -90,6 +115,7 @@ enum CampLog {
             return same
         }
         let before = entries.last
+        let fresh = before != nil && endedAfter == before?.id.uuidString
         var entry = TravelBooking(kind: .hotel, name: name, city: city, start: today, end: nextDay(today))
         entry.camp = kind.rawValue
         entry.lat = location.coordinate.latitude
@@ -97,9 +123,9 @@ enum CampLog {
         entry.country = country
         entry.note = cleanNote.isEmpty ? nil : cleanNote
         BookingStore.shared.store(entry)
-        coverByTrip(entry)
+        coverByTrip(entry, fresh: fresh)
         // the drive from the place before, as the map routes it – an estimate, without detours on the way
-        if let before, let lat = before.lat, let lon = before.lon {
+        if !fresh, let before, let lat = before.lat, let lon = before.lon {
             let request = MKDirections.Request()
             request.source = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)))
             request.destination = MKMapItem(placemark: MKPlacemark(coordinate: location.coordinate))
@@ -114,10 +140,10 @@ enum CampLog {
     }
 
     /// Nights on the road belong to a trip: the one that covers today is stretched, otherwise a new one begins.
-    private static func coverByTrip(_ entry: TravelBooking) {
+    private static func coverByTrip(_ entry: TravelBooking, fresh: Bool = false) {
         let store = TripStore.shared
         let day = entry.startDay, end = entry.endDay
-        if var trip = store.trips.first(where: { $0.start <= nextDay(day) && $0.end >= day.addingTimeInterval(-86400) }) {
+        if !fresh, var trip = store.trips.first(where: { $0.start <= nextDay(day) && $0.end >= day.addingTimeInterval(-86400) }) {
             guard trip.end < end else { return }
             trip.end = end
             store.upsert(trip)

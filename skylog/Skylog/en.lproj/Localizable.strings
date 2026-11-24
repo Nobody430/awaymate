@@ -327,6 +327,7 @@
 "Budget" = "Budget";
 "Bus" = "Bus";
 "Busfahrten" = "Bus rides";
+"Camping-Reise beenden" = "End camping trip";
 "Campingplatz" = "Campsite";
 "ChatGPT" = "ChatGPT";
 "Check-in" = "Check-in";
@@ -410,6 +411,7 @@
 "Die Anfrage wurde abgelehnt." = "The request was rejected.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "The app looks at new mails when it is opened and now and then in the background, and suggests the flights it finds. Nothing is marked as read and nothing is changed.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "For a trip abroad, the app warns you when your passport is then valid for less than 6 months.";
+"Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "The camping trip ends with the last night logged. The next night you log starts a new trip.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "The file is only read on this iPhone and not kept. Only the countries you stayed in are taken over, not the individual places. The menu items in Google Maps may be named slightly differently.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "EU air passenger rights apply to departures from the EU/EEA/Switzerland and to flights there with a European airline.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "The AI returned no content last time.";

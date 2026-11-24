@@ -1241,7 +1241,9 @@
   "Aus Google Maps": "Desde Google Maps",
   "Schliessen": "Cerrar",
   "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei).": "No se han encontrado lugares en este archivo. Tiene que ser la exportación de la cronología de Google Maps (un archivo .json).",
-  "Aus Google Maps übernehmen": "Importar desde Google Maps"
+  "Aus Google Maps übernehmen": "Importar desde Google Maps",
+  "Camping-Reise beenden": "Terminar el viaje de camping",
+  "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.": "El viaje de camping termina con la última noche registrada. La próxima noche que registres empieza un viaje nuevo."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",
