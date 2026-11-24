@@ -95,8 +95,6 @@ struct RootView: View {
                 .tabItem { Label("Flüge", systemImage: "airplane") }
             TripsView()
                 .tabItem { Label("Reisen", systemImage: "suitcase") }
-            AllFlightsMapView()
-                .tabItem { Label("Karte", systemImage: "map") }
             StatsView()
                 .tabItem { Label("Statistik", systemImage: "chart.bar.xaxis") }
             SettingsView()

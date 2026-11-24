@@ -508,8 +508,7 @@ struct StatsView: View {
                 FlapNumber(text: String(s.count))
                 Text(verbatim: String(localized: "Flüge")).font(Board.mono(11)).tracking(3).textCase(.uppercase).foregroundStyle(Board.dim)
             }
-            DotWorldMap(lit: s.countries, routes: DotWorldMap.routes(s.flights), airports: DotWorldMap.airports(s.flights))
-                .frame(height: 240)
+            ScratchMap(flights: s.flights)
             distance(s)
             records(s)
             countries(s)
@@ -570,7 +569,6 @@ struct StatsView: View {
         let fresh = newCountries(s)
         return BoardSection(String(localized: "\(codes.count) Länder")) {
             Stamps(codes: codes)
-            BoardRow(label: String(localized: "Kontinente"), value: String(localized: "\(s.continentCount) von 6"))
             BoardRow(label: String(localized: "Flughäfen"), value: String(s.airports.count))
             if !fresh.isEmpty {
                 BoardRow(label: String(localized: "Neu in diesem Jahr"), value: String(fresh.count), note: fresh.joined(separator: " "))
