@@ -105,6 +105,8 @@ Dettagli della pagina:
 - **Treno e autobus** da e verso la tua fermata di casa (Svizzera).
 - **Risarcimento secondo il regolamento UE 261/2004:** una valutazione e un testo di richiesta in tedesco o in inglese.
 - **Riprenotazioni:** quando una nuova e-mail sostituisce un volo, l'app chiede "sostituisce il volo … – sostituire?".
+- **Una cancellazione sbagliata** si annulla nella pagina del volo: ⋯ → "Non è stato cancellato" interroga di nuovo
+  la fonte dei dati.
 
 ## Notifiche, Attività in tempo reale e widget
 
@@ -293,6 +295,9 @@ In modalità nerd, con una casella di posta collegata:
   (alloggi, auto a noleggio, treni, autobus, traghetti, attività).
 - **Le prenotazioni di chi:** se hai inserito il tuo nome, vengono prese solo le prenotazioni in cui sei passeggero o ospite;
   le e-mail inoltrate indirizzate a qualcun altro vengono tralasciate.
+- **Conta solo ciò che un fornitore conferma.** Le e-mail scritte da te (inviate, bozze) non vengono lette, e una
+  e-mail che chiede soltanto qualcosa – una richiesta di cambio, un messaggio all'assicurazione – non è né una
+  prenotazione né una cancellazione.
 - **Senza una chiave IA** vengono riconosciuti solo i voli, gratis. **Con una chiave IA** (Claude o OpenAI) il testo delle
   e-mail che sembrano di viaggio viene letto dall'IA, che trova anche alloggi e spostamenti. I nomi vengono presi come sono scritti, non tradotti.
 - **Controllo automatico** in background, e un pulsante che controlla subito o rilegge gli ultimi 30 giorni.

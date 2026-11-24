@@ -105,6 +105,8 @@ Détails de la page :
 - **Train et bus** depuis et vers ton arrêt de domicile (Suisse).
 - **Indemnisation selon le règlement UE 261/2004 :** une évaluation et un texte de réclamation en allemand ou en anglais.
 - **Modifications de réservation :** quand un nouvel e-mail remplace un vol, l'app demande « remplace le vol … – remplacer ? ».
+- **Une annulation erronée** s'annule sur la page du vol : ⋯ → « Finalement pas annulé » interroge de nouveau la
+  source de données.
 
 ## Notifications, Activité en direct et widgets
 
@@ -293,6 +295,9 @@ En mode nerd, avec une boîte mail connectée :
   (hébergements, voitures de location, trains, bus, ferries, activités).
 - **Les réservations de qui :** si ton nom est saisi, seules les réservations où tu es passager ou hôte sont reprises ; les e-mails transférés
   adressés à quelqu'un d'autre sont laissés de côté.
+- **Seul ce qu'un prestataire confirme compte.** Les e-mails que tu as écrits toi-même (envoyés, brouillons) ne sont pas
+  lus, et un e-mail qui ne fait que demander quelque chose – une demande de modification, un message à une assurance –
+  n'est ni une réservation ni une annulation.
 - **Sans clé IA**, seuls les vols sont reconnus, gratuitement. **Avec une clé IA** (Claude ou OpenAI), le texte des
   e-mails qui ressemblent à du voyage est lu par l'IA, qui trouve aussi les hébergements et les trajets. Les noms sont repris tels qu'ils sont écrits, pas traduits.
 - **Vérification automatique** en arrière-plan, et un bouton qui vérifie tout de suite ou relit les 30 derniers jours.

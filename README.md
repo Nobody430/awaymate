@@ -105,6 +105,7 @@ Details on the page:
 - **Train and bus** from and to your home stop (Switzerland).
 - **Compensation under EU 261/2004:** an assessment and a claim text in German or English.
 - **Re-bookings:** when a new email replaces a flight, the app asks "replaces flight … – replace?".
+- **A wrong cancellation** can be undone on the flight page: ⋯ → "Not cancelled after all" asks the data source again.
 
 ## Notifications, Live Activity and widgets
 
@@ -293,6 +294,8 @@ In nerd mode, with a mailbox connected:
   (stays, rental cars, trains, buses, ferries, activities).
 - **Whose bookings:** with your name entered, only bookings with you as passenger or guest are taken; forwarded mails
   addressed to someone else are left out.
+- **Only what a provider confirms counts.** Mails you wrote yourself (sent mails, drafts) are not read, and a mail
+  that merely asks for something – a request to rebook, a note to an insurer – is not a booking and not a cancellation.
 - **Without an AI key** only flights are recognised, for free. **With an AI key** (Claude or OpenAI) the text of
   mails that look like travel is read by the AI, which also finds stays and rides. Names are taken as written, not translated.
 - **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days.

@@ -209,6 +209,8 @@ enum OutlookMail {
         let receivedDateTime: String?
         let body: Body?
         let from: From?
+        let parentFolderId: String?
+        let isDraft: Bool?
         struct Body: Decodable { let content: String? }
         struct From: Decodable {
             let emailAddress: Address?
@@ -224,15 +226,37 @@ enum OutlookMail {
         let text: String
     }
 
+    /// The folders with what the mailbox's owner wrote: sent mails and drafts. A mail asking to rebook a flight
+    /// is a wish, not a booking – read as one, it cancelled the flight and added the wished-for one.
+    private static func ownFolders(_ token: String) async -> Set<String> {
+        struct Folder: Decodable { let id: String }
+        var ids: Set<String> = []
+        for name in ["sentitems", "drafts", "outbox"] {
+            guard let url = URL(string: "https://graph.microsoft.com/v1.0/me/mailFolders/\(name)?$select=id") else { continue }
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 20
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            if let (data, _) = try? await URLSession.shared.data(for: request), let folder = try? JSONDecoder().decode(Folder.self, from: data) {
+                ids.insert(folder.id)
+            }
+        }
+        return ids
+    }
+
+    private static func isOwn(_ msg: Message, _ own: Set<String>) -> Bool {
+        msg.isDraft == true || msg.parentFolderId.map(own.contains) == true
+    }
+
     /// Mails received since a date (for the periodic background check).
     static func recentMails(since: Date) async throws -> [MailItem] {
         let token = try await OutlookAuth.shared.validToken()
+        let own = await ownFolders(token)
         let iso = ISO8601DateFormatter()
         var comps = URLComponents(string: "https://graph.microsoft.com/v1.0/me/messages")!
         comps.queryItems = [
             URLQueryItem(name: "$filter", value: "receivedDateTime ge \(iso.string(from: since))"),
             URLQueryItem(name: "$orderby", value: "receivedDateTime desc"),
-            URLQueryItem(name: "$select", value: "subject,receivedDateTime,body,from"),
+            URLQueryItem(name: "$select", value: "subject,receivedDateTime,body,from,parentFolderId,isDraft"),
             // small pages: Outlook answers 502/504 when a page with full mail texts gets too large
             URLQueryItem(name: "$top", value: "15"),
         ]
@@ -252,7 +276,7 @@ enum OutlookMail {
             }
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw MailError.http((response as? HTTPURLResponse)?.statusCode ?? 0) }
             let page = try JSONDecoder().decode(Page.self, from: data)
-            for msg in page.value {
+            for msg in page.value where !isOwn(msg, own) {
                 mails.append(MailItem(
                     id: msg.id, subject: msg.subject ?? "",
                     from: msg.from?.emailAddress?.address ?? msg.from?.emailAddress?.name ?? "",
@@ -271,12 +295,13 @@ enum OutlookMail {
         var seen = Set<String>()
         var mails: [MailItem] = []
         let iso = ISO8601DateFormatter()
+        let own = await ownFolders(token)
         for query in queries {
             await progress(String(localized: "Suche „\(query)“ … (\(seen.count) Mails)"))
             var comps = URLComponents(string: "https://graph.microsoft.com/v1.0/me/messages")!
             comps.queryItems = [
                 URLQueryItem(name: "$search", value: "\"\(query)\""),
-                URLQueryItem(name: "$select", value: "subject,receivedDateTime,body,from"),
+                URLQueryItem(name: "$select", value: "subject,receivedDateTime,body,from,parentFolderId,isDraft"),
                 URLQueryItem(name: "$top", value: "50"),
             ]
             var next: URL? = comps.url
@@ -289,7 +314,7 @@ enum OutlookMail {
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                 guard code == 200 else { throw MailError.http(code) }
                 let page = try JSONDecoder().decode(Page.self, from: data)
-                for msg in page.value where !seen.contains(msg.id) {
+                for msg in page.value where !seen.contains(msg.id) && !isOwn(msg, own) {
                     seen.insert(msg.id)
                     mails.append(MailItem(
                         id: msg.id, subject: msg.subject ?? "",

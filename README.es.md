@@ -105,6 +105,8 @@ Detalles de la página:
 - **Tren y autobús** desde y hasta tu parada de casa (Suiza).
 - **Compensación según el Reglamento UE 261/2004:** una valoración y un texto de reclamación en alemán o inglés.
 - **Cambios de reserva:** cuando un correo nuevo sustituye un vuelo, la app pregunta "sustituye al vuelo … – ¿reemplazar?".
+- **Una cancelación errónea** se deshace en la página del vuelo: ⋯ → "Al final no está cancelado" vuelve a consultar
+  la fuente de datos.
 
 ## Notificaciones, Live Activity y widgets
 
@@ -293,6 +295,9 @@ En el modo nerd, con un buzón conectado:
   (alojamientos, coches de alquiler, trenes, autobuses, ferris, actividades).
 - **Reservas de quién:** con tu nombre introducido, solo se toman las reservas en las que tú eres pasajero o huésped; los correos reenviados
   dirigidos a otra persona se dejan fuera.
+- **Solo cuenta lo que confirma un proveedor.** Los correos que escribiste tú (enviados, borradores) no se leen, y un
+  correo que solo pide algo –una solicitud de cambio, un mensaje a la aseguradora– no es ni una reserva ni una
+  cancelación.
 - **Sin una clave de IA** solo se reconocen los vuelos, gratis. **Con una clave de IA** (Claude u OpenAI) el texto de los
   correos que parecen de viaje lo lee la IA, que también encuentra alojamientos y trayectos. Los nombres se toman tal como están escritos, sin traducir.
 - **Comprobación automática** en segundo plano, y un botón que comprueba al momento o vuelve a leer los últimos 30 días.

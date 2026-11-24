@@ -105,6 +105,8 @@ Details auf der Seite:
 - **Zug und Bus** von und zu deiner Heimat-Haltestelle (Schweiz).
 - **Entschädigung nach EU 261/2004:** eine Einschätzung und ein Antragstext auf Deutsch oder Englisch.
 - **Umbuchungen:** Wenn eine neue E-Mail einen Flug ersetzt, fragt die App „Umbuchung: ersetzt … vom … . Ersetzen?“.
+- **Eine falsche Annullierung** lässt sich auf der Flugseite zurücknehmen: ⋯ → „Doch nicht annulliert“ fragt die
+  Datenquelle neu ab.
 
 ## Mitteilungen, Live-Aktivität und Widgets
 
@@ -294,6 +296,9 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   (Unterkünfte, Mietwagen, Züge, Busse, Fähren, Aktivitäten).
 - **Wessen Buchungen:** Ist dein Name eingetragen, werden nur Buchungen übernommen, bei denen du Passagier oder Gast bist; weitergeleitete E-Mails,
   die an jemand anderen gerichtet sind, werden ausgelassen.
+- **Nur was ein Anbieter bestätigt, zählt.** Mails, die du selbst geschrieben hast (Gesendet, Entwürfe), werden nicht
+  gelesen, und eine Mail, die nur um etwas bittet – eine Anfrage zur Umbuchung, eine Nachricht an die Versicherung –,
+  ist weder eine Buchung noch eine Stornierung.
 - **Ohne KI-Key** werden nur Flüge erkannt, gratis. **Mit einem KI-Key** (Claude oder OpenAI) wird der Text von
   E-Mails, die nach Reise aussehen, von der KI gelesen, die auch Unterkünfte und Fahrten findet. Namen werden so übernommen, wie sie dastehen, nicht übersetzt.
 - **Automatische Prüfung** im Hintergrund und ein Knopf, der sofort prüft oder die letzten 30 Tage erneut liest.

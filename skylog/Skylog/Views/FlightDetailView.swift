@@ -116,6 +116,17 @@ struct FlightDetailView: View {
                     Button { Task { await refresh() } } label: {
                         Label("Aktualisieren", systemImage: "arrow.clockwise")
                     }
+                    if f.normalizedStatus == .canceled {
+                        // a mail was misread, or the airline put the flight back: ask the data source again
+                        Button {
+                            var back = f
+                            back.status = "Expected"
+                            store.update(back)
+                            Task { await refresh() }
+                        } label: {
+                            Label("Doch nicht annulliert", systemImage: "arrow.uturn.backward")
+                        }
+                    }
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label("Flug löschen", systemImage: "trash")
                     }

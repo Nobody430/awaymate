@@ -70,6 +70,10 @@ enum MailAI {
     name = Hotel-/Firmenname bzw. Strecke („Zürich → Mailand“), genau wie in der Mail geschrieben und NICHT übersetzt, city = Ort, provider = Buchungsplattform (z.B. Booking.com), \
     guests = Namen der Gäste/Mieter/Reisenden, status wie bei Flügen. Keine Werbung oder Angebote.
     Erfinde nichts. Wenn eine Mail keine echte Buchung enthält, liefere für sie nichts.
+    Nur was ein Anbieter (Airline, Reisebüro, Hotel, Plattform) bestätigt, ist eine Buchung, Umbuchung oder Stornierung. \
+    Was der Reisende selbst schreibt oder sich wünscht – Anfragen, Bitten um Umbuchung („ich würde gerne umbuchen auf …“, \
+    „ich kann den Flug nicht antreten“), Fragen, Pläne, Entwürfe, Mails an Versicherung oder Support – ist KEINE Buchung und \
+    KEINE Stornierung: liefere dafür nichts, auch wenn Flugnummer, Datum und Buchungscode darin stehen.
     """
 
     static let schema: [String: Any] = {
@@ -357,7 +361,9 @@ enum MailAI {
             c.arrivalDayOffset = e.arrivalDayOffset
             c.bookingReference = e.bookingReference.isEmpty ? nil : e.bookingReference
             c.aiVerified = true
-            c.cancelled = e.status == "cancelled" || e.mailType == "cancellation"
+            // a flight is cancelled by a cancellation, or by a confirmation or change that says so – not by a reminder
+            // or some other mail that merely mentions it
+            c.cancelled = e.mailType == "cancellation" || (e.status == "cancelled" && ["confirmation", "change"].contains(e.mailType))
             return c
         }
         .sorted { $0.date > $1.date }
