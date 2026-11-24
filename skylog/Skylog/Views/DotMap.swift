@@ -81,9 +81,15 @@ struct DotWorldMap: View {
     /// Places stayed at (stays logged with a position)
     var places: [CLLocationCoordinate2D] = []
     var planes: [CLLocationCoordinate2D] = []
+    /// Start with the whole world instead of the part the data lies in.
+    var wholeWorld = false
+    /// The country that was tapped, drawn brighter; with `onPick` the map answers taps.
+    var picked: String? = nil
+    var onPick: ((String) -> Void)? = nil
 
     @State private var grid: DotGrid?
-    @State private var whole = false
+    @State private var flipped = false
+    private var whole: Bool { wholeWorld != flipped }
 
     static func routes(_ flights: [Flight]) -> [MapRoute] {
         var byKey: [String: MapRoute] = [:]
@@ -105,12 +111,40 @@ struct DotWorldMap: View {
     }
 
     var body: some View {
-        Canvas { context, size in
-            draw(&context, size)
+        GeometryReader { geo in
+            Canvas { context, size in
+                draw(&context, size)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) { flipped.toggle() }
+            .simultaneousGesture(SpatialTapGesture().onEnded { tap in
+                guard let onPick, let code = country(at: tap.location, in: geo.size) else { return }
+                onPick(code)
+            })
         }
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2) { whole.toggle() }
         .task { if grid == nil { grid = await DotGrid.load() } }
+    }
+
+    /// Scale and centre of the map for a view of this size.
+    private func layout(_ size: CGSize) -> (scale: Double, midLon: Double, midLat: Double) {
+        let b = bounds()
+        let width = Double(size.width), height = Double(size.height)
+        return (min(width / (b.east - b.west), height / (b.north - b.south)), (b.west + b.east) / 2, (b.south + b.north) / 2)
+    }
+
+    /// The country of the dot nearest to a tap (within a finger's width).
+    private func country(at tap: CGPoint, in size: CGSize) -> String? {
+        guard let grid else { return nil }
+        let l = layout(size)
+        let width = Double(size.width), height = Double(size.height), tx = Double(tap.x), ty = Double(tap.y)
+        var best: (code: String, distance: Double)?
+        for dot in grid.dots {
+            let x: Double = width / 2 + (dot.lon - l.midLon) * l.scale
+            let y: Double = height / 2 - (dot.lat - l.midLat) * l.scale
+            let d: Double = (x - tx) * (x - tx) + (y - ty) * (y - ty)
+            if d < (best?.distance ?? 484.0) { best = (dot.code, d) }
+        }
+        return best?.code
     }
 
     /// West, east, south, north of what is shown.
@@ -127,22 +161,24 @@ struct DotWorldMap: View {
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
         guard size.width > 10, size.height > 10 else { return }
-        let b = bounds()
         // one scale for both directions; the smaller side of the data is centred and the view filled around it
-        let scale = min(size.width / (b.east - b.west), size.height / (b.north - b.south))
-        let midLon = (b.west + b.east) / 2, midLat = (b.south + b.north) / 2
+        let l = layout(size)
+        let scale = l.scale, midLon = l.midLon, midLat = l.midLat
+        let width = Double(size.width), height = Double(size.height)
         func point(_ lat: Double, _ lon: Double) -> CGPoint {
-            CGPoint(x: size.width / 2 + (lon - midLon) * scale, y: size.height / 2 - (lat - midLat) * scale)
+            CGPoint(x: width / 2 + (lon - midLon) * scale, y: height / 2 - (lat - midLat) * scale)
         }
         let frame = CGRect(origin: .zero, size: size).insetBy(dx: -4, dy: -4)
 
         if let grid {
             let r = min(3.2, max(0.9, scale * DotGrid.step * 0.3))
-            var land = Path(), mine = Path()
+            var land = Path(), mine = Path(), chosen = Path()
             for dot in grid.dots {
                 let p = point(dot.lat, dot.lon)
                 guard frame.contains(p) else { continue }
-                if lit.contains(dot.code) {
+                if dot.code == picked {
+                    chosen.addEllipse(in: CGRect(x: p.x - r * 1.4, y: p.y - r * 1.4, width: r * 2.8, height: r * 2.8))
+                } else if lit.contains(dot.code) {
                     mine.addEllipse(in: CGRect(x: p.x - r * 1.25, y: p.y - r * 1.25, width: r * 2.5, height: r * 2.5))
                 } else {
                     land.addEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
@@ -150,6 +186,7 @@ struct DotWorldMap: View {
             }
             context.fill(land, with: .color(Color(red: 0.23, green: 0.21, blue: 0.17)))
             context.fill(mine, with: .color(Board.amber))
+            context.fill(chosen, with: .color(Board.fg))
         }
 
         for route in routes {
@@ -158,7 +195,7 @@ struct DotWorldMap: View {
             for c in Self.arc(route.from, route.to) {
                 let p = point(c.latitude, c.longitude)
                 // a route across the date line would be drawn straight across the whole map: lift the pen instead
-                if let last, abs(p.x - last.x) < size.width / 2 { path.addLine(to: p) } else { path.move(to: p) }
+                if let last, abs(Double(p.x - last.x)) < width / 2 { path.addLine(to: p) } else { path.move(to: p) }
                 last = p
             }
             context.stroke(path, with: .color(route.upcoming ? Board.amber : Board.fg.opacity(0.85)),

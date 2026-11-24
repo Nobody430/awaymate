@@ -366,6 +366,8 @@ struct StatsView: View {
     @State private var year: Int? = nil
     @State private var includeUpcoming = false
     @State private var showStays = false
+    @State private var listing = false
+    @State private var editing: TravelBooking?
 
     private var calendar: Calendar { Calendar.current }
     private var today: Int {
@@ -385,8 +387,15 @@ struct StatsView: View {
         return FlightStats(flights: base)
     }
 
+    /// Bookings that lie within one of the trips. Mails also bring bookings of other people or ones never taken;
+    /// what counts is what belongs to a trip, where it can be seen and corrected.
+    private var inTrips: [TravelBooking] {
+        var seen: Set<UUID> = []
+        return TripStore.shared.trips.flatMap { BookingStore.shared.bookings(for: $0) }.filter { !$0.cancelled && seen.insert($0.id).inserted }
+    }
+
     private var stayStats: StayStats {
-        var all = BookingStore.shared.bookings.filter { !$0.cancelled }
+        var all = inTrips
         if !includeUpcoming { all = all.filter { TravelBooking.dayIndex($0.start) <= today } }
         if let year { all = all.filter { calendar.component(.year, from: $0.startDay) == year } }
         var trips = TripStore.shared.trips
@@ -408,6 +417,28 @@ struct StatsView: View {
         }
         .scrollIndicators(.hidden)
         .background(Board.bg.ignoresSafeArea())
+        .sheet(item: $editing) { BookingEditor(booking: $0) }
+    }
+
+    /// Every stay that is counted, to open and correct or delete.
+    private func counted(_ s: StayStats) -> some View {
+        BoardSection(String(localized: "Was gezählt wird")) {
+            Text(verbatim: String(localized: "Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen."))
+                .font(Board.mono(11)).foregroundStyle(Board.dim).padding(.bottom, 8)
+            Button { listing.toggle() } label: {
+                BoardRow(label: listing ? String(localized: "Liste ausblenden") : String(localized: "Liste anzeigen"), value: String(s.stays.count + s.rides.count))
+            }
+            .buttonStyle(.plain)
+            if listing {
+                ForEach((s.stays + s.rides).sorted { $0.start > $1.start }) { b in
+                    Button { editing = b } label: {
+                        BoardRow(label: b.name, value: b.startDay.formatted(.dateTime.day().month(.abbreviated).year(.twoDigits)),
+                                 note: [b.kind.label, b.city].filter { !$0.isEmpty }.joined(separator: " · "))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
     }
 
     // MARK: Header
@@ -699,6 +730,7 @@ struct StatsView: View {
                     if s.count(.car) > 0 { BoardRow(label: String(localized: "Mietwagentage"), value: String(s.carDays)) }
                 }
             }
+            counted(s)
         }
     }
 }

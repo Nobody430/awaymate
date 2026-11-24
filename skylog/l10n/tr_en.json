@@ -1216,7 +1216,16 @@
   "Name des Platzes": "Name of the place",
   "Notiz (z. B. ruhig, Wasser, Preis)": "Note (e.g. quiet, water, price)",
   "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.": "The place goes into your trip and the statistics. The drive from the last place is estimated with the map.",
-  "Eintragen": "Log it"
+  "Eintragen": "Log it",
+  "%lld von 195": "%lld of 195",
+  "Besucht": "Visited",
+  "War ich schon": "I've been there",
+  "Markierung entfernen": "Remove mark",
+  "Was gezählt wird": "What is counted",
+  "Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen.": "Only stays and rides that lie within one of your trips are counted. Tap an entry to change or delete it.",
+  "Liste ausblenden": "Hide list",
+  "Liste anzeigen": "Show list",
+  "%@ der Welt · tippe ein Land an, um es zu markieren": "%@ of the world · tap a country to mark it"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

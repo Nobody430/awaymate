@@ -25,6 +25,7 @@
 "%@ Nächte" = "%@ noches";
 "%@ am %@ wurde umgebucht auf %@" = "%@ del %@ se ha cambiado a %@";
 "%@ annulliert" = "%@ cancelado";
+"%@ der Welt · tippe ein Land an, um es zu markieren" = "%@ del mundo · toca un país para marcarlo";
 "%@ früher" = "%@ antes";
 "%@ gelandet um %@" = "%@ aterrizó a las %@";
 "%@ in 3 Tagen" = "%@ en 3 días";
@@ -106,6 +107,7 @@
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld de %lld consultas este mes · %lld dispositivos";
 "%lld von %lld eingepackt" = "%lld de %lld en la maleta";
 "%lld von %lld erledigt" = "%lld de %lld hechos";
+"%lld von 195" = "%lld de 195";
 "%lld von 6" = "%lld de 6";
 "%lld%%" = "%lld%%";
 "%lld/%lld eingepackt" = "%lld/%lld en la maleta";
@@ -289,6 +291,7 @@
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "La importación de correos solo toma las reservas con este nombre. En el perfil de viaje le dices a la app, por texto o por voz, lo que necesitas al viajar; de ahí sale tu lista de equipaje.";
 "Beim Plan „Basic“ (0 $) auf „Subscribe“ tippen. Falls nötig mit Google, GitHub oder E-Mail registrieren." = "En el plan «Basic» (0 $), toca «Subscribe». Si hace falta, regístrate con Google, GitHub o correo.";
 "Bereits gespeichert" = "Ya guardado";
+"Besucht" = "Visitado";
 "Betrieb am Flughafen" = "Operación del aeropuerto";
 "Bin gut in %@ gelandet ✈️😊" = "He aterrizado bien en %@ ✈️😊";
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "Estoy en el aire ✈️ %@ a %@, aterrizaje aprox. %@ hora local.";
@@ -586,6 +589,7 @@
 "Gestartet (Live-Position)" = "Despegado (posición en directo)";
 "Gesundheit" = "Salud";
 "Gewohnheiten" = "Hábitos";
+"Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen." = "Solo se cuentan los alojamientos y trayectos que caen dentro de uno de tus viajes. Toca una entrada para cambiarla o borrarla.";
 "Gl. %@" = "Vía %@";
 "Gleiche Flugnummer – in der Regel dasselbe Flugzeug. Der Weiterflug kann nicht ohne diese Maschine starten." = "Mismo número de vuelo: normalmente el mismo avión. La continuación no puede salir sin este aparato.";
 "Google Maps" = "Google Maps";
@@ -717,6 +721,8 @@
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "A la izquierda, «Permisos de API» → «Agregar un permiso» → Microsoft Graph → Permisos delegados → «Mail.Read» → Agregar.";
 "Links „Authentifizierung“ → „Plattform hinzufügen“ → „iOS/macOS“ → Bundle-ID: com.nobody430.skylog → Konfigurieren." = "A la izquierda, «Autenticación» → «Agregar una plataforma» → «iOS/macOS» → ID de paquete: com.nobody430.skylog → Configurar.";
 "Links „Übersicht“ → „Anwendungs-ID (Client-ID)“ kopieren." = "A la izquierda, «Información general» → copia el «Id. de aplicación (cliente)».";
+"Liste anzeigen" = "Mostrar lista";
+"Liste ausblenden" = "Ocultar lista";
 "Liste neu erstellen? Eigene Punkte und Häkchen gehen verloren." = "¿Recrear la lista? Se perderán tus puntos y marcas.";
 "Liste neu nach Reisedauer erstellen" = "Recrear la lista según la duración";
 "Live auf %@" = "En directo en %@";
@@ -742,6 +748,7 @@
 "Mails geprüft" = "Correos comprobados";
 "Mails jetzt prüfen" = "Comprobar correos ahora";
 "Mailserver (IMAP), z.B. imap.gmail.com" = "Servidor de correo (IMAP), p. ej. imap.gmail.com";
+"Markierung entfernen" = "Quitar marca";
 "Massgeblich ist die Verspätung am ursprünglichen Ziel." = "Lo que cuenta es el retraso en el destino original.";
 "Medikamente" = "Medicamentos";
 "Medikamente für die ganze Reise besorgen" = "Conseguir medicamentos para todo el viaje";
@@ -1094,11 +1101,13 @@
 "Vor- und Nachname" = "Nombre y apellido";
 "Vorschläge aus deinen Flügen" = "Sugerencias a partir de tus vuelos";
 "Wann" = "Cuándo";
+"War ich schon" = "Ya estuve";
 "Wartezeiten & Infos" = "Tiempos de espera e información";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "¿Qué necesitas para dormir bien de viaje?";
 "Was darf auf keiner Reise fehlen?" = "¿Qué no puede faltar en ningún viaje?";
 "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast." = "Lo que tu asistente debe saber de ti: hábitos, salud, aficiones, dispositivos … Puede leer y completar el texto a través del conector si «compartir datos personales» está activado.";
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Lo que puedes configurar, lo que aporta y lo que cuesta – en el orden lógico.";
+"Was gezählt wird" = "Qué se cuenta";
 "Was hast du schon einmal vergessen?" = "¿Qué has olvidado alguna vez?";
 "Was machst du unterwegs gern?" = "¿Qué te gusta hacer de viaje?";
 "Was sollte die App sonst über dich wissen?" = "¿Qué más debería saber la app sobre ti?";

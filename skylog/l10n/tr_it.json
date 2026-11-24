@@ -1216,7 +1216,16 @@
   "Name des Platzes": "Nome del posto",
   "Notiz (z. B. ruhig, Wasser, Preis)": "Nota (es. tranquillo, acqua, prezzo)",
   "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.": "Il posto entra nel tuo viaggio e nelle statistiche. Il tragitto dall'ultimo posto è stimato con la mappa.",
-  "Eintragen": "Registra"
+  "Eintragen": "Registra",
+  "%lld von 195": "%lld su 195",
+  "Besucht": "Visitato",
+  "War ich schon": "Ci sono stato",
+  "Markierung entfernen": "Rimuovi segno",
+  "Was gezählt wird": "Cosa viene contato",
+  "Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen.": "Vengono contati solo alloggi e tragitti che rientrano in uno dei tuoi viaggi. Tocca una voce per modificarla o eliminarla.",
+  "Liste ausblenden": "Nascondi elenco",
+  "Liste anzeigen": "Mostra elenco",
+  "%@ der Welt · tippe ein Land an, um es zu markieren": "%@ del mondo · tocca un paese per segnarlo"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

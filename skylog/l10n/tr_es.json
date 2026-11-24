@@ -1216,7 +1216,16 @@
   "Name des Platzes": "Nombre del sitio",
   "Notiz (z. B. ruhig, Wasser, Preis)": "Nota (p. ej. tranquilo, agua, precio)",
   "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.": "El sitio se añade a tu viaje y a las estadísticas. El trayecto desde el último sitio se estima con el mapa.",
-  "Eintragen": "Registrar"
+  "Eintragen": "Registrar",
+  "%lld von 195": "%lld de 195",
+  "Besucht": "Visitado",
+  "War ich schon": "Ya estuve",
+  "Markierung entfernen": "Quitar marca",
+  "Was gezählt wird": "Qué se cuenta",
+  "Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen.": "Solo se cuentan los alojamientos y trayectos que caen dentro de uno de tus viajes. Toca una entrada para cambiarla o borrarla.",
+  "Liste ausblenden": "Ocultar lista",
+  "Liste anzeigen": "Mostrar lista",
+  "%@ der Welt · tippe ein Land an, um es zu markieren": "%@ del mundo · toca un país para marcarlo"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

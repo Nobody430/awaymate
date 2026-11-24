@@ -1216,7 +1216,16 @@
   "Name des Platzes": "Nom de l'emplacement",
   "Notiz (z. B. ruhig, Wasser, Preis)": "Note (p. ex. calme, eau, prix)",
   "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.": "L'emplacement est ajouté à ton voyage et aux statistiques. Le trajet depuis le dernier emplacement est estimé avec la carte.",
-  "Eintragen": "Enregistrer"
+  "Eintragen": "Enregistrer",
+  "%lld von 195": "%lld sur 195",
+  "Besucht": "Visité",
+  "War ich schon": "J'y suis allé",
+  "Markierung entfernen": "Retirer la marque",
+  "Was gezählt wird": "Ce qui est compté",
+  "Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen.": "Seuls les logements et trajets situés dans l'un de tes voyages sont comptés. Touche une entrée pour la modifier ou la supprimer.",
+  "Liste ausblenden": "Masquer la liste",
+  "Liste anzeigen": "Afficher la liste",
+  "%@ der Welt · tippe ein Land an, um es zu markieren": "%@ du monde · touche un pays pour le marquer"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

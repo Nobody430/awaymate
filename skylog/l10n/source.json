@@ -1216,7 +1216,16 @@
   "Name des Platzes",
   "Notiz (z. B. ruhig, Wasser, Preis)",
   "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.",
-  "Eintragen"
+  "Eintragen",
+  "%lld von 195",
+  "%@ der Welt · tippe ein Land an, um es zu markieren",
+  "Besucht",
+  "War ich schon",
+  "Markierung entfernen",
+  "Was gezählt wird",
+  "Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen.",
+  "Liste ausblenden",
+  "Liste anzeigen"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

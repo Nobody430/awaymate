@@ -25,6 +25,7 @@
 "%@ Nächte" = "%@ nights";
 "%@ am %@ wurde umgebucht auf %@" = "%@ on %@ was rebooked to %@";
 "%@ annulliert" = "%@ cancelled";
+"%@ der Welt · tippe ein Land an, um es zu markieren" = "%@ of the world · tap a country to mark it";
 "%@ früher" = "%@ earlier";
 "%@ gelandet um %@" = "%@ landed at %@";
 "%@ in 3 Tagen" = "%@ in 3 days";
@@ -106,6 +107,7 @@
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld of %lld lookups this month · %lld devices";
 "%lld von %lld eingepackt" = "%lld of %lld packed";
 "%lld von %lld erledigt" = "%lld of %lld done";
+"%lld von 195" = "%lld of 195";
 "%lld von 6" = "%lld of 6";
 "%lld%%" = "%lld%%";
 "%lld/%lld eingepackt" = "%lld/%lld packed";
@@ -289,6 +291,7 @@
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "The mail import only takes bookings that carry this name. In the travel profile you tell the app by text or voice what you need when travelling; your packing list is built from that.";
 "Beim Plan „Basic“ (0 $) auf „Subscribe“ tippen. Falls nötig mit Google, GitHub oder E-Mail registrieren." = "On the “Basic” plan ($0), tap “Subscribe”. If needed, sign up with Google, GitHub or email.";
 "Bereits gespeichert" = "Already saved";
+"Besucht" = "Visited";
 "Betrieb am Flughafen" = "Airport operations";
 "Bin gut in %@ gelandet ✈️😊" = "Landed safely in %@ ✈️😊";
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "I'm in the air ✈️ %@ to %@, landing approx. %@ local time.";
@@ -586,6 +589,7 @@
 "Gestartet (Live-Position)" = "Took off (live position)";
 "Gesundheit" = "Health";
 "Gewohnheiten" = "Habits";
+"Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen." = "Only stays and rides that lie within one of your trips are counted. Tap an entry to change or delete it.";
 "Gl. %@" = "Plat. %@";
 "Gleiche Flugnummer – in der Regel dasselbe Flugzeug. Der Weiterflug kann nicht ohne diese Maschine starten." = "Same flight number – usually the same aircraft. The onward flight cannot leave without this plane.";
 "Google Maps" = "Google Maps";
@@ -717,6 +721,8 @@
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "On the left, “API permissions” → “Add a permission” → Microsoft Graph → Delegated permissions → “Mail.Read” → Add permissions.";
 "Links „Authentifizierung“ → „Plattform hinzufügen“ → „iOS/macOS“ → Bundle-ID: com.nobody430.skylog → Konfigurieren." = "On the left, “Authentication” → “Add a platform” → “iOS/macOS” → Bundle ID: com.nobody430.skylog → Configure.";
 "Links „Übersicht“ → „Anwendungs-ID (Client-ID)“ kopieren." = "On the left, “Overview” → copy the “Application (client) ID”.";
+"Liste anzeigen" = "Show list";
+"Liste ausblenden" = "Hide list";
 "Liste neu erstellen? Eigene Punkte und Häkchen gehen verloren." = "Rebuild the list? Your own items and ticks will be lost.";
 "Liste neu nach Reisedauer erstellen" = "Rebuild list for the trip length";
 "Live auf %@" = "Live on %@";
@@ -742,6 +748,7 @@
 "Mails geprüft" = "Emails checked";
 "Mails jetzt prüfen" = "Check emails now";
 "Mailserver (IMAP), z.B. imap.gmail.com" = "Mail server (IMAP), e.g. imap.gmail.com";
+"Markierung entfernen" = "Remove mark";
 "Massgeblich ist die Verspätung am ursprünglichen Ziel." = "The delay at the original destination is what counts.";
 "Medikamente" = "Medication";
 "Medikamente für die ganze Reise besorgen" = "Get medication for the whole trip";
@@ -1094,11 +1101,13 @@
 "Vor- und Nachname" = "First and last name";
 "Vorschläge aus deinen Flügen" = "Suggestions from your flights";
 "Wann" = "When";
+"War ich schon" = "I've been there";
 "Wartezeiten & Infos" = "Wait times & info";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "What do you need to sleep well on the road?";
 "Was darf auf keiner Reise fehlen?" = "What must never be missing on a trip?";
 "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast." = "What your assistant should know about you: habits, health, hobbies, devices … It can read and extend the text through the connector when “share personal details” is switched on.";
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "What you can set up, what it brings and what it costs – in the order that makes sense.";
+"Was gezählt wird" = "What is counted";
 "Was hast du schon einmal vergessen?" = "What have you forgotten before?";
 "Was machst du unterwegs gern?" = "What do you like doing on trips?";
 "Was sollte die App sonst über dich wissen?" = "What else should the app know about you?";

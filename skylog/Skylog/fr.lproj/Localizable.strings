@@ -25,6 +25,7 @@
 "%@ Nächte" = "%@ nuits";
 "%@ am %@ wurde umgebucht auf %@" = "%@ du %@ a été reporté sur %@";
 "%@ annulliert" = "%@ annulé";
+"%@ der Welt · tippe ein Land an, um es zu markieren" = "%@ du monde · touche un pays pour le marquer";
 "%@ früher" = "%@ plus tôt";
 "%@ gelandet um %@" = "%@ a atterri à %@";
 "%@ in 3 Tagen" = "%@ dans 3 jours";
@@ -106,6 +107,7 @@
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld requêtes sur %lld ce mois-ci · %lld appareils";
 "%lld von %lld eingepackt" = "%lld sur %lld dans la valise";
 "%lld von %lld erledigt" = "%lld sur %lld faits";
+"%lld von 195" = "%lld sur 195";
 "%lld von 6" = "%lld sur 6";
 "%lld%%" = "%lld%%";
 "%lld/%lld eingepackt" = "%lld/%lld dans la valise";
@@ -289,6 +291,7 @@
 "Beim Mail-Import werden nur Buchungen übernommen, auf denen dieser Name steht. Im Reiseprofil sagst du der App per Text oder Sprache, was du auf Reisen brauchst; daraus entsteht deine Packliste." = "L’import des e-mails ne reprend que les réservations portant ce nom. Dans le profil de voyage, tu indiques par texte ou par la voix ce dont tu as besoin en voyage ; ta liste de bagages en découle.";
 "Beim Plan „Basic“ (0 $) auf „Subscribe“ tippen. Falls nötig mit Google, GitHub oder E-Mail registrieren." = "Sur le plan « Basic » (0 $), touche « Subscribe ». Si nécessaire, inscris-toi avec Google, GitHub ou ton e-mail.";
 "Bereits gespeichert" = "Déjà enregistré";
+"Besucht" = "Visité";
 "Betrieb am Flughafen" = "Trafic à l'aéroport";
 "Bin gut in %@ gelandet ✈️😊" = "Bien atterri à %@ ✈️😊";
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "Je suis en vol ✈️ %@ vers %@, atterrissage vers %@ heure locale.";
@@ -586,6 +589,7 @@
 "Gestartet (Live-Position)" = "Décollé (position en direct)";
 "Gesundheit" = "Santé";
 "Gewohnheiten" = "Habitudes";
+"Gezählt werden nur Unterkünfte und Fahrten, die in einer deiner Reisen liegen. Tippe einen Eintrag an, um ihn zu ändern oder zu löschen." = "Seuls les logements et trajets situés dans l'un de tes voyages sont comptés. Touche une entrée pour la modifier ou la supprimer.";
 "Gl. %@" = "Voie %@";
 "Gleiche Flugnummer – in der Regel dasselbe Flugzeug. Der Weiterflug kann nicht ohne diese Maschine starten." = "Même numéro de vol – en général le même avion. Le vol de continuation ne peut pas partir sans cet appareil.";
 "Google Maps" = "Google Maps";
@@ -717,6 +721,8 @@
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "À gauche, « API autorisées » → « Ajouter une autorisation » → Microsoft Graph → Autorisations déléguées → « Mail.Read » → Ajouter.";
 "Links „Authentifizierung“ → „Plattform hinzufügen“ → „iOS/macOS“ → Bundle-ID: com.nobody430.skylog → Konfigurieren." = "À gauche, « Authentification » → « Ajouter une plateforme » → « iOS/macOS » → ID de bundle : com.nobody430.skylog → Configurer.";
 "Links „Übersicht“ → „Anwendungs-ID (Client-ID)“ kopieren." = "À gauche, « Vue d'ensemble » → copie l'« ID d'application (client) ».";
+"Liste anzeigen" = "Afficher la liste";
+"Liste ausblenden" = "Masquer la liste";
 "Liste neu erstellen? Eigene Punkte und Häkchen gehen verloren." = "Recréer la liste ? Tes points et coches seront perdus.";
 "Liste neu nach Reisedauer erstellen" = "Recréer la liste selon la durée";
 "Live auf %@" = "En direct sur %@";
@@ -742,6 +748,7 @@
 "Mails geprüft" = "E-mails vérifiés";
 "Mails jetzt prüfen" = "Vérifier les e-mails maintenant";
 "Mailserver (IMAP), z.B. imap.gmail.com" = "Serveur de messagerie (IMAP), p. ex. imap.gmail.com";
+"Markierung entfernen" = "Retirer la marque";
 "Massgeblich ist die Verspätung am ursprünglichen Ziel." = "C'est le retard à la destination initiale qui compte.";
 "Medikamente" = "Médicaments";
 "Medikamente für die ganze Reise besorgen" = "Se procurer les médicaments pour tout le voyage";
@@ -1094,11 +1101,13 @@
 "Vor- und Nachname" = "Prénom et nom";
 "Vorschläge aus deinen Flügen" = "Suggestions tirées de tes vols";
 "Wann" = "Quand";
+"War ich schon" = "J'y suis allé";
 "Wartezeiten & Infos" = "Temps d'attente et infos";
 "Was brauchst du, um unterwegs gut zu schlafen?" = "De quoi as-tu besoin pour bien dormir en voyage ?";
 "Was darf auf keiner Reise fehlen?" = "Qu’est-ce qui ne doit manquer à aucun voyage ?";
 "Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast." = "Ce que ton assistant doit savoir sur toi : habitudes, santé, loisirs, appareils … Il peut lire et compléter ce texte via le connecteur si « partager les informations personnelles » est activé.";
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Ce que tu peux configurer, ce que ça apporte et ce que ça coûte – dans l’ordre logique.";
+"Was gezählt wird" = "Ce qui est compté";
 "Was hast du schon einmal vergessen?" = "Qu’as-tu déjà oublié une fois ?";
 "Was machst du unterwegs gern?" = "Qu’aimes-tu faire en voyage ?";
 "Was sollte die App sonst über dich wissen?" = "Que devrait encore savoir l’app sur toi ?";
