@@ -37,6 +37,7 @@ L'app è disponibile in tedesco, inglese, francese, italiano e spagnolo.
 - [Build](#build)
 - [Relay](#relay)
 - [Sicurezza](#sicurezza)
+- [Sostenere](#sostenere)
 - [Licenza](#licenza)
 
 ## L'app in breve
@@ -641,6 +642,17 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
 
 - Nessuna chiave, token o password nel repository; tutto si trova nei secret di GitHub o sul dispositivo.
 - Se trovi un bug che riguarda la sicurezza, segnalalo tramite un advisory privato di GitHub invece che pubblicamente.
+
+## Sostenere
+
+Awaymate è gratuito. Se l'app ti ha reso più semplice un viaggio e vuoi offrirmi un caffè:
+
+| Moneta | Rete | Indirizzo |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `39hKZ6vuYk7YbibkGUgfWoT7Ujivf2qUUR` |
+| Tether (USDT) | Ethereum (ERC-20) | `0xa8Ef0Ead11Fc24B5A94a313201EE084A0971fb83` |
+
+Invia ogni moneta solo attraverso la rete indicata accanto; attraverso un'altra rete non arriva.
 
 ## Licenza
 

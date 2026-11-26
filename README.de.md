@@ -37,6 +37,7 @@ Die App gibt es auf Deutsch, Englisch, Französisch, Italienisch und Spanisch.
 - [Build](#build)
 - [Relay](#relay)
 - [Sicherheit](#sicherheit)
+- [Unterstützen](#unterstützen)
 - [Lizenz](#lizenz)
 
 ## Die App im Überblick
@@ -643,6 +644,17 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
 
 - Keine Keys, Tokens oder Passwörter im Repository; alles liegt in GitHub-Secrets oder auf dem Gerät.
 - Wenn du einen sicherheitsrelevanten Fehler findest, melde ihn bitte über ein privates GitHub-Advisory statt öffentlich.
+
+## Unterstützen
+
+Awaymate ist kostenlos. Wenn dir die App eine Reise leichter gemacht hat und du mir einen Kaffee spendieren möchtest:
+
+| Coin | Netzwerk | Adresse |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `39hKZ6vuYk7YbibkGUgfWoT7Ujivf2qUUR` |
+| Tether (USDT) | Ethereum (ERC-20) | `0xa8Ef0Ead11Fc24B5A94a313201EE084A0971fb83` |
+
+Bitte jeden Coin nur über das daneben genannte Netzwerk senden; über ein anderes Netz kommt er nicht an.
 
 ## Lizenz
 

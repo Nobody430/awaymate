@@ -37,6 +37,7 @@ The app is available in German, English, French, Italian and Spanish.
 - [Build](#build)
 - [Relay](#relay)
 - [Security](#security)
+- [Support](#support)
 - [License](#license)
 
 ## The app at a glance
@@ -638,6 +639,17 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
 
 - No keys, tokens or passwords in the repository; everything is in GitHub secrets or on the device.
 - If you find a security-related bug, please report it through a private GitHub advisory instead of publicly.
+
+## Support
+
+Awaymate is free. If the app made a trip easier for you and you would like to buy me a coffee:
+
+| Coin | Network | Address |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `39hKZ6vuYk7YbibkGUgfWoT7Ujivf2qUUR` |
+| Tether (USDT) | Ethereum (ERC-20) | `0xa8Ef0Ead11Fc24B5A94a313201EE084A0971fb83` |
+
+Please send each coin over the network named next to it only; sent over another network it does not arrive.
 
 ## License
 

@@ -37,6 +37,7 @@ L'app est disponible en allemand, anglais, français, italien et espagnol.
 - [Build](#build)
 - [Relais](#relais)
 - [Sécurité](#sécurité)
+- [Soutenir](#soutenir)
 - [Licence](#licence)
 
 ## L'app en un coup d'œil
@@ -642,6 +643,17 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
 
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.
+
+## Soutenir
+
+Awaymate est gratuit. Si l'app t'a facilité un voyage et que tu souhaites m'offrir un café :
+
+| Monnaie | Réseau | Adresse |
+|---|---|---|
+| Bitcoin (BTC) | Bitcoin | `39hKZ6vuYk7YbibkGUgfWoT7Ujivf2qUUR` |
+| Tether (USDT) | Ethereum (ERC-20) | `0xa8Ef0Ead11Fc24B5A94a313201EE084A0971fb83` |
+
+Merci d'envoyer chaque monnaie uniquement par le réseau indiqué à côté ; par un autre réseau, elle n'arrive pas.
 
 ## Licence
 
