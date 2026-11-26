@@ -100,8 +100,21 @@ enum Compensation {
         var passengers = 1
 
         static var saved: Claimant {
-            get { UserDefaults.standard.data(forKey: "claimant").flatMap { try? JSONDecoder().decode(Claimant.self, from: $0) } ?? Claimant() }
-            set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: "claimant") }
+            // name, address and bank details: kept in the keychain (what an older build left in the settings is moved over)
+            get {
+                let d = UserDefaults.standard
+                if let old = d.data(forKey: "claimant"), let text = String(data: old, encoding: .utf8) {
+                    Secrets.set(text, for: "claimantData")
+                    if Secrets.get("claimantData") == text { d.removeObject(forKey: "claimant") }
+                }
+                let text = Secrets.get("claimantData")
+                return (try? JSONDecoder().decode(Claimant.self, from: Data(text.utf8))) ?? Claimant()
+            }
+            set {
+                let text = (try? JSONEncoder().encode(newValue)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                Secrets.set(text, for: "claimantData")
+                UserDefaults.standard.removeObject(forKey: "claimant")
+            }
         }
     }
 

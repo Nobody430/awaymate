@@ -32,6 +32,7 @@ struct SettingsView: View {
     @State private var message: String?
     @AppStorage("calendarSync") private var calendarSync = false
     @AppStorage("deviceSync") private var deviceSync = false
+    @AppStorage("profileSync") private var profileSync = false
     @AppStorage(AppMode.key) private var nerd = false
     @State private var syncStatus: String?
     @State private var askClearServer = false
@@ -208,6 +209,13 @@ struct SettingsView: View {
                             if on { Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus } }
                         }
                     if deviceSync {
+                        Toggle("Persönliches Profil mit abgleichen", isOn: $profileSync)
+                            .onChange(of: profileSync) { _, on in
+                                if !on { DeviceSync.Profile.removePending = true }
+                                Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus }
+                            }
+                        Text("Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.")
+                            .font(.caption).foregroundStyle(.secondary)
                         Button("Jetzt abgleichen") {
                             Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus }
                         }

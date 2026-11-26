@@ -278,6 +278,7 @@
 "Aus dem Kalender" = "Dal calendario";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Dalle risposte non emerge nulla di particolare.";
 "Aus der Zwischenablage einfügen" = "Incolla dagli appunti";
+"Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Disattivato: il tuo profilo con i dati sanitari resta solo su questo dispositivo e viene rimosso dal server. Attivato: resta leggibile sul tuo server perché gli altri tuoi dispositivi e un assistente possano usarlo.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Disattivata: l’app mostra solo ciò che funziona senza configurazione. Le chiavi inserite restano salvate.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. I codici di prenotazione restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Da disattivato il server non fornisce nulla. Da attivato un assistente può leggere voli, viaggi, alloggi e liste, ma non modificare nulla. Codici di prenotazione, note e piano di viaggio restano esclusi finché non li consenti: con codice e cognome si può modificare una prenotazione presso la compagnia.";
@@ -936,6 +937,7 @@
 "Persönliche Packliste mit KI" = "Lista bagagli personale con l’IA";
 "Persönliches Profil" = "Profilo personale";
 "Persönliches Profil & Obsidian" = "Profilo personale e Obsidian";
+"Persönliches Profil mit abgleichen" = "Sincronizza anche il profilo personale";
 "Persönliches mitgeben (Profil, Buchungscodes, Notizen)" = "Condividi i dati personali (profilo, codici di prenotazione, note)";
 "Pflanzen giessen oder giessen lassen" = "Annaffiare le piante o farle annaffiare";
 "Plan entfernen" = "Rimuovi piano";
@@ -1228,6 +1230,7 @@
 "Zug & Bus" = "Treno e autobus";
 "Zugang" = "Accesso";
 "Zugang gross anzeigen" = "Mostra l'accesso in grande";
+"Zugang kopieren" = "Copia l’accesso";
 "Zugangshinweis prüfen" = "Controlla la nota di accesso";
 "Zugfahrten" = "Viaggi in treno";
 "Zuhause" = "Casa";

@@ -903,6 +903,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (f) { found = { f, snap: (dev.last || {})[f.id] || {}, dev }; break; }
       }
     }
+    // A link is for following a flight, not for good: a day after the landing it shows nothing any more.
+    if (found && !preset) {
+      const landed = Date.parse(found.snap.on || found.snap.arr || found.f.arr || found.f.arrPlanned || "");
+      if (!Number.isNaN(landed) && Date.now() > landed + DAY_AFTER) found = null;
+    }
     const page = (body, refresh) => ({
       status: found ? 200 : 404,
       html: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
@@ -1019,6 +1024,12 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (x) { dev = d; trip = x; break; }
       }
     }
+    // … and a trip's link a day after its last flight has landed or its last stay has ended
+    if (trip) {
+      const ends = (trip.items || []).map((i) => (i && i.kind === "flight" ? Date.parse(i.arr || i.dep || "") : i && i.end ? Date.parse(i.end + "T23:59:59Z") : NaN))
+        .filter((t) => !Number.isNaN(t));
+      if (ends.length && Date.now() > Math.max(...ends) + DAY_AFTER) trip = null;
+    }
     if (!trip) return statusPage("", language);
     const watched = (id) => (dev.flights || []).find((f) => f.id === id);
     const snapOf = (id) => (dev.last || {})[id] || {};
@@ -1083,6 +1094,8 @@ function withoutAccess(text) {
   for (const b of doc.bookings) if (b && typeof b === "object" && "access" in b) { delete b.access; found = true; }
   return found ? JSON.stringify(doc) : text;
 }
+
+const DAY_AFTER = 24 * 3600e3;
 
 function safeEqual(a, b) {
   if (a.length !== b.length) return false;

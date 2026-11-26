@@ -152,7 +152,9 @@ struct AccessCardView: View {
                             Text(b.access ?? "")
                                 .font(.system(size: 40, weight: .bold))
                                 .minimumScaleFactor(0.5)
-                                .textSelection(.enabled)
+                            // copied this way it stays on this phone and leaves the clipboard after ten minutes
+                            Button { Safe.copyPrivate(b.access ?? "") } label: { Label("Zugang kopieren", systemImage: "doc.on.doc") }
+                                .buttonStyle(.bordered)
                         }
                     }
                 }
@@ -292,7 +294,8 @@ struct NowCardView: View {
             Label(b.name, systemImage: "bed.double").font(.headline).foregroundStyle(.secondary)
             if let access = b.access, !access.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Label("Zugang", systemImage: "key.fill").font(.subheadline).foregroundStyle(.secondary)
-                Text(access).font(.system(size: 40, weight: .bold)).minimumScaleFactor(0.5).textSelection(.enabled)
+                Text(access).font(.system(size: 40, weight: .bold)).minimumScaleFactor(0.5)
+                Button { Safe.copyPrivate(access) } label: { Label("Zugang kopieren", systemImage: "doc.on.doc") }.buttonStyle(.bordered)
             }
             if !b.address.isEmpty {
                 Text(b.address).font(.title3)

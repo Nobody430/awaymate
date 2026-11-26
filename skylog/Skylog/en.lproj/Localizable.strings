@@ -278,6 +278,7 @@
 "Aus dem Kalender" = "From the calendar";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Nothing special follows from the answers.";
 "Aus der Zwischenablage einfügen" = "Paste from clipboard";
+"Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Off: your profile with health details stays on this device only and is removed from the server. On: it is kept readable on your server so your other devices and an assistant can use it.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Off: the app only shows what works without any setup. The keys you entered stay saved.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes, notes and the trip plan are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
@@ -936,6 +937,7 @@
 "Persönliche Packliste mit KI" = "Personal packing list with AI";
 "Persönliches Profil" = "Personal profile";
 "Persönliches Profil & Obsidian" = "Personal profile & Obsidian";
+"Persönliches Profil mit abgleichen" = "Sync the personal profile too";
 "Persönliches mitgeben (Profil, Buchungscodes, Notizen)" = "Share personal details (profile, booking codes, notes)";
 "Pflanzen giessen oder giessen lassen" = "Water the plants or have them watered";
 "Plan entfernen" = "Remove plan";
@@ -1228,6 +1230,7 @@
 "Zug & Bus" = "Train & bus";
 "Zugang" = "Access";
 "Zugang gross anzeigen" = "Show access in large type";
+"Zugang kopieren" = "Copy access";
 "Zugangshinweis prüfen" = "Check the access note";
 "Zugfahrten" = "Train rides";
 "Zuhause" = "Home";

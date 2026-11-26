@@ -278,6 +278,7 @@
 "Aus dem Kalender" = "Del calendario";
 "Aus den Antworten ergibt sich nichts Besonderes." = "De las respuestas no se deduce nada especial.";
 "Aus der Zwischenablage einfügen" = "Pegar del portapapeles";
+"Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Desactivado: tu perfil con datos de salud se queda solo en este dispositivo y se elimina del servidor. Activado: queda legible en tu servidor para que tus otros dispositivos y un asistente puedan usarlo.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Desactivado: la app solo muestra lo que funciona sin configuración. Las claves introducidas siguen guardadas.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Desactivado, el servidor no entrega nada. Activado, un asistente puede leer tus vuelos, viajes, alojamientos y listas, pero no cambiar nada. Los códigos de reserva quedan fuera mientras no los permitas: con el código y el apellido se puede modificar una reserva en la aerolínea.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Desactivado, el servidor no entrega nada. Activado, un asistente puede leer tus vuelos, viajes, alojamientos y listas, pero no cambiar nada. Los códigos de reserva, las notas y el plan de viaje quedan fuera mientras no los permitas: con el código y el apellido se puede modificar una reserva en la aerolínea.";
@@ -936,6 +937,7 @@
 "Persönliche Packliste mit KI" = "Lista de equipaje personal con IA";
 "Persönliches Profil" = "Perfil personal";
 "Persönliches Profil & Obsidian" = "Perfil personal y Obsidian";
+"Persönliches Profil mit abgleichen" = "Sincronizar también el perfil personal";
 "Persönliches mitgeben (Profil, Buchungscodes, Notizen)" = "Compartir datos personales (perfil, códigos de reserva, notas)";
 "Pflanzen giessen oder giessen lassen" = "Regar las plantas o pedir que las rieguen";
 "Plan entfernen" = "Quitar plan";
@@ -1228,6 +1230,7 @@
 "Zug & Bus" = "Tren y autobús";
 "Zugang" = "Acceso";
 "Zugang gross anzeigen" = "Mostrar el acceso en grande";
+"Zugang kopieren" = "Copiar el acceso";
 "Zugangshinweis prüfen" = "Revisa la nota de acceso";
 "Zugfahrten" = "Viajes en tren";
 "Zuhause" = "Casa";

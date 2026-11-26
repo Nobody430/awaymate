@@ -684,6 +684,12 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
 - **Les codes de porte ne partent pas vers l'IA.** Avant qu'un mail soit envoyé à l'IA, les chiffres des lignes parlant de
   l'accès (code de porte, boîte à clés, PIN …) sont masqués sur le téléphone. Les notes des listes ne sont visibles pour un
   assistant qu'avec « partager les codes ».
+- **Le profil personnel n'est synchronisé que si tu le veux.** « Synchroniser aussi le profil personnel » est désactivé par
+  défaut : le profil avec les données de santé reste alors sur le téléphone et est retiré du serveur. Activé, il est lisible
+  sur ton serveur pour tes autres appareils et un assistant.
+- **Les liens partagés expirent d'eux-mêmes :** celui d'un vol un jour après l'atterrissage, celui d'un voyage un jour après le voyage.
+- **La note d'accès ne peut pas être sélectionnée comme texte ;** « Copier l'accès » la garde sur le téléphone et l'efface
+  après dix minutes. Les coordonnées bancaires du formulaire d'indemnisation sont aussi dans le trousseau.
 - **Données privées dans le presse-papiers :** un code de réservation copié reste sur ce téléphone et disparaît après dix minutes.
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.

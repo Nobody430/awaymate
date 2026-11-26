@@ -1293,7 +1293,10 @@
   "Neuer Zugangshinweis – antippen und prüfen",
   "Zugangshinweis prüfen",
   "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.",
-  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus."
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.",
+  "Persönliches Profil mit abgleichen",
+  "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.",
+  "Zugang kopieren"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

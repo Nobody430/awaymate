@@ -1293,7 +1293,10 @@
   "Neuer Zugangshinweis – antippen und prüfen": "Nuova nota di accesso – tocca per controllare",
   "Zugangshinweis prüfen": "Controlla la nota di accesso",
   "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.": "Un assistente ha salvato una nota di accesso per %@. Apri l’alloggio per vederla e accettarla.",
-  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "La copia sul server è stata eliminata. La sincronizzazione è ora disattivata su questo dispositivo."
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "La copia sul server è stata eliminata. La sincronizzazione è ora disattivata su questo dispositivo.",
+  "Persönliches Profil mit abgleichen": "Sincronizza anche il profilo personale",
+  "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.": "Disattivato: il tuo profilo con i dati sanitari resta solo su questo dispositivo e viene rimosso dal server. Attivato: resta leggibile sul tuo server perché gli altri tuoi dispositivi e un assistente possano usarlo.",
+  "Zugang kopieren": "Copia l’accesso"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

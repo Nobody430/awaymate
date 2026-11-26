@@ -677,6 +677,12 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   switches its sync off and says so. Only switching the sync on again (or "sync now") uploads again.
 - **Door codes stay out of AI requests.** Before a mail goes to the AI, the digits in lines about getting in (door code,
   key box, PIN …) are blanked on the phone. Notes on packing- and checklist items reach an assistant only with "share codes".
+- **The personal profile is synced only if you say so.** "Sync the personal profile too" is off by default: the profile
+  with its health details then stays on the phone and is taken off the server. Switched on, it is readable on your
+  server for your other devices and an assistant.
+- **Shared links end by themselves:** a flight's link a day after the landing, a trip's link a day after the trip.
+- **The access note cannot be selected as text;** "Copy access" keeps it on the phone and clears it after ten minutes.
+  The bank details of the compensation form are in the keychain as well.
 - **Private things on the clipboard:** a copied booking code stays on this phone and disappears after ten minutes.
 - No keys, tokens or passwords in the repository; everything is in GitHub secrets or on the device.
 - If you find a security-related bug, please report it through a private GitHub advisory instead of publicly.

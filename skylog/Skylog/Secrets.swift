@@ -7,7 +7,7 @@ import SwiftUI
 /// callers need not know which is which.
 enum Secrets {
     static let names: Set<String> = ["apiKey", "flightawareKey", "anthropicKey", "openaiKey", "pushServerToken",
-                                     "inviteCode", "aboutMe", "travelQuiz"]
+                                     "inviteCode", "aboutMe", "travelQuiz", "claimantData"]
     private static let service = "com.nobody430.skylog.secrets"
     private static let lock = NSLock()
     private static var cache: [String: String] = [:]

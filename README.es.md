@@ -681,6 +681,12 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
 - **Los códigos de puerta no van a la IA.** Antes de enviar un correo a la IA, en el teléfono se ocultan las cifras de las
   líneas que hablan del acceso (código de puerta, caja de llaves, PIN …). Las notas de las listas solo las ve un asistente
   con «compartir códigos».
+- **El perfil personal solo se sincroniza si tú quieres.** «Sincronizar también el perfil personal» está desactivado por
+  defecto: el perfil con datos de salud se queda en el teléfono y se retira del servidor. Activado, queda legible en tu
+  servidor para tus otros dispositivos y un asistente.
+- **Los enlaces compartidos caducan solos:** el de un vuelo un día después del aterrizaje, el de un viaje un día después del viaje.
+- **La nota de acceso no se puede seleccionar como texto;** «Copiar el acceso» la mantiene en el teléfono y la borra a los
+  diez minutos. Los datos bancarios del formulario de compensación también están en el llavero.
 - **Datos privados en el portapapeles:** un código de reserva copiado se queda en este teléfono y desaparece a los diez minutos.
 - No hay claves, tokens ni contraseñas en el repositorio; todo está en los secretos de GitHub o en el dispositivo.
 - Si encuentras un fallo relacionado con la seguridad, comunícalo mediante un aviso privado de GitHub (advisory) en vez de hacerlo públicamente.

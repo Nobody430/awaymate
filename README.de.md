@@ -683,6 +683,12 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
 - **Türcodes gehen nicht an die KI.** Bevor eine Mail an die KI geht, werden auf dem Telefon die Ziffern in Zeilen über den
   Zugang (Türcode, Schlüsselbox, PIN …) unkenntlich gemacht. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur
   mit «Persönliches mitgeben».
+- **Das persönliche Profil wird nur abgeglichen, wenn du es willst.** «Persönliches Profil mit abgleichen» ist standardmässig
+  aus: Das Profil mit den Gesundheitsangaben bleibt dann auf dem Telefon und wird vom Server genommen. Eingeschaltet liegt es
+  lesbar auf deinem Server, für deine anderen Geräte und einen Assistenten.
+- **Freigabelinks enden von selbst:** der Link eines Flugs einen Tag nach der Landung, der Link einer Reise einen Tag nach der Reise.
+- **Der Zugangshinweis lässt sich nicht als Text markieren;** «Zugang kopieren» behält ihn auf dem Telefon und löscht ihn nach
+  zehn Minuten. Auch die Bankverbindung aus dem Entschädigungsformular liegt im Schlüsselbund.
 - **Privates in der Zwischenablage:** Ein kopierter Buchungscode bleibt auf diesem Telefon und verschwindet nach zehn Minuten.
 - Keine Keys, Tokens oder Passwörter im Repository; alles liegt in GitHub-Secrets oder auf dem Gerät.
 - Wenn du einen sicherheitsrelevanten Fehler findest, melde ihn bitte über ein privates GitHub-Advisory statt öffentlich.

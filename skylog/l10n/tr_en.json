@@ -1293,7 +1293,10 @@
   "Neuer Zugangshinweis – antippen und prüfen": "New access note – tap to check",
   "Zugangshinweis prüfen": "Check the access note",
   "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.": "An assistant stored an access note for %@. Open the stay to look at it and accept it.",
-  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "The copy on the server was deleted. The sync is now off on this device."
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "The copy on the server was deleted. The sync is now off on this device.",
+  "Persönliches Profil mit abgleichen": "Sync the personal profile too",
+  "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.": "Off: your profile with health details stays on this device only and is removed from the server. On: it is kept readable on your server so your other devices and an assistant can use it.",
+  "Zugang kopieren": "Copy access"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

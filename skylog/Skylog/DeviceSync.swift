@@ -61,6 +61,17 @@ enum DeviceSync {
 
         private static let stampKey = "profileModified"
 
+        /// Whether the personal profile (free text, health answers, things for every packing list) goes to the server
+        /// at all. Off unless the owner switches it on: then it stays on this phone only.
+        static var shared: Bool { UserDefaults.standard.bool(forKey: "profileSync") }
+        /// This device still has to take its profile off the server: once after the switch went off, and once after
+        /// the update that introduced the switch. Afterwards a device that does not share leaves the server's copy
+        /// alone – it may belong to another of the owner's devices that does share.
+        static var removePending: Bool {
+            get { UserDefaults.standard.object(forKey: "profileRemovePending") as? Bool ?? true }
+            set { UserDefaults.standard.set(newValue, forKey: "profileRemovePending") }
+        }
+
         /// The profile as it is on this device.
         static var local: Profile {
             Profile(aboutMe: Secrets.get("aboutMe"), answers: TravelProfile.answers,
@@ -160,7 +171,10 @@ enum DeviceSync {
         func filled(_ p: Profile?) -> Bool {
             !(p?.aboutMe ?? "").isEmpty || !(p?.answers ?? [:]).isEmpty || !(p?.essentials ?? []).isEmpty
         }
-        if stamp(b?.modified) > stamp(a?.modified) || (stamp(b?.modified) == stamp(a?.modified) && !filled(a) && filled(b)) {
+        if !Profile.shared {
+            // not shared: nothing is taken from the server; what this device put there earlier is removed once
+            out.profile = Profile.removePending ? nil : b
+        } else if stamp(b?.modified) > stamp(a?.modified) || (stamp(b?.modified) == stamp(a?.modified) && !filled(a) && filled(b)) {
             // newer – or, while neither was ever changed, the one that has something in it (a second, empty device
             // must not replace the profile of the first)
             out.profile = b
@@ -219,7 +233,7 @@ enum DeviceSync {
             for _ in 0..<3 {
                 let remoteDoc = try remote.data.flatMap { try decoder.decode(Document.self, from: Data($0.utf8)) } ?? Document()
                 let local = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
-                                     bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.local)
+                                     bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.shared ? Profile.local : nil)
                 var merged = merge(local: local, remote: remoteDoc)
                 // Door codes never stay on the server. A booking that comes back without one keeps the code of this
                 // device; one an assistant just stored there is taken over (an empty text removes it) – and what goes
@@ -268,13 +282,13 @@ enum DeviceSync {
                 // The upload took a moment. What was added, changed or deleted on this device meanwhile must survive:
                 // merge once more with the stores as they are now instead of writing the older snapshot back.
                 let now = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
-                                   bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.local)
+                                   bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.shared ? Profile.local : nil)
                 let settled = merge(local: now, remote: merged)
                 FlightStore.shared.replaceAll(settled.flights)
                 TripStore.shared.replaceAll(settled.trips)
                 BookingStore.shared.replaceAll(settled.bookings)
                 deleted = settled.deleted
-                settled.profile?.apply()
+                if Profile.shared { settled.profile?.apply() } else if !unchanged || remoteDoc.profile == nil { Profile.removePending = false }
                 if settled.flights != merged.flights || settled.trips != merged.trips || settled.bookings != merged.bookings
                     || settled.deleted != merged.deleted { scheduleSync() }
                 if !unchanged || merged.flights != local.flights || merged.bookings != local.bookings {

@@ -681,6 +681,12 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
 - **I codici della porta non vanno all'IA.** Prima che una mail vada all'IA, sul telefono vengono oscurate le cifre nelle
   righe che parlano dell'accesso (codice della porta, cassetta delle chiavi, PIN …). Le note delle liste sono visibili a un
   assistente solo con «condividi i codici».
+- **Il profilo personale si sincronizza solo se lo vuoi.** «Sincronizza anche il profilo personale» è disattivato per
+  impostazione predefinita: il profilo con i dati sanitari resta sul telefono e viene tolto dal server. Attivato, è
+  leggibile sul tuo server per gli altri tuoi dispositivi e un assistente.
+- **I link condivisi scadono da soli:** quello di un volo un giorno dopo l'atterraggio, quello di un viaggio un giorno dopo il viaggio.
+- **La nota di accesso non si può selezionare come testo;** «Copia l'accesso» la tiene sul telefono e la cancella dopo dieci
+  minuti. Anche le coordinate bancarie del modulo di risarcimento sono nel portachiavi.
 - **Dati privati negli appunti:** un codice di prenotazione copiato resta su questo telefono e sparisce dopo dieci minuti.
 - Nessuna chiave, token o password nel repository; tutto si trova nei secret di GitHub o sul dispositivo.
 - Se trovi un bug che riguarda la sicurezza, segnalalo tramite un advisory privato di GitHub invece che pubblicamente.
