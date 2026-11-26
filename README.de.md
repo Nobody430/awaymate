@@ -621,7 +621,6 @@ deutsch; die anderen Sprachen werden aus `l10n/` erzeugt.
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | die gepunktete Weltkarte und die darauf aufgebaute Rubbelkarte |
 | `Skylog/Views/TripExtrasViews.swift` | Hinweise zur Reise, Adresskarte, Landesinfo, Zugangskarte, die „Jetzt“-Karte und ihre Kurzbefehle-Aktion |
 | `/site/worker.mjs` | leitet http-Anfragen an die Webseite auf https um |
-| `docs/superpowers/` (Wurzel des Repositorys) | Entwurfsnotizen und Pläne für grössere Änderungen |
 | `Skylog/*.lproj/` | Übersetzungen (Schlüssel = deutscher Text) |
 | `l10n/` | Übersetzungen als JSON, ein Prüfprogramm und der Generator für die `.lproj`-Dateien |
 | `design/icon.svg` | Vektorvorlage des App-Icons |

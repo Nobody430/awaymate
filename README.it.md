@@ -617,7 +617,6 @@ tedesco; le altre lingue vengono generate da `l10n/`.
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | la mappa del mondo a punti e la mappa da grattare costruita su di essa |
 | `Skylog/Views/TripExtrasViews.swift` | avvisi del viaggio, scheda dell'indirizzo, info paese, scheda di accesso, la scheda "Adesso" e la sua azione di Comandi Rapidi |
 | `/site/worker.mjs` | manda su https le richieste http al sito web |
-| `docs/superpowers/` (radice del repository) | note di progettazione e piani per le modifiche più grandi |
 | `Skylog/*.lproj/` | traduzioni (chiave = testo tedesco) |
 | `l10n/` | traduzioni in JSON, uno strumento di controllo e il generatore dei file `.lproj` |
 | `design/icon.svg` | sorgente vettoriale dell'icona dell'app |

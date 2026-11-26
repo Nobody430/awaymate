@@ -610,7 +610,6 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | the dotted world map and the scratch map built on it |
 | `Skylog/Views/TripExtrasViews.swift` | trip hints, address card, country info, access card, the "Now" card and its Shortcuts action |
 | `/site/worker.mjs` | sends the website's http requests on to https |
-| `docs/superpowers/` (repository root) | design notes and plans for larger changes |
 | `Skylog/*.lproj/` | translations (key = German text) |
 | `l10n/` | translations as JSON, a checker and the generator for the `.lproj` files |
 | `design/icon.svg` | vector source of the app icon |
