@@ -50,8 +50,8 @@ const flight = (f) => ({ id: f.id, number: f.number, airline: f.airlineName, sta
 
 const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.address || undefined, from: day(b.start), to: day(b.end),
                           bookingReference: b.bookingReference || undefined, provider: b.provider || undefined, cancelled: b.cancelled || undefined,
-                          // the note itself (a door code) never goes out: an assistant can store one, not read it
-                          accessNoteStored: b.access ? true : undefined });
+                          // the note itself (a door code) never goes out; it only waits here until the phone has fetched it
+                          accessNoteWaitingForPhone: b.access ? true : undefined });
 
 const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined }));
 
@@ -69,11 +69,11 @@ const WRITE_TOOLS = [
   { name: "add_booking", description: "Adds a booking (hotel stay, rental car, train, bus, ferry, activity). For a hotel, `from` is the check-in day and `to` the check-out day. Give the name exactly as the provider writes it, never translated, and look with list_bookings first so nothing is added twice.",
     inputSchema: obj({ kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" }, address: { type: "string" },
                        from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
-                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you – the traveller sees it in the app." } }, ["kind", "name", "from"]) },
+                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you. At its next sync the phone moves it into its keychain and removes it from the server; the traveller sees it in the app." } }, ["kind", "name", "from"]) },
   { name: "update_booking", description: "Changes a booking. Only the fields given are changed. Find the id with list_bookings or get_trip.",
     inputSchema: obj({ id: { type: "string" }, kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" },
                        address: { type: "string" }, from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
-                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you – the traveller sees it in the app." },
+                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you. At its next sync the phone moves it into its keychain and removes it from the server; the traveller sees it in the app." },
                        cancelled: { type: "boolean" } }, ["id"]) },
   { name: "delete_booking", description: "Deletes a booking for good. Ask the traveller before deleting.", inputSchema: obj({ id: { type: "string" } }, ["id"]) },
   { name: "add_trip", description: "Creates a trip. Flights and bookings whose dates fall into it belong to it automatically.",

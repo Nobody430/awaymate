@@ -348,6 +348,10 @@ tuoi dati di viaggio tramite un endpoint MCP.
 - **Lettura:** viaggi, voli, prenotazioni, lista bagagli, checklist, profilo.
 - **Scrittura** (solo se lo consenti): aggiungere, modificare ed eliminare prenotazioni, viaggi e voli; scrivere il piano di
   viaggio; spuntare o aggiungere voci della checklist e della lista bagagli; compilare il profilo; impostare la nota di accesso di un alloggio.
+- **I codici della porta restano sui tuoi dispositivi.** La nota di accesso di un alloggio è nel portachiavi dell'iPhone,
+  non sul server push; con il portachiavi iCloud attivo, Apple la porta sugli altri tuoi dispositivi, cifrata end-to-end.
+  Un codice salvato da un assistente aspetta sul server solo fino alla prossima sincronizzazione: il telefono lo sposta
+  nel portachiavi e cancella la copia sul server.
 - **Codici della porta in sola scrittura:** un assistente può salvare o sostituire la nota di accesso di un alloggio,
   ma mai leggerla – nemmeno con questa opzione attiva. Vede solo che ce n'è una.
 - **"Includi i codici di prenotazione":** codici di prenotazione, note, piano giornaliero, note di accesso e profilo personale

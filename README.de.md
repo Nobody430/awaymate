@@ -350,6 +350,10 @@ mit deinen Reisedaten arbeiten.
 - **Lesen:** Reisen, Flüge, Buchungen, Packliste, Checkliste, Profil.
 - **Schreiben** (nur wenn du es erlaubst): Buchungen, Reisen und Flüge hinzufügen, ändern und löschen; den Reiseplan schreiben; Punkte auf Checkliste
   und Packliste abhaken oder ergänzen; das Profil ausfüllen; den Zugangshinweis einer Unterkunft setzen.
+- **Türcodes bleiben auf deinen Geräten.** Der Zugangshinweis einer Unterkunft liegt im Schlüsselbund des iPhones, nicht auf
+  dem Push-Server; mit eingeschaltetem iCloud-Schlüsselbund bringt Apple ihn Ende-zu-Ende-verschlüsselt auf deine anderen
+  Geräte. Ein Code, den ein Assistent hinterlegt, wartet nur bis zum nächsten Abgleich auf dem Server: Dann holt ihn das
+  Telefon in den Schlüsselbund und löscht die Kopie auf dem Server.
 - **Türcodes nur speichern, nie lesen:** Ein Assistent kann den Zugangshinweis einer Unterkunft hinterlegen oder ersetzen,
   aber nie auslesen – auch nicht mit „Persönliches mitgeben“. Er sieht nur, dass einer hinterlegt ist.
 - **„Persönliches mitgeben“:** Buchungscodes, Notizen, der Tagesplan, Zugangshinweise und das persönliche Profil werden aus dem, was der

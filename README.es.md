@@ -348,6 +348,10 @@ de viaje a través de un endpoint MCP.
 - **Leer:** viajes, vuelos, reservas, lista de equipaje, lista de tareas, perfil.
 - **Escribir** (solo si lo permites): añadir, cambiar y eliminar reservas, viajes y vuelos; escribir el plan de viaje; marcar o
   añadir elementos de la lista de tareas y de la lista de equipaje; rellenar el perfil; poner la nota de acceso de un alojamiento.
+- **Los códigos de puerta se quedan en tus dispositivos.** La nota de acceso de un alojamiento está en el llavero del
+  iPhone, no en el servidor push; con el llavero de iCloud activado, Apple la lleva a tus otros dispositivos, cifrada de
+  extremo a extremo. Un código guardado por un asistente espera en el servidor solo hasta la siguiente sincronización: el
+  teléfono lo pasa al llavero y borra la copia del servidor.
 - **Códigos de puerta solo de escritura:** un asistente puede guardar o sustituir la nota de acceso de un alojamiento,
   pero nunca leerla, ni siquiera con «compartir códigos». Solo ve que hay una guardada.
 - **"Compartir códigos":** los códigos de reserva, las notas, el plan del día, las notas de acceso y el perfil personal quedan fuera de lo que

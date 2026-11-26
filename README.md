@@ -345,6 +345,9 @@ data through an MCP endpoint.
 - **Reading:** trips, flights, bookings, packing list, checklist, profile.
 - **Writing** (only if you allow it): add, change and delete bookings, trips and flights; write the trip plan; tick or
   add checklist and packing items; fill in the profile; set a stay's access note.
+- **Door codes stay on your devices.** A stay's access note is kept in the iPhone's keychain, not on the push server;
+  with iCloud Keychain on, Apple carries it to your other devices, encrypted end to end. A code an assistant stores
+  waits on the server only until the phone's next sync, which moves it into the keychain and clears the server's copy.
 - **Door codes are write-only:** an assistant can store or replace a stay's access note, but never read it – not
   even with "share codes" on. It only sees that one is stored.
 - **"Share codes":** booking codes, notes, the day plan, access notes and the personal profile are left out of what the

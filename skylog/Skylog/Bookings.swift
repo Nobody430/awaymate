@@ -147,6 +147,50 @@ final class BookingStore {
         writable = loaded.writable
         bookings = loaded.value ?? []
         mergeDuplicates()
+        if takeAccessFromVault() { save() } else { keepAccessInVault() }
+    }
+
+    /// Brings door codes in from the keychain: what another of the owner's devices stored or changed, and what it removed.
+    /// Returns true when something changed.
+    @discardableResult
+    private func takeAccessFromVault() -> Bool {
+        var known = AccessVault.known, changed = false
+        for i in bookings.indices {
+            let id = bookings[i].id, key = id.uuidString, local = bookings[i].access ?? ""
+            if let kept = AccessVault.get(id), !kept.isEmpty {
+                if kept != local { bookings[i].access = kept; changed = true }
+                known.insert(key)
+            } else if known.contains(key) {
+                if !local.isEmpty { bookings[i].access = nil; changed = true }
+                known.remove(key)
+            }
+        }
+        AccessVault.known = known
+        return changed
+    }
+
+    /// Writes the door codes of this device into the keychain and removes those that were deleted here.
+    private func keepAccessInVault() {
+        var known = AccessVault.known
+        for b in bookings {
+            let key = b.id.uuidString, text = b.access ?? ""
+            if text.isEmpty {
+                if known.remove(key) != nil { AccessVault.set(nil, for: b.id) }
+            } else {
+                if AccessVault.get(b.id) != text { AccessVault.set(text, for: b.id) }
+                known.insert(key)
+            }
+        }
+        for key in known.subtracting(bookings.map { $0.id.uuidString }) {
+            if let id = UUID(uuidString: key) { AccessVault.set(nil, for: id) }
+            known.remove(key)
+        }
+        AccessVault.known = known
+    }
+
+    /// Before a sync and when the app comes to the front: look what the keychain brought from other devices.
+    func refreshAccess() {
+        if takeAccessFromVault() { save() }
     }
 
     /// Folds entries of the same booking into one (older versions imported a stay twice when two mails
@@ -192,6 +236,7 @@ final class BookingStore {
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
         try? e.encode(bookings).write(to: file, options: .atomic)
+        keepAccessInVault()
         HotelRoute.replan()
     }
 

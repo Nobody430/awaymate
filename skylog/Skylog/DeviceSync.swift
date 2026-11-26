@@ -202,17 +202,30 @@ enum DeviceSync {
                 try await Task.sleep(for: .seconds(1))
                 remote = try await fetch()
             }
+            BookingStore.shared.refreshAccess()
             for _ in 0..<3 {
                 let remoteDoc = try remote.data.flatMap { try decoder.decode(Document.self, from: Data($0.utf8)) } ?? Document()
                 let local = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
                                      bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.local)
-                let merged = merge(local: local, remote: remoteDoc)
+                var merged = merge(local: local, remote: remoteDoc)
+                // Door codes never stay on the server. A booking that comes back without one keeps the code of this
+                // device; one an assistant just stored there is taken over (an empty text removes it) – and what goes
+                // up carries no code, so the server's copy is cleared with this sync.
+                let mine = Dictionary(local.bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
+                merged.bookings = merged.bookings.map { booking in
+                    var b = booking
+                    if b.access == nil { if let own = mine[b.id], !own.isEmpty { b.access = own } }
+                    else if b.access?.isEmpty == true { b.access = nil }
+                    return b
+                }
+                var up = merged
+                up.bookings = merged.bookings.map { var b = $0; b.access = nil; return b }
                 // Safety net: a merge can only drop entries that were deleted on purpose
                 let explained = merged.deleted.count
                 guard merged.flights.count + explained >= local.flights.count / 2 else {
                     throw AIClient.Failure(message: String(localized: "Abgleich abgebrochen: das Ergebnis hätte zu viele Flüge entfernt."))
                 }
-                let text = String(decoding: try encoder.encode(merged), as: UTF8.self)
+                let text = String(decoding: try encoder.encode(up), as: UTF8.self)
                 var unchanged = text == String(decoding: try encoder.encode(remoteDoc), as: UTF8.self)
                 // written by a newer build: take what is there, upload nothing
                 if (remoteDoc.version ?? 1) > Document.current { unchanged = true }
@@ -220,7 +233,7 @@ enum DeviceSync {
                 // Added or removed entries and edited trips or bookings always go up at once.
                 if !unchanged, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
                    Set(merged.flights.map(\.id)) == Set(remoteDoc.flights.map(\.id)),
-                   merged.trips == remoteDoc.trips, merged.bookings == remoteDoc.bookings, merged.deleted == remoteDoc.deleted {
+                   merged.trips == remoteDoc.trips, up.bookings == remoteDoc.bookings, merged.deleted == remoteDoc.deleted {
                     unchanged = true
                 }
                 if !unchanged, let next = try await put(rev: remote.rev, data: text) {
