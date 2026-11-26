@@ -12,3 +12,11 @@ skylog/SkylogWidgets/SkylogWidgets.entitlements
 node_modules/
 .wrangler/
 __pycache__/
+secrets.json
+deploy.log
+.dev.vars
+.env*
+*.p8
+*.p12
+*.pem
+*.mobileprovision

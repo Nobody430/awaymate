@@ -43,15 +43,38 @@ export class SkylogState extends DurableObject {
     const engine = await this.engine();
     const url = new URL(request.url);
     if (url.pathname === "/__tick") { await engine.loop(); return new Response("ok"); }
-    const r = await engine.handle({ method: request.method, path: url.pathname, query: url.search, origin: url.origin,
+    // only the upload of the sync document may be large; everything else is small by nature
+    const most = url.pathname === "/data" && request.method === "PUT" ? 4_500_000 : 300_000;
+    if (Number(request.headers.get("content-length") || 0) > most * 4) return Response.json({ error: "too large" }, { status: 413 });
+    let body = "";
+    if (request.body) {
+      const decoder = new TextDecoder();
+      const reader = request.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        body += decoder.decode(value, { stream: true });
+        if (body.length > most) { reader.cancel().catch(() => {}); return Response.json({ error: "too large" }, { status: 413 }); }
+      }
+      body += decoder.decode();
+    }
+    let r;
+    try {
+      r = await engine.handle({ method: request.method, path: url.pathname, query: url.search, origin: url.origin,
+                                    ip: request.headers.get("cf-connecting-ip") || "",
                                     authorization: request.headers.get("authorization") || "",
-                                    language: request.headers.get("accept-language") || "", body: await request.text() });
+                                    language: request.headers.get("accept-language") || "", body });
+    } catch (e) {
+      console.log("error", e.message);
+      return Response.json({ error: "server error" }, { status: 500 });
+    }
     if (r.after) this.ctx.waitUntil(r.after());
     if (r.redirect) return new Response(null, { status: r.status, headers: { location: r.redirect, "cache-control": "no-store" } });
     if (r.empty) return new Response(null, { status: r.status });
     if (r.text !== undefined) return new Response(r.text, { status: r.status, headers: { "content-type": "application/json" } });
     if (r.html) {
-      return new Response(r.html, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+      return new Response(r.html, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer",
+        "x-frame-options": "DENY", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" } });
     }
     return Response.json(r.json, { status: r.status, headers: r.headers || {} });
   }

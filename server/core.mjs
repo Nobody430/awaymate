@@ -311,9 +311,11 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   const guestView = (code, g) => ({ code, name: g.name, limit: g.limit, used: g.month === thisMonth() ? g.used : 0,
                                     devices: Object.values(state.devices).filter((d) => d.guest === code).length });
   const PROXY = {
-    adb: { base: "https://aerodatabox.p.rapidapi.com", allow: ["/flights/number/", "/flights/reg/", "/airports/iata/", "/aircrafts/reg/"],
+    adb: { base: "https://aerodatabox.p.rapidapi.com", allow: [/^\/flights\/(number|reg)\/[A-Za-z0-9-]{2,12}(\/\d{4}-\d\d-\d\d)?$/, /^\/airports\/iata\/[A-Za-z]{3}$/, /^\/aircrafts\/reg\/[A-Za-z0-9-]{2,12}$/],
+           query: ["withLocation", "dateLocalRole", "withAircraftImage"],
            headers: (k) => ({ "X-RapidAPI-Key": k, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" }) },
-    fa: { base: "https://aeroapi.flightaware.com/aeroapi", allow: ["/flights/", "/airports/"], headers: (k) => ({ "x-apikey": k }) },
+    fa: { base: "https://aeroapi.flightaware.com/aeroapi", allow: [/^\/flights\/[A-Za-z0-9_:-]{2,80}(\/position)?$/, /^\/airports\/[A-Za-z0-9]{3,4}(\/delays)?$/],
+          query: ["ident_type", "start", "end"], headers: (k) => ({ "x-apikey": k }) },
   };
 
   // ---------- per-flight logic ----------
@@ -493,7 +495,14 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
   const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const randomToken = (n = 32) => base64url(crypto.getRandomValues(new Uint8Array(n)));
-  const oauth = () => (state.oauth ||= { clients: {}, codes: {}, access: {}, refresh: {} });
+  // Sign-ins made before November 2026 are void: until then a made-up token could pass as a real one.
+  const oauth = () => {
+    if (state.oauthV !== 2) { state.oauth = null; state.oauthV = 2; }
+    return (state.oauth ||= { clients: {}, codes: {}, access: {}, refresh: {} });
+  };
+  // Only what was really stored counts: a name every object carries by nature ("constructor") is not an entry.
+  const own = (map, key) => (typeof key === "string" && key && map && Object.hasOwn(map, key) && map[key] && typeof map[key] === "object" ? map[key] : null);
+  const alive = (entry) => !!entry && typeof entry.exp === "number" && entry.exp > Date.now() && typeof entry.client === "string";
 
   /** Takes over the connector setting of a device – but only the newest one: a device where it was switched off
    *  long ago must not undo what another device set later. Returns whether it was taken. */
@@ -526,7 +535,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   }
 
   function loginPage(q, lang, wrong) {
-    const de = lang === "de", client = oauth().clients[q.client_id];
+    const de = lang === "de", client = own(oauth().clients, q.client_id);
     const T = de
       ? { title: "Awaymate – Anmelden", lead: "möchte auf deine Reisedaten in Awaymate zugreifen.", read: "Lesen: Flüge, Reisen, Buchungen, Listen",
           write: "Ändern: eintragen, bearbeiten und löschen", pw: "Connector-Passwort", go: "Zugriff erlauben", wrong: "Das Passwort stimmt nicht.",
@@ -534,6 +543,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       : { title: "Awaymate – Sign in", lead: "wants to access your travel data in Awaymate.", read: "Read: flights, trips, bookings, lists",
           write: "Change: add, edit and delete", pw: "Connector password", go: "Allow access", wrong: "That password is not right.",
           hint: "You set the password in the app under “Connect to Claude or ChatGPT”." };
+    let host = "";
+    try { host = new URL(q.redirect_uri).host; } catch {}
+    T.to = de ? "Nach dem Anmelden geht der Zugang an:" : "After signing in, access goes to:";
     const hidden = ["response_type", "client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method", "scope", "resource"]
       .map((k) => `<input type="hidden" name="${k}" value="${esc(q[k] || "")}">`).join("");
     return `<!doctype html><html lang="${de ? "de" : "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -544,6 +556,7 @@ input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:.8rem
 button{width:100%;font:inherit;font-weight:600;padding:.8rem;border:0;border-radius:.8rem;background:#5c9eff;color:#001}
 .e{color:#ff9d7a}.h{color:#8f9ac0;font-size:.85rem}</style></head><body><main>
 <h1>${T.title}</h1><p><b>${esc(client?.name || "An assistant")}</b> ${T.lead}</p>
+<p class="h">${T.to} <b>${esc(host)}</b></p>
 <ul><li>${T.read}</li>${state.mcp?.write ? `<li>${T.write}</li>` : ""}</ul>
 ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 <form method="post" action="/oauth/authorize">${hidden}<input type="password" name="password" placeholder="${T.pw}" autocomplete="current-password" autofocus required>
@@ -579,25 +592,34 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     }
     if (req.path === "/oauth/authorize") {
       const q = req.method === "POST" ? form() : query();
-      const client = oauth().clients[q.client_id];
+      const client = own(oauth().clients, q.client_id);
       // an unknown client or a redirect address it did not register: never send anyone there
-      if (!client || !client.redirect_uris.includes(q.redirect_uri)) return { status: 400, json: { error: "invalid_client" } };
+      if (!client || !Array.isArray(client.redirect_uris) || !client.redirect_uris.includes(q.redirect_uri)) return { status: 400, json: { error: "invalid_client" } };
       if (q.response_type !== "code" || q.code_challenge_method !== "S256" || !/^[A-Za-z0-9_-]{43,128}$/.test(q.code_challenge || "")) {
         return { status: 400, json: { error: "invalid_request", error_description: "PKCE with S256 is required" } };
       }
       const lang = (req.language || "").slice(0, 2).toLowerCase();
       if (req.method !== "POST") return { status: 200, html: loginPage(q, lang, false) };
       // guessing the password: ten wrong tries, then a quarter of an hour's pause
-      const fails = (state.mcpFails ||= { n: 0, until: 0 });
-      if (Date.now() < fails.until) return { status: 429, html: loginPage(q, lang, true) };
+      // Ten wrong tries from one address, then a quarter of an hour's pause for that address – so a stranger cannot
+      // lock the owner out. Two hundred from everywhere together stop the door for everyone.
+      if (!state.mcpFails || typeof state.mcpFails.n === "number") state.mcpFails = {};
+      const book = state.mcpFails, nowMs = Date.now(), who = "ip:" + String(req.ip || "?").slice(0, 60);
+      for (const [k, v] of Object.entries(book)) if (v.until < nowMs && nowMs - v.at > 15 * 60_000) delete book[k];
+      if (Object.keys(book).length > 500) for (const k of Object.keys(book)) if (k !== "all") delete book[k];
+      const mine = (book[who] ||= { n: 0, until: 0, at: nowMs }), all = (book.all ||= { n: 0, until: 0, at: nowMs });
+      if (nowMs < mine.until || nowMs < all.until) return { status: 429, html: loginPage(q, lang, true) };
+      // counted before the check: tries sent at the same moment cannot slip past the limit
+      mine.n += 1; mine.at = nowMs; all.n += 1; all.at = nowMs;
+      if (mine.n >= 10) { mine.n = 0; mine.until = nowMs + 15 * 60_000; }
+      if (all.n >= 200) { all.n = 0; all.until = nowMs + 15 * 60_000; }
       const good = safeEqual(hex(await sha256(state.mcp.salt + String(q.password || ""))), state.mcp.hash);
       if (!good) {
-        fails.n += 1;
-        if (fails.n >= 10) { fails.n = 0; fails.until = Date.now() + 15 * 60_000; }
         await save();
         return { status: 401, html: loginPage(q, lang, true) };
       }
-      fails.n = 0;
+      delete book[who];
+      all.n = Math.max(0, all.n - 1);
       tidyOAuth();
       const code = randomToken(24);
       oauth().codes[code] = { client: q.client_id, redirect: q.redirect_uri, challenge: q.code_challenge, exp: Date.now() + 5 * 60_000 };
@@ -611,16 +633,17 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const q = form(), o = oauth();
       let client = null;
       if (q.grant_type === "authorization_code") {
-        const c = o.codes[q.code];
-        delete o.codes[q.code];
-        const ok = c && c.exp > Date.now() && c.client === q.client_id && c.redirect === q.redirect_uri &&
+        const c = own(o.codes, q.code);
+        if (c) delete o.codes[q.code];
+        const ok = alive(c) && c.client === q.client_id && c.redirect === q.redirect_uri &&
           base64url(await sha256(String(q.code_verifier || ""))) === c.challenge;
         if (!ok) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
         client = c.client;
       } else if (q.grant_type === "refresh_token") {
-        const r = o.refresh[q.refresh_token];
-        delete o.refresh[q.refresh_token];
-        if (!r || r.exp < Date.now() || (q.client_id && r.client !== q.client_id)) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
+        const r = own(o.refresh, q.refresh_token);
+        if (r) delete o.refresh[q.refresh_token];
+        // the assistant it was given to must still be registered
+        if (!alive(r) || (q.client_id && r.client !== q.client_id) || !own(o.clients, r.client)) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
         client = r.client;
       } else {
         return { status: 400, json: { error: "unsupported_grant_type" } };
@@ -657,8 +680,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.path === "/mcp" || req.path.startsWith("/mcp/")) {
       if (!connectorOn() || req.path !== "/mcp") return { status: 404, json: { error: "not found" } };
       const token = (req.authorization || "").replace(/^Bearer\s+/i, "");
-      const grant = token ? oauth().access[token] : null;
-      if (!grant || grant.exp < Date.now()) {
+      const grant = own(oauth().access, token);
+      if (!alive(grant)) {
         return { status: 401, json: { error: "unauthorized" },
                  headers: { "www-authenticate": `Bearer resource_metadata="${req.origin || ""}/.well-known/oauth-protected-resource"` } };
       }
@@ -689,17 +712,24 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (req.method === "GET" && req.path === "/g/hello") {
         return { status: 200, json: { ok: true, name: g.name, limit: g.limit, used: g.used, fa: !!ownerKey("fa"), adb: !!ownerKey("adb") } };
       }
-      const m = req.method === "GET" ? req.path.match(/^\/g\/(adb|fa)(\/[A-Za-z0-9\/_.:+%-]{1,200})$/) : null;
+      const m = req.method === "GET" ? req.path.match(/^\/g\/(adb|fa)(\/[A-Za-z0-9\/_:-]{1,200})$/) : null;
       if (m) {
-        const target = PROXY[m[1]], path = m[2], query = String(req.query || "");
-        if (path.includes("..") || !target.allow.some((p) => path.startsWith(p)) || query.length > 400) return { status: 404, json: { error: "not found" } };
+        // Only the lookups the app itself makes, and only the options it uses: a guest must not reach anything else
+        // with the owner's key (search, paging through many results, other parts of the service).
+        const target = PROXY[m[1]], path = m[2];
+        if (!target.allow.some((p) => p.test(path)) || String(req.query || "").length > 400) return { status: 404, json: { error: "not found" } };
+        const asked = new URLSearchParams(String(req.query || "").replace(/^\?/, "")), kept = new URLSearchParams();
+        for (const k of target.query) { const v = asked.get(k); if (v !== null && /^[A-Za-z0-9:._+-]{1,40}$/.test(v)) kept.set(k, v); }
+        const query = kept.size ? "?" + kept.toString() : "";
+        const address = new URL(target.base + path + query);
+        if (address.pathname !== new URL(target.base).pathname.replace(/\/$/, "") + path) return { status: 404, json: { error: "not found" } };
         const key = ownerKey(m[1]);
         if (!key) return { status: 503, json: { error: "no key" } };
         if (g.used >= g.limit) return { status: 429, json: { error: "limit reached" } };
         g.used += 1;
         await save();
         try {
-          const r = await fetch(target.base + path + query, { headers: target.headers(key), signal: AbortSignal.timeout(20000) });
+          const r = await fetch(address, { headers: target.headers(key), signal: AbortSignal.timeout(20000) });
           return { status: r.status, text: await r.text() };
         } catch (e) {
           return { status: 502, json: { error: "upstream" } };
@@ -741,12 +771,22 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 
     async function syncDevice(body, guestCode) {
       if (!body.deviceToken || !/^[0-9a-f]{32,200}$/i.test(body.deviceToken)) return { status: 400, json: { error: "deviceToken" } };
-      if (!state.devices[body.deviceToken] && Object.keys(state.devices).length >= (cfg.maxDevices || 20)) {
+      const known = state.devices[body.deviceToken];
+      // a guest can neither take over a phone that belongs to someone else nor fill the server with phones
+      if (guestCode && known && known.guest !== guestCode) return { status: 409, json: { error: "device belongs to someone else" } };
+      if (!known && guestCode && Object.values(state.devices).filter((d) => d.guest === guestCode).length >= 3) {
         return { status: 429, json: { error: "too many devices" } };
+      }
+      if (!known && Object.keys(state.devices).length >= (cfg.maxDevices || 20)) {
+        // the owner always gets in: the guest phone that was heard from longest ago makes room
+        const oldest = guestCode ? null : Object.entries(state.devices).filter(([, d]) => d.guest).sort((a, b) => (a[1].seen || 0) - (b[1].seen || 0))[0];
+        if (!oldest) return { status: 429, json: { error: "too many devices" } };
+        delete state.devices[oldest[0]];
       }
       const dev = state.devices[body.deviceToken] || { flights: [], live: {}, last: {} };
       // a device belongs to whoever synced it last: the owner (server password) or a guest (invitation code)
       dev.guest = guestCode || undefined;
+      dev.seen = Date.now();
       dev.flights = (body.flights || []).slice(0, guestCode ? 10 : 50).map((f) =>
         typeof f.share === "string" && !/^[A-Za-z0-9_-]{20,64}$/.test(f.share) ? { ...f, share: undefined } : f);
       if (Array.isArray(body.trips)) {
@@ -754,7 +794,10 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
           .filter((x) => x && typeof x.token === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x.token))
           .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), items: (Array.isArray(x.items) ? x.items : []).slice(0, 60) }));
       }
-      dev.live = { ...dev.live, ...(body.liveTokens || {}) };
+      // only real push addresses, and not more than the phone has flights
+      const live = Object.entries(body.liveTokens && typeof body.liveTokens === "object" ? body.liveTokens : {})
+        .filter(([k, v]) => k.length <= 64 && typeof v === "string" && /^[0-9a-f]{32,400}$/i.test(v)).slice(0, 60);
+      dev.live = Object.fromEntries([...Object.entries(dev.live || {}), ...live].slice(-60));
       if (guestCode) {
         dev.faKey = undefined;
         dev.adbKey = undefined;
@@ -792,7 +835,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       state.guests ||= {};
       if (Object.keys(state.guests).length >= 30) return { status: 429, json: { error: "too many guests" } };
       const code = newCode();
-      state.guests[code] = { name: String(body.name || "").slice(0, 60), limit: Math.max(0, Math.min(Number(body.limit) || 300, 5000)),
+      state.guests[code] = { name: String(body.name || "").slice(0, 60), limit: Math.max(0, Math.min(Number.isFinite(Number(body.limit)) && body.limit !== undefined && body.limit !== null && body.limit !== "" ? Number(body.limit) : 300, 5000)),
                              used: 0, month: thisMonth() };
       await save();
       return { status: 200, json: guestView(code, state.guests[code]) };
@@ -900,8 +943,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (livePos) mapNote = P("live", fmtTime(new Date(livePos.t).toISOString(), f.depTz, lang));
       else if (airborne && !snap.landed) mapNote = P("est");
       map = `<div id="map"></div>${mapNote ? `<p class="muted">${esc(mapNote)}</p>` : ""}` +
-        `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">` +
-        `<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>` +
+        `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">` +
+        `<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>` +
         `<script>var D=${JSON.stringify(data).replace(/</g, "\\u003c")};(${MAP_JS})(D);</script>`;
     }
     // Flight data while airborne (from the live position)

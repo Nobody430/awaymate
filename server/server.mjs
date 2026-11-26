@@ -24,7 +24,8 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 let state = { devices: {} };
 try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch {}
 async function save() {
-  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile, JSON.stringify(state)); } catch (e) { log("save", e.message); }
+  // written next to the file and then swapped in: a crash in the middle never leaves half a file
+  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state)); fs.renameSync(stateFile + ".tmp", stateFile); } catch (e) { log("save", e.message); }
 }
 
 // Apple only speaks HTTP/2, which Node's fetch doesn't – so the direct path uses node:http2.
@@ -58,7 +59,7 @@ const sendPush = (t, p, o) => direct ? sendDirect(t, p, o) : relay ? pushViaRela
 const dataFile = path.join(dataDir, "sync.json");
 const store = {
   get: async () => { try { return JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { return null; } },
-  put: async (doc) => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(dataFile, JSON.stringify(doc)); },
+  put: async (doc) => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(dataFile + ".tmp", JSON.stringify(doc)); fs.renameSync(dataFile + ".tmp", dataFile); },
 };
 const engine = createEngine({ cfg, state, save, sendPush, store, log });
 setInterval(() => engine.loop().catch((e) => log("loop", e.message)), 60_000);
@@ -66,13 +67,20 @@ setInterval(() => engine.loop().catch((e) => log("loop", e.message)), 60_000);
 http.createServer(async (req, res) => {
   let body = "";
   req.setEncoding("utf8");   // decode across chunk borders: a split umlaut must not turn into a replacement character
-  for await (const chunk of req) { body += chunk; if (body.length > 4_500_000) break; }
-  const r = await engine.handle({ method: req.method, path: (req.url || "/").split("?")[0],
+  // only the upload of the sync document may be large; everything else is small by nature
+  const pathOnly = (req.url || "/").split("?")[0];
+  const most = pathOnly === "/data" && req.method === "PUT" ? 4_500_000 : 300_000;
+  if (Number(req.headers["content-length"] || 0) > most * 4) { res.writeHead(413, { connection: "close" }); res.end(); return; }
+  let tooMuch = false;
+  for await (const chunk of req) { body += chunk; if (body.length > most) { tooMuch = true; break; } }
+  if (tooMuch) { res.writeHead(413, { "content-type": "application/json", connection: "close" }); res.end('{"error":"too large"}'); return; }
+  const r = await engine.handle({ method: req.method, path: pathOnly,
+                                  ip: String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket.remoteAddress || "",
                                   query: (req.url || "").includes("?") ? "?" + (req.url || "").split("?").slice(1).join("?") : "",
                                   origin: `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host || ""}`,
                                   authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })
-    .catch((e) => ({ status: 500, json: { error: e.message } }));
+    .catch((e) => { log("error", e.message); return { status: 500, json: { error: "server error" } }; });
   if (r.redirect) {
     res.writeHead(r.status, { location: r.redirect, "cache-control": "no-store" });
     res.end();
@@ -83,10 +91,11 @@ http.createServer(async (req, res) => {
     res.writeHead(r.status, { "content-type": "application/json" });
     res.end(r.text);
   } else if (r.html) {
-    res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
+    res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer",
+                             "x-frame-options": "DENY", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" });
     res.end(r.html);
   } else {
-    res.writeHead(r.status, { "content-type": "application/json", ...(r.headers || {}) });
+    res.writeHead(r.status, { "content-type": "application/json", "x-content-type-options": "nosniff", ...(r.headers || {}) });
     res.end(JSON.stringify(r.json));
   }
   if (r.after) r.after().catch((e) => log("loop", e.message));
