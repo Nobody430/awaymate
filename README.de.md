@@ -145,8 +145,9 @@ von Hand zugeordnet werden.
   - **Heute zuoberst:** die Punkte von heute, der nächste zuerst, jeweils mit der Entfernung von deinem Standort und
     Knöpfen für **Uber** und eine **Route** dorthin. „Heute“ bei jedem anderen Punkt holt ihn auf heute; mit Wischen
     verschiebst du ihn auf einen anderen Tag oder löschst ihn. Erledigtes wird abgehakt und rutscht ans Ende.
-  - **Wo ein Ort liegt, bestimmt die Karte, nie der Assistent.** Das iPhone sucht jeden Punkt mit Name und Adresse in
-    der Nähe der Unterkunft dieses Tages. Die Zeile unter dem Punkt zeigt, was die Karte gefunden hat; dorthin geht die
+  - **Wo ein Ort liegt, bestimmt die Karte, nie der Assistent.** Das iPhone sucht jeden Punkt mit Name und Adresse, nahe
+    bei der Unterkunft dieses Tages oder, wenn es keine gibt, im selben Teil der Welt; jeweils ein paar auf einmal, ein
+    langer Plan füllt sich also über einige Sekunden. Die Zeile unter dem Punkt zeigt, was die Karte gefunden hat; dorthin geht die
     Fahrt. Ein Ort, den die Karte nicht kennt, bekommt keinen Uber-Knopf, sondern „Ort nicht gefunden – antippen zum
     Suchen“, wo du den richtigen Treffer auswählst.
   - **Nicht alles ist ein Ort.** Im Plan stehen auch Aufgaben und Erinnerungen (Art „task“ oder „note“, vom Assistenten

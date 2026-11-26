@@ -75,8 +75,9 @@ struct TripPlan: Codable, Hashable {
         var lat: Double? = nil
         var lon: Double? = nil
         var found: String? = nil
-        /// The map was asked and knew no such place
-        var searched: Bool? = nil
+        /// The map was asked and knew no such place. (An earlier field for this also recorded lookups that merely
+        /// failed, so it is no longer read.)
+        var missing: Bool? = nil
         /// The traveller chose the place from a search (it is kept whatever kind the item has)
         var picked: Bool? = nil
         var done: Bool? = nil

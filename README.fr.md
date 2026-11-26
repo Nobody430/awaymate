@@ -145,7 +145,8 @@ attribuer à la main.
     des boutons **Uber** et **Itinéraire**. « Aujourd'hui » sur un autre point le ramène à aujourd'hui ; un balayage le
     déplace vers un autre jour ou le supprime. Ce qui est fait est coché et descend à la fin.
   - **L'emplacement d'un lieu vient de la carte, jamais de l'assistant.** L'iPhone cherche chaque point par son nom et
-    son adresse près de l'hébergement du jour. La ligne sous le point montre ce que la carte a trouvé ; c'est là que va
+    son adresse, près de l'hébergement du jour ou, à défaut, dans la même partie du monde ; quelques-uns à la fois, un
+    long plan se remplit donc en quelques secondes. La ligne sous le point montre ce que la carte a trouvé ; c'est là que va
     la course. Un lieu inconnu de la carte n'a pas de bouton Uber mais « Lieu introuvable – touche pour chercher », où
     tu choisis le bon résultat.
   - **Tout n'est pas un lieu.** Le plan contient aussi des choses à faire et des rappels (type « task » ou « note »,

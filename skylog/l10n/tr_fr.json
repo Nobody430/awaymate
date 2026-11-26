@@ -1275,7 +1275,8 @@
   "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.": "Choisis le bon résultat. Ce lieu est transmis à Uber et à la carte comme destination.",
   "Heute geplant": "Prévu aujourd'hui",
   "Aufgabe hinzufügen": "Ajouter une tâche",
-  "Was ist zu tun?": "Qu'y a-t-il à faire ?"
+  "Was ist zu tun?": "Qu'y a-t-il à faire ?",
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "La carte ne répond pas pour l'instant. Réessaie dans un instant."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

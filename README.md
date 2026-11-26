@@ -144,7 +144,8 @@ assigned by hand.
     **Uber** and a **route** there. "Today" on any other item pulls it into today; a swipe moves it to another day or
     deletes it. Done items are ticked off and sink to the end.
   - **Where a place is comes from the map, never from the assistant.** The phone looks every item up by name and
-    address near the stay of that day. The line under the item shows what the map found; that is what a ride goes to.
+    address, close to the stay of that day or, without one, in the same part of the world; a few at a time, so a
+    long plan fills in over a few seconds. The line under the item shows what the map found; that is what a ride goes to.
     A place the map does not know gets no ride button but "Place not found – tap to search", where you pick the right hit.
   - **Not everything is a place.** The plan also holds things to do and reminders (kind "task" or "note", added by the
     assistant or with "Add task"). They are ticked off and moved like the rest but are not looked up on the map. Only

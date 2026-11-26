@@ -145,7 +145,8 @@ asignar nada a mano.
     **Uber** y **Ruta**. «Hoy» en cualquier otro punto lo trae a hoy; deslizando lo mueves a otro día o lo borras. Lo
     hecho se marca y baja al final.
   - **Dónde está un lugar lo dice el mapa, nunca el asistente.** El iPhone busca cada punto por nombre y dirección
-    cerca del alojamiento de ese día. La línea bajo el punto muestra lo que encontró el mapa; ahí va el viaje. Un lugar
+    cerca del alojamiento de ese día o, si no hay, en la misma parte del mundo; unos pocos cada vez, así que un plan
+    largo se completa en unos segundos. La línea bajo el punto muestra lo que encontró el mapa; ahí va el viaje. Un lugar
     que el mapa no conoce no tiene botón de Uber sino «Lugar no encontrado: toca para buscar», donde eliges el
     resultado correcto.
   - **No todo es un lugar.** El plan también contiene cosas por hacer y recordatorios (tipo «task» o «note», añadidos

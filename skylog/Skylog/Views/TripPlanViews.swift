@@ -5,59 +5,105 @@ import MapKit
 /// and a place the map does not know gets no ride button.
 @MainActor
 enum PlanPlaces {
-    /// Where the traveller stays on that day, as the middle of the search and as a check on what is found.
-    static func anchor(for day: String, trip: Trip) async -> CLLocationCoordinate2D? {
-        let stays = BookingStore.shared.bookings(for: trip).filter { $0.kind == .hotel && !$0.cancelled }
-        let stay = stays.first { TripPlan.dayKey($0.startDay) <= day && day <= TripPlan.dayKey($0.endDay) } ?? stays.first
-        guard let stay else { return nil }
-        return await HotelRoute.locate(stay, near: nil)?.placemark.coordinate
+    /// The stays of a trip that could be found on the map, each looked up once.
+    private static var stayCache: [UUID: CLLocationCoordinate2D] = [:]
+
+    private static func stays(of trip: Trip) -> [TravelBooking] {
+        BookingStore.shared.bookings(for: trip).filter { $0.kind == .hotel && !$0.cancelled }
     }
 
-    static func search(_ text: String, near: CLLocationCoordinate2D?) async -> [MKMapItem] {
+    private static func coordinate(_ stay: TravelBooking) async -> CLLocationCoordinate2D? {
+        if let lat = stay.lat, let lon = stay.lon { return CLLocationCoordinate2D(latitude: lat, longitude: lon) }
+        if let known = stayCache[stay.id] { return known }
+        let found = await HotelRoute.locate(stay, near: nil)?.placemark.coordinate
+        if let found { stayCache[stay.id] = found }
+        return found
+    }
+
+    /// Where to look: at the stay of that day (close by), otherwise around the stay nearest in time (the same part
+    /// of the world, but the traveller may be a thousand kilometres on).
+    static func anchor(for day: String, trip: Trip) async -> (centre: CLLocationCoordinate2D, exact: Bool)? {
+        let all = stays(of: trip)
+        if let stay = all.first(where: { TripPlan.dayKey($0.startDay) <= day && day <= TripPlan.dayKey($0.endDay) }),
+           let c = await coordinate(stay) { return (c, true) }
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        let date = f.date(from: day) ?? Date()
+        let nearest = all.min { abs($0.startDay.timeIntervalSince(date)) < abs($1.startDay.timeIntervalSince(date)) }
+        guard let nearest, let c = await coordinate(nearest) else { return nil }
+        return (c, false)
+    }
+
+    enum Outcome {
+        case hits([MKMapItem])
+        /// The map could not be asked right now (no connection, too many questions at once): try again later.
+        case failed
+    }
+
+    static func search(_ text: String, near: (centre: CLLocationCoordinate2D, exact: Bool)?) async -> Outcome {
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = text
-        if let near { request.region = MKCoordinateRegion(center: near, latitudinalMeters: 60_000, longitudinalMeters: 60_000) }
-        let items = (try? await MKLocalSearch(request: request).start().mapItems) ?? []
-        guard let near else { return items }
-        return items.filter { Geo.distanceKm($0.placemark.coordinate, near) < 150 }      // another city of the same name is not it
+        if let near {
+            let span: CLLocationDistance = near.exact ? 80_000 : 2_500_000
+            request.region = MKCoordinateRegion(center: near.centre, latitudinalMeters: span, longitudinalMeters: span)
+        }
+        do {
+            let items = try await MKLocalSearch(request: request).start().mapItems
+            guard let near else { return .hits(items) }
+            // the region is only a hint to the map; what lies on another continent is another place of the same name
+            return .hits(items.filter { Geo.distanceKm($0.placemark.coordinate, near.centre) < (near.exact ? 400 : 4000) })
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            return .hits([])
+        } catch {
+            return .failed
+        }
     }
 
     static func line(_ item: MKMapItem) -> String {
         [item.name, item.placemark.title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Looks up every item that has no place yet. Returns the plan with what was found, or nil if nothing changed.
+    /// Looks up the next few items that name a place and have none yet. Returns the plan with what was found, or
+    /// nil if nothing changed. A few at a time, with a pause: asked too fast, the map stops answering.
     static func locate(_ plan: TripPlan, trip: Trip) async -> TripPlan? {
         var out = plan
         var changed = false
         var asked = 0
         for d in out.days.indices {
-            var near: CLLocationCoordinate2D?
-            var anchored = false
             // a to-do or a reminder is no place: what an earlier version found for it by chance is dropped
             for i in out.days[d].items.indices where !out.days[d].items[i].isPlace && out.days[d].items[i].picked != true
-                && (out.days[d].items[i].lat != nil || out.days[d].items[i].searched == true) {
+                && (out.days[d].items[i].lat != nil || out.days[d].items[i].missing == true) {
                 out.days[d].items[i].lat = nil
                 out.days[d].items[i].lon = nil
                 out.days[d].items[i].found = nil
-                out.days[d].items[i].searched = nil
+                out.days[d].items[i].missing = nil
                 changed = true
             }
+            var near: (centre: CLLocationCoordinate2D, exact: Bool)?
+            var anchored = false
             for i in out.days[d].items.indices where out.days[d].items[i].isPlace && out.days[d].items[i].lat == nil
-                && out.days[d].items[i].searched != true {
-                guard asked < 25 else { return changed ? out : nil }
+                && out.days[d].items[i].missing != true {
+                guard asked < 8 else { return changed ? out : nil }
                 if !anchored { near = await anchor(for: out.days[d].date, trip: trip); anchored = true }
                 let item = out.days[d].items[i]
                 let query = [item.title, item.address ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+                if asked > 0 { try? await Task.sleep(for: .milliseconds(700)) }
+                if Task.isCancelled { return changed ? out : nil }
                 asked += 1
-                if let hit = await search(query, near: near).first {
-                    out.days[d].items[i].lat = hit.placemark.coordinate.latitude
-                    out.days[d].items[i].lon = hit.placemark.coordinate.longitude
-                    out.days[d].items[i].found = line(hit)
-                } else {
-                    out.days[d].items[i].searched = true
+                switch await search(query, near: near) {
+                case .failed:
+                    DiagLog.add("plan", "Ortssuche zurzeit nicht möglich – wird später wiederholt")
+                    return changed ? out : nil
+                case .hits(let hits):
+                    if let hit = hits.first {
+                        out.days[d].items[i].lat = hit.placemark.coordinate.latitude
+                        out.days[d].items[i].lon = hit.placemark.coordinate.longitude
+                        out.days[d].items[i].found = line(hit)
+                    } else {
+                        out.days[d].items[i].missing = true
+                    }
+                    changed = true
                 }
-                changed = true
             }
         }
         return changed ? out : nil
@@ -260,7 +306,7 @@ struct TripPlanView: View {
                     if let found = item.found, item.lat != nil {
                         Text([distance(item).map { Fmt.km($0) }, found].compactMap { $0 }.joined(separator: " · "))
                             .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                    } else if item.searched == true, !(item.address ?? "").isEmpty {
+                    } else if item.missing == true, !(item.address ?? "").isEmpty {
                         // only worth a warning when a place was named and the map did not know it
                         Button { fixing = spot } label: {
                             Label("Ort nicht gefunden – antippen zum Suchen", systemImage: "mappin.slash").font(.caption2)
@@ -344,6 +390,7 @@ struct PlaceSearchView: View {
     @State private var hits: [MKMapItem] = []
     @State private var searching = false
     @State private var searched = false
+    @State private var failed = false
 
     var body: some View {
         NavigationStack {
@@ -355,7 +402,8 @@ struct PlaceSearchView: View {
                 }
                 Section {
                     if searching { HStack { ProgressView(); Text("Suche …").foregroundStyle(.secondary) } }
-                    if searched, hits.isEmpty, !searching { Text("Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.").foregroundStyle(.secondary) }
+                    if failed, !searching { Text("Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.").foregroundStyle(.orange) }
+                    if searched, hits.isEmpty, !searching, !failed { Text("Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.").foregroundStyle(.secondary) }
                     ForEach(Array(hits.enumerated()), id: \.offset) { _, hit in
                         Button {
                             pick(hit)
@@ -384,7 +432,14 @@ struct PlaceSearchView: View {
         searching = true
         Task {
             let near = await PlanPlaces.anchor(for: day, trip: trip)
-            hits = Array(await PlanPlaces.search(text, near: near).prefix(12))
+            switch await PlanPlaces.search(text, near: near) {
+            case .hits(let found):
+                hits = Array(found.prefix(12))
+                failed = false
+            case .failed:
+                hits = []
+                failed = true
+            }
             searching = false
             searched = true
         }

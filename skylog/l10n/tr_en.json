@@ -1275,7 +1275,8 @@
   "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.": "Pick the right hit. This place is handed to Uber and the map as the destination.",
   "Heute geplant": "Planned for today",
   "Aufgabe hinzufügen": "Add task",
-  "Was ist zu tun?": "What is to do?"
+  "Was ist zu tun?": "What is to do?",
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "The map is not answering right now. Try again in a moment."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

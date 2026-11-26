@@ -145,7 +145,8 @@ bisogna assegnare nulla a mano.
     **Uber** e **Percorso**. «Oggi» su qualsiasi altra voce la porta a oggi; con uno scorrimento la sposti a un altro
     giorno o la elimini. Le voci fatte vengono spuntate e scendono in fondo.
   - **Dove si trova un luogo lo dice la mappa, mai l'assistente.** L'iPhone cerca ogni voce per nome e indirizzo vicino
-    all'alloggio di quel giorno. La riga sotto la voce mostra che cosa ha trovato la mappa; è lì che va la corsa. Un
+    all'alloggio di quel giorno o, se non c'è, nella stessa parte del mondo; poche alla volta, quindi un piano lungo si
+    riempie in qualche secondo. La riga sotto la voce mostra che cosa ha trovato la mappa; è lì che va la corsa. Un
     luogo che la mappa non conosce non ha il pulsante Uber ma «Luogo non trovato – tocca per cercare», dove scegli il
     risultato giusto.
   - **Non tutto è un luogo.** Il piano contiene anche cose da fare e promemoria (tipo «task» o «note», aggiunti
