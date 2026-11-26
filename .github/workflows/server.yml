@@ -117,11 +117,7 @@ jobs:
           fi
           echo "::add-mask::$SERVER_NAME"
 
-          # 1. the server under the old name stays and gets the current code: it becomes the signpost to the new one
-          npx --yes wrangler@4.168.0 deploy 2>&1 | tee old.log
-          old=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' old.log | head -1)
-
-          # 2. the new server under the owner's name
+          # the server under the owner's name
           npx --yes wrangler@4.168.0 deploy --name "$SERVER_NAME" > deploy.log 2>&1 || { sed "s/$SERVER_NAME/***/g" deploy.log; exit 1; }
           secrets --name "$SERVER_NAME"
           new=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' deploy.log | head -1)
@@ -129,25 +125,31 @@ jobs:
           echo "::add-mask::$new"
           answers "$new"
 
-          # the password reaches the new server a few seconds after the deploy: wait until it is accepted
-          for i in $(seq 1 30); do
-            [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$new/data" || true)" = "200" ] && break
-            sleep 3
-          done
-
-          # 3. everything the old server knows moves over; the new one only adds what it does not have yet, so this is
-          #    safe to repeat on every run
-          code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$old/move/export" || true)
-          if [ "$code" != "200" ]; then echo "::error::The old server did not hand over its data ($code)."; rm -f move.json; exit 1; fi
-          result=$(curl -s -o import.json -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
-            -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
-          rm -f move.json
-          if [ "$result" != "200" ]; then echo "::error::The new server did not take the data ($result)."; rm -f import.json; exit 1; fi
-          echo "Taken over: $(cat import.json)"
-          rm -f import.json
-
-          # 4. only now: the old server points its own phones and guests to the new address
-          printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
+          # The server under the default name, if it still exists: it hands over what the new one lacks and then only
+          # points its phones and guests the way. Once it has been removed, nothing of this happens (and it is not
+          # created again).
+          oldname=$(sed -n 's/^name = "\(.*\)"/\1/p' wrangler.toml)
+          old=$(printf '%s' "$new" | sed "s#https://$SERVER_NAME\.#https://$oldname.#")
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$old/health" || true)" = "200" ]; then
+            npx --yes wrangler@4.168.0 deploy 2>&1 | tail -3
+            # the password reaches the new server a few seconds after the deploy: wait until it is accepted
+            for i in $(seq 1 30); do
+              [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$new/data" || true)" = "200" ] && break
+              sleep 3
+            done
+            code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$old/move/export" || true)
+            if [ "$code" != "200" ]; then echo "::error::The old server did not hand over its data ($code)."; rm -f move.json; exit 1; fi
+            result=$(curl -s -o import.json -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
+              -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
+            rm -f move.json
+            if [ "$result" != "200" ]; then echo "::error::The new server did not take the data ($result)."; rm -f import.json; exit 1; fi
+            echo "Taken over: $(cat import.json)"
+            rm -f import.json
+            # only now: the old server points its own phones and guests to the new address
+            printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
+          else
+            echo "No server under the default name any more – nothing to move."
+          fi
           echo "### Push-Server: under your own name (SERVER_NAME)" >> "$GITHUB_STEP_SUMMARY"
           echo "The address is not shown here. Awaymate takes it over by itself; it is in the app under Settings → Real-time pushes." >> "$GITHUB_STEP_SUMMARY"
 

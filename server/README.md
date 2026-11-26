@@ -160,5 +160,6 @@ If a server under the default name (`wrangler.toml`) already runs, the same run 
    get `410 {"moved": "https://…"}` and the app takes the new address over; a valid shared link is sent on with 308;
    anyone else gets 404 and learns nothing. A moved server checks no flights and sends nothing.
 
-Assistants sign in again at the new address. Delete the old Worker in Cloudflare once all devices have moved.
+Assistants sign in again at the new address. Once all devices and guests have moved, run the workflow "Remove the old
+push server" (or delete the Worker in Cloudflare); later runs see that it is gone and do not create it again.
 

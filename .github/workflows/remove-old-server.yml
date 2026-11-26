@@ -1,0 +1,31 @@
+name: Remove the old push server
+
+# After moving to a server under your own name (SERVER_NAME): deletes the server under the default name from
+# wrangler.toml. Run it by hand once all your devices and guests have moved. It cannot be undone.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Delete
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SERVER_NAME: ${{ secrets.SERVER_NAME }}
+        run: |
+          set -o pipefail
+          if [ -z "$SERVER_NAME" ]; then echo "::error::No SERVER_NAME: the server under the default name is your only one. Nothing deleted."; exit 1; fi
+          echo "::add-mask::$SERVER_NAME"
+          oldname=$(sed -n 's/^name = "\(.*\)"/\1/p' wrangler.toml)
+          if [ "$oldname" = "$SERVER_NAME" ]; then echo "::error::SERVER_NAME is the default name. Nothing deleted."; exit 1; fi
+          npx --yes wrangler@4.168.0 delete --name "$oldname" --force 2>&1 | sed "s/$SERVER_NAME/***/g"
