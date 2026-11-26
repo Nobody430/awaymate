@@ -67,6 +67,7 @@ enum Secrets {
             lock.lock(); cache[key] = value; waiting[key] = nil; lock.unlock()
         } else {
             lock.lock(); cache[key] = value; waiting[key] = value; lock.unlock()
+            DiagLog.add("schluesselbund", "\(key) konnte gerade nicht gespeichert werden – wird wiederholt")
         }
         DispatchQueue.main.async { SecretBox.shared.tick += 1 }
     }

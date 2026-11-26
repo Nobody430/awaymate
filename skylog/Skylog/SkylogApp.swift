@@ -12,6 +12,7 @@ struct SkylogApp: App {
         // after a reinstall: keys and settings come back from the keychain before anything reads them
         SettingsBackup.restoreIfNeeded()
         Secrets.migrate()
+        DiagLog.start()
         AppMode.decide(hasFlights: !FlightStore.shared.flights.isEmpty)
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         NotificationDelegate.registerCategories()
@@ -37,10 +38,12 @@ struct SkylogApp: App {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
+                DiagLog.front(false)
                 BackgroundRefresh.schedule()
                 SettingsBackup.save()
                 Task { await DeviceSync.sync() }
             case .active:
+                DiagLog.front(true)
                 Task {
                     await DeviceSync.sync()
                     await store.refreshActive()
@@ -54,6 +57,7 @@ struct SkylogApp: App {
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {
             BackgroundRefresh.schedule()
+            DiagLog.detail("hintergrund", "Hintergrund-Aktualisierung läuft")
             // flights first – the background budget is only ~30 s
             await TravelMode.shared.evaluate(FlightStore.shared)
             await FlightStore.shared.refreshActive(notify: true)

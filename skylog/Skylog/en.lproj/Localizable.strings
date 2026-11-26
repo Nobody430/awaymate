@@ -272,6 +272,7 @@
 "Aufgabe hinzufügen" = "Add task";
 "Aufnahme beenden" = "Stop recording";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Clean up: delete %lld incomplete flights";
+"Aus" = "Off";
 "Aus E-Mails importieren" = "Import from emails";
 "Aus Google Maps" = "From Google Maps";
 "Aus Google Maps übernehmen" = "Take over from Google Maps";
@@ -283,6 +284,7 @@
 "Aus der Zwischenablage einfügen" = "Paste from clipboard";
 "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Off: your profile with health details stays on this device only and is removed from the server. On: it is kept readable on your server so your other devices and an assistant can use it.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Off: the app only shows what works without any setup. The keys you entered stay saved.";
+"Ausführlich" = "Detailed";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "While off, the server gives nothing out. While on, an assistant can read your flights, trips, stays and lists, but cannot change anything. Booking codes, notes and the trip plan are left out unless you allow them: with the code and your surname a booking can be changed at the airline.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie." = "While off, the server gives nothing out. While on, a signed-in assistant can read your flights, trips, stays and lists. With “may make changes” it can also add, edit and delete bookings, trips, flights and list items; the changes reach the iPhone at the next sync. With “share personal details” it also sees your personal profile and, if it may make changes, can add to it. It never reaches keys or settings.";
@@ -424,6 +426,7 @@
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "The server did not answer (%@). It has to be up to date.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Location is not available. Allow it in iPhone Settings under Awaymate → Location.";
 "Deutsch" = "Deutsch";
+"Diagnose-Protokoll" = "Diagnostic log";
 "Diagnose-Protokoll teilen" = "Share diagnostic log";
 "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "The address alone is of no use to anyone: when it is added, a sign-in page of your server opens where the connector password is entered.";
 "Die Anfrage wurde abgelehnt." = "The request was rejected.";
@@ -877,6 +880,7 @@
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Still open: %lld to pack, %lld to do. You find the lists in the trip.";
 "Nochmals senden" = "Send again";
 "Nordamerika" = "North America";
+"Normal" = "Normal";
 "Notiz" = "Note";
 "Notiz (z. B. ruhig, Wasser, Preis)" = "Note (e.g. quiet, water, price)";
 "Notiz suchen (z.B. Über mich)" = "Search note (e.g. About me)";
@@ -964,6 +968,7 @@
 "Postfach verbinden" = "Connect mailbox";
 "Powerbank" = "Power bank";
 "Profil → „API Tokens“ → „Create Token“ → Vorlage „Edit Cloudflare Workers“ → „Continue to summary“ → „Create Token“. Den Token kopieren (wird nur einmal angezeigt)." = "Profile → “API Tokens” → “Create Token” → template “Edit Cloudflare Workers” → “Continue to summary” → “Create Token”. Copy the token (it is shown only once).";
+"Protokoll leeren" = "Clear the log";
 "Puffer" = "Buffer";
 "Push-Registrierung fehlgeschlagen: %@" = "Push registration failed: %@";
 "Pünktlich" = "On time";

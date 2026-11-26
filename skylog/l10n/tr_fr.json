@@ -1306,7 +1306,12 @@
   "Ozeanien": "Océanie",
   "Aus deinen Flügen und Übernachtungen": "D’après tes vols et tes nuits",
   "Land suchen": "Rechercher un pays",
-  "Wo warst du schon?": "Où es-tu déjà allé ?"
+  "Wo warst du schon?": "Où es-tu déjà allé ?",
+  "Aus": "Désactivé",
+  "Normal": "Normal",
+  "Ausführlich": "Détaillé",
+  "Diagnose-Protokoll": "Journal de diagnostic",
+  "Protokoll leeren": "Vider le journal"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

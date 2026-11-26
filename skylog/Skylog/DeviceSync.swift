@@ -257,6 +257,7 @@ enum DeviceSync {
                     return b
                 }
                 var up = merged
+                DiagLog.detail("sync", "Stand Server rev \(remote.rev): \(remoteDoc.flights.count) Flüge, \(remoteDoc.bookings.count) Buchungen, Profil \(remoteDoc.profile == nil ? "nein" : "ja"), Schloss \(remoteDoc.accessKey == nil ? "nein" : "ja"); Vorschläge offen \(merged.bookings.filter { $0.accessSealed != nil }.count); Neustart \(restart)")
                 up.bookings = merged.bookings.map { var b = $0; b.access = nil; return b }
                 // Safety net: a merge can only drop entries that were deleted on purpose
                 let explained = merged.deleted.count
@@ -284,6 +285,7 @@ enum DeviceSync {
                     continue
                 }
                 if !unchanged { lastUpload = Date() }
+                DiagLog.detail("sync", unchanged ? "nichts hochzuladen" : "hochgeladen, \(text.utf8.count) Bytes")
                 // The upload took a moment. What was added, changed or deleted on this device meanwhile must survive:
                 // merge once more with the stores as they are now instead of writing the older snapshot back.
                 let now = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,

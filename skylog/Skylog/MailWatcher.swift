@@ -55,6 +55,7 @@ enum MailWatcher {
             // Don't send the same mail to the AI twice (overlap window, repeated checks)
             var seen = Set(UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? [])
             let relevant = MailAI.relevant(mails).filter { rescanDays != nil || !seen.contains($0.id) }
+            DiagLog.detail("mail", "\(mails.count) Mails geholt, \(relevant.count) davon neu und reiserelevant")
             guard !relevant.isEmpty else { lastCheck = started; return }
             // lastCheck and the processed list only move forward once the mails were really read (below)
             func markProcessed() {

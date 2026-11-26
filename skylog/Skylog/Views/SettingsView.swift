@@ -33,6 +33,7 @@ struct SettingsView: View {
     @AppStorage("calendarSync") private var calendarSync = false
     @AppStorage("deviceSync") private var deviceSync = false
     @AppStorage("profileSync") private var profileSync = false
+    @AppStorage("diagLevel") private var diagLevel = 1
     @AppStorage(AppMode.key) private var nerd = false
     @State private var syncStatus: String?
     @State private var askClearServer = false
@@ -307,11 +308,17 @@ struct SettingsView: View {
                             Label("Aufräumen: \(junk) unvollständige Flüge löschen", systemImage: "wand.and.stars")
                         }
                     }
+                    Picker(selection: $diagLevel) {
+                        ForEach(DiagLog.Level.allCases) { Text($0.label).tag($0.rawValue) }
+                    } label: {
+                        Label("Diagnose-Protokoll", systemImage: "list.bullet.rectangle")
+                    }
                     Button {
                         if let url = DiagLog.exportURL(flights: store.flights) { diagFile = SharedFile(url: url) }
                     } label: {
                         Label("Diagnose-Protokoll teilen", systemImage: "stethoscope")
                     }
+                    Button { DiagLog.clear() } label: { Label("Protokoll leeren", systemImage: "eraser") }
                     Button(role: .destructive) { confirmWipe = true } label: {
                         Label("Alle Flüge löschen", systemImage: "trash")
                     }

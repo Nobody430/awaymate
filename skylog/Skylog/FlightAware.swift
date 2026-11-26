@@ -263,9 +263,11 @@ enum FlightAware {
             request.timeoutInterval = 20
             request.setValue(apiKey, forHTTPHeaderField: "x-apikey")
         }
+        let began = Date()
         let (data, response) = try await URLSession.shared.data(for: request)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        DiagLog.detail("netz", "FlightAware \(path) → \(code), \(data.count) Bytes, \(Int(Date().timeIntervalSince(began) * 1000)) ms")
         switch code {
         case 200..<300: return data
         case 400, 404: throw APIError.notFound

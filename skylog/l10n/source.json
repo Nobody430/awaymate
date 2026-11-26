@@ -1306,7 +1306,12 @@
   "Ozeanien",
   "Aus deinen Flügen und Übernachtungen",
   "Land suchen",
-  "Wo warst du schon?"
+  "Wo warst du schon?",
+  "Aus",
+  "Normal",
+  "Ausführlich",
+  "Diagnose-Protokoll",
+  "Protokoll leeren"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

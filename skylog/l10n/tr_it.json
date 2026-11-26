@@ -1306,7 +1306,12 @@
   "Ozeanien": "Oceania",
   "Aus deinen Flügen und Übernachtungen": "Dai tuoi voli e pernottamenti",
   "Land suchen": "Cerca un paese",
-  "Wo warst du schon?": "Dove sei già stato?"
+  "Wo warst du schon?": "Dove sei già stato?",
+  "Aus": "Disattivato",
+  "Normal": "Normale",
+  "Ausführlich": "Dettagliato",
+  "Diagnose-Protokoll": "Registro di diagnosi",
+  "Protokoll leeren": "Svuota il registro"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

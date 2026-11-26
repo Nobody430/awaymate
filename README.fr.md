@@ -408,6 +408,12 @@ le serveur push une étape à la fois, et a pour consigne de ne jamais demander 
 source, positions en direct, synchronisation, vérifications des e-mails, ce qui a été transmis à Uber. Il ne contient ni clés, ni mots de passe, ni contenu d'e-mails
 et il est là pour être partagé quand quelque chose ne va pas.
 
+**Niveaux et plantages :** le journal peut être désactivé, laissé sur « normal » ou réglé sur « détaillé » (chaque étape de
+synchronisation, chaque requête à une source de données de vol avec son code de réponse et sa durée, les exécutions en
+arrière-plan). Il note chaque démarrage de l'app, une fin inattendue au premier plan et les rapports de plantage et de
+blocage que collecte iOS. Le fichier partagé commence par un aperçu en oui/non et en chiffres – quelles clés sont dans le
+trousseau, combien de notes d'accès sont enregistrées et confirmées, ce que la synchronisation partage – jamais une valeur.
+
 **Langues :** allemand, anglais, français, italien, espagnol (selon la langue de l'iPhone).
 
 ## Premiers pas

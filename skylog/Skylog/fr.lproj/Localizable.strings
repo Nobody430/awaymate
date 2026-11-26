@@ -272,6 +272,7 @@
 "Aufgabe hinzufügen" = "Ajouter une tâche";
 "Aufnahme beenden" = "Arrêter l’enregistrement";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Nettoyer : supprimer %lld vols incomplets";
+"Aus" = "Désactivé";
 "Aus E-Mails importieren" = "Importer depuis les e-mails";
 "Aus Google Maps" = "Depuis Google Maps";
 "Aus Google Maps übernehmen" = "Reprendre depuis Google Maps";
@@ -283,6 +284,7 @@
 "Aus der Zwischenablage einfügen" = "Coller depuis le presse-papiers";
 "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Désactivé : ton profil avec les données de santé reste uniquement sur cet appareil et est retiré du serveur. Activé : il est conservé en clair sur ton serveur pour que tes autres appareils et un assistant puissent l’utiliser.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Désactivé : l’app ne montre que ce qui fonctionne sans configuration. Les clés saisies restent enregistrées.";
+"Ausführlich" = "Détaillé";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Désactivé, le serveur ne communique rien. Activé, un assistant peut lire tes vols, voyages, hébergements et listes, sans rien modifier. Les codes de réservation, les notes et le plan de voyage restent exclus tant que tu ne les autorises pas : avec le code et le nom de famille, on peut modifier une réservation auprès de la compagnie.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie." = "Désactivé, le serveur ne communique rien. Activé, un assistant connecté peut lire tes vols, voyages, hébergements et listes. Avec « peut modifier », il peut aussi ajouter, modifier et supprimer des réservations, voyages, vols et éléments de liste ; les changements arrivent sur l’iPhone à la prochaine synchronisation. Avec « partager les informations personnelles », il voit aussi ton profil personnel et peut le compléter s’il est autorisé à modifier. Il n’atteint jamais les clés ni les réglages.";
@@ -424,6 +426,7 @@
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Le serveur n’a pas répondu (%@). Il doit être à jour.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La position n'est pas disponible. Autorise-la dans les réglages de l'iPhone sous Awaymate → Position.";
 "Deutsch" = "Deutsch";
+"Diagnose-Protokoll" = "Journal de diagnostic";
 "Diagnose-Protokoll teilen" = "Partager le journal de diagnostic";
 "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "L’adresse seule ne sert à personne : à l’ajout, une page de connexion de ton serveur s’ouvre, où l’on saisit le mot de passe du connecteur.";
 "Die Anfrage wurde abgelehnt." = "La demande a été refusée.";
@@ -877,6 +880,7 @@
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Reste à faire : %lld à emballer, %lld à régler. Les listes se trouvent dans le voyage.";
 "Nochmals senden" = "Renvoyer";
 "Nordamerika" = "Amérique du Nord";
+"Normal" = "Normal";
 "Notiz" = "Note";
 "Notiz (z. B. ruhig, Wasser, Preis)" = "Note (p. ex. calme, eau, prix)";
 "Notiz suchen (z.B. Über mich)" = "Rechercher une note (p. ex. À propos de moi)";
@@ -964,6 +968,7 @@
 "Postfach verbinden" = "Connecter la boîte mail";
 "Powerbank" = "Batterie externe";
 "Profil → „API Tokens“ → „Create Token“ → Vorlage „Edit Cloudflare Workers“ → „Continue to summary“ → „Create Token“. Den Token kopieren (wird nur einmal angezeigt)." = "Profil → « API Tokens » → « Create Token » → modèle « Edit Cloudflare Workers » → « Continue to summary » → « Create Token ». Copie le jeton (il n'est affiché qu'une seule fois).";
+"Protokoll leeren" = "Vider le journal";
 "Puffer" = "Marge";
 "Push-Registrierung fehlgeschlagen: %@" = "Échec de l'enregistrement push : %@";
 "Pünktlich" = "À l'heure";

@@ -409,6 +409,12 @@ den Push-Server und hat die Anweisung, im Chat nie nach einem Key oder Passwort 
 der Quelle, Live-Positionen, Abgleich, Mail-Prüfungen, was an Uber übergeben wurde. Es enthält keine Keys, Passwörter oder E-Mail-Inhalte
 und ist zum Teilen da, wenn etwas schiefgeht.
 
+**Stufen und Abstürze:** Das Protokoll lässt sich ausschalten, auf «Normal» lassen oder auf «Ausführlich» stellen (jeder
+Abgleich-Schritt, jede Anfrage an eine Flugdaten-Quelle mit Antwortcode und Dauer, Hintergrundläufe). Es hält jeden Start der
+App fest, ein unerwartetes Ende im Vordergrund und die Absturz- und Hänger-Berichte, die iOS selbst sammelt. Die geteilte
+Datei beginnt mit einer Übersicht in Ja/Nein und Zahlen – welche Schlüssel im Schlüsselbund liegen, wie viele Zugangshinweise
+hinterlegt und dort bestätigt sind, was der Abgleich mitgibt – nie ein Wert.
+
 **Sprachen:** Deutsch, Englisch, Französisch, Italienisch, Spanisch (richtet sich nach der Sprache des iPhones).
 
 ## Erste Schritte

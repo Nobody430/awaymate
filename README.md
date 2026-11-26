@@ -403,6 +403,12 @@ the push server one step at a time, and is told never to ask for a key or passwo
 choice, live positions, sync, mail checks, what was handed to Uber. It contains no keys, passwords or email content
 and is there to share when something goes wrong.
 
+**Levels and crashes:** the log can be switched off, kept at "normal" or set to "detailed" (every sync step, every
+request to a flight-data source with its answer code and duration, background runs). It notes each start of the app, an
+unexpected end while the app was in front, and the crash and hang reports iOS itself collects. The shared file starts
+with an overview as yes/no and numbers – which keys are in the keychain, how many access notes are stored and confirmed
+there, what the sync shares – never a value.
+
 **Languages:** German, English, French, Italian, Spanish (follows the iPhone's language).
 
 ## Getting started

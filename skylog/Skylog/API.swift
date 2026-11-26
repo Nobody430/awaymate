@@ -60,9 +60,11 @@ enum AeroDataBox {
             throw APIError.notFound
         }
 
+        let began = Date()
         let (data, response) = try await URLSession.shared.data(for: request)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        DiagLog.detail("netz", "AeroDataBox \(path) → \(code), \(data.count) Bytes, \(Int(Date().timeIntervalSince(began) * 1000)) ms")
         switch code {
         case 200..<300 where code != 204: break
         case 204, 404: throw APIError.notFound

@@ -272,6 +272,7 @@
 "Aufgabe hinzufügen" = "Añadir tarea";
 "Aufnahme beenden" = "Detener grabación";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Limpiar: eliminar %lld vuelos incompletos";
+"Aus" = "Desactivado";
 "Aus E-Mails importieren" = "Importar desde correos";
 "Aus Google Maps" = "Desde Google Maps";
 "Aus Google Maps übernehmen" = "Importar desde Google Maps";
@@ -283,6 +284,7 @@
 "Aus der Zwischenablage einfügen" = "Pegar del portapapeles";
 "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Desactivado: tu perfil con datos de salud se queda solo en este dispositivo y se elimina del servidor. Activado: queda legible en tu servidor para que tus otros dispositivos y un asistente puedan usarlo.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Desactivado: la app solo muestra lo que funciona sin configuración. Las claves introducidas siguen guardadas.";
+"Ausführlich" = "Detallado";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Desactivado, el servidor no entrega nada. Activado, un asistente puede leer tus vuelos, viajes, alojamientos y listas, pero no cambiar nada. Los códigos de reserva quedan fuera mientras no los permitas: con el código y el apellido se puede modificar una reserva en la aerolínea.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen, aber nichts ändern. Buchungscodes, Notizen und der Reiseplan bleiben draussen, solange du sie nicht freigibst: Mit Code und Nachname lässt sich eine Buchung bei der Airline ändern." = "Desactivado, el servidor no entrega nada. Activado, un asistente puede leer tus vuelos, viajes, alojamientos y listas, pero no cambiar nada. Los códigos de reserva, las notas y el plan de viaje quedan fuera mientras no los permitas: con el código y el apellido se puede modificar una reserva en la aerolínea.";
 "Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie." = "Desactivado, el servidor no entrega nada. Activado, un asistente con sesión iniciada puede leer tus vuelos, viajes, alojamientos y listas. Con «puede modificar» también puede añadir, editar y borrar reservas, viajes, vuelos y elementos de lista; los cambios llegan al iPhone en la siguiente sincronización. Con «compartir datos personales» también ve tu perfil personal y, si puede modificar, puede completarlo. Nunca alcanza claves ni ajustes.";
@@ -424,6 +426,7 @@
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "El servidor no respondió (%@). Debe estar actualizado.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La ubicación no está disponible. Permítela en los ajustes del iPhone en Awaymate → Ubicación.";
 "Deutsch" = "Deutsch";
+"Diagnose-Protokoll" = "Registro de diagnóstico";
 "Diagnose-Protokoll teilen" = "Compartir registro de diagnóstico";
 "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "La dirección sola no le sirve a nadie: al añadirla se abre una página de inicio de sesión de tu servidor donde se introduce la contraseña del conector.";
 "Die Anfrage wurde abgelehnt." = "La solicitud fue rechazada.";
@@ -877,6 +880,7 @@
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Pendiente: %lld por guardar, %lld por hacer. Las listas están en el viaje.";
 "Nochmals senden" = "Enviar de nuevo";
 "Nordamerika" = "Norteamérica";
+"Normal" = "Normal";
 "Notiz" = "Nota";
 "Notiz (z. B. ruhig, Wasser, Preis)" = "Nota (p. ej. tranquilo, agua, precio)";
 "Notiz suchen (z.B. Über mich)" = "Buscar nota (p. ej. Sobre mí)";
@@ -964,6 +968,7 @@
 "Postfach verbinden" = "Conectar buzón";
 "Powerbank" = "Batería externa";
 "Profil → „API Tokens“ → „Create Token“ → Vorlage „Edit Cloudflare Workers“ → „Continue to summary“ → „Create Token“. Den Token kopieren (wird nur einmal angezeigt)." = "Perfil → «API Tokens» → «Create Token» → plantilla «Edit Cloudflare Workers» → «Continue to summary» → «Create Token». Copia el token (solo se muestra una vez).";
+"Protokoll leeren" = "Vaciar el registro";
 "Puffer" = "Margen";
 "Push-Registrierung fehlgeschlagen: %@" = "Error al registrar las notificaciones push: %@";
 "Pünktlich" = "A tiempo";

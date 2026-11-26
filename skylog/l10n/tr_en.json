@@ -1306,7 +1306,12 @@
   "Ozeanien": "Oceania",
   "Aus deinen Flügen und Übernachtungen": "From your flights and nights",
   "Land suchen": "Search for a country",
-  "Wo warst du schon?": "Where have you been?"
+  "Wo warst du schon?": "Where have you been?",
+  "Aus": "Off",
+  "Normal": "Normal",
+  "Ausführlich": "Detailed",
+  "Diagnose-Protokoll": "Diagnostic log",
+  "Protokoll leeren": "Clear the log"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",
