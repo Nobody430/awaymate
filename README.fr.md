@@ -208,6 +208,8 @@ Chaque itinéraire et chaque course part de **là où le téléphone se trouve �
 - **Bolt, Cabify, FREE NOW :** ouverts avec l'adresse de destination dans le presse-papiers.
 - **Quand partir** pour l'aéroport : l'heure de départ moins le temps que tu as choisi de passer à l'aéroport, moins le trajet depuis l'hébergement,
   moins dix minutes de réserve.
+- **Un coup d'œil au lieu :** « Voir » sur un lieu du programme, ou « Voir dans Google Maps » dans le menu d'un hébergement
+  (appui long), ouvre Google Maps sur ce lieu – photos, horaires, avis.
 
 ## La carte "Maintenant"
 

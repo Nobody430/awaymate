@@ -207,6 +207,8 @@ Toda ruta y todo trayecto empieza **donde está el teléfono en ese momento**, n
 - **Bolt, Cabify, FREE NOW:** se abren con la dirección de destino en el portapapeles.
 - **Cuándo salir** hacia el aeropuerto: la salida menos el tiempo que has elegido para estar en el aeropuerto, menos el camino desde el alojamiento,
   menos diez minutos de reserva.
+- **Un vistazo al lugar:** «Ver» en un lugar del plan, o «Ver en Google Maps» en el menú de un alojamiento (pulsación
+  larga), abre Google Maps en ese lugar: fotos, horarios, reseñas.
 
 ## La tarjeta "Ahora"
 

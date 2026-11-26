@@ -207,6 +207,8 @@ Ogni percorso e ogni corsa parte da **dove si trova il telefono in questo moment
 - **Bolt, Cabify, FREE NOW:** si aprono con l'indirizzo di destinazione negli appunti.
 - **Quando partire** per l'aeroporto: partenza meno il tempo che hai scelto di passare in aeroporto, meno il tragitto
   dall'alloggio, meno dieci minuti di riserva.
+- **Uno sguardo al luogo:** «Guarda» su un luogo del programma, o «Guarda in Google Maps» nel menu di un alloggio
+  (pressione prolungata), apre Google Maps su quel luogo – foto, orari, recensioni.
 
 ## La scheda "Adesso"
 
