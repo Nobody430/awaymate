@@ -204,8 +204,8 @@
   "en": "Assistant:"
  },
  {
-  "de": "Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.",
-  "en": "Done. The code is with the stay, the plan in your trip. Both reach the iPhone at its next sync."
+  "de": "Erledigt. Der Plan steht in deiner Reise und ist beim nächsten Abgleich auf dem iPhone. Den Türcode zeigt dir das iPhone als Vorschlag. Er gilt erst, wenn du ihn übernimmst.",
+  "en": "Done. The plan is in your trip and reaches the iPhone at its next sync. The iPhone shows you the door code as a proposal. It counts only once you accept it."
  },
  {
   "de": "Was die App kann",

@@ -44,7 +44,7 @@
  "Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.": "Enregistre le code de porte de ce message dans mon hébergement à Milan et planifie-moi deux jours.",
  "2 Tage, 9 Orte": "2 jours, 9 lieux",
  "Assistent:": "Assistant :",
- "Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.": "C’est fait. Le code est enregistré dans l’hébergement, le plan dans ton voyage. Les deux seront sur l’iPhone à la prochaine synchronisation.",
+ "Erledigt. Der Plan steht in deiner Reise und ist beim nächsten Abgleich auf dem iPhone. Den Türcode zeigt dir das iPhone als Vorschlag. Er gilt erst, wenn du ihn übernimmst.": "C’est fait. Le plan est dans ton voyage et sera sur l’iPhone à la prochaine synchronisation. L’iPhone te montre le code de porte comme proposition. Il ne vaut qu’une fois que tu l’acceptes.",
  "Was die App kann": "Ce que l’app sait faire",
  "Vom Buchen bis zum Türcode.": "De la réservation au code de porte.",
  "Flüge": "Vols",

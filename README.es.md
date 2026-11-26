@@ -146,7 +146,7 @@ asignar nada a mano.
 - **Plan de viaje y lugares:** un plan día a día de visitas, comidas y actividades. Tu asistente lo escribe a través
   del conector, con el nombre y la dirección de cada lugar; también puedes añadir lugares tú mismo buscándolos.
   - **Hoy arriba:** los puntos de hoy, el más cercano primero, cada uno con la distancia desde donde estás y botones de
-    **Uber** y **Ruta**. «Hoy» en cualquier otro punto lo trae a hoy; deslizando lo mueves a otro día o lo borras. Lo
+    **Uber**, **Ruta** y **Ver** (abre Google Maps en ese lugar). «Hoy» en cualquier otro punto lo trae a hoy; deslizando lo mueves a otro día o lo borras. Lo
     hecho se marca y baja al final.
   - **Dónde está un lugar lo dice el mapa, nunca el asistente.** El iPhone busca cada punto por nombre y dirección
     cerca del alojamiento de ese día o, si no hay, en la misma parte del mundo; unos pocos cada vez, así que un plan
@@ -188,7 +188,9 @@ de un PDF compartido, de tu asistente, o se introducen a mano en un viaje ("Aña
   tiene exactamente la misma entrada y la misma salida en la misma ciudad y los nombres comparten una palabra significativa (un correo trae el
   título original del anuncio, otro uno traducido).
 - **Nota de acceso:** cómo entrar: código de la puerta, caja de llaves, la nota del anfitrión. Se muestra en letras grandes en la página de la
-  reserva y en la [tarjeta "Ahora"](#la-tarjeta-ahora). Nunca forma parte de la página compartida del viaje.
+  reserva y en la [tarjeta "Ahora"](#la-tarjeta-ahora). Nunca forma parte de la página compartida del viaje. Se guarda en
+  el llavero del iPhone, no en el archivo de reservas de la app ni en el servidor push. El texto no se puede
+  seleccionar; «Copiar el acceso» lo copia de modo que se queda en este teléfono y desaparece a los diez minutos.
 - **Tarjeta de dirección:** nombre y dirección en letras grandes para enseñársela a un conductor; funciona sin conexión.
 - **Tiempo:** para cada alojamiento, la previsión de sus días en palabras ("de 16 a 29 grados, apenas lluvia") y día a día.
 - **Calendario:** los alojamientos y los vuelos se pueden escribir en el calendario del iPhone y allí se mantienen actualizados.
@@ -221,7 +223,7 @@ Agita el teléfono con la app abierta y una tarjeta muestra lo que toca en ese m
 | Aterrizado en las últimas cuatro horas | cinta de equipaje en letras grandes, y el alojamiento en el que entras después de este vuelo |
 | Ningún vuelo, pero un alojamiento hoy | el alojamiento de hoy |
 
-Para un alojamiento, la tarjeta muestra la nota de acceso en letras grandes, la dirección y botones para Uber y para una ruta desde
+Para un alojamiento, la tarjeta muestra la nota de acceso en letras grandes (con «Copiar el acceso»), la dirección y botones para Uber y para una ruta desde
 donde estás. Si no toca nada, agitar no hace nada.
 
 iOS no deja que ninguna app note una sacudida mientras no está en pantalla. Para eso existe la acción **"Mostrar ahora"** en la
@@ -322,6 +324,11 @@ En el modo nerd, con un buzón conectado:
   cancelación.
 - **Sin una clave de IA** solo se reconocen los vuelos, gratis. **Con una clave de IA** (Claude u OpenAI) el texto de los
   correos que parecen de viaje lo lee la IA, que también encuentra alojamientos y trayectos. Los nombres se toman tal como están escritos, sin traducir.
+- **El acceso:** con una clave de IA, el acceso de un alojamiento (código de puerta, caja de llaves) se toma del correo
+  de reserva y pasa a la nota de acceso si aún no hay ninguna; una nota existente nunca se sustituye. El texto del
+  correo va, código incluido, al proveedor de IA que elegiste.
+- **Los correos no pueden borrar sin más:** un correo de cancelación solo quita un alojamiento si nombra su código de
+  reserva; un correo de cambio solo sustituye un vuelo con el código de reserva completo y coincidente.
 - **Comprobación automática** en segundo plano, y un botón que comprueba al momento o vuelve a leer los últimos 30 días.
 - **Robustez:** un correo ilegible no bloquea a los demás; un correo que ha fallado dos veces no se vuelve a enviar.
 
@@ -332,15 +339,18 @@ En el modo nerd, con un buzón conectado:
 - **Archivo de calendario** (.ics) de un viaje.
 - **Enlace de estado** (con tu propio servidor): una página en el navegador, sin necesidad de la app, en el idioma de quien la recibe: horas
   con retraso, puerta, terminal, cinta de equipaje, mapa en directo con la posición del avión, y altitud, velocidad y distancia
-  restante durante el vuelo. El enlace no se puede adivinar y se puede revocar.
+  restante durante el vuelo. El enlace no se puede adivinar, se puede revocar y caduca solo un día después del aterrizaje.
 - **Enlace del viaje** (con tu propio servidor): una página para un viaje entero con todos los vuelos y alojamientos en orden, dónde está
   el viajero en este momento, y la página en directo de cada vuelo. Muestra los nombres, las ciudades y las fechas de los alojamientos: ni
-  direcciones, ni códigos de reserva, ni notas de acceso.
+  direcciones, ni códigos de reserva, ni notas de acceso. El enlace caduca un día después del último día del viaje.
 - **Invitaciones** (con tu propio servidor): invita a alguien con un enlace (`awaymate://invite?…`). Su app busca entonces
   vuelos, muestra el estado en directo y recibe notificaciones a través de tu servidor y tus claves, sin nada que configurar por
   su parte. Un límite mensual por persona protege tu cuota; una invitación se puede retirar.
-- **Sincronización entre tus propios dispositivos** (con tu propio servidor): los vuelos, los viajes, las reservas y el perfil personal son
-  los mismos en el iPhone y en el iPad. Los documentos y las claves no se transfieren.
+  El enlace pregunta primero: la app muestra a qué servidor irían los vuelos. Una invitación vale para tres teléfonos como máximo.
+- **Sincronización entre tus propios dispositivos** (con tu propio servidor): los vuelos, los viajes y las reservas son
+  los mismos en el iPhone y en el iPad. El perfil personal solo se sincroniza con «Sincronizar también el perfil
+  personal» activado (desactivado por defecto, se ajusta en cada dispositivo). Los documentos, las claves y las notas de
+  acceso no se transfieren.
 
 ## Conector para asistentes de IA
 
@@ -349,22 +359,30 @@ de viaje a través de un endpoint MCP.
 
 - **Desactivado hasta que lo actives** (Ajustes → conector). Tú pones una contraseña del conector; un asistente inicia sesión con ella
   una vez (OAuth). Puedes cerrar la sesión de todos los asistentes en cualquier momento; una contraseña nueva hace lo mismo. Conceder más a un asistente (escritura, datos personales) también cierra la sesión
-  de todos: nadie obtiene nuevos derechos sin volver a iniciar sesión.
-- **Leer:** viajes, vuelos, reservas, lista de equipaje, lista de tareas, perfil.
+  de todos: nadie obtiene nuevos derechos sin volver a iniciar sesión. La página de inicio de sesión nombra los
+  derechos, incluidos los datos personales con datos de salud.
+- **Leer:** viajes, vuelos, reservas con sus direcciones, lista de equipaje, lista de tareas; el perfil solo con
+  "Compartir códigos" activado y si el perfil se sincroniza.
 - **Escribir** (solo si lo permites): añadir, cambiar y eliminar reservas, viajes y vuelos; escribir el plan de viaje; marcar o
   añadir elementos de la lista de tareas y de la lista de equipaje; rellenar el perfil; poner la nota de acceso de un alojamiento.
+  Cambiar o eliminar un viaje exige su nombre exacto o su id.
 - **Los códigos de puerta se quedan en tus dispositivos.** La nota de acceso de un alojamiento está en el llavero del
   iPhone, no en el servidor push; con el llavero de iCloud activado, Apple la lleva a tus otros dispositivos, cifrada de
   extremo a extremo. Un código guardado por un asistente se cifra de inmediato en el servidor con una llave que solo tus dispositivos pueden
-  abrir; el teléfono lo abre en la siguiente sincronización. Para ello el teléfono debe haber sincronizado una vez con
-  una versión reciente.
+  abrir. No vale por sí solo: el teléfono envía una notificación, el alojamiento muestra la propuesta junto a la nota
+  actual, y solo «Aceptar» (y después guardar el alojamiento) la adopta; «Descartar» la elimina. Antes de que un
+  asistente pueda guardar un código, el teléfono debe haber sincronizado una vez con una versión reciente.
 - **Códigos de puerta solo de escritura:** un asistente puede guardar o sustituir la nota de acceso de un alojamiento,
-  pero nunca leerla, ni siquiera con «compartir códigos». Solo ve que hay una guardada.
-- **"Compartir códigos":** los códigos de reserva, las notas, el plan del día, las notas de acceso y el perfil personal quedan fuera de lo que
-  lee el asistente, salvo que esto esté activado.
-- **Reglas fijas para los lugares:** al conectarse, el asistente recibe cómo escribir nombres (como en la reserva, sin
-  traducir), ciudades y direcciones (calle y número, ciudad, país), para que el mapa encuentre la puerta correcta para
-  un viaje. Si falta una dirección o el número, la respuesta al asistente lo indica.
+  pero nunca leerla, ni siquiera con «compartir códigos». Ninguna herramienta la devuelve; el asistente solo ve que hay una nota
+  esperando al teléfono.
+- **"Compartir códigos":** los códigos de reserva, las notas, el plan del día, las notas de los elementos de las listas,
+  los elementos de la lista de equipaje que vienen del perfil personal y el propio perfil quedan fuera de lo que lee el
+  asistente, salvo que esto esté activado. Las direcciones las ve siempre. El perfil necesita además «Sincronizar
+  también el perfil personal»: sin eso, un asistente no puede leer ni rellenar el perfil.
+- **Reglas fijas para los lugares:** al conectarse, el asistente recibe cómo escribir nombres (exactamente como en la reserva, sin
+  traducir), ciudades (solo la ciudad) y direcciones (una línea: calle y número, código postal si se conoce, ciudad,
+  país; sin número de piso ni de planta, nunca coordenadas), para que el mapa encuentre la puerta correcta para un
+  viaje. Si falta una dirección o el número, la respuesta al asistente lo indica.
 - **Usos típicos:** "planifica tres días en Lisboa y ponlo en mi viaje", "introduce esta reserva" con una captura de pantalla,
   "guarda el código de la puerta de este mensaje en mi alojamiento".
 - Un cambio llega al teléfono en su siguiente sincronización. Cuando el conector gana funciones nuevas, desconéctalo y vuelve a conectarlo en
@@ -397,7 +415,7 @@ el calendario y el servidor push paso a paso, y tiene la instrucción de no pedi
 | Correo | buzón (IMAP o Microsoft), comprobación automática, añadir sin preguntar los vuelos encontrados, proveedor de IA y clave |
 | Calendario | escribir vuelos y alojamientos en el calendario; importar vuelos desde él |
 | App de mapas | Google Maps o Mapas de Apple |
-| Push en tiempo real | dirección y contraseña de tu propio servidor, sincronización de dispositivos, invitaciones, conector |
+| Push en tiempo real | dirección y contraseña de tu propio servidor, sincronización de dispositivos («Sincronizar también el perfil personal», «Borrar la copia del servidor»), invitaciones, conector |
 | Perfil | pasaporte, "sobre mí", preguntas de viaje, cosas para cada lista de equipaje |
 | Datos | exportación e importación JSON, registro de diagnóstico, eliminar todos los vuelos |
 
@@ -407,11 +425,11 @@ el calendario y el servidor push paso a paso, y tiene la instrucción de no pedi
 de fuente, posiciones en directo, sincronización, comprobaciones del correo, lo que se le pasó a Uber. No contiene claves, contraseñas ni contenido de correos
 y está ahí para compartirlo cuando algo va mal.
 
-**Niveles y cierres inesperados:** el registro se puede desactivar, dejar en «normal» o poner en «detallado» (cada paso de
+**Niveles y cierres inesperados:** el registro tiene tres niveles: desactivado, «normal» (por defecto) y «detallado» (cada paso de
 la sincronización, cada petición a una fuente de datos de vuelo con su código de respuesta y duración, las ejecuciones en
-segundo plano). Anota cada inicio de la app, un cierre inesperado en primer plano y los informes de fallos y bloqueos que
+segundo plano, las comprobaciones del correo). Anota cada inicio de la app, un cierre inesperado en primer plano y los informes de fallos y bloqueos que
 recoge iOS. El archivo compartido empieza con un resumen en sí/no y cifras: qué claves están en el llavero, cuántas notas
-de acceso hay guardadas y confirmadas, qué comparte la sincronización; nunca un valor.
+de acceso hay guardadas y confirmadas, qué comparte la sincronización; nunca un valor. «Vaciar el registro» lo vacía.
 
 **Idiomas:** alemán, inglés, francés, italiano, español (sigue el idioma del iPhone).
 
@@ -515,32 +533,41 @@ conector, con la suscripción que ya tienes.
 
 ## Privacidad
 
-- Los vuelos, los viajes, las reservas, los documentos y todas las claves se guardan **solo en el iPhone** (las claves en el llavero o en
-  los ajustes de la app). No hay cuenta ni servidor central.
+- Los vuelos, los viajes, las reservas, los documentos y todas las claves se guardan **solo en el iPhone**. Las claves de
+  API, la contraseña del servidor, un código de invitación, el perfil personal y los datos del formulario de
+  compensación (nombre, dirección, datos bancarios) están en el llavero del iPhone, no en el archivo de ajustes. No hay
+  cuenta ni servidor central.
 - Las consultas van directamente del dispositivo a los servicios cuyas claves has introducido.
-- Para el reconocimiento con IA, el texto de los correos de viaje se envía al proveedor de IA que hayas elegido.
+- Para el reconocimiento con IA, el texto de los correos de viaje se envía al proveedor de IA que hayas elegido tal
+  cual, incluido un código de puerta si el correo lo contiene.
 - Un buzón IMAP se lee directamente desde el iPhone; su contraseña se guarda en el llavero y solo se envía al proveedor
   de correo. Los correos ni se modifican ni se marcan como leídos.
 - Tu propio servidor push recibe los próximos vuelos y, si las has introducido, tus claves de FlightAware y AeroDataBox.
-- Con "Sincronizar dispositivos", los vuelos, los viajes, las reservas y el perfil personal (incluido lo que hayas indicado sobre
-  medicación y alergias) también se guardan en tu propio servidor.
+- Con "Sincronizar dispositivos", los vuelos, los viajes y las reservas también se guardan en tu propio servidor, sin las
+  notas de acceso. El perfil personal (incluido lo que hayas indicado sobre medicación y alergias) solo va allí con
+  «Sincronizar también el perfil personal» activado. Esa opción está desactivada por defecto; el perfil se queda
+  entonces en el teléfono y se retira del servidor.
 - Un enlace de estado muestra el vuelo a cualquiera que tenga el enlace; un enlace de viaje muestra todos los vuelos y los nombres, las ciudades
   y las fechas de los alojamientos de ese viaje: ni direcciones, ni códigos de reserva, ni notas de acceso. El mapa carga las teselas de
   OpenStreetMap y la biblioteca de mapas de unpkg.com.
-- Las respuestas del perfil de viaje se quedan en el iPhone (y, con la sincronización de dispositivos, en tu propio servidor). La voz se
+- Las respuestas del perfil de viaje se quedan en el iPhone, en el llavero (y en tu propio servidor solo con
+  «Sincronizar también el perfil personal»). La voz se
   convierte en texto en el dispositivo cuando el iPhone lo permite para ese idioma; si no, se usa el reconocimiento de voz
   de Apple y la grabación va a Apple. La app no envía el perfil a ningún proveedor de IA.
 - **Ubicación:** la app usa la ubicación aproximada el día de viaje para mantener al día los datos de vuelo, y la posición
   exacta cuando registras una noche en autocaravana o pides una ruta o un trayecto. Una noche registrada guarda su posición con la
   reserva. Buscar una dirección o una ruta en coche envía la dirección o las dos posiciones al servicio de mapas de Apple.
-- **Notas de acceso** (códigos de puerta): se guardan con la reserva, en el iPhone y, con la sincronización de dispositivos, en tu propio
-  servidor. Un asistente solo las lee con "Compartir códigos" activado.
+- **Notas de acceso** (códigos de puerta): están en el llavero del iPhone, no en el archivo de reservas ni en tu
+  servidor: la sincronización de dispositivos nunca las sube, y el servidor quita ese campo de cada subida y de las
+  copias antiguas. Con el llavero de iCloud activado, Apple las lleva a tus otros dispositivos. Un asistente puede
+  guardar una, pero nunca leer una.
 - **Mapa para rascar:** los países marcados a mano se guardan solo en este iPhone. Una exportación de la cronología de Google Maps se lee en
   el teléfono, solo se guardan los países encontrados, y el archivo en sí no se almacena ni se envía a ningún sitio.
 - Los vuelos y las búsquedas de un invitado pasan por el servidor de la persona que lo invitó, y por las claves de esa persona.
 - Con el conector para asistentes de IA activado, un asistente que haya iniciado sesión con la contraseña del conector lee
   los vuelos, los viajes, las reservas y las listas de tu servidor, y los cambia si lo has permitido. Está desactivado por defecto.
-- Los datos forman parte de la copia de seguridad normal del iPhone; además está la exportación JSON.
+- Los datos forman parte de la copia de seguridad normal del iPhone; además está la exportación JSON (los vuelos sin
+  códigos de reserva ni enlaces compartidos).
 
 ## Compilarla tú mismo
 
@@ -576,6 +603,11 @@ alemán; los demás idiomas se generan a partir de `l10n/`.
 | `Skylog/DeviceSync.swift` | sincronización entre tus propios dispositivos a través de tu propio servidor |
 | `Skylog/CalendarSync.swift` | escribir vuelos y hoteles en el calendario; importar vuelos desde el calendario |
 | `Skylog/DiagLog.swift` | registro de diagnóstico en el dispositivo |
+| `Skylog/AccessVault.swift` | códigos de puerta (notas de acceso) en el llavero |
+| `Skylog/AccessSeal.swift` | par de claves y apertura de las notas de acceso guardadas por un asistente |
+| `Skylog/Secrets.swift` | claves y datos personales en el llavero |
+| `Skylog/Safe.swift` | pequeñas protecciones para los valores que llegan de fuera |
+| `Skylog/Kept.swift` | lo que se buscó una vez y se conserva entre inicios (ubicaciones de los alojamientos, tiempos de trayecto, previsiones) |
 | `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | viajes; reservas y las reglas que unen duplicados; localizar un alojamiento (solo con dirección, calle y número confirmados), camino al alojamiento, cuándo salir |
 | `Skylog/CampLog.swift` | diario de autocaravana: ubicación puntual, registrar una noche, trayecto entre sitios, terminar un viaje |
 | `Skylog/TimelineImport.swift` | leer una exportación de la cronología de Google Maps y convertirla en países |
@@ -586,6 +618,7 @@ alemán; los demás idiomas se generan a partir de `l10n/`.
 | `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | estadísticas con aspecto de panel: componentes, cifras de vuelos y alojamientos, la imagen de resumen |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | el mapamundi de puntos y el mapa para rascar construido sobre él |
 | `Skylog/Views/TripExtrasViews.swift` | avisos del viaje, tarjeta de dirección, info del país, tarjeta de acceso, la tarjeta "Ahora" y su acción de Atajos |
+| `/site/worker.mjs` | envía a https las peticiones http a la web |
 | `docs/superpowers/` (raíz del repositorio) | notas de diseño y planes para cambios grandes |
 | `Skylog/*.lproj/` | traducciones (clave = texto en alemán) |
 | `l10n/` | traducciones en JSON, un verificador y el generador de los archivos `.lproj` |
@@ -652,6 +685,7 @@ Base de datos de aeropuertos: [mwgg/Airports](https://github.com/mwgg/Airports) 
 | `skylog/` | la app (proyecto XcodeGen, `project.yml`), widgets, traducciones |
 | `server/` | servidor push (Cloudflare Workers o Docker), consulta [`server/README.md`](server/README.md) |
 | `relay/` | relay que reenvía las notificaciones a Apple (solo para el editor de la app) |
+| `site/` | la web (estática, en cinco idiomas); `.github/workflows/site.yml` la publica en Cloudflare |
 | `.github/workflows/` | `testflight.yml` (app), `server.yml` (servidor y relay), `l10n.yml` (recopilar textos), `ios.yml` (compilación de prueba sin firmar) |
 
 ## Relay
@@ -673,26 +707,33 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   reserva; un correo de cambio solo sustituye un vuelo con el código de reserva completo y coincidente.
 - **Conector:** solo cuentan los accesos que emitió el propio servidor. Diez contraseñas erróneas desde una dirección
   bloquean esa dirección durante 15 minutos. Cambiar o borrar exige el nombre exacto del viaje o su id. Sin «compartir
-  códigos», un asistente no puede leer ni sobrescribir códigos, notas, el plan diario ni el perfil.
+  códigos», un asistente no puede leer ni sobrescribir códigos de reserva, notas, el plan diario ni el perfil.
 - **Los invitados** solo llegan a las búsquedas de vuelos que hace la propia app; tus claves nunca salen del servidor.
-- **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo.
-- **Las claves están en el llavero.** Las claves de API, la contraseña del servidor, un código de invitación y el perfil
-  personal (texto libre y respuestas) se guardan en el llavero del iPhone, no en el archivo de ajustes de la app. Una
-  clave borrada desaparece; una actualización traslada sola las existentes.
+- **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo. Todavía no
+  comprueba quién es el remitente: es un límite conocido.
+- **Solo conexiones cifradas:** el servidor push y el relay rechazan el http sin cifrar (el servidor push envía las
+  páginas a https), y la web redirige a https. `/health` responde en ambos solo `{"ok":true}`.
+- **Las claves están en el llavero.** Las claves de API, la contraseña del servidor, un código de invitación, el perfil
+  personal (texto libre y respuestas) y los datos del formulario de compensación se guardan en el llavero del iPhone, no
+  en el archivo de ajustes de la app. Una clave borrada desaparece; una actualización traslada sola las existentes. La
+  copia de los ajustes en el llavero ya no contiene claves y solo se restaura en una instalación nueva.
 - **Quitar la copia del servidor:** Ajustes → push en tiempo real → «Borrar la copia del servidor» elimina de tu servidor
   los vuelos, viajes y reservas sincronizados y desactiva la sincronización en este dispositivo; el teléfono lo conserva todo.
 - **La exportación JSON** no incluye códigos de reserva ni enlaces a páginas compartidas.
 - **Un código de un asistente necesita tu sí.** Lo que un asistente guarda como nota de acceso no sustituye ni elimina
-  nada por sí solo: el teléfono te avisa, el alojamiento muestra la nota nueva junto a la anterior, y solo vale con «Aceptar».
+  nada por sí solo: el teléfono te avisa, el alojamiento muestra la nota nueva junto a la anterior, y solo vale con «Aceptar»
+  (y después guardar el alojamiento); «Descartar» la elimina. Un asistente nunca puede leer una nota.
 - **Lo borrado sigue borrado:** una vez quitada la copia del servidor, ningún otro dispositivo la vuelve a subir por su
-  cuenta; cada uno desactiva su sincronización y lo indica. Solo al reactivarla (o con «sincronizar ahora») se sube de nuevo.
+  cuenta; cada uno desactiva su sincronización y lo indica. El propio servidor rechaza las subidas hasta que un dispositivo
+  reinicia la sincronización a propósito: al reactivarla o con «sincronizar ahora».
 - **Códigos de puerta desde los correos:** con una clave de IA, el acceso de un alojamiento (código de puerta, caja de
   llaves) se toma del correo de reserva y pasa a la nota de acceso si aún no hay ninguna; una nota existente nunca se
   sustituye por un correo. El texto del correo va, código incluido, al proveedor de IA que elegiste. Las notas de las
   listas solo las ve un asistente con «compartir códigos».
 - **El perfil personal solo se sincroniza si tú quieres.** «Sincronizar también el perfil personal» está desactivado por
   defecto: el perfil con datos de salud se queda en el teléfono y se retira del servidor. Activado, queda legible en tu
-  servidor para tus otros dispositivos y un asistente.
+  servidor para tus otros dispositivos y, con «compartir códigos», para un asistente. La opción se ajusta en cada
+  dispositivo.
 - **Los enlaces compartidos caducan solos:** el de un vuelo un día después del aterrizaje, el de un viaje un día después del viaje.
 - **La nota de acceso no se puede seleccionar como texto;** «Copiar el acceso» la mantiene en el teléfono y la borra a los
   diez minutos. Los datos bancarios del formulario de compensación también están en el llavero.

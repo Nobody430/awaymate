@@ -147,7 +147,7 @@ von Hand zugeordnet werden.
 - **Reiseplan und Orte:** ein Tag-für-Tag-Plan mit Sehenswürdigkeiten, Essen und Aktivitäten. Dein Assistent schreibt
   ihn über den Connector, mit Name und Adresse jedes Ortes; eigene Orte fügst du per Suche selbst hinzu.
   - **Heute zuoberst:** die Punkte von heute, der nächste zuerst, jeweils mit der Entfernung von deinem Standort und
-    Knöpfen für **Uber** und eine **Route** dorthin. „Heute“ bei jedem anderen Punkt holt ihn auf heute; mit Wischen
+    Knöpfen für **Uber**, eine **Route** dorthin und **Ansehen** (öffnet Google Maps an diesem Ort). „Heute“ bei jedem anderen Punkt holt ihn auf heute; mit Wischen
     verschiebst du ihn auf einen anderen Tag oder löschst ihn. Erledigtes wird abgehakt und rutscht ans Ende.
   - **Wo ein Ort liegt, bestimmt die Karte, nie der Assistent.** Das iPhone sucht jeden Punkt mit Name und Adresse, nahe
     bei der Unterkunft dieses Tages oder, wenn es keine gibt, im selben Teil der Welt; jeweils ein paar auf einmal, ein
@@ -190,7 +190,9 @@ aus einem geteilten PDF, von deinem Assistenten oder werden in einer Reise von H
   genau denselben Check-in und Check-out in derselben Stadt hat und die Namen ein aussagekräftiges Wort gemeinsam haben (eine E-Mail enthält den
   Originaltitel des Inserats, eine andere einen übersetzten).
 - **Zugangshinweis:** wie du hineinkommst – Türcode, Schlüsselbox, der Hinweis des Gastgebers. Er steht in grosser Schrift auf der Buchungsseite
-  und auf der [„Jetzt“-Karte](#die-jetzt-karte). Er ist nie Teil der geteilten Reiseseite.
+  und auf der [„Jetzt“-Karte](#die-jetzt-karte). Er ist nie Teil der geteilten Reiseseite. Er liegt im Schlüsselbund des
+  iPhones, nicht in der Buchungsdatei der App und nicht auf dem Push-Server. Der Text lässt sich nicht markieren;
+  «Zugang kopieren» kopiert ihn so, dass er auf diesem Telefon bleibt und nach zehn Minuten weg ist.
 - **Adresskarte:** Name und Adresse in grosser Schrift, um sie einem Fahrer hinzuhalten; geht auch ohne Verbindung.
 - **Wetter:** für jede Unterkunft die Vorhersage für ihre Tage in Worten („16 bis 29 Grad, kaum Regen“) und Tag für Tag.
 - **Kalender:** Unterkünfte und Flüge können in den iPhone-Kalender eingetragen werden und bleiben dort aktuell.
@@ -223,7 +225,7 @@ Schüttle das Handy, während die App offen ist, und eine Karte zeigt, was gerad
 | In den letzten vier Stunden gelandet | Gepäckband in grosser Schrift und die Unterkunft, in die du nach diesem Flug eincheckst |
 | Kein Flug, aber heute eine Unterkunft | die Unterkunft von heute |
 
-Bei einer Unterkunft zeigt die Karte den Zugangshinweis in grosser Schrift, die Adresse sowie Knöpfe für Uber und für eine Route von
+Bei einer Unterkunft zeigt die Karte den Zugangshinweis in grosser Schrift (mit «Zugang kopieren»), die Adresse sowie Knöpfe für Uber und für eine Route von
 deinem Standort. Wenn nichts ansteht, passiert beim Schütteln nichts.
 
 iOS lässt keine App ein Schütteln bemerken, solange sie nicht auf dem Bildschirm ist. Dafür gibt es die Aktion **„Jetzt anzeigen“** in der
@@ -324,6 +326,11 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   ist weder eine Buchung noch eine Stornierung.
 - **Ohne KI-Key** werden nur Flüge erkannt, gratis. **Mit einem KI-Key** (Claude oder OpenAI) wird der Text von
   E-Mails, die nach Reise aussehen, von der KI gelesen, die auch Unterkünfte und Fahrten findet. Namen werden so übernommen, wie sie dastehen, nicht übersetzt.
+- **Der Zugang:** Mit einem KI-Key wird der Zugang einer Unterkunft (Türcode, Schlüsselbox) aus der Buchungsmail in den
+  Zugangshinweis übernommen, wenn noch keiner hinterlegt ist; ein vorhandener wird nie ersetzt. Der Mailtext geht samt
+  Code an den KI-Anbieter, den du gewählt hast.
+- **Mails können nicht einfach löschen:** Eine Storno-Mail entfernt eine Unterkunft nur, wenn sie deren Buchungscode
+  nennt; eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden Buchungscode.
 - **Automatische Prüfung** im Hintergrund und ein Knopf, der sofort prüft oder die letzten 30 Tage erneut liest.
 - **Robustheit:** Eine unlesbare E-Mail blockiert die anderen nicht; eine E-Mail, die zweimal fehlgeschlagen ist, wird nicht nochmals gesendet.
 
@@ -334,15 +341,17 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
 - **Kalenderdatei** (.ics) einer Reise.
 - **Status-Link** (mit eigenem Server): eine Seite im Browser, ohne App, in der Sprache der Empfängerin oder des Empfängers: Zeiten
   mit Verspätung, Gate, Terminal, Gepäckband, Live-Karte mit der Position des Flugzeugs sowie Höhe, Geschwindigkeit und verbleibende
-  Distanz während des Flugs. Der Link lässt sich nicht erraten und kann widerrufen werden.
+  Distanz während des Flugs. Der Link lässt sich nicht erraten, kann widerrufen werden und endet von selbst einen Tag nach der Landung.
 - **Reise-Link** (mit eigenem Server): eine Seite für eine ganze Reise mit allen Flügen und Unterkünften in der richtigen Reihenfolge, mit dem Ort, an dem
   die reisende Person gerade ist, und der Live-Seite zu jedem Flug. Sie zeigt Namen, Städte und Daten der Unterkünfte – keine
-  Adressen, Buchungscodes oder Zugangshinweise.
+  Adressen, Buchungscodes oder Zugangshinweise. Der Link endet einen Tag nach dem letzten Tag der Reise.
 - **Einladungen** (mit eigenem Server): Lade jemanden mit einem Link ein (`awaymate://invite?…`). Dessen App sucht dann
   Flüge, zeigt den Live-Status und bekommt Mitteilungen über deinen Server und deine Keys, ohne dass auf der anderen Seite
   etwas eingerichtet werden muss. Eine monatliche Obergrenze pro Person schont dein Kontingent; eine Einladung lässt sich zurücknehmen.
-- **Abgleich zwischen deinen eigenen Geräten** (mit eigenem Server): Flüge, Reisen, Buchungen und das persönliche Profil bleiben
-  auf iPhone und iPad gleich. Dokumente und Keys werden nicht übertragen.
+  Der Link fragt zuerst: Die App zeigt, an welchen Server die Flüge gehen würden. Eine Einladung gilt für höchstens drei Telefone.
+- **Abgleich zwischen deinen eigenen Geräten** (mit eigenem Server): Flüge, Reisen und Buchungen bleiben auf iPhone und iPad
+  gleich. Das persönliche Profil wird nur abgeglichen, wenn «Persönliches Profil mit abgleichen» eingeschaltet ist
+  (standardmässig aus, pro Gerät einzustellen). Dokumente, Keys und Zugangshinweise werden nicht übertragen.
 
 ## Connector für KI-Assistenten
 
@@ -351,21 +360,30 @@ mit deinen Reisedaten arbeiten.
 
 - **Aus, bis du ihn einschaltest** (Einstellungen → Connector). Du legst ein Connector-Passwort fest; ein Assistent meldet sich damit
   einmal an (OAuth). Du kannst jederzeit alle Assistenten abmelden; ein neues Passwort bewirkt dasselbe. Wenn du einem Assistenten mehr erlaubst (Schreiben, Persönliches), werden ebenfalls
-  alle abgemeldet: Niemand bekommt neue Rechte, ohne sich neu anzumelden.
-- **Lesen:** Reisen, Flüge, Buchungen, Packliste, Checkliste, Profil.
+  alle abgemeldet: Niemand bekommt neue Rechte, ohne sich neu anzumelden. Die Anmeldeseite nennt die Rechte, auch
+  Persönliches mit Gesundheitsangaben.
+- **Lesen:** Reisen, Flüge, Buchungen mit ihren Adressen, Packliste, Checkliste; das Profil nur mit „Persönliches
+  mitgeben“ und wenn das Profil abgeglichen wird.
 - **Schreiben** (nur wenn du es erlaubst): Buchungen, Reisen und Flüge hinzufügen, ändern und löschen; den Reiseplan schreiben; Punkte auf Checkliste
-  und Packliste abhaken oder ergänzen; das Profil ausfüllen; den Zugangshinweis einer Unterkunft setzen.
+  und Packliste abhaken oder ergänzen; das Profil ausfüllen; den Zugangshinweis einer Unterkunft setzen. Eine Reise ändern oder
+  löschen braucht ihren genauen Namen oder ihre ID.
 - **Türcodes bleiben auf deinen Geräten.** Der Zugangshinweis einer Unterkunft liegt im Schlüsselbund des iPhones, nicht auf
   dem Push-Server; mit eingeschaltetem iCloud-Schlüsselbund bringt Apple ihn Ende-zu-Ende-verschlüsselt auf deine anderen
   Geräte. Ein Code, den ein Assistent hinterlegt, wird auf dem Server sofort verschlüsselt – mit einem Schloss, das nur deine
-  Geräte öffnen können; das Telefon öffnet ihn beim nächsten Abgleich. Dafür muss das Telefon einmal mit einer aktuellen
+  Geräte öffnen können. Er gilt nicht von selbst: Das Telefon schickt eine Mitteilung, die Unterkunft zeigt den Vorschlag
+  neben dem bisherigen Hinweis, und erst «Übernehmen» (und danach das Sichern der Unterkunft) setzt ihn ein; «Verwerfen»
+  lässt ihn fallen. Bevor ein Assistent einen Code hinterlegen kann, muss das Telefon einmal mit einer aktuellen
   Version abgeglichen haben.
 - **Türcodes nur speichern, nie lesen:** Ein Assistent kann den Zugangshinweis einer Unterkunft hinterlegen oder ersetzen,
-  aber nie auslesen – auch nicht mit „Persönliches mitgeben“. Er sieht nur, dass einer hinterlegt ist.
-- **„Persönliches mitgeben“:** Buchungscodes, Notizen, der Tagesplan, Zugangshinweise und das persönliche Profil werden aus dem, was der
-  Assistent liest, weggelassen, solange das nicht eingeschaltet ist.
-- **Feste Regeln für Orte:** Beim Verbinden erfährt der Assistent, wie er Namen (wie auf der Buchung, nicht übersetzt),
-  Städte und Adressen (Strasse und Hausnummer, Stadt, Land) schreiben muss, damit die Karte für eine Fahrt die richtige Tür
+  aber nie auslesen – auch nicht mit „Persönliches mitgeben“. Kein Tool gibt ihn zurück; der Assistent sieht nur, dass einer auf das
+  Telefon wartet.
+- **„Persönliches mitgeben“:** Buchungscodes, Notizen, der Tagesplan, Notizen an Listenpunkten, Packlisten-Punkte aus dem
+  persönlichen Profil und das Profil selbst werden aus dem, was der Assistent liest, weggelassen, solange das nicht
+  eingeschaltet ist. Adressen sieht er immer. Das Profil braucht zusätzlich «Persönliches Profil mit abgleichen»: Ist
+  das aus, kann ein Assistent das Profil weder lesen noch ausfüllen.
+- **Feste Regeln für Orte:** Beim Verbinden erfährt der Assistent, wie er Namen (genau wie auf der Buchung, nicht übersetzt),
+  Städte (nur die Stadt) und Adressen (eine Zeile: Strasse und Hausnummer, Postleitzahl falls bekannt, Stadt, Land; keine
+  Wohnungs- oder Stockwerknummer, nie Koordinaten) schreiben muss, damit die Karte für eine Fahrt die richtige Tür
   findet. Fehlt eine Adresse oder die Hausnummer, steht das in der Antwort an den Assistenten.
 - **Typische Anwendungen:** „Plane drei Tage in Lissabon und trag sie in meine Reise ein“, „Trag diese Buchung ein“ mit einem Bildschirmfoto,
   „Speichere den Türcode aus dieser Nachricht bei meiner Unterkunft“.
@@ -399,7 +417,7 @@ den Push-Server und hat die Anweisung, im Chat nie nach einem Key oder Passwort 
 | E-Mail | Postfach (IMAP oder Microsoft), automatische Prüfung, gefundene Flüge ohne Nachfrage hinzufügen, KI-Anbieter und Key |
 | Kalender | Flüge und Unterkünfte in den Kalender eintragen; Flüge daraus importieren |
 | Karten-App | Google Maps oder Apple Karten |
-| Echtzeit-Pushs | Adresse und Passwort deines eigenen Servers, Geräteabgleich, Einladungen, Connector |
+| Echtzeit-Pushs | Adresse und Passwort deines eigenen Servers, Geräteabgleich («Persönliches Profil mit abgleichen», «Kopie auf dem Server löschen»), Einladungen, Connector |
 | Profil | Pass, „Über mich“, Reisefragen, Dinge für jede Packliste |
 | Daten | JSON-Export und -Import, Diagnose-Protokoll, alle Flüge löschen |
 
@@ -409,11 +427,11 @@ den Push-Server und hat die Anweisung, im Chat nie nach einem Key oder Passwort 
 der Quelle, Live-Positionen, Abgleich, Mail-Prüfungen, was an Uber übergeben wurde. Es enthält keine Keys, Passwörter oder E-Mail-Inhalte
 und ist zum Teilen da, wenn etwas schiefgeht.
 
-**Stufen und Abstürze:** Das Protokoll lässt sich ausschalten, auf «Normal» lassen oder auf «Ausführlich» stellen (jeder
-Abgleich-Schritt, jede Anfrage an eine Flugdaten-Quelle mit Antwortcode und Dauer, Hintergrundläufe). Es hält jeden Start der
+**Stufen und Abstürze:** Das Protokoll hat drei Stufen: aus, «Normal» (die Vorgabe) und «Ausführlich» (jeder
+Abgleich-Schritt, jede Anfrage an eine Flugdaten-Quelle mit Antwortcode und Dauer, Hintergrundläufe, Mail-Prüfungen). Es hält jeden Start der
 App fest, ein unerwartetes Ende im Vordergrund und die Absturz- und Hänger-Berichte, die iOS selbst sammelt. Die geteilte
 Datei beginnt mit einer Übersicht in Ja/Nein und Zahlen – welche Schlüssel im Schlüsselbund liegen, wie viele Zugangshinweise
-hinterlegt und dort bestätigt sind, was der Abgleich mitgibt – nie ein Wert.
+hinterlegt und dort bestätigt sind, was der Abgleich mitgibt – nie ein Wert. «Protokoll leeren» leert es.
 
 **Sprachen:** Deutsch, Englisch, Französisch, Italienisch, Spanisch (richtet sich nach der Sprache des iPhones).
 
@@ -517,32 +535,41 @@ Connector, mit dem Abo, das du schon hast.
 
 ## Datenschutz
 
-- Flüge, Reisen, Buchungen, Dokumente und alle Keys werden **nur auf dem iPhone** gespeichert (Keys im Schlüsselbund oder in
-  den Einstellungen der App). Es gibt kein Konto und keinen zentralen Server.
+- Flüge, Reisen, Buchungen, Dokumente und alle Keys werden **nur auf dem iPhone** gespeichert. API-Keys, das
+  Server-Passwort, ein Einladungscode, das persönliche Profil und die Angaben des Entschädigungsformulars (Name, Adresse,
+  Bankverbindung) liegen im Schlüsselbund des iPhones, nicht in der Einstellungsdatei. Es gibt kein Konto und keinen
+  zentralen Server.
 - Abfragen gehen direkt vom Gerät an die Dienste, deren Keys du eingetragen hast.
-- Für die KI-Erkennung wird der Text von Reise-E-Mails an den von dir gewählten KI-Anbieter gesendet.
+- Für die KI-Erkennung wird der Text von Reise-E-Mails an den von dir gewählten KI-Anbieter gesendet – so, wie er ist,
+  samt Türcode, falls die Mail einen enthält.
 - Ein IMAP-Postfach wird direkt vom iPhone gelesen; sein Passwort liegt im Schlüsselbund und wird nur an den
   Mail-Anbieter gesendet. E-Mails werden weder verändert noch als gelesen markiert.
 - Dein eigener Push-Server erhält die kommenden Flüge und, falls eingetragen, deine Keys für FlightAware und AeroDataBox.
-- Mit „Geräte abgleichen“ werden Flüge, Reisen, Buchungen und das persönliche Profil (einschliesslich deiner Angaben zu
-  Medikamenten und Allergien) auch auf deinem eigenen Server gespeichert.
+- Mit „Geräte abgleichen“ werden Flüge, Reisen und Buchungen auch auf deinem eigenen Server gespeichert – ohne
+  Zugangshinweise. Das persönliche Profil (einschliesslich deiner Angaben zu Medikamenten und Allergien) kommt nur
+  dorthin, wenn «Persönliches Profil mit abgleichen» eingeschaltet ist. Der Schalter ist standardmässig aus; dann
+  bleibt das Profil auf dem Telefon und wird vom Server entfernt.
 - Ein Status-Link zeigt den Flug allen, die den Link haben; ein Reise-Link zeigt alle Flüge sowie Namen, Städte
   und Daten der Unterkünfte dieser Reise – keine Adressen, Buchungscodes oder Zugangshinweise. Die Karte lädt Kartenkacheln von
   OpenStreetMap und die Kartenbibliothek von unpkg.com.
-- Die Antworten des Reiseprofils bleiben auf dem iPhone (und, mit dem Geräteabgleich, auf deinem eigenen Server). Sprache wird
+- Die Antworten des Reiseprofils bleiben auf dem iPhone, im Schlüsselbund (und auf deinem eigenen Server nur mit
+  «Persönliches Profil mit abgleichen»). Sprache wird
   auf dem Gerät in Text umgewandelt, wo das iPhone das für die Sprache unterstützt; sonst wird die Spracherkennung von Apple
   verwendet, und die Aufnahme geht an Apple. Die App sendet das Profil an keinen KI-Anbieter.
 - **Standort:** Die App verwendet am Reisetag den ungefähren Standort, um die Flugdaten aktuell zu halten, und die genaue
   Position, wenn du eine Camper-Nacht einträgst oder eine Route oder Fahrt verlangst. Eine eingetragene Nacht speichert ihre Position bei der
   Buchung. Beim Nachschlagen einer Adresse oder einer Autoroute werden die Adresse oder die beiden Positionen an den Kartendienst von Apple gesendet.
-- **Zugangshinweise** (Türcodes) werden bei der Buchung gespeichert, auf dem iPhone und, mit dem Geräteabgleich, auf deinem eigenen
-  Server. Ein Assistent liest sie nur, wenn „Persönliches mitgeben“ eingeschaltet ist.
+- **Zugangshinweise** (Türcodes) liegen im Schlüsselbund des iPhones, nicht in der Buchungsdatei und nicht auf deinem
+  Server: Der Geräteabgleich lädt sie nie hoch, und der Server streicht das Feld aus jedem Upload und aus alten Kopien.
+  Mit eingeschaltetem iCloud-Schlüsselbund bringt Apple sie auf deine anderen Geräte. Ein Assistent kann einen
+  hinterlegen, aber nie einen lesen.
 - **Rubbelkarte:** Von Hand markierte Länder bleiben nur auf diesem iPhone. Ein Export der Google-Maps-Zeitachse wird auf
   dem Handy gelesen, nur die gefundenen Länder werden behalten, und die Datei selbst wird nirgends gespeichert oder hingesendet.
 - Die Flüge und Abfragen eines Gastes laufen über den Server der Person, die ihn eingeladen hat, und über deren Keys.
 - Ist der Connector für KI-Assistenten eingeschaltet, liest ein Assistent, der sich mit dem Connector-Passwort angemeldet hat,
   Flüge, Reisen, Buchungen und Listen von deinem Server und ändert sie, wenn du das erlaubt hast. Standardmässig ist er aus.
-- Die Daten sind Teil des normalen iPhone-Backups; dazu gibt es den JSON-Export.
+- Die Daten sind Teil des normalen iPhone-Backups; dazu gibt es den JSON-Export (Flüge ohne Buchungscodes und
+  Freigabelinks).
 
 ## Selber bauen
 
@@ -578,6 +605,11 @@ deutsch; die anderen Sprachen werden aus `l10n/` erzeugt.
 | `Skylog/DeviceSync.swift` | Abgleich zwischen deinen eigenen Geräten über deinen eigenen Server |
 | `Skylog/CalendarSync.swift` | Flüge und Hotels in den Kalender eintragen; Flüge aus dem Kalender importieren |
 | `Skylog/DiagLog.swift` | Diagnose-Protokoll auf dem Gerät |
+| `Skylog/AccessVault.swift` | Türcodes (Zugangshinweise) im Schlüsselbund |
+| `Skylog/AccessSeal.swift` | Schlüsselpaar und das Öffnen der Zugangshinweise, die ein Assistent hinterlegt hat |
+| `Skylog/Secrets.swift` | Keys und persönliche Daten im Schlüsselbund |
+| `Skylog/Safe.swift` | kleine Schutzfunktionen für Werte, die von aussen kommen |
+| `Skylog/Kept.swift` | was einmal nachgeschlagen wurde und zwischen den Starts erhalten bleibt (Orte der Unterkünfte, Reisezeiten, Vorhersagen) |
 | `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | Reisen; Buchungen und die Regeln, die Doppelte zusammenlegen; eine Unterkunft orten (nur Adresse, bestätigte Strasse und Hausnummer), Weg zur Unterkunft, wann du los musst |
 | `Skylog/CampLog.swift` | Camper-Tagebuch: einmalige Standortabfrage, eine Nacht eintragen, Fahrt zwischen Plätzen, eine Reise beenden |
 | `Skylog/TimelineImport.swift` | einen Export der Google-Maps-Zeitachse in Länder einlesen |
@@ -588,6 +620,7 @@ deutsch; die anderen Sprachen werden aus `l10n/` erzeugt.
 | `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | Statistik im Tafel-Stil: Bausteine, Zahlen zu Flügen und Unterkünften, das Rückblick-Bild |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | die gepunktete Weltkarte und die darauf aufgebaute Rubbelkarte |
 | `Skylog/Views/TripExtrasViews.swift` | Hinweise zur Reise, Adresskarte, Landesinfo, Zugangskarte, die „Jetzt“-Karte und ihre Kurzbefehle-Aktion |
+| `/site/worker.mjs` | leitet http-Anfragen an die Webseite auf https um |
 | `docs/superpowers/` (Wurzel des Repositorys) | Entwurfsnotizen und Pläne für grössere Änderungen |
 | `Skylog/*.lproj/` | Übersetzungen (Schlüssel = deutscher Text) |
 | `l10n/` | Übersetzungen als JSON, ein Prüfprogramm und der Generator für die `.lproj`-Dateien |
@@ -654,6 +687,7 @@ Flughafen-Datenbank: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, sie
 | `skylog/` | die App (XcodeGen-Projekt, `project.yml`), Widgets, Übersetzungen |
 | `server/` | Push-Server (Cloudflare Workers oder Docker), siehe [`server/README.md`](server/README.md) |
 | `relay/` | Relay, das Mitteilungen an Apple weiterreicht (nur für den Herausgeber der App) |
+| `site/` | die Webseite (statisch, in fünf Sprachen); `.github/workflows/site.yml` spielt sie auf Cloudflare aus |
 | `.github/workflows/` | `testflight.yml` (App), `server.yml` (Server und Relay), `l10n.yml` (Texte einsammeln), `ios.yml` (unsignierter Test-Build) |
 
 ## Relay
@@ -675,26 +709,33 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   nennt; eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden Buchungscode.
 - **Connector:** Es zählen nur Anmeldungen, die der Server selbst ausgestellt hat. Zehn falsche Passwörter von einer
   Adresse sperren diese Adresse für 15 Minuten. Ändern und Löschen braucht den genauen Namen der Reise oder ihre ID.
-  Ohne «Persönliches mitgeben» kann ein Assistent Codes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
+  Ohne «Persönliches mitgeben» kann ein Assistent Buchungscodes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
 - **Gäste** erreichen nur die Flugabfragen, die die App selbst macht; deine Schlüssel verlassen den Server nie.
-- **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter.
-- **Schlüssel liegen im Schlüsselbund.** API-Schlüssel, das Server-Passwort, ein Einladungscode und das persönliche Profil
-  (Freitext und Antworten) liegen im Schlüsselbund des iPhones, nicht in der Einstellungsdatei der App. Ein gelöschter
-  Schlüssel ist weg; ein Update zieht vorhandene von selbst um.
+- **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter. Sie prüft
+  noch nicht, wer der Absender ist – eine bekannte Grenze.
+- **Nur verschlüsselte Verbindungen:** Der Push-Server und das Relay lehnen unverschlüsseltes http ab (der Push-Server
+  leitet Seitenaufrufe auf https um), und die Webseite leitet auf https um. `/health` antwortet bei beiden nur mit `{"ok":true}`.
+- **Schlüssel liegen im Schlüsselbund.** API-Schlüssel, das Server-Passwort, ein Einladungscode, das persönliche Profil
+  (Freitext und Antworten) und die Angaben des Entschädigungsformulars liegen im Schlüsselbund des iPhones, nicht in der
+  Einstellungsdatei der App. Ein gelöschter Schlüssel ist weg; ein Update zieht vorhandene von selbst um. Die Sicherung
+  der Einstellungen im Schlüsselbund enthält keine Schlüssel mehr und wird nur bei einer Neuinstallation zurückgespielt.
 - **Kopie vom Server nehmen:** Einstellungen → Echtzeit-Pushs → «Kopie auf dem Server löschen» entfernt die abgeglichenen
   Flüge, Reisen und Buchungen von deinem Server und schaltet den Abgleich auf diesem Gerät aus; auf dem Telefon bleibt alles.
 - **Der JSON-Export** enthält keine Buchungscodes und keine Links zu geteilten Seiten.
 - **Ein Code vom Assistenten braucht dein Ja.** Was ein Assistent als Zugangshinweis hinterlegt, ersetzt oder entfernt von
-  selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» gilt.
+  selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» (und danach
+  das Sichern der Unterkunft) gilt; «Verwerfen» lässt ihn fallen. Lesen kann ein Assistent einen Hinweis nie.
 - **Gelöscht bleibt gelöscht:** Ist die Kopie vom Server genommen, lädt kein anderes Gerät sie von selbst wieder hoch; jedes
-  schaltet seinen Abgleich aus und sagt das. Erst wer den Abgleich wieder einschaltet (oder «Jetzt abgleichen» tippt), lädt neu hoch.
+  schaltet seinen Abgleich aus und sagt das. Der Server selbst lehnt Uploads ab, bis ein Gerät den Abgleich bewusst neu
+  startet: durch Wiedereinschalten oder mit «Jetzt abgleichen».
 - **Türcodes aus Mails:** Mit KI-Schlüssel wird der Zugang einer Unterkunft (Türcode, Schlüsselbox) aus der Buchungsmail in den
   Zugangshinweis übernommen, wenn noch keiner hinterlegt ist; ein vorhandener wird von einer Mail nie ersetzt. Der Mailtext geht
   dabei samt Code an den KI-Anbieter, den du gewählt hast. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur mit
   «Persönliches mitgeben».
 - **Das persönliche Profil wird nur abgeglichen, wenn du es willst.** «Persönliches Profil mit abgleichen» ist standardmässig
   aus: Das Profil mit den Gesundheitsangaben bleibt dann auf dem Telefon und wird vom Server genommen. Eingeschaltet liegt es
-  lesbar auf deinem Server, für deine anderen Geräte und einen Assistenten.
+  lesbar auf deinem Server, für deine anderen Geräte und, mit «Persönliches mitgeben», für einen Assistenten. Der
+  Schalter gilt pro Gerät.
 - **Freigabelinks enden von selbst:** der Link eines Flugs einen Tag nach der Landung, der Link einer Reise einen Tag nach der Reise.
 - **Der Zugangshinweis lässt sich nicht als Text markieren;** «Zugang kopieren» behält ihn auf dem Telefon und löscht ihn nach
   zehn Minuten. Auch die Bankverbindung aus dem Entschädigungsformular liegt im Schlüsselbund.

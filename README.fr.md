@@ -146,7 +146,7 @@ attribuer à la main.
 - **Plan de voyage et lieux :** un plan jour par jour de visites, repas et activités. Ton assistant l'écrit via le
   connecteur, avec le nom et l'adresse de chaque lieu ; tu peux aussi ajouter des lieux toi-même en les cherchant.
   - **Aujourd'hui en haut :** les points du jour, le plus proche d'abord, chacun avec la distance depuis ta position et
-    des boutons **Uber** et **Itinéraire**. « Aujourd'hui » sur un autre point le ramène à aujourd'hui ; un balayage le
+    des boutons **Uber**, **Itinéraire** et **Voir** (ouvre Google Maps sur ce lieu). « Aujourd'hui » sur un autre point le ramène à aujourd'hui ; un balayage le
     déplace vers un autre jour ou le supprime. Ce qui est fait est coché et descend à la fin.
   - **L'emplacement d'un lieu vient de la carte, jamais de l'assistant.** L'iPhone cherche chaque point par son nom et
     son adresse, près de l'hébergement du jour ou, à défaut, dans la même partie du monde ; quelques-uns à la fois, un
@@ -190,6 +190,9 @@ d'un PDF partagé, de ton assistant, ou sont saisies à la main dans un voyage (
   le titre original de l'annonce, un autre un titre traduit).
 - **Note d'accès :** comment entrer – code de porte, boîte à clés, remarque de l'hôte. Elle est affichée en grand sur la page de la
   réservation et sur la [carte « Maintenant »](#la-carte-maintenant). Elle ne fait jamais partie de la page de voyage partagée.
+  Elle est conservée dans le trousseau de l'iPhone, pas dans le fichier des réservations de l'app ni sur le serveur push.
+  Le texte ne peut pas être sélectionné ; « Copier l'accès » le copie de façon qu'il reste sur ce téléphone et
+  disparaisse après dix minutes.
 - **Carte d'adresse :** nom et adresse en grand, à montrer à un chauffeur ; fonctionne sans connexion.
 - **Météo :** pour chaque hébergement, la prévision de ses jours en mots (« 16 à 29 degrés, presque pas de pluie ») et jour par jour.
 - **Calendrier :** les hébergements et les vols peuvent être inscrits dans le calendrier de l'iPhone et y sont tenus à jour.
@@ -222,7 +225,7 @@ Secoue le téléphone quand l'app est ouverte, et une carte montre ce qui est pr
 | Atterri depuis moins de quatre heures | tapis à bagages en grand, et l'hébergement où tu arrives après ce vol |
 | Pas de vol, mais un hébergement aujourd'hui | l'hébergement du jour |
 
-Pour un hébergement, la carte montre la note d'accès en grand, l'adresse, et des boutons pour Uber et pour un itinéraire depuis
+Pour un hébergement, la carte montre la note d'accès en grand (avec « Copier l'accès »), l'adresse, et des boutons pour Uber et pour un itinéraire depuis
 l'endroit où tu es. Si rien n'est prévu, secouer ne fait rien.
 
 iOS ne laisse aucune app remarquer une secousse quand elle n'est pas à l'écran. Pour cela, il y a l'action **« Afficher maintenant »** dans
@@ -323,6 +326,11 @@ En mode nerd, avec une boîte mail connectée :
   n'est ni une réservation ni une annulation.
 - **Sans clé IA**, seuls les vols sont reconnus, gratuitement. **Avec une clé IA** (Claude ou OpenAI), le texte des
   e-mails qui ressemblent à du voyage est lu par l'IA, qui trouve aussi les hébergements et les trajets. Les noms sont repris tels qu'ils sont écrits, pas traduits.
+- **L'accès :** avec une clé IA, l'accès d'un hébergement (code de porte, boîte à clés) est repris du mail de réservation
+  dans la note d'accès s'il n'y en a pas encore ; une note existante n'est jamais remplacée. Le texte du mail part, code
+  compris, vers le fournisseur d'IA que tu as choisi.
+- **Les mails ne peuvent pas simplement supprimer :** un mail d'annulation ne retire un hébergement que s'il cite son
+  code de réservation ; un mail de changement ne remplace un vol qu'avec le code de réservation complet et identique.
 - **Vérification automatique** en arrière-plan, et un bouton qui vérifie tout de suite ou relit les 30 derniers jours.
 - **Robustesse :** un e-mail illisible ne bloque pas les autres ; un e-mail qui a échoué deux fois n'est pas renvoyé.
 
@@ -333,15 +341,18 @@ En mode nerd, avec une boîte mail connectée :
 - **Fichier calendrier** (.ics) d'un voyage.
 - **Lien de statut** (avec ton propre serveur) : une page dans le navigateur, sans app, dans la langue du destinataire : horaires
   avec retard, porte, terminal, tapis à bagages, carte en direct avec la position de l'avion, et altitude, vitesse et distance
-  restante pendant le vol. Le lien ne peut pas être deviné et peut être révoqué.
+  restante pendant le vol. Le lien ne peut pas être deviné, peut être révoqué et expire de lui-même un jour après l'atterrissage.
 - **Lien de voyage** (avec ton propre serveur) : une seule page pour tout un voyage avec tous les vols et hébergements dans l'ordre, l'endroit où
   le voyageur se trouve à l'instant, et la page en direct de chaque vol. Elle montre les noms, les villes et les dates des hébergements – pas
-  d'adresses, de codes de réservation ni de notes d'accès.
+  d'adresses, de codes de réservation ni de notes d'accès. Le lien expire un jour après le dernier jour du voyage.
 - **Invitations** (avec ton propre serveur) : invite quelqu'un avec un lien (`awaymate://invite?…`). Son app recherche alors
   des vols, affiche le statut en direct et reçoit des notifications via ton serveur et tes clés, sans rien à configurer de
   son côté. Une limite mensuelle par personne protège ton quota ; une invitation peut être retirée.
-- **Synchronisation entre tes propres appareils** (avec ton propre serveur) : les vols, les voyages, les réservations et le profil personnel restent
-  identiques sur iPhone et iPad. Les documents et les clés ne sont pas transférés.
+  Le lien demande d'abord : l'app montre à quel serveur les vols iraient. Une invitation vaut pour trois téléphones au plus.
+- **Synchronisation entre tes propres appareils** (avec ton propre serveur) : les vols, les voyages et les réservations restent
+  identiques sur iPhone et iPad. Le profil personnel n'est synchronisé que si « Synchroniser aussi le profil personnel »
+  est activé (désactivé par défaut, à régler sur chaque appareil). Les documents, les clés et les notes d'accès ne sont
+  pas transférés.
 
 ## Connecteur pour assistants IA
 
@@ -350,22 +361,31 @@ voyage via un point d'accès MCP.
 
 - **Désactivé tant que tu ne l'actives pas** (Réglages → connecteur). Tu définis un mot de passe du connecteur ; un assistant se connecte avec
   une seule fois (OAuth). Tu peux déconnecter tous les assistants à tout moment ; un nouveau mot de passe fait la même chose. Accorder davantage à un assistant (écriture, données personnelles) déconnecte
-  aussi tout le monde : personne n'obtient de nouveaux droits sans se reconnecter.
-- **Lecture :** voyages, vols, réservations, liste de bagages, checklist, profil.
+  aussi tout le monde : personne n'obtient de nouveaux droits sans se reconnecter. La page de connexion nomme les droits,
+  y compris les données personnelles avec les données de santé.
+- **Lecture :** voyages, vols, réservations avec leurs adresses, liste de bagages, checklist ; le profil seulement avec
+  « partager les codes » et si le profil est synchronisé.
 - **Écriture** (seulement si tu l'autorises) : ajouter, modifier et supprimer des réservations, des voyages et des vols ; écrire le plan de voyage ; cocher ou
-  ajouter des éléments de la checklist et de la liste de bagages ; remplir le profil ; définir la note d'accès d'un hébergement.
+  ajouter des éléments de la checklist et de la liste de bagages ; remplir le profil ; définir la note d'accès d'un hébergement. Modifier ou
+  supprimer un voyage exige son nom exact ou son identifiant.
 - **Les codes de porte restent sur tes appareils.** La note d'accès d'un hébergement est conservée dans le trousseau de
   l'iPhone, pas sur le serveur push ; avec le trousseau iCloud activé, Apple la transmet à tes autres appareils, chiffrée de
   bout en bout. Un code enregistré par un assistant est aussitôt chiffré sur le serveur avec une clé que seuls tes appareils peuvent
-  ouvrir ; le téléphone le déchiffre à la prochaine synchronisation. Pour cela, le téléphone doit avoir synchronisé une
-  fois avec une version récente.
+  ouvrir. Il ne s'applique pas tout seul : le téléphone envoie une notification, l'hébergement montre la proposition à
+  côté de la note actuelle, et seul « Accepter » (puis l'enregistrement de l'hébergement) la reprend ; « Rejeter »
+  l'écarte. Avant qu'un assistant puisse enregistrer un code, le téléphone doit avoir synchronisé une fois avec une
+  version récente.
 - **Codes de porte en écriture seule :** un assistant peut enregistrer ou remplacer la note d'accès d'un hébergement,
-  mais jamais la lire – même avec « partager les codes ». Il voit seulement qu'il y en a une.
-- **« Partager les codes » :** les codes de réservation, les notes, le plan du jour, les notes d'accès et le profil personnel sont exclus de ce que
-  l'assistant lit, sauf si cette option est activée.
-- **Règles fixes pour les lieux :** à la connexion, l'assistant apprend comment écrire les noms (comme sur la réservation,
-  non traduits), les villes et les adresses (rue et numéro, ville, pays), pour que la carte trouve la bonne porte pour une
-  course. Si une adresse ou le numéro manque, la réponse à l'assistant le signale.
+  mais jamais la lire – même avec « partager les codes ». Aucun outil ne la renvoie ; l'assistant voit seulement qu'une note attend le
+  téléphone.
+- **« Partager les codes » :** les codes de réservation, les notes, le plan du jour, les notes des éléments de liste, les
+  éléments de la liste de bagages issus du profil personnel et le profil lui-même sont exclus de ce que l'assistant lit,
+  sauf si cette option est activée. Il voit toujours les adresses. Le profil exige en plus « Synchroniser aussi le profil
+  personnel » : sans cela, un assistant ne peut ni lire ni remplir le profil.
+- **Règles fixes pour les lieux :** à la connexion, l'assistant apprend comment écrire les noms (exactement comme sur la réservation,
+  non traduits), les villes (la ville seule) et les adresses (une ligne : rue et numéro, code postal s'il est connu,
+  ville, pays ; pas de numéro d'appartement ni d'étage, jamais de coordonnées), pour que la carte trouve la bonne porte
+  pour une course. Si une adresse ou le numéro manque, la réponse à l'assistant le signale.
 - **Usages typiques :** « planifie trois jours à Lisbonne et mets ça dans mon voyage », « saisis cette réservation » avec une capture d'écran,
   « enregistre le code de porte de ce message avec mon hébergement ».
 - Une modification arrive sur le téléphone à sa prochaine synchronisation. Quand le connecteur gagne de nouvelles capacités, déconnecte-le et reconnecte-le dans
@@ -398,7 +418,7 @@ le serveur push une étape à la fois, et a pour consigne de ne jamais demander 
 | E-mail | boîte mail (IMAP ou Microsoft), vérification automatique, ajouter les vols trouvés sans demander, fournisseur d'IA et clé |
 | Calendrier | inscrire les vols et les hébergements dans le calendrier ; importer des vols depuis celui-ci |
 | App de cartes | Google Maps ou Apple Plans |
-| Push en temps réel | adresse et mot de passe de ton propre serveur, synchronisation des appareils, invitations, connecteur |
+| Push en temps réel | adresse et mot de passe de ton propre serveur, synchronisation des appareils (« Synchroniser aussi le profil personnel », « Supprimer la copie sur le serveur »), invitations, connecteur |
 | Profil | passeport, « à propos de moi », questions de voyage, choses pour chaque liste de bagages |
 | Données | export et import JSON, journal de diagnostic, supprimer tous les vols |
 
@@ -408,11 +428,11 @@ le serveur push une étape à la fois, et a pour consigne de ne jamais demander 
 source, positions en direct, synchronisation, vérifications des e-mails, ce qui a été transmis à Uber. Il ne contient ni clés, ni mots de passe, ni contenu d'e-mails
 et il est là pour être partagé quand quelque chose ne va pas.
 
-**Niveaux et plantages :** le journal peut être désactivé, laissé sur « normal » ou réglé sur « détaillé » (chaque étape de
+**Niveaux et plantages :** le journal a trois niveaux : désactivé, « normal » (par défaut) et « détaillé » (chaque étape de
 synchronisation, chaque requête à une source de données de vol avec son code de réponse et sa durée, les exécutions en
-arrière-plan). Il note chaque démarrage de l'app, une fin inattendue au premier plan et les rapports de plantage et de
+arrière-plan, les vérifications des e-mails). Il note chaque démarrage de l'app, une fin inattendue au premier plan et les rapports de plantage et de
 blocage que collecte iOS. Le fichier partagé commence par un aperçu en oui/non et en chiffres – quelles clés sont dans le
-trousseau, combien de notes d'accès sont enregistrées et confirmées, ce que la synchronisation partage – jamais une valeur.
+trousseau, combien de notes d'accès sont enregistrées et confirmées, ce que la synchronisation partage – jamais une valeur. « Vider le journal » le vide.
 
 **Langues :** allemand, anglais, français, italien, espagnol (selon la langue de l'iPhone).
 
@@ -516,32 +536,41 @@ connecteur, avec l'abonnement que tu as déjà.
 
 ## Confidentialité
 
-- Les vols, les voyages, les réservations, les documents et toutes les clés sont stockés **uniquement sur l'iPhone** (les clés dans le trousseau ou dans
-  les réglages de l'app). Il n'y a ni compte ni serveur central.
+- Les vols, les voyages, les réservations, les documents et toutes les clés sont stockés **uniquement sur l'iPhone**. Les
+  clés API, le mot de passe du serveur, un code d'invitation, le profil personnel et les données du formulaire
+  d'indemnisation (nom, adresse, coordonnées bancaires) sont dans le trousseau de l'iPhone, pas dans le fichier de
+  réglages. Il n'y a ni compte ni serveur central.
 - Les requêtes vont directement de l'appareil aux services dont tu as saisi les clés.
-- Pour la détection par IA, le texte des e-mails de voyage est envoyé au fournisseur d'IA que tu as choisi.
+- Pour la détection par IA, le texte des e-mails de voyage est envoyé au fournisseur d'IA que tu as choisi – tel quel,
+  y compris un code de porte si le mail en contient un.
 - Une boîte mail IMAP est lue directement depuis l'iPhone ; son mot de passe est conservé dans le trousseau et envoyé uniquement au fournisseur
   de messagerie. Les e-mails ne sont ni modifiés ni marqués comme lus.
 - Ton propre serveur push reçoit les vols à venir et, si elles sont saisies, tes clés FlightAware et AeroDataBox.
-- Avec « Synchroniser les appareils », les vols, les voyages, les réservations et le profil personnel (y compris ce que tu as saisi sur
-  les médicaments et les allergies) sont aussi stockés sur ton propre serveur.
+- Avec « Synchroniser les appareils », les vols, les voyages et les réservations sont aussi stockés sur ton propre
+  serveur – sans les notes d'accès. Le profil personnel (y compris ce que tu as saisi sur les médicaments et les
+  allergies) n'y va que si « Synchroniser aussi le profil personnel » est activé. Cette option est désactivée par
+  défaut ; le profil reste alors sur le téléphone et est retiré du serveur.
 - Un lien de statut montre le vol à toute personne qui a le lien ; un lien de voyage montre tous les vols ainsi que les noms, les villes
   et les dates des hébergements de ce voyage – pas d'adresses, de codes de réservation ni de notes d'accès. La carte charge les tuiles depuis
   OpenStreetMap et la bibliothèque de cartes depuis unpkg.com.
-- Les réponses du profil de voyage restent sur l'iPhone (et, avec la synchronisation des appareils, sur ton propre serveur). La parole est
+- Les réponses du profil de voyage restent sur l'iPhone, dans le trousseau (et sur ton propre serveur seulement avec
+  « Synchroniser aussi le profil personnel »). La parole est
   transformée en texte sur l'appareil quand l'iPhone le permet pour la langue ; sinon, la reconnaissance vocale d'Apple
   est utilisée et l'enregistrement part chez Apple. L'app n'envoie le profil à aucun fournisseur d'IA.
 - **Localisation :** l'app utilise la position approximative le jour du voyage pour garder les données de vol à jour, et la position
   exacte quand tu enregistres une nuit en camping-car ou que tu demandes un itinéraire ou une course. Une nuit enregistrée stocke sa position avec la
   réservation. La recherche d'une adresse ou d'un itinéraire en voiture envoie l'adresse ou les deux positions au service de cartes d'Apple.
-- **Notes d'accès** (codes de porte) : elles sont stockées avec la réservation, sur l'iPhone et, avec la synchronisation des appareils, sur ton propre
-  serveur. Un assistant ne les lit que si « Partager les codes » est activé.
+- **Notes d'accès** (codes de porte) : elles sont dans le trousseau de l'iPhone, pas dans le fichier des réservations ni
+  sur ton serveur : la synchronisation des appareils ne les envoie jamais, et le serveur retire ce champ de chaque envoi
+  et des anciennes copies. Avec le trousseau iCloud activé, Apple les transmet à tes autres appareils. Un assistant
+  peut en enregistrer une, mais jamais en lire une.
 - **Carte à gratter :** les pays marqués à la main sont conservés uniquement sur cet iPhone. Un export de Vos trajets de Google Maps est lu sur
   le téléphone, seuls les pays trouvés sont conservés, et le fichier lui-même n'est ni stocké ni envoyé où que ce soit.
 - Les vols et les recherches d'un invité passent par le serveur de la personne qui l'a invité, et par les clés de cette personne.
 - Quand le connecteur pour assistants IA est activé, un assistant qui s'est connecté avec le mot de passe du connecteur lit
   les vols, les voyages, les réservations et les listes depuis ton serveur, et les modifie si tu l'as autorisé. Il est désactivé par défaut.
-- Les données font partie de la sauvegarde normale de l'iPhone ; il y a aussi l'export JSON.
+- Les données font partie de la sauvegarde normale de l'iPhone ; il y a aussi l'export JSON (les vols sans codes de
+  réservation ni liens de partage).
 
 ## Compiler l'app toi-même
 
@@ -577,6 +606,11 @@ allemand ; les autres langues sont générées à partir de `l10n/`.
 | `Skylog/DeviceSync.swift` | synchronisation entre tes propres appareils via ton propre serveur |
 | `Skylog/CalendarSync.swift` | inscrire les vols et les hôtels dans le calendrier ; importer des vols depuis le calendrier |
 | `Skylog/DiagLog.swift` | journal de diagnostic sur l'appareil |
+| `Skylog/AccessVault.swift` | codes de porte (notes d'accès) dans le trousseau |
+| `Skylog/AccessSeal.swift` | paire de clés et ouverture des notes d'accès enregistrées par un assistant |
+| `Skylog/Secrets.swift` | clés et données personnelles dans le trousseau |
+| `Skylog/Safe.swift` | petites protections pour les valeurs venues de l'extérieur |
+| `Skylog/Kept.swift` | ce qui a été recherché une fois et reste conservé entre les démarrages (emplacements des hébergements, temps de trajet, prévisions) |
 | `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | voyages ; réservations et les règles qui fusionnent les doublons ; localiser un hébergement (adresse seulement, rue et numéro confirmés), chemin vers l'hébergement, quand partir |
 | `Skylog/CampLog.swift` | journal de camping-car : localisation ponctuelle, enregistrer une nuit, trajet entre les lieux, terminer un voyage |
 | `Skylog/TimelineImport.swift` | lecture d'un export de Vos trajets de Google Maps pour en tirer les pays |
@@ -587,6 +621,7 @@ allemand ; les autres langues sont générées à partir de `l10n/`.
 | `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistiques dans le style du tableau : composants, chiffres pour les vols et les hébergements, l'image de la rétrospective |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | la carte du monde en points et la carte à gratter construite dessus |
 | `Skylog/Views/TripExtrasViews.swift` | remarques de voyage, carte d'adresse, infos pays, carte d'accès, la carte « Maintenant » et son action Raccourcis |
+| `/site/worker.mjs` | renvoie les requêtes http du site web vers https |
 | `docs/superpowers/` (racine du dépôt) | notes de conception et plans pour les changements plus importants |
 | `Skylog/*.lproj/` | traductions (clé = texte allemand) |
 | `l10n/` | traductions en JSON, un vérificateur et le générateur des fichiers `.lproj` |
@@ -653,6 +688,7 @@ Base de données des aéroports : [mwgg/Airports](https://github.com/mwgg/Airpor
 | `skylog/` | l'app (projet XcodeGen, `project.yml`), widgets, traductions |
 | `server/` | serveur push (Cloudflare Workers ou Docker), voir [`server/README.md`](server/README.md) |
 | `relay/` | relais qui transmet les notifications à Apple (seulement pour l'éditeur de l'app) |
+| `site/` | le site web (statique, en cinq langues) ; `.github/workflows/site.yml` le déploie sur Cloudflare |
 | `.github/workflows/` | `testflight.yml` (app), `server.yml` (serveur et relais), `l10n.yml` (collecte des textes), `ios.yml` (build de test non signé) |
 
 ## Relais
@@ -674,28 +710,36 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
   code de réservation ; un mail de changement ne remplace un vol qu'avec le code de réservation complet et identique.
 - **Connecteur :** seules comptent les connexions que le serveur a lui-même délivrées. Dix mots de passe erronés depuis
   une adresse bloquent cette adresse pendant 15 minutes. Modifier ou supprimer exige le nom exact du voyage ou son
-  identifiant. Sans « partager les codes », un assistant ne peut ni lire ni écraser les codes, les notes, le programme
-  ou le profil.
+  identifiant. Sans « partager les codes », un assistant ne peut ni lire ni écraser les codes de réservation, les notes,
+  le programme ou le profil.
 - **Les invités** n'atteignent que les recherches de vols que l'app fait elle-même ; tes clés ne quittent jamais le serveur.
-- **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct.
-- **Les clés sont dans le trousseau.** Les clés API, le mot de passe du serveur, un code d'invitation et le profil
-  personnel (texte libre et réponses) sont conservés dans le trousseau de l'iPhone, pas dans le fichier de réglages de
-  l'app. Une clé supprimée a disparu ; une mise à jour déplace d'elle-même celles qui existent.
+- **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct. Il ne
+  vérifie pas encore qui est l'expéditeur – une limite connue.
+- **Connexions chiffrées uniquement :** le serveur push et le relais refusent le http non chiffré (le serveur push
+  renvoie les pages vers https), et le site web redirige vers https. `/health` ne répond sur les deux que `{"ok":true}`.
+- **Les clés sont dans le trousseau.** Les clés API, le mot de passe du serveur, un code d'invitation, le profil
+  personnel (texte libre et réponses) et les données du formulaire d'indemnisation sont conservés dans le trousseau de
+  l'iPhone, pas dans le fichier de réglages de l'app. Une clé supprimée a disparu ; une mise à jour déplace d'elle-même
+  celles qui existent. La sauvegarde des réglages dans le trousseau ne contient plus de clés et n'est restaurée que lors
+  d'une nouvelle installation.
 - **Retirer la copie du serveur :** Réglages → push en temps réel → « Supprimer la copie sur le serveur » retire de ton
   serveur les vols, voyages et réservations synchronisés et désactive la synchronisation sur cet appareil ; le téléphone garde tout.
 - **L'export JSON** ne contient ni codes de réservation ni liens vers des pages partagées.
 - **Un code venant d'un assistant exige ton accord.** Ce qu'un assistant enregistre comme note d'accès ne remplace ni ne
   supprime rien tout seul : le téléphone te prévient, l'hébergement montre la nouvelle note à côté de l'ancienne, et seul
-  « Accepter » la valide.
+  « Accepter » (puis l'enregistrement de l'hébergement) la valide ; « Rejeter » l'écarte. Un assistant ne peut jamais
+  lire une note.
 - **Supprimé reste supprimé :** une fois la copie retirée du serveur, aucun autre appareil ne la renvoie de lui-même ; chacun
-  désactive sa synchronisation et le signale. Seule la réactivation (ou « synchroniser maintenant ») renvoie les données.
+  désactive sa synchronisation et le signale. Le serveur lui-même refuse les envois tant qu'un appareil ne relance pas
+  volontairement la synchronisation : en la réactivant ou avec « synchroniser maintenant ».
 - **Codes de porte tirés des mails :** avec une clé d'IA, l'accès d'un hébergement (code de porte, boîte à clés) est repris du
   mail de réservation dans la note d'accès s'il n'y en a pas encore ; une note existante n'est jamais remplacée par un mail.
   Le texte du mail part, code compris, vers le fournisseur d'IA que tu as choisi. Les notes des listes ne sont visibles pour
   un assistant qu'avec « partager les codes ».
 - **Le profil personnel n'est synchronisé que si tu le veux.** « Synchroniser aussi le profil personnel » est désactivé par
   défaut : le profil avec les données de santé reste alors sur le téléphone et est retiré du serveur. Activé, il est lisible
-  sur ton serveur pour tes autres appareils et un assistant.
+  sur ton serveur pour tes autres appareils et, avec « partager les codes », pour un assistant. L'option se règle sur
+  chaque appareil.
 - **Les liens partagés expirent d'eux-mêmes :** celui d'un vol un jour après l'atterrissage, celui d'un voyage un jour après le voyage.
 - **La note d'accès ne peut pas être sélectionnée comme texte ;** « Copier l'accès » la garde sur le téléphone et l'efface
   après dix minutes. Les coordonnées bancaires du formulaire d'indemnisation sont aussi dans le trousseau.

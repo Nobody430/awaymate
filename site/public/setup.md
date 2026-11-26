@@ -99,7 +99,7 @@ Claude (Anthropic): https://console.anthropic.com/ → create an account → "Bi
 OpenAI: https://platform.openai.com/ → "Billing": add credit → "API keys" → "Create new secret key" → copy it.
 
 In Awaymate: Einstellungen → KI-Erkennung (AI recognition) → choose the provider → paste the key.
-The text of travel emails is then sent to that provider.
+The text of travel emails is then sent to that provider as it is – including a door code, if the mail contains one. From a booking mail the app also takes a stay's way in (door code, key box) into the stay's access note, if none is stored yet; it never replaces one that is there.
 
 ## Calendar
 
@@ -132,22 +132,27 @@ The flight-data keys from the app are sent to this server (the person's own) so 
 
 Topic: `device-sync`
 
-Needs the push server. On each device: Einstellungen → Echtzeit-Pushs → same server address and password → switch on "Geräte abgleichen (iPhone, iPad)" (Sync devices). Flights, trips, bookings and the personal profile are then the same everywhere. Documents and keys are not transferred. The sync is also what the connector for AI assistants works on.
+Needs the push server. On each device: Einstellungen → Echtzeit-Pushs → same server address and password → switch on "Geräte abgleichen (iPhone, iPad)" (Sync devices). Flights, trips and bookings are then the same everywhere. Documents, keys and the access notes of stays (door codes) are not transferred; door codes stay in the iPhone's keychain and never go to the server.
+The personal profile (with health details) is synced only if "Persönliches Profil mit abgleichen" (Sync the personal profile too) is switched on. It is off by default and is set on each device; while it is off the profile stays on the phone, is removed from the server, and an assistant can neither read nor fill it in.
+"Kopie auf dem Server löschen" (Delete the copy on the server) removes the synced copy and switches the sync off on that device. Other devices do not upload it again by themselves: they switch their sync off and say so. It only comes back when the sync is switched on again or "Jetzt abgleichen" (Sync now) is tapped.
+The sync is also what the connector for AI assistants works on.
 
 ## Invite family and friends
 
 Topic: `invitations`
 
-Needs the push server. Einstellungen → Echtzeit-Pushs → Einladungen (Invitations): give the invitation a name and a monthly limit of paid lookups, then share the link. The invited person installs Awaymate, opens the link, and their app searches flights and shows live status through the owner's server and keys – nothing to set up on their side. An invitation can be changed or taken back at any time. Never hand out the server password itself.
+Needs the push server. Einstellungen → Echtzeit-Pushs → Einladungen (Invitations): give the invitation a name and a monthly limit of paid lookups, then share the link. The invited person installs Awaymate and opens the link. The app asks first: it shows which server the flights would go to and waits for a yes. After that their app searches flights and shows live status through the owner's server and keys – nothing to set up on their side. One invitation works on up to three phones. An invitation can be changed or taken back at any time. Never hand out the server password itself.
 
 ## Connector for AI assistants
 
 Topic: `connector`
 
-Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Persönliches mitgeben"). A stay's access note (door code) can be stored by the assistant but is never shown to it; it is stored encrypted for the owner's devices, which needs the phone to have synced once with a current build. The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
+Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, the day plan and the profile ("Persönliches mitgeben"). Addresses are always visible. The profile is only reachable if the device sync also has "Persönliches Profil mit abgleichen" (Sync the personal profile too) switched on.
+A stay's access note (door code) can be stored by the assistant but is never shown to it; it is stored encrypted for the owner's devices, which needs the phone to have synced once with a current build. A stored code does not take effect by itself: the phone sends a notification, the stay shows the proposal next to the current note, and the person taps "Übernehmen" (Accept) and saves the stay, or "Verwerfen" (Discard). Tell the person to do that after you stored a code.
+The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
 
 After the app gained new connector abilities: disconnect and reconnect the connector in the assistant and start a new chat, because assistants remember the list of tools.
-"Alle abmelden" (Sign all out) or a new password ends every assistant's access.
+"Alle abmelden" (Sign all out) or a new password ends every assistant's access. Allowing more (writing, personal details) signs all assistants out too; each signs in again, and the sign-in page names the rights.
 
 ## Open the "Now" card from anywhere
 

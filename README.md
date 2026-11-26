@@ -145,7 +145,7 @@ assigned by hand.
 - **Trip plan and places:** a day-by-day plan of sights, food and activities. Your assistant writes it through the
   connector with the name and address of every place; you can also add places yourself by searching for them.
   - **Today on top:** the items of today, the nearest first, each with the distance from where you are and buttons for
-    **Uber** and a **route** there. "Today" on any other item pulls it into today; a swipe moves it to another day or
+    **Uber**, a **route** there and **Look** (opens Google Maps on that place). "Today" on any other item pulls it into today; a swipe moves it to another day or
     deletes it. Done items are ticked off and sink to the end.
   - **Where a place is comes from the map, never from the assistant.** The phone looks every item up by name and
     address, close to the stay of that day or, without one, in the same part of the world; a few at a time, so a
@@ -186,7 +186,9 @@ from a shared PDF, from your assistant, or are entered by hand in a trip ("Add s
   has the very same check-in and check-out in the same city and the names share a telling word (one mail carries the
   listing's original title, another a translated one).
 - **Access note:** how to get in – door code, key box, the host's note. It is shown in large letters on the booking
-  page and on the ["Now" card](#the-now-card). It is never part of the shared trip page.
+  page and on the ["Now" card](#the-now-card). It is never part of the shared trip page. It is kept in the iPhone's
+  keychain, not in the app's bookings file and not on the push server. The text cannot be selected; "Copy access"
+  copies it so that it stays on this phone and is gone after ten minutes.
 - **Address card:** name and address in large letters to hold up to a driver; works without a connection.
 - **Weather:** for each stay the forecast of its days in words ("16 to 29 degrees, hardly any rain") and day by day.
 - **Calendar:** stays and flights can be written into the iPhone calendar and are kept up to date there.
@@ -219,7 +221,7 @@ Shake the phone while the app is open, and a card shows what is on right now:
 | Landed within the last four hours | baggage belt in large letters, and the stay you check into after this flight |
 | No flight, but a stay today | today's stay |
 
-For a stay the card shows the access note in large letters, the address, and buttons for Uber and for a route from
+For a stay the card shows the access note in large letters (with "Copy access"), the address, and buttons for Uber and for a route from
 where you are. If nothing is on, a shake does nothing.
 
 iOS lets no app notice a shake while it is not on screen. For that there is the action **"Jetzt anzeigen"** in the
@@ -319,6 +321,11 @@ In nerd mode, with a mailbox connected:
   that merely asks for something – a request to rebook, a note to an insurer – is not a booking and not a cancellation.
 - **Without an AI key** only flights are recognised, for free. **With an AI key** (Claude or OpenAI) the text of
   mails that look like travel is read by the AI, which also finds stays and rides. Names are taken as written, not translated.
+- **The way in:** with an AI key, a stay's way in (door code, key box) is taken from the booking mail into the access
+  note if none is stored yet; one that is there is never replaced. The mail text, code included, goes to the AI
+  provider you chose.
+- **Mails cannot simply delete things:** a cancellation mail removes a stay only if it names that stay's booking code;
+  a re-booking mail replaces a flight only with the full, matching booking code.
 - **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days.
 - **Robustness:** one unreadable mail does not block the others; a mail that failed twice is not sent again.
 
@@ -329,15 +336,17 @@ In nerd mode, with a mailbox connected:
 - **Calendar file** (.ics) of a trip.
 - **Status link** (with your own server): a page in the browser, no app needed, in the recipient's language: times
   with delay, gate, terminal, baggage belt, live map with the plane's position, and altitude, speed and remaining
-  distance during the flight. The link cannot be guessed and can be revoked.
+  distance during the flight. The link cannot be guessed, can be revoked, and ends by itself a day after the landing.
 - **Trip link** (with your own server): one page for a whole trip with all flights and stays in order, where the
   traveller is right now, and the live page for every flight. It shows the names, cities and dates of stays – no
-  addresses, booking codes or access notes.
+  addresses, booking codes or access notes. The link ends a day after the trip's last day.
 - **Invitations** (with your own server): invite someone with a link (`awaymate://invite?…`). Their app then searches
   flights, shows live status and gets notifications through your server and your keys, with nothing to set up on
   their side. A monthly limit per person keeps your allowance safe; an invitation can be taken back.
-- **Sync between your own devices** (with your own server): flights, trips, bookings and the personal profile stay
-  the same on iPhone and iPad. Documents and keys are not transferred.
+  The link asks first: the app shows which server the flights would go to. One invitation works on up to three phones.
+- **Sync between your own devices** (with your own server): flights, trips and bookings stay the same on iPhone
+  and iPad. The personal profile is synced only with "Sync the personal profile too" switched on (off by default, set
+  on each device). Documents, keys and access notes are not transferred.
 
 ## Connector for AI assistants
 
@@ -346,21 +355,28 @@ data through an MCP endpoint.
 
 - **Off until you switch it on** (Settings → connector). You set a connector password; an assistant signs in with it
   once (OAuth). You can sign all assistants out at any time; a new password does the same. Granting an assistant more (writing, personal details) also signs
-  everyone out, so nobody gets new rights without signing in again.
-- **Reading:** trips, flights, bookings, packing list, checklist, profile.
+  everyone out, so nobody gets new rights without signing in again. The sign-in page names the rights, including
+  personal details with health details.
+- **Reading:** trips, flights, bookings with their addresses, packing list, checklist; the profile only with "share
+  codes" on and the profile synced.
 - **Writing** (only if you allow it): add, change and delete bookings, trips and flights; write the trip plan; tick or
-  add checklist and packing items; fill in the profile; set a stay's access note.
+  add checklist and packing items; fill in the profile; set a stay's access note. Changing or deleting a trip needs its exact
+  name or id.
 - **Door codes stay on your devices.** A stay's access note is kept in the iPhone's keychain, not on the push server;
   with iCloud Keychain on, Apple carries it to your other devices, encrypted end to end. A code an assistant stores
-  is locked on the server at once with a key only your devices can open; the phone unlocks it at its next sync. The
-  phone must have synced once with a current build before an assistant can store a code.
+  is locked on the server at once with a key only your devices can open. It does not take effect by itself: the phone
+  sends a notification, the stay shows the proposal next to the current note, and only "Accept" (then saving the stay)
+  takes it over; "Discard" drops it. The phone must have synced once with a current build before an assistant can
+  store a code.
 - **Door codes are write-only:** an assistant can store or replace a stay's access note, but never read it – not
-  even with "share codes" on. It only sees that one is stored.
-- **"Share codes":** booking codes, notes, the day plan, access notes and the personal profile are left out of what the
-  assistant reads unless this is switched on.
-- **Fixed rules for places:** on connecting, the assistant is told how to write names (as on the booking, not
-  translated), cities and addresses (street and house number, city, country), so the map finds the right door for a
-  ride. If an address is missing or has no house number, the answer to the assistant says so.
+  even with "share codes" on. No tool returns it; the assistant only sees that one is waiting for the phone.
+- **"Share codes":** booking codes, notes, the day plan, notes on list items, packing-list items that came from the
+  personal profile, and the profile itself are left out of what the assistant reads unless this is switched on.
+  Addresses are always visible. The profile also needs "Sync the personal profile too": with that off, an assistant
+  can neither read nor fill in the profile.
+- **Fixed rules for places:** on connecting, the assistant is told how to write names (exactly as on the booking, not
+  translated), cities (the city only) and addresses (one line: street and house number, postcode if known, city,
+  country; no flat or floor number, never coordinates), so the map finds the right door for a ride. If an address is missing or has no house number, the answer to the assistant says so.
 - **Typical uses:** "plan three days in Lisbon and put it into my trip", "enter this booking" with a screenshot,
   "store the door code from this message with my stay".
 - A change reaches the phone at its next sync. After the connector gains new abilities, disconnect and reconnect it in
@@ -393,7 +409,7 @@ the push server one step at a time, and is told never to ask for a key or passwo
 | Mail | mailbox (IMAP or Microsoft), automatic check, add found flights without asking, AI provider and key |
 | Calendar | write flights and stays into the calendar; import flights from it |
 | Map app | Google Maps or Apple Maps |
-| Real-time pushes | address and password of your own server, device sync, invitations, connector |
+| Real-time pushes | address and password of your own server, device sync ("Sync the personal profile too", "Delete the copy on the server"), invitations, connector |
 | Profile | passport, "about me", travel questions, things for every packing list |
 | Data | JSON export and import, diagnostic log, delete all flights |
 
@@ -403,11 +419,11 @@ the push server one step at a time, and is told never to ask for a key or passwo
 choice, live positions, sync, mail checks, what was handed to Uber. It contains no keys, passwords or email content
 and is there to share when something goes wrong.
 
-**Levels and crashes:** the log can be switched off, kept at "normal" or set to "detailed" (every sync step, every
-request to a flight-data source with its answer code and duration, background runs). It notes each start of the app, an
+**Levels and crashes:** the log has three levels: off, "normal" (the default) and "detailed" (every sync step, every
+request to a flight-data source with its answer code and duration, background runs, mail checks). It notes each start of the app, an
 unexpected end while the app was in front, and the crash and hang reports iOS itself collects. The shared file starts
 with an overview as yes/no and numbers – which keys are in the keychain, how many access notes are stored and confirmed
-there, what the sync shares – never a value.
+there, what the sync shares – never a value. "Clear the log" empties it.
 
 **Languages:** German, English, French, Italian, Spanish (follows the iPhone's language).
 
@@ -510,32 +526,39 @@ connector, with the subscription you already have.
 
 ## Privacy
 
-- Flights, trips, bookings, documents and all keys are stored **only on the iPhone** (keys in the keychain or in
-  the app settings). There is no account and no central server.
+- Flights, trips, bookings, documents and all keys are stored **only on the iPhone**. API keys, the server password,
+  an invitation code, the personal profile and the details of the compensation form (name, address, bank details) are
+  in the iPhone's keychain, not in the settings file. There is no account and no central server.
 - Queries go directly from the device to the services whose keys you entered.
-- For AI recognition, the text of travel emails is sent to the AI provider you chose.
+- For AI recognition, the text of travel emails is sent to the AI provider you chose – as it is, including a door
+  code if the mail contains one.
 - An IMAP mailbox is read directly from the iPhone; its password is kept in the keychain and only sent to the mail
   provider. Mails are neither changed nor marked as read.
 - Your own push server receives the upcoming flights and, if entered, your FlightAware and AeroDataBox keys.
-- With "sync devices", flights, trips, bookings and the personal profile (including what you entered about
-  medication and allergies) are also stored on your own server.
+- With "sync devices", flights, trips and bookings are also stored on your own server – without access notes. The
+  personal profile (including what you entered about medication and allergies) goes there only with "Sync the personal
+  profile too" switched on. That switch is off by default; the profile then stays on the phone and is removed from the
+  server.
 - A status link shows the flight to anyone who has the link; a trip link shows all flights and the names, cities
   and dates of the stays of that trip – no addresses, booking codes or access notes. The map loads map tiles from
   OpenStreetMap and the map library from unpkg.com.
-- The answers of the travel profile stay on the iPhone (and, with the device sync, on your own server). Speech is
+- The answers of the travel profile stay on the iPhone, in the keychain (and on your own server only with "Sync the
+  personal profile too"). Speech is
   turned into text on the device where the iPhone supports that for the language; otherwise Apple's speech
   recognition is used and the recording goes to Apple. The app sends the profile to no AI provider.
 - **Location:** the app uses the approximate location on the travel day to keep flight data fresh, and the exact
   position when you log a camper night or ask for a route or ride. A logged night stores its position with the
   booking. Looking up an address or a driving route sends the address or the two positions to Apple's map service.
-- **Access notes** (door codes) are stored with the booking, on the iPhone and, with the device sync, on your own
-  server. An assistant reads them only with "share codes" switched on.
+- **Access notes** (door codes) are kept in the iPhone's keychain, not in the bookings file and not on your server:
+  the device sync never uploads them, and the server drops the field from every upload and from old copies. With
+  iCloud Keychain on, Apple carries them to your other devices. An assistant can store one but never read one.
 - **Scratch map:** countries marked by hand are kept on this iPhone only. A Google Maps Timeline export is read on
   the phone, only the countries found are kept, and the file itself is not stored or sent anywhere.
 - A guest's flights and lookups go through the server of the person who invited them, and that person's keys.
 - With the connector for AI assistants switched on, an assistant that signed in with the connector password reads
   flights, trips, bookings and lists from your server, and changes them if you allowed that. It is off by default.
-- The data is part of the normal iPhone backup; there is also the JSON export.
+- The data is part of the normal iPhone backup; there is also the JSON export (flights without booking codes and
+  share links).
 
 ## Building it yourself
 
@@ -571,6 +594,10 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/DeviceSync.swift` | sync between your own devices through your own server |
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |
+| `Skylog/AccessVault.swift` | door codes (access notes) in the keychain |
+| `Skylog/AccessSeal.swift` | key pair, and opening the access notes an assistant stored |
+| `Skylog/Secrets.swift` | keys and personal data in the keychain |
+| `Skylog/Safe.swift` | small guards for values that come from outside |
 | `Skylog/Kept.swift` | what was looked up once and is kept between starts (stay locations, travel times, forecasts) |
 | `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | trips; bookings and the rules that fold duplicates; locating a stay (address only, confirmed street and number), way to the stay, when to leave |
 | `Skylog/CampLog.swift` | camper diary: one-shot location, logging a night, drive between places, ending a trip |
@@ -582,6 +609,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistics in the board look: components, figures for flights and stays, the review picture |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | the dotted world map and the scratch map built on it |
 | `Skylog/Views/TripExtrasViews.swift` | trip hints, address card, country info, access card, the "Now" card and its Shortcuts action |
+| `/site/worker.mjs` | sends the website's http requests on to https |
 | `docs/superpowers/` (repository root) | design notes and plans for larger changes |
 | `Skylog/*.lproj/` | translations (key = German text) |
 | `l10n/` | translations as JSON, a checker and the generator for the `.lproj` files |
@@ -648,7 +676,7 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
 | `skylog/` | the app (XcodeGen project, `project.yml`), widgets, translations |
 | `server/` | push server (Cloudflare Workers or Docker), see [`server/README.md`](server/README.md) |
 | `relay/` | relay that passes notifications on to Apple (only for the app's publisher) |
-| `site/` | the landing page (static, German and English); deployed to Cloudflare by `.github/workflows/site.yml` |
+| `site/` | the landing page (static, in five languages); deployed to Cloudflare by `.github/workflows/site.yml` |
 | `.github/workflows/` | `testflight.yml` (app), `server.yml` (server and relay), `l10n.yml` (collect texts), `ios.yml` (unsigned test build) |
 
 ## Relay
@@ -670,25 +698,31 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   code; a re-booking mail replaces a flight only with the full, matching booking code.
 - **Connector:** only sign-ins the server itself issued count. Ten wrong passwords from one address pause that address
   for 15 minutes. Changing or deleting needs the trip's exact name or id. Without "share codes" an assistant can
-  neither read nor overwrite codes, notes, the day plan or the profile.
+  neither read nor overwrite booking codes, notes, the day plan or the profile.
 - **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
-- **The push relay** passes on plain notifications and Live Activity updates, nothing else.
-- **Keys are in the keychain.** API keys, the server password, an invitation code and the personal profile (free text and
-  answers) are kept in the iPhone's keychain, not in the app's settings file. A key you delete is gone; an update moves
-  existing ones over by itself.
+- **The push relay** passes on plain notifications and Live Activity updates, nothing else. It does not yet check who
+  the sender is – a known limit.
+- **Encrypted connections only:** the push server and the relay refuse unencrypted http (the push server sends page
+  requests on to https), and the website redirects to https. `/health` on both answers only `{"ok":true}`.
+- **Keys are in the keychain.** API keys, the server password, an invitation code, the personal profile (free text and
+  answers) and the details of the compensation form are kept in the iPhone's keychain, not in the app's settings file.
+  A key you delete is gone; an update moves existing ones over by itself. The settings backup in the keychain no longer
+  contains keys and is only restored on a fresh install.
 - **Take the copy off the server:** Settings → real-time pushes → "Delete the copy on the server" removes the synced
   flights, trips and bookings from your server and switches the sync off on that device; the phone keeps everything.
 - **The JSON export** carries no booking codes and no links to shared pages.
 - **A code from an assistant needs your yes.** What an assistant stores as access note does not replace or remove
-  anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" takes it over.
+  anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" (then saving the stay) takes it over;
+  "Discard" drops it. An assistant can never read a note.
 - **Deleted stays deleted:** once the copy is taken off the server, no other device puts it back by itself; each
-  switches its sync off and says so. Only switching the sync on again (or "sync now") uploads again.
+  switches its sync off and says so. The server itself refuses uploads until a device restarts the sync on purpose:
+  by switching it on again or with "sync now".
 - **Door codes from mails:** with an AI key, a stay's way in (door code, key box) is taken from the booking mail into the
   access note, if none is stored yet; one that is there is never replaced by a mail. The mail text goes to the AI provider
   you chose, code included. Notes on packing- and checklist items reach an assistant only with "share codes".
 - **The personal profile is synced only if you say so.** "Sync the personal profile too" is off by default: the profile
   with its health details then stays on the phone and is taken off the server. Switched on, it is readable on your
-  server for your other devices and an assistant.
+  server for your other devices and, with "share codes", for an assistant. The switch is set on each device.
 - **Shared links end by themselves:** a flight's link a day after the landing, a trip's link a day after the trip.
 - **The access note cannot be selected as text;** "Copy access" keeps it on the phone and clears it after ten minutes.
   The bank details of the compensation form are in the keychain as well.

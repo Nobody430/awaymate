@@ -15,10 +15,10 @@ the Live Activity.
 |---|---|
 | `core.mjs` | all the logic, platform-independent |
 | `mcp.mjs` | connector for AI assistants: the tools that read and change the data |
-| `guides.mjs`, `make-guide.mjs` | setup guides for assistants, and the script that writes `docs/ASSISTANT-SETUP.md` from them |
+| `guides.mjs`, `make-guide.mjs` | setup guides for assistants, and the script that writes `docs/ASSISTANT-SETUP.md` and `site/public/setup.md` from them |
 | `apns.mjs` | signing and sending notifications (directly or via the relay) |
 | `worker.mjs` + `wrangler.toml` | Cloudflare Workers (free; cron every minute, state in a Durable Object) |
-| `server.mjs` + `Dockerfile` | Node 20 / Docker (Fly.io, VPS, Raspberry Pi …), state in `/data/state.json` |
+| `server.mjs` + `Dockerfile` | Node 22 / Docker (Fly.io, VPS, Raspberry Pi …), state in `/data/state.json` |
 | `../relay/` | the publisher's relay (Cloudflare Worker) |
 
 ## Deployment
@@ -38,21 +38,25 @@ the Live Activity.
 **Relay (only the app's publisher):** additionally `APNS_KEY_ID`, `APNS_KEY_P8`, `APPLE_TEAM_ID`.
 If these are set, the publisher's own server also sends directly to Apple.
 
-**Docker instead of Cloudflare:** `docker build -t skylog-push server && docker run -p 8080:8080 -v skylog:/data -e SERVER_TOKEN=… -e RELAY_URL=… skylog-push`
-(or Fly.io with `FLY_API_TOKEN` and `FLY_APP_NAME`).
+**Docker instead of Cloudflare:** `docker build -t skylog-push server && docker run -p 8080:8080 -v skylog:/data -e SERVER_TOKEN=… -e RELAY_URL=… -e PUBLIC_ORIGIN=https://push.example.com skylog-push`
+(or Fly.io with `FLY_API_TOKEN` and `FLY_APP_NAME`). The image uses Node 22; for `PUBLIC_ORIGIN` and `TRUST_PROXY` see
+[below](#running-it-yourself-with-node-or-docker-two-settings).
 
 ## API
+
+The server refuses unencrypted http: a page request (`GET`, `HEAD`) is redirected to https, everything else is answered
+with 400, so no password travels in the clear. The relay refuses http as well.
 
 With `Authorization: Bearer <SERVER_TOKEN>`:
 
 | Call | Purpose |
 |---|---|
-| `DELETE /data` | removes the synced document from the server (server password) |
+| `DELETE /data` | removes the synced document from the server (server password). From then on `GET /data` and a 409 answer carry `cleared: true`, and `PUT /data` is refused with 409 until a device sends `restart: true` – the owner switched the sync on again or tapped "sync now". So no other device puts the copy back by itself |
 | `GET /health` | answers `{"ok":true}` and nothing else (no password) |
 | `POST /sync` | the app reports device, language, upcoming flights, shared trips, Live Activity tokens, the connector setting and optionally the FlightAware and AeroDataBox keys |
 | `POST /test` | test notification |
 | `POST /mcp-config` | switches the connector for AI assistants on or off (see below) |
-| `GET /data`, `PUT /data` | one document for the sync between the user's own devices; `PUT` with `rev`, an outdated `rev` is answered with 409 and the current state. Merging happens in the app |
+| `GET /data`, `PUT /data` | one document for the sync between the user's own devices; `PUT` with `rev`, an outdated `rev` is answered with 409 and the current state. Merging happens in the app. The document holds flights, trips and bookings; the personal profile only if the owner switched on "Sync the personal profile too" on that device (off by default – the app then takes the profile out of the document). Access notes of stays (door codes) are never stored: the server drops the field from every upload and from old copies |
 
 Without a password:
 
@@ -73,7 +77,7 @@ With the server password:
 | Call | Purpose |
 |---|---|
 | `GET /guests` | all invitations with their limit, this month's use and the number of devices |
-| `POST /guests {name, limit}` | new invitation; the answer contains its code (16 random characters) |
+| `POST /guests {name, limit}` | new invitation; the answer contains its code (16 random characters). One invitation can register at most three phones |
 | `POST /guests/<code> {name?, limit?}` or `{remove: true}` | change or take back an invitation (its devices are dropped) |
 
 With `Authorization: Bearer <invitation code>` – the code opens nothing else:
@@ -81,7 +85,7 @@ With `Authorization: Bearer <invitation code>` – the code opens nothing else:
 | Call | Purpose |
 |---|---|
 | `GET /g/hello` | checks the code; says which data services the owner's keys cover |
-| `GET /g/adb/<path>`, `GET /g/fa/<path>` | the same request to AeroDataBox or FlightAware with the owner's key. Only flight, airport and aircraft lookups; 429 once the monthly limit is reached |
+| `GET /g/adb/<path>`, `GET /g/fa/<path>` | the same request to AeroDataBox or FlightAware with the owner's key. Only the flight, airport and aircraft lookups the app itself makes; 429 once the monthly limit is reached |
 | `POST /g/sync`, `POST /g/test` | like `/sync` and `/test`, for at most 10 flights; keys and connector settings in the body are ignored |
 
 The flights of a guest's device are watched like the owner's, with the owner's keys, as long as the guest is within the
@@ -96,22 +100,36 @@ between devices must be switched on; a change is stored as a new revision and re
 
 **Switching it on:** the app sends the authenticated `POST /mcp-config {on, write, codes, password, changedAt, revoke?}`
 (the same object without the password travels with every `/sync`). The server keeps the setting with the newest
-`changedAt` and stores the password only as a salted hash. Off, a new password or `revoke` signs every assistant out.
+`changedAt` and stores the password only as a salted hash. Off, a new password or `revoke` signs every assistant out;
+so does granting more rights (`write` or `codes` newly on), so nobody gets new rights without signing in again.
 
 **Signing in:** OAuth 2.1 with PKCE and dynamic client registration, as MCP clients expect it:
 `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `POST /oauth/register`,
-`GET|POST /oauth/authorize` (a page that asks for the connector password; ten wrong tries pause it for 15 minutes) and
+`GET|POST /oauth/authorize` (a page that names the rights – reading, writing, personal details with health details –
+and asks for the connector password; ten wrong tries from one address pause that address for 15 minutes) and
 `POST /oauth/token` (authorization code and rotating refresh tokens; access tokens last an hour). Without a valid
 token `/mcp` answers 401 and points to the metadata. While the connector is off, all of these answer 404.
 
 **Tools:** `setup_status` (what is set up in the app, as yes/no flags the app reports with `/sync`, and what is still open), `get_setup_guide` (the guides from `guides.mjs`), `list_trips`, `get_trip`, `list_flights`, `list_bookings`, `get_profile`; with `write` also `update_profile`, `add_booking`,
 `update_booking`, `delete_booking`, `add_trip`, `update_trip`, `delete_trip`, `set_trip_plan`, `update_checklist`, `add_flight`,
 `update_flight`, `delete_flight`. `add_booking` and `update_booking` also take `access` (how to get into a stay: door
-code, key box); the access note is write-only – no tool ever returns it, only whether one is waiting. The phone keeps access notes in its keychain and uploads none (the server drops the field from every
+code, key box); the access note is write-only – no tool ever returns it, only whether one is waiting for the phone. The phone keeps access notes in its keychain and uploads none (the server drops the field from every
 upload). One stored through the connector is encrypted at once with the public key the phone put into the sync document
-(`accessKey`; ECDH P-256, HKDF-SHA256, AES-256-GCM) and saved as `accessSealed`; only the owner's devices can open it. Booking codes,
-notes and the day plan are left out of the answers unless `codes` is true; the personal profile (free text, answers to the travel questions, things for every packing list) is only readable with
-`codes` as well. Keys, tokens and settings are never reachable.
+(`accessKey`; ECDH P-256, HKDF-SHA256, AES-256-GCM) and saved as `accessSealed`; only the owner's devices can open it. The
+phone must have synced once with a current build, otherwise the tool answers that the note cannot be stored yet. A stored
+note does not take effect by itself: the phone sends a notification, the stay shows the proposal next to the current note,
+and only "Accept" (then saving the stay) takes it over; "Discard" drops it.
+
+**Personal details (`codes`):** unless `codes` is true the answers leave out booking codes, notes, the day plan, notes on
+list items, packing-list items that came from the personal profile, and the personal profile itself (free text, answers to
+the travel questions, things for every packing list); `set_trip_plan`, `update_profile` and setting a booking code or note
+are refused as well. Addresses are always included. The profile is in the document only while the owner syncs it (see `/data`); without that an assistant can
+neither read nor fill it in. Keys, tokens and settings are never reachable.
+
+**Rules for places:** with `write`, the answer to `initialize` carries fixed rules: the name exactly as on the booking and not
+translated; the city only; the address as one line with street and house number, postcode if known, city, country; no flat
+or floor number; never coordinates. The answer to `add_booking` and `update_booking` says when an address or its house
+number is missing. Changing or deleting a trip needs its exact name or id.
 
 ## Running it yourself with Node or Docker: two settings
 
@@ -121,3 +139,8 @@ notes and the day plan are left out of the answers unless `codes` is true; the p
   then taken from the proxy's header. Without it, such headers are ignored. On Fly.io it is set in `fly.toml`.
 
 On Cloudflare neither is needed.
+
+## Limits
+
+- The relay passes on only plain notifications and Live Activity updates, and only to the Awaymate app. It does not
+  verify who the sender is; anyone who knows a device's push token could send that device a notification through it.
