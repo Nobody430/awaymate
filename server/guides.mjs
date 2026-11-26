@@ -10,6 +10,13 @@ export const RULES = `You are helping someone set up Awaymate, a flight and trav
 - Costs: say what each step costs before the person signs up for anything.`;
 
 export const GUIDES = {
+  install: { title: "Getting the app onto the iPhone", text: `Awaymate is in public testing and is installed through Apple's TestFlight app. It is free. It needs an iPhone with iOS 17 or newer; there is no Android version.
+1. On the iPhone, install "TestFlight" from the App Store (by Apple, free).
+2. On the iPhone, open https://testflight.apple.com/join/daXXhRkg and tap "Accept", then "Install".
+3. Open Awaymate. The welcome screens ask for notifications and, later, the calendar and the location – each can be allowed or refused, the app works either way.
+4. That is all for simple mode: add a flight with + (flight number and date, or by hand), make a trip, and the packing list, checklist, weather and reminders work.
+Updates arrive through TestFlight on their own. A test version expires after 90 days unless it is updated. Everything is stored on the phone; there is no account to create.
+After installing, ask whether the person wants more than simple mode, and if so continue with the topic overview.` },
   overview: { title: "What needs setting up at all", text: `Awaymate has two modes.
 
 Simple mode (default after installing): nothing to set up. Flights are entered by hand or taken from the iPhone calendar. Take-off, position and landing come from free networks. Trips, packing list, checklist for home, country info, weather, reminders, the camper diary and the statistics all work.
@@ -90,7 +97,7 @@ The flight-data keys from the app are sent to this server (the person's own) so 
 
   invitations: { title: "Invite family and friends", text: `Needs the push server. Einstellungen → Echtzeit-Pushs → Einladungen (Invitations): give the invitation a name and a monthly limit of paid lookups, then share the link. The invited person installs Awaymate, opens the link, and their app searches flights and shows live status through the owner's server and keys – nothing to set up on their side. An invitation can be changed or taken back at any time. Never hand out the server password itself.` },
 
-  connector: { title: "Connector for AI assistants", text: `Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Codes teilen"). The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
+  connector: { title: "Connector for AI assistants", text: `Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Persönliches mitgeben"). The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
 
 After the app gained new connector abilities: disconnect and reconnect the connector in the assistant and start a new chat, because assistants remember the list of tools.
 "Alle abmelden" (Sign all out) or a new password ends every assistant's access.` },

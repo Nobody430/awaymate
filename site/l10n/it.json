@@ -135,5 +135,9 @@
  "Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben.": "Tutti i voli e gli hotel in un unico posto. La lista bagagli è già pronta.",
  "Am Reisetag": "Il giorno del viaggio",
  "Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen.": "Il tuo iPhone ti avvisa quando cambiano il gate o l’orario di partenza. Non devi controllare di continuo.",
- "Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin.": "Vedi dove arrivano i bagagli e dove si trova il tuo alloggio, e ordini un Uber con un tocco."
+ "Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin.": "Vedi dove arrivano i bagagli e dove si trova il tuo alloggio, e ordini un Uber con un tocco.",
+ "Frag einfach deine KI": "Chiedi semplicemente alla tua IA",
+ "Kopier diesen Satz und schick ihn an ChatGPT, Claude oder Gemini. Die KI erklärt dir dann Schritt für Schritt, wie du die App aufs iPhone bekommst und einrichtest. Sie fragt dich nie nach einem Passwort.": "Copia questa frase e inviala a ChatGPT, Claude o Gemini. L’IA ti spiega passo dopo passo come installare l’app sul tuo iPhone e configurarla. Non ti chiede mai una password.",
+ "Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md": "Aiutami a configurare l’app Awaymate sul mio iPhone. Leggi prima questa guida: https://awaymate.ranobody.workers.dev/setup.md",
+ "Satz kopieren": "Copia la frase"
 }

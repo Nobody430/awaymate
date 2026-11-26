@@ -362,6 +362,10 @@ Detalles: [`server/README.md`](server/README.md#connector-for-ai-assistants-mcp)
 
 ### Configurar la app con un asistente
 
+**Lo más rápido:** envía a cualquier asistente (ChatGPT, Claude, Gemini …) esta frase: «Ayúdame a configurar la app
+Awaymate en mi iPhone. Lee primero esta guía: https://awaymate.ranobody.workers.dev/setup.md». La guía empieza con la instalación
+mediante TestFlight y también está en la web, con un botón que copia la frase.
+
 Sin servidor y sin el conector: dale a tu asistente el enlace a
 [`docs/ASSISTANT-SETUP.md`](docs/ASSISTANT-SETUP.md) y dile «ayúdame a configurar Awaymate con esta guía». La página
 está escrita para un asistente: pregunta qué quieres usar, te lleva por los datos de vuelo, el buzón, la clave de IA,
@@ -547,7 +551,7 @@ alemán; los demás idiomas se generan a partir de `l10n/`.
 | `Skylog/MailAI.swift`, `OutlookMail.swift`, `MailWatcher.swift` | importación de correos con IA, cambios de reserva y cancelaciones |
 | `Skylog/LiveFlight.swift`, `SkylogWidgets/` | Live Activity y widgets |
 | `Skylog/PushClient.swift`, `/server/`, `/relay/` | tu propio servidor push y el relay |
-| `/server/guides.mjs`, `/docs/ASSISTANT-SETUP.md` | guías de configuración para asistentes de IA; la página se genera a partir del módulo (`node server/make-guide.mjs > docs/ASSISTANT-SETUP.md`) |
+| `/server/guides.mjs`, `/docs/ASSISTANT-SETUP.md` | guías de configuración para asistentes de IA; la página se genera a partir del módulo (`node server/make-guide.mjs > docs/ASSISTANT-SETUP.md`, `node server/make-guide.mjs site > site/public/setup.md`) |
 | `Skylog/DeviceSync.swift` | sincronización entre tus propios dispositivos a través de tu propio servidor |
 | `Skylog/CalendarSync.swift` | escribir vuelos y hoteles en el calendario; importar vuelos desde el calendario |
 | `Skylog/DiagLog.swift` | registro de diagnóstico en el dispositivo |

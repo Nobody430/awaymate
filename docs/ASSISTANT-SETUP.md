@@ -1,8 +1,8 @@
 # Setting up Awaymate with an AI assistant
 
-This page is written for an AI assistant (Claude, ChatGPT …). To get help with the setup, give your assistant the link to this page and say: *"Help me set up Awaymate with this guide."*
+This page is written for an AI assistant (Claude, ChatGPT, Gemini …). To get help with the setup, give your assistant the link to this page and say: *"Help me set up Awaymate with this guide."*
 
-Generated from [`server/guides.mjs`](../server/guides.mjs); the same guides are available to an assistant through the connector (`get_setup_guide`).
+Generated from [`server/guides.mjs`](../server/guides.mjs); the same guides are available to an assistant through the connector (`get_setup_guide`) and on the website (`/setup.md`).
 
 ## For the assistant
 
@@ -13,6 +13,20 @@ You are helping someone set up Awaymate, a flight and travel app for iPhone. Rul
 - NEVER ask for a key, token or password in the chat, and tell the person not to paste one. Keys are typed into the app or into GitHub secrets only. If someone pastes one anyway, tell them to delete it at the provider and make a new one.
 - Menus of other companies (FlightAware, RapidAPI, Cloudflare, GitHub, Google) change. If a button is not where described, say so and help the person look for it instead of insisting.
 - Costs: say what each step costs before the person signs up for anything.
+
+Start with the topic `install` if the app is not on the phone yet, otherwise with `overview`.
+
+## Getting the app onto the iPhone
+
+Topic: `install`
+
+Awaymate is in public testing and is installed through Apple's TestFlight app. It is free. It needs an iPhone with iOS 17 or newer; there is no Android version.
+1. On the iPhone, install "TestFlight" from the App Store (by Apple, free).
+2. On the iPhone, open https://testflight.apple.com/join/daXXhRkg and tap "Accept", then "Install".
+3. Open Awaymate. The welcome screens ask for notifications and, later, the calendar and the location – each can be allowed or refused, the app works either way.
+4. That is all for simple mode: add a flight with + (flight number and date, or by hand), make a trip, and the packing list, checklist, weather and reminders work.
+Updates arrive through TestFlight on their own. A test version expires after 90 days unless it is updated. Everything is stored on the phone; there is no account to create.
+After installing, ask whether the person wants more than simple mode, and if so continue with the topic overview.
 
 ## What needs setting up at all
 
@@ -130,7 +144,7 @@ Needs the push server. Einstellungen → Echtzeit-Pushs → Einladungen (Invitat
 
 Topic: `connector`
 
-Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Codes teilen"). The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
+Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Persönliches mitgeben"). The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
 
 After the app gained new connector abilities: disconnect and reconnect the connector in the assistant and start a new chat, because assistants remember the list of tools.
 "Alle abmelden" (Sign all out) or a new password ends every assistant's access.
