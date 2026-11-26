@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Awaymate</title>
+<meta name="description" content="Awaymate: Flüge live verfolgen, Reisen im Überblick, alles auf deinem iPhone. Kein Abo, kein Konto.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column of full-width bands; hero with the dotted world map behind the headline, then three phones,
+   a feature grid, the privacy promise, the tinkerer's corner and the way in. No external resources. */
+:root {
+  color-scheme: dark;
+  --bg: #080b10; --band: #0d1219; --card: #131a24; --line: #1f2937; --fg: #eef2f8; --dim: #8e9bb0;
+  --blue: #5c9eff; --blue-ink: #06101f; --lamp: #1b2433; --ok: #46d48a;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); }
+.in { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font: 600 13px var(--mono); letter-spacing: 3px; text-transform: uppercase; color: var(--blue); }
+h1 { font: 800 clamp(38px, 7vw, 68px)/1.04 var(--display); letter-spacing: -1.5px; margin: 14px 0 18px; text-wrap: balance; }
+h2 { font: 750 clamp(27px, 4.2vw, 40px)/1.12 var(--display); letter-spacing: -.6px; margin: 10px 0 14px; text-wrap: balance; }
+h3 { font: 650 19px/1.25 var(--display); margin: 0 0 6px; }
+p { margin: 0; }
+.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--dim); max-width: 34em; }
+
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #080b10e6; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+header.top .in { display: flex; align-items: center; gap: 14px; padding-block: 12px; }
+.brand { font: 700 17px var(--display); margin-right: auto; display: flex; align-items: center; gap: 9px; }
+.brand i { width: 22px; height: 22px; border-radius: 7px; background: var(--blue); display: grid; place-items: center; font-style: normal; font-size: 13px; }
+.lang { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 99px; padding: 6px 12px; font: 600 12px var(--mono); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 650 16px var(--display); border-radius: 14px; padding: 14px 22px; }
+.btn.go { background: var(--blue); color: var(--blue-ink); }
+.btn.go:hover { filter: brightness(1.08); }
+.btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+.btn.small { padding: 9px 15px; font-size: 14px; border-radius: 11px; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.hero { position: relative; overflow: hidden; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
+.hero .in { position: relative; padding-block: clamp(56px, 11vw, 120px) clamp(40px, 7vw, 76px); }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.hero .fine { margin-top: 16px; font: 500 13px var(--mono); color: var(--dim); letter-spacing: .4px; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, #080b10d9 30%, #080b1000 58%), linear-gradient(0deg, var(--bg) 0%, #080b1000 22%); }
+
+.phones { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; padding-block: 10px 70px; }
+.phone { width: 268px; max-width: 100%; border-radius: 38px; border: 1px solid #2a3444; background: #0a0e14; padding: 14px 13px 18px; box-shadow: 0 30px 60px -30px #000; }
+.phone figcaption { text-align: center; color: var(--dim); font-size: 14px; margin-top: 14px; }
+.phone .scr { border-radius: 26px; background: #0c1118; min-height: 430px; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.pill { align-self: flex-start; font: 600 11px var(--sans); padding: 3px 9px; border-radius: 99px; background: #46d48a22; color: var(--ok); }
+.route { display: flex; align-items: baseline; justify-content: space-between; font: 800 30px var(--display); }
+.route small { font: 500 12px var(--sans); color: var(--dim); }
+.tile { background: var(--card); border-radius: 15px; padding: 11px 12px; }
+.tile small { display: block; color: var(--dim); font-size: 11px; } .tile b { font: 700 21px var(--display); font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.bar { height: 5px; border-radius: 3px; background: var(--lamp); overflow: hidden; } .bar i { display: block; height: 100%; width: 62%; background: var(--blue); }
+.big { font: 800 34px/1.05 var(--display); } .lbl { color: var(--dim); font-size: 12px; }
+.uber { background: var(--blue); color: var(--blue-ink); border-radius: 12px; padding: 10px; text-align: center; font: 650 14px var(--display); }
+.ghostbtn { border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; font: 600 14px var(--display); }
+.flap { display: flex; gap: 4px; } .flap i { font: 600 44px/1.2 var(--mono); font-style: normal; width: 36px; text-align: center; color: var(--blue); background: var(--lamp); border-radius: 6px;
+  background-image: linear-gradient(#0000 49%, #0c1118 49%, #0c1118 51%, #0000 51%); }
+.rows { font: 12px var(--mono); } .rows div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px dashed var(--line); }
+.rows span { color: var(--dim); letter-spacing: .5px; } .rows b { color: var(--blue); font-weight: 600; }
+.stamps { display: flex; flex-wrap: wrap; gap: 6px; } .stamps span { border: 1.5px solid var(--blue); color: var(--blue); border-radius: 5px; padding: 2px 6px; font: 600 11px var(--mono); transform: rotate(var(--r, 0deg)); }
+
+section.band { background: var(--band); border-block: 1px solid var(--line); }
+section > .in { padding-block: clamp(54px, 8vw, 92px); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 26px 34px; margin-top: 34px; }
+.feat { border-top: 1px solid var(--line); padding-top: 16px; }
+.feat .n { font: 600 12px var(--mono); color: var(--blue); letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 8px; }
+.feat p { color: var(--dim); font-size: 16px; }
+.promise { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 30px; }
+.promise div { background: var(--card); border-radius: 18px; padding: 20px; }
+.promise b { display: block; font: 700 26px var(--display); color: var(--blue); margin-bottom: 4px; }
+.promise span { color: var(--dim); font-size: 15px; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 34px; align-items: start; }
+.term { background: #05070b; border: 1px solid var(--line); border-radius: 16px; padding: 18px; font: 13px/1.7 var(--mono); color: var(--dim); overflow-x: auto; }
+.term b { color: var(--fg); font-weight: 500; } .term em { color: var(--blue); font-style: normal; }
+ul.plain { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; color: var(--dim); }
+ul.plain li::before { content: "→ "; color: var(--blue); }
+ol.steps { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; counter-reset: s; }
+ol.steps li { counter-increment: s; background: var(--card); border-radius: 18px; padding: 20px; }
+ol.steps li::before { content: counter(s); font: 700 15px var(--mono); color: var(--blue-ink); background: var(--blue); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; }
+ol.steps p { color: var(--dim); font-size: 15px; }
+.final { text-align: center; } .final .lead { margin: 0 auto; } .final .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+footer .in { padding-block: 30px 44px; color: var(--dim); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+footer a { color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="brand"><i>✈︎</i>Awaymate</span>
+  <button class="lang" id="lang" type="button" aria-label="Sprache wechseln">EN</button>
+  <a class="btn go small testflight" href="#start" data-de="Testen" data-en="Try it">Testen</a>
+</div></header>
+
+<div class="hero">
+  <canvas id="map" aria-hidden="true"></canvas><div class="shade"></div>
+  <div class="in">
+    <span class="eyebrow" data-de="Für iPhone · Beta" data-en="For iPhone · Beta">Für iPhone · Beta</span>
+    <h1 data-de="Der Reisebegleiter, der dir gehört." data-en="The travel companion that is yours.">Der Reisebegleiter, der dir gehört.</h1>
+    <p class="lead" data-de="Flüge live verfolgen, die ganze Reise auf einen Blick, und am Ziel weisst du, wohin. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben auf deinem iPhone."
+       data-en="Follow flights live, see the whole trip at a glance, and know where to go once you land. No subscription, no account, no ads. Your data stays on your iPhone.">Flüge live verfolgen, die ganze Reise auf einen Blick, und am Ziel weisst du, wohin. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben auf deinem iPhone.</p>
+    <div class="cta">
+      <a class="btn go testflight" href="#start" data-de="Über TestFlight testen" data-en="Try it on TestFlight">Über TestFlight testen</a>
+      <a class="btn ghost" href="https://github.com/Nobody430/awaymate" data-de="Code auf GitHub" data-en="Code on GitHub">Code auf GitHub</a>
+    </div>
+    <p class="fine" data-de="Kostenlos · iOS 17 oder neuer · Deutsch, English, Français, Italiano, Español" data-en="Free · iOS 17 or later · Deutsch, English, Français, Italiano, Español">Kostenlos · iOS 17 oder neuer · Deutsch, English, Français, Italiano, Español</p>
+  </div>
+</div>
+
+<div class="in"><div class="phones">
+  <figure class="phone" style="margin:0"><div class="scr">
+    <span class="pill" data-de="Pünktlich" data-en="On time">Pünktlich</span>
+    <div class="route"><span>ZRH</span><span>MXP</span></div>
+    <span class="lbl">LX 1612 · 1 h 05 min</span>
+    <div class="bar"><i></i></div>
+    <div class="two"><div class="tile"><small data-de="Abflug" data-en="Departure">Abflug</small><b>17:25</b></div><div class="tile"><small data-de="Ankunft" data-en="Arrival">Ankunft</small><b>18:30</b></div></div>
+    <div class="two"><div class="tile"><small>Gate</small><b>A62</b></div><div class="tile"><small data-de="Gepäckband" data-en="Baggage belt">Gepäckband</small><b>7</b></div></div>
+    <div class="tile"><small data-de="Wo ist mein Flugzeug?" data-en="Where is my plane?">Wo ist mein Flugzeug?</small><span style="font-size:14px" data-de="Gelandet aus Wien, genug Zeit für den Umlauf." data-en="Landed from Vienna, enough time for the turnaround.">Gelandet aus Wien, genug Zeit für den Umlauf.</span></div>
+  </div><figcaption data-de="Jeder Flug live: Zeiten, Gate, Gepäckband" data-en="Every flight live: times, gate, baggage belt">Jeder Flug live: Zeiten, Gate, Gepäckband</figcaption></figure>
+
+  <figure class="phone" style="margin:0"><div class="scr">
+    <span class="lbl" data-de="JETZT · Gelandet 18:27" data-en="NOW · Landed 18:27">JETZT · Gelandet 18:27</span>
+    <div class="big" data-de="Gepäckband 7" data-en="Baggage belt 7">Gepäckband 7</div>
+    <div class="tile"><small data-de="Deine Unterkunft" data-en="Your stay">Deine Unterkunft</small><b style="font-size:17px">Casa Brera</b><small>Via Fiori Chiari 12, Milano</small></div>
+    <div class="tile"><small data-de="Zugang" data-en="Access">Zugang</small><b data-de="Code 4471 #" data-en="Code 4471 #">Code 4471 #</b></div>
+    <div class="uber" data-de="Uber von meinem Standort" data-en="Uber from where I am">Uber von meinem Standort</div>
+    <div class="ghostbtn" data-de="Route" data-en="Route">Route</div>
+  </div><figcaption data-de="Handy schütteln: was jetzt ansteht" data-en="Shake the phone: what is on right now">Handy schütteln: was jetzt ansteht</figcaption></figure>
+
+  <figure class="phone" style="margin:0"><div class="scr">
+    <span class="eyebrow" style="font-size:11px" data-de="Statistik" data-en="Statistics">Statistik</span>
+    <div class="flap"><i>1</i><i>2</i><i>8</i></div>
+    <span class="lbl" data-de="FLÜGE" data-en="FLIGHTS">FLÜGE</span>
+    <div class="rows">
+      <div><span data-de="DISTANZ" data-en="DISTANCE">DISTANZ</span><b>284'610 KM</b></div>
+      <div><span data-de="UM DIE ERDE" data-en="ROUND THE EARTH">UM DIE ERDE</span><b>7,1 ×</b></div>
+      <div><span data-de="LÄNDER" data-en="COUNTRIES">LÄNDER</span><b>31 / 195</b></div>
+      <div><span data-de="PÜNKTLICH" data-en="ON TIME">PÜNKTLICH</span><b>83 %</b></div>
+    </div>
+    <div class="stamps"><span style="--r:-3deg">CH</span><span style="--r:2deg">IT</span><span style="--r:-1deg">JP</span><span style="--r:3deg">BR</span><span style="--r:-2deg">US</span><span style="--r:1deg">PT</span><span style="--r:-3deg">NO</span><span style="--r:2deg">ZA</span><span style="--r:-1deg">AR</span><span style="--r:2deg">+22</span></div>
+  </div><figcaption data-de="Statistik und Rubbelkarte deiner Welt" data-en="Statistics and a scratch map of your world">Statistik und Rubbelkarte deiner Welt</figcaption></figure>
+</div></div>
+
+<section class="band"><div class="in">
+  <span class="eyebrow" data-de="Was die App kann" data-en="What it does">Was die App kann</span>
+  <h2 data-de="Vom Buchen bis zum Türcode." data-en="From the booking to the door code.">Vom Buchen bis zum Türcode.</h2>
+  <div class="grid">
+    <div class="feat"><span class="n" data-de="Flüge" data-en="Flights">Flüge</span><h3 data-de="Live, ohne dass du nachschaust" data-en="Live, without you checking">Live, ohne dass du nachschaust</h3><p data-de="Gate-Wechsel, Verspätung, Start, Landung und Gepäckband kommen als Mitteilung und stehen auf dem Sperrbildschirm. Du siehst sogar, wo dein Flugzeug vorher herkommt." data-en="Gate changes, delays, take-off, landing and the baggage belt arrive as notifications and sit on the lock screen. You even see where your plane is coming from.">Gate-Wechsel, Verspätung, Start, Landung und Gepäckband kommen als Mitteilung und stehen auf dem Sperrbildschirm. Du siehst sogar, wo dein Flugzeug vorher herkommt.</p></div>
+    <div class="feat"><span class="n" data-de="Reisen" data-en="Trips">Reisen</span><h3 data-de="Die ganze Reise als ein Ablauf" data-en="The whole trip as one timeline">Die ganze Reise als ein Ablauf</h3><p data-de="Flug, Unterkunft, Zug, wieder Flug, mit dem Weg dazwischen. Packliste, Checkliste für zu Hause, Wetter und Landesinfos sind schon da, wenn du sie brauchst." data-en="Flight, stay, train, flight again, with the way in between. Packing list, checklist for home, weather and country info are there when you need them.">Flug, Unterkunft, Zug, wieder Flug, mit dem Weg dazwischen. Packliste, Checkliste für zu Hause, Wetter und Landesinfos sind schon da, wenn du sie brauchst.</p></div>
+    <div class="feat"><span class="n" data-de="Am Ziel" data-en="On arrival">Am Ziel</span><h3 data-de="Schütteln, und du weisst weiter" data-en="Shake it and you know what's next">Schütteln, und du weisst weiter</h3><p data-de="Gepäckband, Adresse der Unterkunft, Türcode, und ein Knopf für Uber oder die Route von dort, wo du gerade stehst." data-en="Baggage belt, the address of your stay, the door code, and a button for Uber or the route from where you are standing.">Gepäckband, Adresse der Unterkunft, Türcode, und ein Knopf für Uber oder die Route von dort, wo du gerade stehst.</p></div>
+    <div class="feat"><span class="n" data-de="Plan" data-en="Plan">Plan</span><h3 data-de="Heute dies, morgen das" data-en="This today, that tomorrow">Heute dies, morgen das</h3><p data-de="Sehenswürdigkeiten pro Tag, nach Entfernung sortiert. Hol auf heute, was dir passt, hak ab, was erledigt ist. Dein KI-Assistent kann den Plan für dich schreiben." data-en="Sights per day, sorted by distance. Pull into today what suits you, tick off what is done. Your AI assistant can write the plan for you.">Sehenswürdigkeiten pro Tag, nach Entfernung sortiert. Hol auf heute, was dir passt, hak ab, was erledigt ist. Dein KI-Assistent kann den Plan für dich schreiben.</p></div>
+    <div class="feat"><span class="n" data-de="Unterwegs" data-en="On the road">Unterwegs</span><h3 data-de="Auch mit dem Camper" data-en="By camper van, too">Auch mit dem Camper</h3><p data-de="Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder." data-en="One tap on “Tonight here” logs the place. The app works out the kilometres driven and counts nights, places and countries.">Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder.</p></div>
+    <div class="feat"><span class="n" data-de="Familie" data-en="Family">Familie</span><h3 data-de="Zu Hause wissen sie Bescheid" data-en="At home they know">Zu Hause wissen sie Bescheid</h3><p data-de="Ein Link zeigt deinen Flug live im Browser, ganz ohne App. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten." data-en="A link shows your flight live in the browser, no app needed. With an invitation, family and friends use the app without setting anything up.">Ein Link zeigt deinen Flug live im Browser, ganz ohne App. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.</p></div>
+  </div>
+</div></section>
+
+<section><div class="in">
+  <span class="eyebrow" data-de="Deine Daten" data-en="Your data">Deine Daten</span>
+  <h2 data-de="Kein Konto. Kein Abo. Keine Zentrale." data-en="No account. No subscription. No headquarters.">Kein Konto. Kein Abo. Keine Zentrale.</h2>
+  <p class="lead" data-de="Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar." data-en="Awaymate has no server that holds your trips. Everything stays on your iPhone, and the code is open to read.">Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar.</p>
+  <div class="promise">
+    <div><b>0</b><span data-de="Konten, die du anlegen musst" data-en="accounts you have to create">Konten, die du anlegen musst</span></div>
+    <div><b>0 CHF</b><span data-de="Kosten für die App. Wer Live-Daten will, nutzt eigene Schlüssel mit Gratis-Kontingent." data-en="for the app. Those who want live data use their own keys with a free allowance.">Kosten für die App. Wer Live-Daten will, nutzt eigene Schlüssel mit Gratis-Kontingent.</span></div>
+    <div><b>5</b><span data-de="Sprachen: Deutsch, Englisch, Französisch, Italienisch, Spanisch" data-en="languages: German, English, French, Italian, Spanish">Sprachen: Deutsch, Englisch, Französisch, Italienisch, Spanisch</span></div>
+    <div><b data-de="Offen" data-en="Open">Offen</b><span data-de="Der ganze Quellcode liegt auf GitHub." data-en="The whole source code is on GitHub.">Der ganze Quellcode liegt auf GitHub.</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in"><div class="split">
+  <div>
+    <span class="eyebrow" data-de="Für Bastler" data-en="For tinkerers">Für Bastler</span>
+    <h2 data-de="So viel Technik, wie du willst." data-en="As much tech as you want.">So viel Technik, wie du willst.</h2>
+    <p class="lead" data-de="Die App funktioniert ohne jede Einrichtung. Wer mehr will, schaltet den Nerd-Modus ein." data-en="The app works with no setup at all. Those who want more switch on nerd mode.">Die App funktioniert ohne jede Einrichtung. Wer mehr will, schaltet den Nerd-Modus ein.</p>
+    <ul class="plain">
+      <li data-de="Eigener Push-Server, gratis auf Cloudflare: Mitteilungen sofort, auch bei gesperrtem iPhone" data-en="Your own push server, free on Cloudflare: notifications at once, even on a locked iPhone">Eigener Push-Server, gratis auf Cloudflare: Mitteilungen sofort, auch bei gesperrtem iPhone</li>
+      <li data-de="Connector für Claude und ChatGPT: dein Assistent liest und pflegt deine Reisen" data-en="Connector for Claude and ChatGPT: your assistant reads and maintains your trips">Connector für Claude und ChatGPT: dein Assistent liest und pflegt deine Reisen</li>
+      <li data-de="Buchungen automatisch aus deinem Postfach" data-en="Bookings straight from your mailbox">Buchungen automatisch aus deinem Postfach</li>
+      <li data-de="Abgleich zwischen iPhone und iPad über deinen eigenen Server" data-en="Sync between iPhone and iPad through your own server">Abgleich zwischen iPhone und iPad über deinen eigenen Server</li>
+    </ul>
+    <p style="margin-top:24px"><a class="btn ghost small" href="https://github.com/Nobody430/awaymate#readme" data-de="Anleitung auf GitHub" data-en="Guide on GitHub">Anleitung auf GitHub</a></p>
+  </div>
+  <div class="term" aria-label="Beispiel"><b data-de="Du:" data-en="You:">Du:</b> <span data-de="Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage." data-en="Store the door code from this message with my stay in Milan and plan two days for me.">Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.</span><br><br>
+    <em>→ update_booking</em> · Casa Brera<br><em>→ set_trip_plan</em> · <span data-de="2 Tage, 9 Orte" data-en="2 days, 9 places">2 Tage, 9 Orte</span><br><br>
+    <b data-de="Assistent:" data-en="Assistant:">Assistent:</b> <span data-de="Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone." data-en="Done. The code is with the stay, the plan in your trip. Both reach the iPhone at its next sync.">Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.</span></div>
+</div></div></section>
+
+<section id="start"><div class="in final">
+  <span class="eyebrow" data-de="Loslegen" data-en="Get started">Loslegen</span>
+  <h2 data-de="In zwei Minuten startklar." data-en="Ready in two minutes.">In zwei Minuten startklar.</h2>
+  <p class="lead" data-de="Awaymate ist in der Testphase und wird über Apples TestFlight verteilt." data-en="Awaymate is in beta and distributed through Apple's TestFlight.">Awaymate ist in der Testphase und wird über Apples TestFlight verteilt.</p>
+  <ol class="steps" style="text-align:left">
+    <li><h3 data-de="TestFlight laden" data-en="Get TestFlight">TestFlight laden</h3><p data-de="Apples kostenlose App für Testversionen, aus dem App Store." data-en="Apple's free app for beta versions, from the App Store.">Apples kostenlose App für Testversionen, aus dem App Store.</p></li>
+    <li><h3 data-de="Einladung öffnen" data-en="Open the invitation">Einladung öffnen</h3><p data-de="Tippe unten auf den Knopf, TestFlight installiert Awaymate." data-en="Tap the button below; TestFlight installs Awaymate.">Tippe unten auf den Knopf, TestFlight installiert Awaymate.</p></li>
+    <li><h3 data-de="Ersten Flug eintragen" data-en="Add your first flight">Ersten Flug eintragen</h3><p data-de="Stadt tippen, Flughafen wählen, fertig. Alles Weitere ist freiwillig." data-en="Type the city, pick the airport, done. Everything else is optional.">Stadt tippen, Flughafen wählen, fertig. Alles Weitere ist freiwillig.</p></li>
+  </ol>
+  <div class="cta">
+    <a class="btn go testflight" href="#start" data-de="Über TestFlight testen" data-en="Try it on TestFlight">Über TestFlight testen</a>
+    <a class="btn ghost" href="https://github.com/Nobody430/awaymate" data-de="Code auf GitHub" data-en="Code on GitHub">Code auf GitHub</a>
+  </div>
+  <p class="fine" id="soon" hidden style="margin-top:14px;font:500 13px var(--mono);color:var(--dim)" data-de="Der öffentliche Testlink folgt in Kürze." data-en="The public test link follows shortly.">Der öffentliche Testlink folgt in Kürze.</p>
+</div></section>
+
+<footer><div class="in">
+  <span>© 2026 Awaymate</span>
+  <a href="https://github.com/Nobody430/awaymate">GitHub</a>
+  <a href="https://github.com/Nobody430/awaymate#privacy" data-de="Datenschutz" data-en="Privacy">Datenschutz</a>
+  <span data-de="Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten." data-en="A private project, not affiliated with any airline or ride service. This page sets no cookies and loads nothing from third parties.">Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten.</span>
+</div></footer>
+
+<script>
+// The public TestFlight invitation. Empty until there is one: the buttons then lead to the steps and say so.
+const TESTFLIGHT = "";
+
+// ---- language: German or English, from the browser, switchable
+let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
+function paint() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-de]").forEach(el => { el.textContent = el.dataset[lang]; });
+  document.getElementById("lang").textContent = lang === "de" ? "EN" : "DE";
+  document.querySelectorAll(".testflight").forEach(a => { if (TESTFLIGHT) a.href = TESTFLIGHT; });
+  document.getElementById("soon").hidden = !!TESTFLIGHT;
+}
+document.getElementById("lang").addEventListener("click", () => { lang = lang === "de" ? "en" : "de"; paint(); });
+paint();
+
+// ---- hero: the world as dots; countries light up one after the other, like the scratch map in the app
+const canvas = document.getElementById("map"), g = canvas.getContext("2d");
+const LIT = ["CH","IT","FR","ES","PT","GB","NO","GR","US","MX","BR","AR","PE","ZA","EG","JP","TH","AU","IN","CA"];
+let dots = [], lit = new Set(), started = 0;
+function inside(r, lat, lon) {
+  let hit = false; const n = r.length / 2;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const yi = r[2*i], xi = r[2*i+1], yj = r[2*j], xj = r[2*j+1];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+function build(world) {
+  const rings = [];
+  for (const code in world) for (const r of world[code]) {
+    let s = 90, n = -90, w = 180, e = -180;
+    for (let i = 0; i < r.length; i += 2) { s = Math.min(s, r[i]); n = Math.max(n, r[i]); w = Math.min(w, r[i+1]); e = Math.max(e, r[i+1]); }
+    rings.push({ code, r, s, n, w, e });
+  }
+  for (let lat = 80; lat >= -56; lat -= 2.4) for (let lon = -168; lon <= 178; lon += 2.4) {
+    const hit = rings.find(k => lat >= k.s && lat <= k.n && lon >= k.w && lon <= k.e && inside(k.r, lat, lon));
+    if (hit) dots.push([lat, lon, hit.code]);
+  }
+}
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1, 2);
+  if (canvas.width !== w * ratio) { canvas.width = w * ratio; canvas.height = h * ratio; }
+  g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, w, h);
+  // the map sits in the right two thirds, so the headline keeps clear ground on wide screens
+  const left = w > 760 ? w * .4 : 0, scale = Math.min((w - left) / 346, h / 136), ox = left + ((w - left) - 346 * scale) / 2, oy = (h - 136 * scale) / 2;
+  const r = Math.max(1, scale * .62);
+  for (const [lat, lon, code] of dots) {
+    const on = lit.has(code);
+    g.beginPath(); g.arc(ox + (lon + 168) * scale, oy + (80 - lat) * scale, on ? r * 1.25 : r, 0, 7);
+    g.fillStyle = on ? "#5c9eff" : "#1b2433"; g.fill();
+  }
+}
+function tick(t) {
+  if (!started) started = t;
+  const n = Math.min(LIT.length, Math.floor((t - started) / 420));
+  if (n !== lit.size) { lit = new Set(LIT.slice(0, n)); draw(); }
+  if (n < LIT.length) requestAnimationFrame(tick);
+}
+fetch("countries.json").then(r => r.json()).then(world => {
+  build(world);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { lit = new Set(LIT); draw(); } else { draw(); requestAnimationFrame(tick); }
+  addEventListener("resize", draw);
+}).catch(() => {});
+</script>
+</body>
+</html>
