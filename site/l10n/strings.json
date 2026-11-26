@@ -4,16 +4,16 @@
   "en": "Try it"
  },
  {
-  "de": "Für iPhone · Beta",
-  "en": "For iPhone · Beta"
+  "de": "iPhone-App für Reisen · kostenlos",
+  "en": "iPhone app for travelling · free"
  },
  {
-  "de": "Der Reisebegleiter, der dir gehört.",
-  "en": "The travel companion that is yours."
+  "de": "Eine App für alles rund um deine Reise.",
+  "en": "One app for everything around your trip."
  },
  {
-  "de": "Flüge live verfolgen, die ganze Reise auf einen Blick, und dein KI-Assistent plant mit und trägt alles ein. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben bei dir.",
-  "en": "Follow flights live, see the whole trip at a glance, and let your AI assistant plan with you and fill it all in. No subscription, no account, no ads. Your data stays with you."
+  "de": "Awaymate zeigt dir, ob dein Flug pünktlich ist und an welchem Gate er abfliegt. Flüge, Hotels und Pläne sind an einem Ort. Nach der Landung siehst du, wo dein Koffer kommt und wie du zur Unterkunft kommst. Kostenlos, ohne Konto, ohne Werbung.",
+  "en": "Awaymate shows you whether your flight is on time and which gate it leaves from. Flights, hotels and plans are in one place. After landing you see where your suitcase arrives and how to get to your stay. Free, no account, no ads."
  },
  {
   "de": "Über TestFlight testen",
@@ -30,6 +30,30 @@
  {
   "de": "Kostenlos · iOS 17 oder neuer · Deutsch, English, Français, Italiano, Español",
   "en": "Free · iOS 17 or later · Deutsch, English, Français, Italiano, Español"
+ },
+ {
+  "de": "Vor der Reise",
+  "en": "Before the trip"
+ },
+ {
+  "de": "Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben.",
+  "en": "All flights and hotels in one place. The packing list is already written."
+ },
+ {
+  "de": "Am Reisetag",
+  "en": "On the travel day"
+ },
+ {
+  "de": "Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen.",
+  "en": "Your iPhone tells you when the gate or the departure time changes. No need to keep checking."
+ },
+ {
+  "de": "Am Ziel",
+  "en": "When you arrive"
+ },
+ {
+  "de": "Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin.",
+  "en": "You see where your luggage arrives and where your stay is, and order an Uber there with one tap."
  },
  {
   "de": "Pünktlich",
@@ -124,12 +148,12 @@
   "en": "With your AI assistant"
  },
  {
-  "de": "Plane im Chat. Die App weiss es schon.",
-  "en": "Plan in the chat. The app already knows."
+  "de": "Dein Chatbot plant die Reise. Die App zeigt sie dir an.",
+  "en": "Your chatbot plans the trip. The app shows it to you."
  },
  {
-  "de": "Verbinde Claude oder ChatGPT mit Awaymate. Dein Assistent kennt dann deine Flüge und Unterkünfte, plant mit dir und trägt das Ergebnis direkt in die App ein.",
-  "en": "Connect Claude or ChatGPT to Awaymate. Your assistant then knows your flights and stays, plans with you and writes the result straight into the app."
+  "de": "Du benutzt ChatGPT oder Claude? Sag dem Chatbot einfach, was du vorhast. Er kennt deine Flüge und Hotels und schreibt den fertigen Plan direkt in die App, mit allen Orten.",
+  "en": "Do you use ChatGPT or Claude? Just tell the chatbot what you have in mind. It knows your flights and hotels and writes the finished plan straight into the app, with all the places."
  },
  {
   "de": "„Plane mir drei Tage in Lissabon und trag sie in meine Reise ein.“",

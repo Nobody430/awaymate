@@ -53,7 +53,7 @@
  "Reisen": "Viaggi",
  "Die ganze Reise als ein Ablauf": "Tutto il viaggio in un’unica sequenza",
  "Flug, Unterkunft, Zug, wieder Flug, mit dem Weg dazwischen. Packliste, Checkliste für zu Hause, Wetter und Landesinfos sind schon da, wenn du sie brauchst.": "Volo, alloggio, treno, di nuovo volo, con il tragitto tra l’uno e l’altro. Lista bagagli, checklist per casa, meteo e info sul paese sono già lì quando ti servono.",
- "Am Ziel": "A destinazione",
+ "Am Ziel": "All’arrivo",
  "Schütteln, und du weisst weiter": "Scuoti, e sai subito cosa fare",
  "Gepäckband, Adresse der Unterkunft, Türcode, und ein Knopf für Uber oder die Route von dort, wo du gerade stehst.": "Nastro bagagli, indirizzo dell’alloggio, codice della porta e un pulsante per Uber o per il percorso dal punto in cui ti trovi.",
  "Plan": "Piano",
@@ -125,5 +125,15 @@
  "Kaffee spendieren": "Offri un caffè",
  "Datenschutz": "Privacy",
  "Lizenz: PolyForm Noncommercial": "Licenza: PolyForm Noncommercial",
- "Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten.": "Un progetto privato, senza legami con compagnie aeree o servizi di trasporto. Questa pagina non usa cookie e non carica nulla da terze parti."
+ "Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten.": "Un progetto privato, senza legami con compagnie aeree o servizi di trasporto. Questa pagina non usa cookie e non carica nulla da terze parti.",
+ "iPhone-App für Reisen · kostenlos": "App iPhone per viaggiare · gratuita",
+ "Eine App für alles rund um deine Reise.": "Un’unica app per tutto il tuo viaggio.",
+ "Awaymate zeigt dir, ob dein Flug pünktlich ist und an welchem Gate er abfliegt. Flüge, Hotels und Pläne sind an einem Ort. Nach der Landung siehst du, wo dein Koffer kommt und wie du zur Unterkunft kommst. Kostenlos, ohne Konto, ohne Werbung.": "Awaymate ti mostra se il tuo volo è puntuale e da quale gate parte. Voli, hotel e programmi sono in un unico posto. Dopo l’atterraggio vedi dove arriva la valigia e come raggiungere l’alloggio. Gratis, senza account, senza pubblicità.",
+ "Dein Chatbot plant die Reise. Die App zeigt sie dir an.": "Il tuo chatbot pianifica il viaggio. L’app te lo mostra.",
+ "Du benutzt ChatGPT oder Claude? Sag dem Chatbot einfach, was du vorhast. Er kennt deine Flüge und Hotels und schreibt den fertigen Plan direkt in die App, mit allen Orten.": "Usi ChatGPT o Claude? Di’ semplicemente al chatbot che cosa hai in mente. Conosce i tuoi voli e hotel e scrive il programma direttamente nell’app, con tutti i luoghi.",
+ "Vor der Reise": "Prima del viaggio",
+ "Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben.": "Tutti i voli e gli hotel in un unico posto. La lista bagagli è già pronta.",
+ "Am Reisetag": "Il giorno del viaggio",
+ "Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen.": "Il tuo iPhone ti avvisa quando cambiano il gate o l’orario di partenza. Non devi controllare di continuo.",
+ "Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin.": "Vedi dove arrivano i bagagli e dove si trova il tuo alloggio, e ordini un Uber con un tocco."
 }
