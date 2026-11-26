@@ -129,18 +129,24 @@ jobs:
           echo "::add-mask::$new"
           answers "$new"
 
-          # 3. once: everything the old server knows moves over (the new one only takes it while it is empty)
-          code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$old/move/export" || true)
-          if [ "$code" = "200" ]; then
-            result=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
-              -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
-            echo "Moved the data over: $result (409 = the new server had data already, nothing overwritten)"
-          else
-            echo "The old server has nothing more to hand over ($code)."
-          fi
-          rm -f move.json
+          # the password reaches the new server a few seconds after the deploy: wait until it is accepted
+          for i in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$new/data" || true)" = "200" ] && break
+            sleep 3
+          done
 
-          # 4. the old server now only points its own phones and guests to the new address
+          # 3. everything the old server knows moves over; the new one only adds what it does not have yet, so this is
+          #    safe to repeat on every run
+          code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$old/move/export" || true)
+          if [ "$code" != "200" ]; then echo "::error::The old server did not hand over its data ($code)."; rm -f move.json; exit 1; fi
+          result=$(curl -s -o import.json -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
+            -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
+          rm -f move.json
+          if [ "$result" != "200" ]; then echo "::error::The new server did not take the data ($result)."; rm -f import.json; exit 1; fi
+          echo "Taken over: $(cat import.json)"
+          rm -f import.json
+
+          # 4. only now: the old server points its own phones and guests to the new address
           printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
           echo "### Push-Server: under your own name (SERVER_NAME)" >> "$GITHUB_STEP_SUMMARY"
           echo "The address is not shown here. Awaymate takes it over by itself; it is in the app under Settings → Real-time pushes." >> "$GITHUB_STEP_SUMMARY"

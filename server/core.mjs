@@ -757,29 +757,32 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 
     // Device sync: one opaque document per server, merged by the apps (the server only stores it)
     // Moving to another server: the owner takes everything along (the new server only accepts it while empty).
-    if (req.path === "/move/export" && req.method === "GET") {
-      const doc = store ? await store.get() : null;
-      return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, mcp: state.mcp, setup: state.setup },
-                                    sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? withoutAccess(doc.data) : null } : null } };
-    }
+    if (req.path === "/move/export" && req.method === "GET") return moveExport();
     if (req.path === "/move/import" && req.method === "POST") {
-      const cur = store ? await store.get() : null;
-      if (Object.keys(state.devices || {}).length || Object.keys(state.guests || {}).length || (cur?.rev || 0) > 0) {
-        return { status: 409, json: { error: "not empty" } };
-      }
+      // Takes over what is not here yet and never overwrites: a phone that already found the new server keeps what it
+      // sent, and running the move twice changes nothing.
       let m;
       try { m = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "json" } }; }
       const s = m && typeof m.state === "object" && m.state ? m.state : {};
-      if (s.devices && typeof s.devices === "object") state.devices = s.devices;
-      if (s.guests && typeof s.guests === "object") state.guests = s.guests;
+      let devices = 0, guests = 0;
+      for (const [k, v] of Object.entries(s.devices && typeof s.devices === "object" ? s.devices : {})) {
+        if (!Object.hasOwn(state.devices, k) && v && typeof v === "object") { state.devices[k] = v; devices++; }
+      }
+      state.guests ||= {};
+      for (const [k, v] of Object.entries(s.guests && typeof s.guests === "object" ? s.guests : {})) {
+        if (!Object.hasOwn(state.guests, k) && v && typeof v === "object") { state.guests[k] = v; guests++; }
+      }
       // the connector moves with its password; every assistant signs in again at the new address
-      if (s.mcp && typeof s.mcp === "object") state.mcp = s.mcp;
-      if (s.setup && typeof s.setup === "object") state.setup = s.setup;
-      if (store && m.sync && typeof m.sync.data === "string" && m.sync.data.length <= 4_000_000) {
+      if (!state.mcp?.hash && s.mcp && typeof s.mcp === "object") state.mcp = s.mcp;
+      if (!state.setup && s.setup && typeof s.setup === "object") state.setup = s.setup;
+      const cur = store ? await store.get() : null;
+      let sync = false;
+      if (store && !(cur?.rev > 0) && m.sync && typeof m.sync.data === "string" && m.sync.data.length <= 4_000_000) {
         await store.put({ rev: Math.max(1, Number(m.sync.rev) || 1), data: withoutAccess(m.sync.data) });
+        sync = true;
       }
       await save();
-      return { status: 200, json: { ok: true, devices: Object.keys(state.devices).length, guests: Object.keys(state.guests || {}).length } };
+      return { status: 200, json: { ok: true, devices, guests, sync } };
     }
     if (req.path === "/data" && store) {
       if (req.method === "GET") {
@@ -1116,9 +1119,17 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 
   /** What a server that has moved still answers. Its own phones and guests learn the new address (they prove who they
    *  are); a valid shared link is sent on; anyone else learns nothing, not even that there is a new address. */
-  function movedAnswer(req) {
+  async function moveExport() {
+    const doc = store ? await store.get() : null;
+    return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, mcp: state.mcp, setup: state.setup },
+                                  sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? withoutAccess(doc.data) : null } : null } };
+  }
+
+  async function movedAnswer(req) {
     const to = String(cfg.movedTo).replace(/\/+$/, "");
     if (req.path === "/health") return { status: 200, json: { ok: true } };
+    // the hand-over can be repeated by the owner after the move (it only ever adds what is missing over there)
+    if (req.path === "/move/export" && req.method === "GET" && cfg.token && safeEqual(req.authorization || "", `Bearer ${cfg.token}`)) return moveExport();
     if (req.method === "GET" && (req.path.startsWith("/s/") || req.path.startsWith("/t/"))) {
       const token = req.path.slice(3).split("/")[0];
       const known = /^[A-Za-z0-9_-]{20,64}$/.test(token) && Object.values(state.devices).some((d) =>
