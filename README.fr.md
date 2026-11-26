@@ -2,6 +2,8 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Français** · [Italiano](README.it.md) · [Español](README.es.md)
 
+**Site :** <https://awaymate.ranobody.workers.dev> · **Essayer :** [TestFlight](https://testflight.apple.com/join/daXXhRkg)
+
 Un compagnon de vol et de voyage pour iPhone (SwiftUI, iOS 17+). Pas d'abonnement ni de service central : chacun utilise
 ses propres clés API et toutes les données restent sur l'appareil. Si tu veux, tu peux aussi faire tourner ton propre petit serveur push.
 

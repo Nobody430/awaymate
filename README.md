@@ -2,6 +2,8 @@
 
 **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md)
 
+**Website:** <https://awaymate.ranobody.workers.dev> · **Try it:** [TestFlight](https://testflight.apple.com/join/daXXhRkg)
+
 A flight and travel companion for iPhone (SwiftUI, iOS 17+). No subscription and no central service: everyone uses
 their own API keys and all data stays on the device. If you like, you can also run your own small push server.
 
@@ -622,6 +624,7 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
 | `skylog/` | the app (XcodeGen project, `project.yml`), widgets, translations |
 | `server/` | push server (Cloudflare Workers or Docker), see [`server/README.md`](server/README.md) |
 | `relay/` | relay that passes notifications on to Apple (only for the app's publisher) |
+| `site/` | the landing page (static, German and English); deployed to Cloudflare by `.github/workflows/site.yml` |
 | `.github/workflows/` | `testflight.yml` (app), `server.yml` (server and relay), `l10n.yml` (collect texts), `ios.yml` (unsigned test build) |
 
 ## Relay
