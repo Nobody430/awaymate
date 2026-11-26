@@ -308,6 +308,12 @@ struct NowCardView: View {
                 Label("Route von meinem Standort", systemImage: "location").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
+            if b.hasPlace {
+                Button { Maps.look([b.name, b.address.isEmpty ? b.city : b.address]) } label: {
+                    Label("In Google Maps ansehen", systemImage: "photo.on.rectangle").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
         }
     }
 
@@ -317,7 +323,12 @@ struct NowCardView: View {
             Label("Heute geplant", systemImage: "map").font(.headline).foregroundStyle(.secondary)
             ForEach(Array(card.places.prefix(4).enumerated()), id: \.offset) { _, item in
                 HStack(spacing: 10) {
-                    Text(item.title).font(.title3.weight(.semibold)).lineLimit(2)
+                    // the name opens Google Maps on the place: photos, hours, what it is at all
+                    Button { Maps.look([item.title, item.found ?? item.address]) } label: {
+                        Label(item.title, systemImage: "photo.on.rectangle").font(.title3.weight(.semibold)).lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.plain)
                     Spacer(minLength: 8)
                     if let c = item.coordinate {
                         Button {

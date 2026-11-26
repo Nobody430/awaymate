@@ -158,7 +158,7 @@ attribuer à la main.
     pas cherchés sur la carte. Seul ce qui a une adresse, ou qui est une visite, un repas, une boutique ou une sortie,
     est recherché.
   - Quand l'assistant réécrit le plan, les points qui gardent leur titre gardent leur coche et leur lieu.
-  - La [carte "Maintenant"](#la-carte-maintenant) liste les lieux du jour encore à faire, chacun avec un bouton Uber.
+  - La [carte "Maintenant"](#la-carte-maintenant) liste les lieux du jour encore à faire, chacun avec un bouton Uber ; toucher le nom ouvre le lieu dans Google Maps.
 - **Liste de bagages :** groupée par catégorie (documents, santé, technique, vêtements, hygiène, divers), avec la progression. Les éléments
   marqués « par jour » sont comptés selon la durée du voyage. « Tout est emballé » coche tout d'un seul geste. Un PDF imprimable
   a des cases à cocher. Les nouveaux voyages démarrent avec ta liste personnelle tirée du profil de voyage.

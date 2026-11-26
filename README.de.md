@@ -159,7 +159,7 @@ von Hand zugeordnet werden.
     Karte gesucht. Gesucht wird nur, was eine Adresse hat oder eine Sehenswürdigkeit, ein Essen, ein Laden oder ein
     Abend im Ausgang ist.
   - Schreibt der Assistent den Plan neu, behalten Punkte mit gleichem Titel ihren Haken und ihren Ort.
-  - Die [„Jetzt“-Karte](#die-jetzt-karte) zeigt die offenen Orte von heute mit je einem Uber-Knopf.
+  - Die [„Jetzt“-Karte](#die-jetzt-karte) zeigt die offenen Orte von heute mit je einem Uber-Knopf; ein Tipp auf den Namen öffnet den Ort in Google Maps.
 - **Packliste:** nach Kategorie gruppiert (Dokumente, Gesundheit, Technik, Kleidung, Hygiene, Sonstiges), mit Fortschritt. Dinge
   mit der Angabe „pro Tag“ werden für die Länge der Reise hochgerechnet. „Alles eingepackt“ hakt mit einem Tippen alles ab. Ein druckbares PDF
   hat Kästchen zum Abhaken. Neue Reisen beginnen mit deiner persönlichen Liste aus dem Reiseprofil.
