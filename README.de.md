@@ -680,6 +680,9 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» gilt.
 - **Gelöscht bleibt gelöscht:** Ist die Kopie vom Server genommen, lädt kein anderes Gerät sie von selbst wieder hoch; jedes
   schaltet seinen Abgleich aus und sagt das. Erst wer den Abgleich wieder einschaltet (oder «Jetzt abgleichen» tippt), lädt neu hoch.
+- **Türcodes gehen nicht an die KI.** Bevor eine Mail an die KI geht, werden auf dem Telefon die Ziffern in Zeilen über den
+  Zugang (Türcode, Schlüsselbox, PIN …) unkenntlich gemacht. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur
+  mit «Persönliches mitgeben».
 - **Privates in der Zwischenablage:** Ein kopierter Buchungscode bleibt auf diesem Telefon und verschwindet nach zehn Minuten.
 - Keine Keys, Tokens oder Passwörter im Repository; alles liegt in GitHub-Secrets oder auf dem Gerät.
 - Wenn du einen sicherheitsrelevanten Fehler findest, melde ihn bitte über ein privates GitHub-Advisory statt öffentlich.

@@ -560,7 +560,7 @@ button{width:100%;font:inherit;font-weight:600;padding:.8rem;border:0;border-rad
 .e{color:#ff9d7a}.h{color:#8f9ac0;font-size:.85rem}</style></head><body><main>
 <h1>${T.title}</h1><p><b>${esc(client?.name || "An assistant")}</b> ${T.lead}</p>
 <p class="h">${T.to} <b>${esc(host)}</b></p>
-<ul><li>${T.read}</li>${state.mcp?.write ? `<li>${T.write}</li>` : ""}</ul>
+<ul><li>${T.read}</li>${state.mcp?.write ? `<li>${T.write}</li>` : ""}${state.mcp?.codes ? `<li>${de ? "Persönliches: Buchungscodes, Notizen, Tagesplan, Profil mit Gesundheitsangaben" : "Personal details: booking codes, notes, day plan, profile with health details"}</li>` : ""}</ul>
 ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 <form method="post" action="/oauth/authorize">${hidden}<input type="password" name="password" placeholder="${T.pw}" autocomplete="current-password" autofocus required>
 <button type="submit">${T.go}</button></form><p class="h">${T.hint}</p></main></body></html>`;
@@ -695,9 +695,9 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const ctx = {
         codes: !!state.mcp.codes, write: !!state.mcp.write,
         setup: { ...(state.setup || {}), guests: Object.keys(state.guests || {}).length },
-        load: async () => { try { return JSON.parse((await store.get())?.data || "null"); } catch { return null; } },
+        load: async () => { try { return JSON.parse(withoutAccess((await store.get())?.data || "null")); } catch { return null; } },
         // a change is a new revision of the sync document: the phone merges it at its next sync
-        save: async (doc) => { const cur = await store.get(); await store.put({ rev: (cur?.rev || 0) + 1, data: JSON.stringify(doc) }); },
+        save: async (doc) => { const cur = await store.get(); await store.put({ rev: (cur?.rev || 0) + 1, data: withoutAccess(JSON.stringify(doc)) }); },
       };
       // one after the other: two changes in one batch must not overwrite each other
       const answers = [];
@@ -757,6 +757,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (req.method === "GET") {
         const doc = await store.get();
         // `cleared`: the owner took the copy off the server on purpose – other devices must not put it back by themselves
+        // a copy an older build left here may still hold door codes: they go at the first read
+        if (typeof doc?.data === "string" && withoutAccess(doc.data) !== doc.data) {
+          doc.data = withoutAccess(doc.data);
+          await store.put({ rev: doc.rev, data: doc.data });
+        }
         return { status: 200, json: { rev: doc?.rev || 0, data: doc?.data ?? null, cleared: (doc && doc.data == null && (doc.rev || 0) > 0) || undefined } };
       }
       // the owner takes the copy off the server (the phone keeps everything)
@@ -775,17 +780,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         const rev = (cur?.rev || 0) + 1;
         // Door codes belong on the phone only. An older build of the app still sends them along: they are taken out
         // here, so they are never stored, whatever version uploads.
-        let data = put.data;
-        if (data.includes('"access"')) {
-          try {
-            const doc = JSON.parse(data);
-            if (doc && Array.isArray(doc.bookings)) {
-              for (const b of doc.bookings) if (b && typeof b === "object") delete b.access;
-              data = JSON.stringify(doc);
-            }
-          } catch {}
-        }
-        await store.put({ rev, data });
+        await store.put({ rev, data: withoutAccess(put.data) });
         return { status: 200, json: { rev } };
       }
     }
@@ -1075,6 +1070,18 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   }
 
   return { loop, handle };
+}
+
+/** The sync document without any door code in the clear: the field `access` is dropped from every booking, however
+ *  the text was written. Whatever cannot be read as a document is returned as it is (the caller refuses it elsewhere). */
+function withoutAccess(text) {
+  if (typeof text !== "string") return text;
+  let doc;
+  try { doc = JSON.parse(text); } catch { return text; }
+  if (!doc || typeof doc !== "object" || !Array.isArray(doc.bookings)) return text;
+  let found = false;
+  for (const b of doc.bookings) if (b && typeof b === "object" && "access" in b) { delete b.access; found = true; }
+  return found ? JSON.stringify(doc) : text;
 }
 
 function safeEqual(a, b) {

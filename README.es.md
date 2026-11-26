@@ -678,6 +678,9 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   nada por sí solo: el teléfono te avisa, el alojamiento muestra la nota nueva junto a la anterior, y solo vale con «Aceptar».
 - **Lo borrado sigue borrado:** una vez quitada la copia del servidor, ningún otro dispositivo la vuelve a subir por su
   cuenta; cada uno desactiva su sincronización y lo indica. Solo al reactivarla (o con «sincronizar ahora») se sube de nuevo.
+- **Los códigos de puerta no van a la IA.** Antes de enviar un correo a la IA, en el teléfono se ocultan las cifras de las
+  líneas que hablan del acceso (código de puerta, caja de llaves, PIN …). Las notas de las listas solo las ve un asistente
+  con «compartir códigos».
 - **Datos privados en el portapapeles:** un código de reserva copiado se queda en este teléfono y desaparece a los diez minutos.
 - No hay claves, tokens ni contraseñas en el repositorio; todo está en los secretos de GitHub o en el dispositivo.
 - Si encuentras un fallo relacionado con la seguridad, comunícalo mediante un aviso privado de GitHub (advisory) en vez de hacerlo públicamente.

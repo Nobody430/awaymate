@@ -56,7 +56,7 @@ export default {
     }
     const creds = { keyId: env.APNS_KEY_ID || "", teamId: env.APPLE_TEAM_ID || "", p8: env.APNS_KEY_P8 || "",
                     topic: env.APNS_TOPIC || "com.nobody430.skylog" };
-    if (url.pathname === "/health") return Response.json({ ok: true, apns: !!(creds.keyId && creds.p8 && creds.teamId) });
+    if (url.pathname === "/health") return Response.json({ ok: true }, { headers: { "cache-control": "no-store", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
     if (request.method !== "POST" || url.pathname !== "/push") return Response.json({ error: "not found" }, { status: 404 });
 
     const text = await request.text();

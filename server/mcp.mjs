@@ -156,7 +156,9 @@ function read(name, args, doc, codes) {
     return { id: t.id, name: t.name, from: day(t.start), to: day(t.end), notes: t.notes || undefined,
              flights: scoped(flights.filter((f) => inside(flightTime(f))), "all", flightTime).map(flight),
              bookings: scoped(bookings.filter((b) => Date.parse(b.end) >= from && Date.parse(b.start) <= to), "all", (b) => Date.parse(b.start)).map((b) => ({ id: b.id, ...booking(b) })),
-             packingList: checklist(t.packing), preparation: checklist(t.prep),
+             // notes on list items are free text (a medicine, a code): only with the owner's permission for personal details
+             packingList: checklist(t.packing).map((i) => (codes ? i : { ...i, note: undefined })),
+             preparation: checklist(t.prep).map((i) => (codes ? i : { ...i, note: undefined })),
              plan: t.plan ? { summary: t.plan.summary, days: t.plan.days, tips: t.plan.tips } : undefined };
   }
   if (name === "list_flights") {

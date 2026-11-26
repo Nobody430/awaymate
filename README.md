@@ -675,6 +675,8 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" takes it over.
 - **Deleted stays deleted:** once the copy is taken off the server, no other device puts it back by itself; each
   switches its sync off and says so. Only switching the sync on again (or "sync now") uploads again.
+- **Door codes stay out of AI requests.** Before a mail goes to the AI, the digits in lines about getting in (door code,
+  key box, PIN …) are blanked on the phone. Notes on packing- and checklist items reach an assistant only with "share codes".
 - **Private things on the clipboard:** a copied booking code stays on this phone and disappears after ten minutes.
 - No keys, tokens or passwords in the repository; everything is in GitHub secrets or on the device.
 - If you find a security-related bug, please report it through a private GitHub advisory instead of publicly.

@@ -218,6 +218,28 @@ enum MailAI {
         }
         return String(out.prefix(maxCharsPerMail))
     }
+    /// A door code in a mail is nobody's business but the traveller's. Before a mail goes to the AI, the digits in
+    /// every line that talks about getting in (door code, key box, PIN …) and in the line after it are blanked.
+    /// Booking codes are not touched: the AI needs them.
+    static func withoutDoorCodes(_ text: String) -> String {
+        let words = "t(?:ü|ue)r-?\\s?code|zugangs-?\\s?code|eingangs-?\\s?code|schl(?:ü|ue)ssel(?:box|tresor|safe|kasten)|door\\s?code|access\\s?code|entry\\s?code|gate\\s?code|"
+            + "key\\s?(?:box|safe|code)|lock\\s?box|smart\\s?lock|\\bpin\\b|digicode|code\\s+d['’]acc(?:è|e)s|code\\s+(?:de\\s+la\\s+)?porte|bo(?:î|i)te\\s+(?:à|a)\\s+cl(?:é|e)s|"
+            + "codice\\s+(?:di\\s+)?(?:accesso|ingresso)|codice\\s+(?:della\\s+)?porta|c(?:ó|o)digo\\s+de\\s+(?:acceso|entrada)|c(?:ó|o)digo\\s+de\\s+la\\s+puerta|caja\\s+de\\s+llaves"
+        guard let hint = try? NSRegularExpression(pattern: words, options: [.caseInsensitive]),
+              let digits = try? NSRegularExpression(pattern: "[0-9][0-9#* ]{2,}[0-9#*]|[0-9]{3,}") else { return text }
+        var lines = text.components(separatedBy: "\n")
+        var blankNext = false
+        for i in lines.indices {
+            let line = lines[i], range = NSRange(location: 0, length: (line as NSString).length)
+            let hit = hint.firstMatch(in: line, range: range) != nil
+            if hit || blankNext {
+                lines[i] = digits.stringByReplacingMatches(in: line, range: range, withTemplate: "•••")
+            }
+            blankNext = hit
+        }
+        return lines.joined(separator: "\n")
+    }
+
     static let mailsPerRequest = 6
 
     /// Mails worth sending to the AI (cheap pre-filter).
@@ -259,7 +281,7 @@ enum MailAI {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
         let body = batch.map { index, m in
-            "### Mail \(index)\nVon: \(m.from)\nDatum: \(f.string(from: m.received))\nBetreff: \(m.subject)\n\n\(relevantText(m))"
+            "### Mail \(index)\nVon: \(m.from)\nDatum: \(f.string(from: m.received))\nBetreff: \(withoutDoorCodes(m.subject))\n\n\(withoutDoorCodes(relevantText(m)))"
         }.joined(separator: "\n\n")
         let text = try await AIClient.send(system: fullSystem, user: body, schema: schema, effort: "low", maxTokens: 16000)
         let response = try JSONDecoder().decode(Response.self, from: Data(text.utf8))

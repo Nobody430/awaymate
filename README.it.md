@@ -678,6 +678,9 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   rimuove nulla da solo: il telefono ti avvisa, l'alloggio mostra la nuova nota accanto alla precedente, e vale solo con «Accetta».
 - **Eliminato resta eliminato:** tolta la copia dal server, nessun altro dispositivo la ricarica da solo; ciascuno disattiva
   la propria sincronizzazione e lo dice. Solo riattivandola (o con «sincronizza ora») si ricarica.
+- **I codici della porta non vanno all'IA.** Prima che una mail vada all'IA, sul telefono vengono oscurate le cifre nelle
+  righe che parlano dell'accesso (codice della porta, cassetta delle chiavi, PIN …). Le note delle liste sono visibili a un
+  assistente solo con «condividi i codici».
 - **Dati privati negli appunti:** un codice di prenotazione copiato resta su questo telefono e sparisce dopo dieci minuti.
 - Nessuna chiave, token o password nel repository; tutto si trova nei secret di GitHub o sul dispositivo.
 - Se trovi un bug che riguarda la sicurezza, segnalalo tramite un advisory privato di GitHub invece che pubblicamente.

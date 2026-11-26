@@ -681,6 +681,9 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
   « Accepter » la valide.
 - **Supprimé reste supprimé :** une fois la copie retirée du serveur, aucun autre appareil ne la renvoie de lui-même ; chacun
   désactive sa synchronisation et le signale. Seule la réactivation (ou « synchroniser maintenant ») renvoie les données.
+- **Les codes de porte ne partent pas vers l'IA.** Avant qu'un mail soit envoyé à l'IA, les chiffres des lignes parlant de
+  l'accès (code de porte, boîte à clés, PIN …) sont masqués sur le téléphone. Les notes des listes ne sont visibles pour un
+  assistant qu'avec « partager les codes ».
 - **Données privées dans le presse-papiers :** un code de réservation copié reste sur ce téléphone et disparaît après dix minutes.
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.
