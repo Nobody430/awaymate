@@ -77,12 +77,13 @@ export class SkylogState extends DurableObject {
     if (r.after) this.ctx.waitUntil(r.after());
     if (r.redirect) return new Response(null, { status: r.status, headers: { location: r.redirect, "cache-control": "no-store" } });
     if (r.empty) return new Response(null, { status: r.status });
-    if (r.text !== undefined) return new Response(r.text, { status: r.status, headers: { "content-type": "application/json" } });
+    if (r.text !== undefined) return new Response(r.text, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store", "strict-transport-security": "max-age=31536000" } });
     if (r.html) {
       return new Response(r.html, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer",
-        "x-frame-options": "DENY", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" } });
+        "x-frame-options": "DENY", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" } });
     }
-    return Response.json(r.json, { status: r.status, headers: r.headers || {} });
+    // nothing here is for a cache, and a browser that was here once only ever comes back encrypted
+    return Response.json(r.json, { status: r.status, headers: { "cache-control": "no-store", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff", ...(r.headers || {}) } });
   }
 }
 

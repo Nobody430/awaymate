@@ -344,7 +344,8 @@ Con tu propio servidor y la sincronización de dispositivos activada, Claude, Ch
 de viaje a través de un endpoint MCP.
 
 - **Desactivado hasta que lo actives** (Ajustes → conector). Tú pones una contraseña del conector; un asistente inicia sesión con ella
-  una vez (OAuth). Puedes cerrar la sesión de todos los asistentes en cualquier momento; una contraseña nueva hace lo mismo.
+  una vez (OAuth). Puedes cerrar la sesión de todos los asistentes en cualquier momento; una contraseña nueva hace lo mismo. Conceder más a un asistente (escritura, datos personales) también cierra la sesión
+  de todos: nadie obtiene nuevos derechos sin volver a iniciar sesión.
 - **Leer:** viajes, vuelos, reservas, lista de equipaje, lista de tareas, perfil.
 - **Escribir** (solo si lo permites): añadir, cambiar y eliminar reservas, viajes y vuelos; escribir el plan de viaje; marcar o
   añadir elementos de la lista de tareas y de la lista de equipaje; rellenar el perfil; poner la nota de acceso de un alojamiento.

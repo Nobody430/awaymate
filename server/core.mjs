@@ -519,7 +519,10 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       next.hash = hex(await sha256(next.salt + m.password));
     }
     // off, a new password or "sign everyone out": every assistant has to sign in again
-    if (!next.on || !next.hash || next.hash !== state.mcp?.hash || m.revoke === true) state.oauth = { clients: {}, codes: {}, access: {}, refresh: {} };
+    // … and so does a right that is newly granted: an assistant that signed in for reading does not silently get
+    // to change things or to see personal details; it signs in again and the page says what it may do
+    const more = (next.write && !state.mcp?.write) || (next.codes && !state.mcp?.codes);
+    if (!next.on || !next.hash || next.hash !== state.mcp?.hash || m.revoke === true || more) state.oauth = { clients: {}, codes: {}, access: {}, refresh: {} };
     state.mcp = next;
     return true;
   }

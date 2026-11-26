@@ -59,7 +59,9 @@ enum PushClient {
 
     static func endpoint(_ path: String) -> URL? {
         var base = serverURL
-        if !base.hasPrefix("http") { base = "https://" + base }
+        // always encrypted, also when someone typed http://
+        if base.lowercased().hasPrefix("http://") { base = "https://" + base.dropFirst(7) }
+        if !base.lowercased().hasPrefix("https://") { base = "https://" + base }
         while base.hasSuffix("/") { base.removeLast() }
         return URL(string: base + path)
     }

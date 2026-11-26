@@ -341,7 +341,8 @@ With your own server and the device sync switched on, Claude, ChatGPT or another
 data through an MCP endpoint.
 
 - **Off until you switch it on** (Settings → connector). You set a connector password; an assistant signs in with it
-  once (OAuth). You can sign all assistants out at any time; a new password does the same.
+  once (OAuth). You can sign all assistants out at any time; a new password does the same. Granting an assistant more (writing, personal details) also signs
+  everyone out, so nobody gets new rights without signing in again.
 - **Reading:** trips, flights, bookings, packing list, checklist, profile.
 - **Writing** (only if you allow it): add, change and delete bookings, trips and flights; write the trip plan; tick or
   add checklist and packing items; fill in the profile; set a stay's access note.

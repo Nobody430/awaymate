@@ -344,7 +344,8 @@ Con il tuo server e la sincronizzazione dei dispositivi attivata, Claude, ChatGP
 tuoi dati di viaggio tramite un endpoint MCP.
 
 - **Spento finché non lo attivi** (Impostazioni → connettore). Imposti una password del connettore; un assistente accede con
-  quella una sola volta (OAuth). Puoi disconnettere tutti gli assistenti in qualsiasi momento; una nuova password fa lo stesso.
+  quella una sola volta (OAuth). Puoi disconnettere tutti gli assistenti in qualsiasi momento; una nuova password fa lo stesso. Anche concedere di più a un assistente (scrittura, dati personali) disconnette
+  tutti: nessuno ottiene nuovi diritti senza accedere di nuovo.
 - **Lettura:** viaggi, voli, prenotazioni, lista bagagli, checklist, profilo.
 - **Scrittura** (solo se lo consenti): aggiungere, modificare ed eliminare prenotazioni, viaggi e voli; scrivere il piano di
   viaggio; spuntare o aggiungere voci della checklist e della lista bagagli; compilare il profilo; impostare la nota di accesso di un alloggio.

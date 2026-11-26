@@ -345,7 +345,8 @@ Avec ton propre serveur et la synchronisation des appareils activée, Claude, Ch
 voyage via un point d'accès MCP.
 
 - **Désactivé tant que tu ne l'actives pas** (Réglages → connecteur). Tu définis un mot de passe du connecteur ; un assistant se connecte avec
-  une seule fois (OAuth). Tu peux déconnecter tous les assistants à tout moment ; un nouveau mot de passe fait la même chose.
+  une seule fois (OAuth). Tu peux déconnecter tous les assistants à tout moment ; un nouveau mot de passe fait la même chose. Accorder davantage à un assistant (écriture, données personnelles) déconnecte
+  aussi tout le monde : personne n'obtient de nouveaux droits sans se reconnecter.
 - **Lecture :** voyages, vols, réservations, liste de bagages, checklist, profil.
 - **Écriture** (seulement si tu l'autorises) : ajouter, modifier et supprimer des réservations, des voyages et des vols ; écrire le plan de voyage ; cocher ou
   ajouter des éléments de la checklist et de la liste de bagages ; remplir le profil ; définir la note d'accès d'un hébergement.

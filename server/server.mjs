@@ -88,14 +88,14 @@ http.createServer(async (req, res) => {
     res.writeHead(r.status);
     res.end();
   } else if (r.text !== undefined) {
-    res.writeHead(r.status, { "content-type": "application/json" });
+    res.writeHead(r.status, { "content-type": "application/json", "cache-control": "no-store" });
     res.end(r.text);
   } else if (r.html) {
     res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer",
                              "x-frame-options": "DENY", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" });
     res.end(r.html);
   } else {
-    res.writeHead(r.status, { "content-type": "application/json", "x-content-type-options": "nosniff", ...(r.headers || {}) });
+    res.writeHead(r.status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", ...(r.headers || {}) });
     res.end(JSON.stringify(r.json));
   }
   if (r.after) r.after().catch((e) => log("loop", e.message));

@@ -346,7 +346,8 @@ Mit eigenem Server und eingeschaltetem Geräteabgleich können Claude, ChatGPT o
 mit deinen Reisedaten arbeiten.
 
 - **Aus, bis du ihn einschaltest** (Einstellungen → Connector). Du legst ein Connector-Passwort fest; ein Assistent meldet sich damit
-  einmal an (OAuth). Du kannst jederzeit alle Assistenten abmelden; ein neues Passwort bewirkt dasselbe.
+  einmal an (OAuth). Du kannst jederzeit alle Assistenten abmelden; ein neues Passwort bewirkt dasselbe. Wenn du einem Assistenten mehr erlaubst (Schreiben, Persönliches), werden ebenfalls
+  alle abgemeldet: Niemand bekommt neue Rechte, ohne sich neu anzumelden.
 - **Lesen:** Reisen, Flüge, Buchungen, Packliste, Checkliste, Profil.
 - **Schreiben** (nur wenn du es erlaubst): Buchungen, Reisen und Flüge hinzufügen, ändern und löschen; den Reiseplan schreiben; Punkte auf Checkliste
   und Packliste abhaken oder ergänzen; das Profil ausfüllen; den Zugangshinweis einer Unterkunft setzen.
