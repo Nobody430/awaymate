@@ -152,7 +152,8 @@ final class BookingStore {
         mergeDuplicates()
         takeAccessFromVault()
         // a file written by an older build still holds door codes: move them over and write the file without them
-        if loaded.value?.contains(where: { !($0.access ?? "").isEmpty }) == true { save() } else { keepAccessInVault() }
+        legacyCodesInFile = loaded.value?.contains(where: { !($0.access ?? "").isEmpty }) == true
+        if legacyCodesInFile { save() } else { keepAccessInVault() }
     }
 
     /// Brings door codes in from the keychain: what another of the owner's devices stored or changed, and what it removed.
@@ -162,7 +163,9 @@ final class BookingStore {
         var known = AccessVault.known, changed = false
         for i in bookings.indices {
             let id = bookings[i].id, key = id.uuidString, local = bookings[i].access ?? ""
-            if let kept = AccessVault.get(id), !kept.isEmpty {
+            let (found, sure) = AccessVault.read(id)
+            guard sure else { continue }        // keychain not readable right now: conclude nothing
+            if let kept = found, !kept.isEmpty {
                 if kept != local { bookings[i].access = kept; changed = true }
                 known.insert(key)
             } else if known.contains(key) {
@@ -226,6 +229,8 @@ final class BookingStore {
     }
 
     @ObservationIgnored private var writable = true
+    /// The bookings file on disk still holds door codes from an older build (see save)
+    @ObservationIgnored private var legacyCodesInFile = false
 
     /// Stays the traveller is in today – the one checked into today first.
     var staysNow: [TravelBooking] {
@@ -244,12 +249,19 @@ final class BookingStore {
         // (the file is part of phone backups, the keychain entry is protected separately). A code stays in the file
         // only in the rare case that the keychain did not take it, so it can never get lost.
         keepAccessInVault()
+        // The file never takes a door code. The one exception: a file an older build wrote still holds codes, and they
+        // stay in it until the keychain has confirmed them – otherwise an update could lose them.
+        var allKept = true
         let plain = bookings.map { booking -> TravelBooking in
-            guard let text = booking.access, !text.isEmpty, AccessVault.get(booking.id) == text else { return booking }
+            guard let text = booking.access, !text.isEmpty else { return booking }
+            let kept = AccessVault.get(booking.id) == text
+            if !kept { allKept = false }
+            if !kept && legacyCodesInFile { return booking }
             var b = booking
             b.access = nil
             return b
         }
+        if allKept { legacyCodesInFile = false }
         try? e.encode(plain).write(to: file, options: .atomic)
         HotelRoute.replan()
     }

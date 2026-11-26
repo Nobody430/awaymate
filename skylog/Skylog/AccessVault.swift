@@ -13,13 +13,18 @@ enum AccessVault {
          kSecAttrSynchronizable as String: true]
     }
 
-    static func get(_ id: UUID) -> String? {
+    static func get(_ id: UUID) -> String? { read(id).0 }
+
+    /// (value, sure): `sure` is false while the keychain cannot be read (phone not unlocked since it was switched on).
+    /// Then nothing may be concluded from the missing value.
+    static func read(_ id: UUID) -> (String?, Bool) {
         var query = base(id)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        if status == errSecSuccess, let data = out as? Data { return (String(data: data, encoding: .utf8), true) }
+        return (nil, status == errSecItemNotFound)
     }
 
     /// nil or an empty text removes the entry.

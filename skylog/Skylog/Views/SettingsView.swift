@@ -205,11 +205,11 @@ struct SettingsView: View {
                     Toggle("Geräte abgleichen (iPhone, iPad)", isOn: $deviceSync)
                         .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
                         .onChange(of: deviceSync) { _, on in
-                            if on { Task { await DeviceSync.sync(); syncStatus = DeviceSync.lastStatus } }
+                            if on { Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus } }
                         }
                     if deviceSync {
                         Button("Jetzt abgleichen") {
-                            Task { await DeviceSync.sync(); syncStatus = DeviceSync.lastStatus }
+                            Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus }
                         }
                         if let s = syncStatus ?? DeviceSync.lastStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
                     }

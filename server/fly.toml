@@ -1,6 +1,9 @@
 # App name is set by the deploy workflow (FLY_APP_NAME secret).
 primary_region = "fra"
 
+[env]
+  TRUST_PROXY = "1"
+
 [build]
   dockerfile = "Dockerfile"
 

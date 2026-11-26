@@ -139,5 +139,7 @@
  "Frag einfach deine KI": "Demande simplement à ton IA",
  "Kopier diesen Satz und schick ihn an ChatGPT, Claude oder Gemini. Die KI erklärt dir dann Schritt für Schritt, wie du die App aufs iPhone bekommst und einrichtest. Sie fragt dich nie nach einem Passwort.": "Copie cette phrase et envoie-la à ChatGPT, Claude ou Gemini. L’IA t’explique alors pas à pas comment installer l’app sur ton iPhone et la configurer. Elle ne te demande jamais de mot de passe.",
  "Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md": "Aide-moi à configurer l’app Awaymate sur mon iPhone. Lis d’abord ce guide : https://awaymate.ranobody.workers.dev/setup.md",
- "Satz kopieren": "Copier la phrase"
+ "Satz kopieren": "Copier la phrase",
+ "Deine Unterkunft (Beispiel)": "Ton hébergement (exemple)",
+ "Zugang (Beispiel)": "Accès (exemple)"
 }

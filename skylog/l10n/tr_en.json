@@ -1285,7 +1285,15 @@
   "Auf dem Server gelöscht. Der Abgleich ist aus.": "Deleted on the server. The sync is off.",
   "Löschen fehlgeschlagen (Fehler %lld).": "Deleting failed (error %lld).",
   "Ansehen": "Look",
-  "In Google Maps ansehen": "Look at it in Google Maps"
+  "In Google Maps ansehen": "Look at it in Google Maps",
+  "Von einem Assistenten hinterlegt": "Stored by an assistant",
+  "Er möchte den bisherigen Zugangshinweis entfernen.": "It wants to remove the current access note.",
+  "Bisher: %@": "So far: %@",
+  "Verwerfen": "Discard",
+  "Neuer Zugangshinweis – antippen und prüfen": "New access note – tap to check",
+  "Zugangshinweis prüfen": "Check the access note",
+  "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.": "An assistant stored an access note for %@. Open the stay to look at it and accept it.",
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "The copy on the server was deleted. The sync is now off on this device."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

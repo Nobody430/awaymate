@@ -671,6 +671,10 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
 - **Take the copy off the server:** Settings → real-time pushes → "Delete the copy on the server" removes the synced
   flights, trips and bookings from your server and switches the sync off on that device; the phone keeps everything.
 - **The JSON export** carries no booking codes and no links to shared pages.
+- **A code from an assistant needs your yes.** What an assistant stores as access note does not replace or remove
+  anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" takes it over.
+- **Deleted stays deleted:** once the copy is taken off the server, no other device puts it back by itself; each
+  switches its sync off and says so. Only switching the sync on again (or "sync now") uploads again.
 - **Private things on the clipboard:** a copied booking code stays on this phone and disappears after ten minutes.
 - No keys, tokens or passwords in the repository; everything is in GitHub secrets or on the device.
 - If you find a security-related bug, please report it through a private GitHub advisory instead of publicly.

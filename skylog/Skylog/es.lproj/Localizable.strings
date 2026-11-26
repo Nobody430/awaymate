@@ -313,6 +313,7 @@
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "Estoy en el aire ✈️ %@ a %@, aterrizaje aprox. %@ hora local.";
 "Bis" = "Hasta";
 "Bis zu %lld Abfragen pro Monat" = "Hasta %lld consultas al mes";
+"Bisher: %@" = "Hasta ahora: %@";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Eliminar antes los vuelos actuales (reimportación limpia)";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier." = "Pide a tu asistente en el chat un plan para este viaje. Aparecerá aquí.";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen." = "Pide a tu asistente en el chat un plan para este viaje. Aparecerá aquí. También puedes añadir lugares tú mismo.";
@@ -436,6 +437,7 @@
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "El archivo de calendario contiene vuelos y alojamientos para añadir a cualquier calendario.";
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "El mapa no responde ahora mismo. Inténtalo de nuevo en un momento.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "El mapa no encontró la dirección con certeza. Pégala en Uber como destino: %@";
+"Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus." = "La copia del servidor se ha borrado. La sincronización está ahora desactivada en este dispositivo.";
 "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "Se borra la copia de tus vuelos, viajes y reservas del servidor y la sincronización se desactiva aquí. En este dispositivo se conserva todo. Desactiva también la sincronización en tus otros dispositivos; si no, volverán a subir su copia.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La lista depende de la duración del viaje: cuanto más tiempo estés fuera, más hay que hacer. Añade tus puntos arriba; desliza a la izquierda para borrar.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "La supervisión del correo está desactivada en los ajustes.";
@@ -475,6 +477,7 @@
 "Echtzeit-Pushs (eigener Server)" = "Push en tiempo real (servidor propio)";
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "ID de cliente de Outlook propio (solo para app compilada por uno mismo)";
 "Eigener Push-Server (gratis)" = "Servidor push propio (gratis)";
+"Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un asistente ha guardado una nota de acceso para %@. Abre el alojamiento para verla y aceptarla.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "Importar un buzón con un modelo mini suele costar solo unos céntimos.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Una sugerencia de tu asistente: comprueba horarios, precios y seguridad en el lugar. Antes de pedir, mira el destino que muestra la app de transporte.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Una sugerencia de tu asistente – comprueba horarios, precios y seguridad sobre el terreno. Pídele cambios en el chat.";
@@ -505,6 +508,7 @@
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Solo hay indemnización a partir de 3 horas de retraso en la llegada.";
 "Entschädigung möglich: %lld €" = "Posible indemnización: %lld €";
 "Entspannt" = "Relajado";
+"Er möchte den bisherigen Zugangshinweis entfernen." = "Quiere eliminar la nota de acceso actual.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Recordatorios (check-in, embarque, aterrizaje)";
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Alimentación, salud, hábitos, documentos …";
 "Ersetzen" = "Reemplazar";
@@ -854,6 +858,7 @@
 "Neue Buchung: %@" = "Nueva reserva: %@";
 "Neue Mails automatisch prüfen" = "Revisar correos nuevos automáticamente";
 "Neue Reise" = "Nuevo viaje";
+"Neuer Zugangshinweis – antippen und prüfen" = "Nueva nota de acceso: toca para revisar";
 "Neues Gate %@ (vorher %@)." = "Nueva puerta %@ (antes %@).";
 "Nicht abgedeckt" = "No cubierto";
 "Nicht prüfbar" = "No comprobable";
@@ -1144,6 +1149,7 @@
 "Version" = "Versión";
 "Verspätet" = "Retrasado";
 "Verspätung %@ – unter 3 h" = "Retraso de %@ – menos de 3 h";
+"Verwerfen" = "Descartar";
 "Vollgepackt" = "Intenso";
 "Vollmacht für eine Vertrauensperson ausstellen" = "Dar un poder a una persona de confianza";
 "Vom Flughafen %@ zum Hotel" = "Del aeropuerto %@ al hotel";
@@ -1152,6 +1158,7 @@
 "Von %@ zum Flughafen %@ – in Awaymate siehst du, wann du los musst." = "De %@ al aeropuerto %@: en Awaymate verás cuándo tienes que salir.";
 "Von (Code, z.B. ZRH)" = "Origen (código, p. ej. ZRH)";
 "Von Platz zu Platz, wie die Karte die Strecke legt" = "De un sitio a otro, según la ruta del mapa";
+"Von einem Assistenten hinterlegt" = "Guardado por un asistente";
 "Von jedem doppelten Flug bleibt der Eintrag mit den besten Daten." = "De cada vuelo duplicado se conserva la entrada con los mejores datos.";
 "Von wo fliegst du meistens?" = "¿Desde dónde sueles volar?";
 "Vor der Abreise" = "Antes de salir";
@@ -1221,6 +1228,7 @@
 "Zug & Bus" = "Tren y autobús";
 "Zugang" = "Acceso";
 "Zugang gross anzeigen" = "Mostrar el acceso en grande";
+"Zugangshinweis prüfen" = "Revisa la nota de acceso";
 "Zugfahrten" = "Viajes en tren";
 "Zuhause" = "Casa";
 "Zuletzt: %@ am %@" = "Último: %@ el %@";

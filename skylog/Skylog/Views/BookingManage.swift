@@ -155,6 +155,33 @@ struct BookingEditor: View {
                 }
                 if booking.kind == .hotel {
                     Section {
+                        if let sealed = booking.accessSealed, let proposal = AccessSeal.open(sealed) {
+                            // an assistant stored this through the connector; it only counts after a yes here
+                            VStack(alignment: .leading, spacing: 8) {
+                                Label("Von einem Assistenten hinterlegt", systemImage: "sparkles").font(.subheadline.weight(.semibold))
+                                if proposal.isEmpty {
+                                    Text("Er möchte den bisherigen Zugangshinweis entfernen.").font(.subheadline)
+                                } else {
+                                    Text(proposal).font(.body.monospaced()).textSelection(.enabled)
+                                }
+                                if !(booking.access ?? "").isEmpty, !proposal.isEmpty {
+                                    Text("Bisher: \(booking.access ?? "")").font(.caption).foregroundStyle(.secondary)
+                                }
+                                HStack {
+                                    Button("Übernehmen") {
+                                        booking.access = proposal.isEmpty ? nil : proposal
+                                        booking.accessSealed = nil
+                                        AccessSeal.handled(sealed)
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    Button("Verwerfen", role: .destructive) {
+                                        booking.accessSealed = nil
+                                        AccessSeal.handled(sealed)
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+                            }
+                        }
                         TextField("Türcode, Schlüsselbox, Hinweis", text: Binding(get: { booking.access ?? "" },
                                                                                set: { booking.access = $0.isEmpty ? nil : $0 }), axis: .vertical)
                             .autocorrectionDisabled()

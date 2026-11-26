@@ -676,6 +676,11 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
 - **Retirer la copie du serveur :** Réglages → push en temps réel → « Supprimer la copie sur le serveur » retire de ton
   serveur les vols, voyages et réservations synchronisés et désactive la synchronisation sur cet appareil ; le téléphone garde tout.
 - **L'export JSON** ne contient ni codes de réservation ni liens vers des pages partagées.
+- **Un code venant d'un assistant exige ton accord.** Ce qu'un assistant enregistre comme note d'accès ne remplace ni ne
+  supprime rien tout seul : le téléphone te prévient, l'hébergement montre la nouvelle note à côté de l'ancienne, et seul
+  « Accepter » la valide.
+- **Supprimé reste supprimé :** une fois la copie retirée du serveur, aucun autre appareil ne la renvoie de lui-même ; chacun
+  désactive sa synchronisation et le signale. Seule la réactivation (ou « synchroniser maintenant ») renvoie les données.
 - **Données privées dans le presse-papiers :** un code de réservation copié reste sur ce téléphone et disparaît après dix minutes.
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.

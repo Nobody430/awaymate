@@ -141,6 +141,9 @@ struct StayCard: View {
                 if !booking.bookingReference.isEmpty {
                     Text("Code \(booking.bookingReference)").font(.caption).foregroundStyle(.secondary)
                 }
+                if booking.accessSealed != nil {
+                    Label("Neuer Zugangshinweis – antippen und prüfen", systemImage: "key.fill").font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                }
                 if let km = booking.driveKm {
                     Label(String(localized: "\(Fmt.km(km)) Fahrt hierher"), systemImage: "road.lanes").font(.caption).foregroundStyle(.secondary)
                 }

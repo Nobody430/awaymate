@@ -1285,7 +1285,15 @@
   "Auf dem Server gelöscht. Der Abgleich ist aus.",
   "Löschen fehlgeschlagen (Fehler %lld).",
   "Ansehen",
-  "In Google Maps ansehen"
+  "In Google Maps ansehen",
+  "Von einem Assistenten hinterlegt",
+  "Er möchte den bisherigen Zugangshinweis entfernen.",
+  "Bisher: %@",
+  "Verwerfen",
+  "Neuer Zugangshinweis – antippen und prüfen",
+  "Zugangshinweis prüfen",
+  "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.",
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

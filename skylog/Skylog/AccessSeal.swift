@@ -46,23 +46,36 @@ enum AccessSeal {
     }
 
     /// The public key that belongs into the sync document. `known` is the one that is there already.
-    /// A key this device can open stays. One it cannot open stays for three days – the keychain of another device may
-    /// still be on its way – and is then replaced, so that a lost device does not block the feature for good.
+    /// Only a key this device itself holds stays. Any other is replaced at once – whoever can write to the server
+    /// must not be able to slip in a lock of their own. (Two devices of the same owner agree on one key as soon as
+    /// iCloud Keychain has carried the keys across; until then each puts in its own.)
     static func publicKey(known: String?) -> String? {
         let mine = keys
-        let d = UserDefaults.standard
-        if let known, !known.isEmpty {
-            if mine[known] != nil {
-                d.removeObject(forKey: "accessKeyForeign")
-                return known
-            }
-            let seen = d.dictionary(forKey: "accessKeyForeign") as? [String: Double] ?? [:]
-            let first = seen[known] ?? Date().timeIntervalSince1970
-            if seen[known] == nil { d.set([known: first], forKey: "accessKeyForeign") }
-            if Date().timeIntervalSince1970 - first < 3 * 86400 { return known }
+        if let known, !known.isEmpty, mine[known] != nil { return known }
+        let own = mine.keys.sorted().first ?? make()
+        if let known, !known.isEmpty, let own, own != known {
+            DiagLog.add("sync", "Fremdes Schloss für Zugangshinweise im Abgleich ersetzt")
         }
-        d.removeObject(forKey: "accessKeyForeign")
-        return mine.keys.sorted().first ?? make() ?? known
+        return own ?? known
+    }
+
+    // What the owner already decided about (accepted or discarded), so it is not offered again; and what was
+    // already announced with a notification. Only short fingerprints are kept.
+    private static func mark(_ sealed: String) -> String {
+        SHA256.hash(data: Data(sealed.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+    private static func list(_ key: String) -> [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+
+    static func wasHandled(_ sealed: String) -> Bool { list("accessHandled").contains(mark(sealed)) }
+    static func handled(_ sealed: String) {
+        UserDefaults.standard.set(Array((list("accessHandled") + [mark(sealed)]).suffix(200)), forKey: "accessHandled")
+    }
+    /// true the first time this note is seen
+    static func announce(_ sealed: String) -> Bool {
+        let m = mark(sealed)
+        guard !list("accessAnnounced").contains(m) else { return false }
+        UserDefaults.standard.set(Array((list("accessAnnounced") + [m]).suffix(200)), forKey: "accessAnnounced")
+        return true
     }
 
     /// Opens what the server locked. nil when no key of this device fits (then the note stays where it is).

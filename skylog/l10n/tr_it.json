@@ -1285,7 +1285,15 @@
   "Auf dem Server gelöscht. Der Abgleich ist aus.": "Eliminato sul server. La sincronizzazione è disattivata.",
   "Löschen fehlgeschlagen (Fehler %lld).": "Eliminazione non riuscita (errore %lld).",
   "Ansehen": "Guarda",
-  "In Google Maps ansehen": "Guarda in Google Maps"
+  "In Google Maps ansehen": "Guarda in Google Maps",
+  "Von einem Assistenten hinterlegt": "Salvato da un assistente",
+  "Er möchte den bisherigen Zugangshinweis entfernen.": "Vuole rimuovere l’attuale nota di accesso.",
+  "Bisher: %@": "Finora: %@",
+  "Verwerfen": "Scarta",
+  "Neuer Zugangshinweis – antippen und prüfen": "Nuova nota di accesso – tocca per controllare",
+  "Zugangshinweis prüfen": "Controlla la nota di accesso",
+  "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.": "Un assistente ha salvato una nota di accesso per %@. Apri l’alloggio per vederla e accettarla.",
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "La copia sul server è stata eliminata. La sincronizzazione è ora disattivata su questo dispositivo."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

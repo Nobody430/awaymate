@@ -756,7 +756,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.path === "/data" && store) {
       if (req.method === "GET") {
         const doc = await store.get();
-        return { status: 200, json: { rev: doc?.rev || 0, data: doc?.data ?? null } };
+        // `cleared`: the owner took the copy off the server on purpose – other devices must not put it back by themselves
+        return { status: 200, json: { rev: doc?.rev || 0, data: doc?.data ?? null, cleared: (doc && doc.data == null && (doc.rev || 0) > 0) || undefined } };
       }
       // the owner takes the copy off the server (the phone keeps everything)
       if (req.method === "DELETE") {

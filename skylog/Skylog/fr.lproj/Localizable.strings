@@ -313,6 +313,7 @@
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "Je suis en vol ✈️ %@ vers %@, atterrissage vers %@ heure locale.";
 "Bis" = "Au";
 "Bis zu %lld Abfragen pro Monat" = "Jusqu’à %lld requêtes par mois";
+"Bisher: %@" = "Jusqu’ici : %@";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Supprimer d'abord les vols existants (réimport propre)";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier." = "Demande à ton assistant dans la conversation un plan pour ce voyage. Il apparaîtra ici.";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen." = "Demande à ton assistant, dans le chat, un plan pour ce voyage. Il apparaîtra ici. Tu peux aussi ajouter des lieux toi-même.";
@@ -436,6 +437,7 @@
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "Le fichier calendrier contient les vols et hébergements à ajouter à n’importe quel calendrier.";
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "La carte ne répond pas pour l'instant. Réessaie dans un instant.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@";
+"Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus." = "La copie sur le serveur a été supprimée. La synchronisation est maintenant désactivée sur cet appareil.";
 "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "La copie de tes vols, voyages et réservations sur le serveur est supprimée et la synchronisation est désactivée ici. Tout reste sur cet appareil. Désactive aussi la synchronisation sur tes autres appareils, sinon ils renvoient leur copie.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La liste dépend de la durée du voyage : plus tu pars longtemps, plus il y a à faire. Ajoute tes propres points en haut ; balaie vers la gauche pour supprimer.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "La surveillance des e-mails est désactivée dans les réglages.";
@@ -475,6 +477,7 @@
 "Echtzeit-Pushs (eigener Server)" = "Push en temps réel (serveur perso)";
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Propre ID client Outlook (uniquement pour une app compilée soi-même)";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
+"Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un assistant a enregistré une note d’accès pour %@. Ouvre l’hébergement pour la voir et l’accepter.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la sécurité. Avant de commander, regarde la destination affichée par l'app de transport.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la situation sécuritaire. Fais-le modifier dans la conversation.";
@@ -505,6 +508,7 @@
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Une indemnisation n'est due qu'à partir de 3 heures de retard à l'arrivée.";
 "Entschädigung möglich: %lld €" = "Indemnisation possible : %lld €";
 "Entspannt" = "Détendu";
+"Er möchte den bisherigen Zugangshinweis entfernen." = "Il souhaite supprimer la note d’accès actuelle.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Rappels (enregistrement, embarquement, atterrissage)";
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Alimentation, santé, habitudes, documents …";
 "Ersetzen" = "Remplacer";
@@ -854,6 +858,7 @@
 "Neue Buchung: %@" = "Nouvelle réservation : %@";
 "Neue Mails automatisch prüfen" = "Vérifier automatiquement les nouveaux e-mails";
 "Neue Reise" = "Nouveau voyage";
+"Neuer Zugangshinweis – antippen und prüfen" = "Nouvelle note d’accès – touche pour vérifier";
 "Neues Gate %@ (vorher %@)." = "Nouvelle porte %@ (avant : %@).";
 "Nicht abgedeckt" = "Non couvert";
 "Nicht prüfbar" = "Non vérifiable";
@@ -1144,6 +1149,7 @@
 "Version" = "Version";
 "Verspätet" = "Retardé";
 "Verspätung %@ – unter 3 h" = "Retard de %@ – moins de 3 h";
+"Verwerfen" = "Rejeter";
 "Vollgepackt" = "Intense";
 "Vollmacht für eine Vertrauensperson ausstellen" = "Établir une procuration pour une personne de confiance";
 "Vom Flughafen %@ zum Hotel" = "De l'aéroport %@ à l'hôtel";
@@ -1152,6 +1158,7 @@
 "Von %@ zum Flughafen %@ – in Awaymate siehst du, wann du los musst." = "De %@ à l'aéroport %@ – Awaymate t'indique quand tu dois partir.";
 "Von (Code, z.B. ZRH)" = "De (code, p. ex. ZRH)";
 "Von Platz zu Platz, wie die Karte die Strecke legt" = "D'un emplacement à l'autre, selon l'itinéraire de la carte";
+"Von einem Assistenten hinterlegt" = "Enregistré par un assistant";
 "Von jedem doppelten Flug bleibt der Eintrag mit den besten Daten." = "Pour chaque vol en double, l'entrée avec les meilleures données est conservée.";
 "Von wo fliegst du meistens?" = "D’où pars-tu le plus souvent ?";
 "Vor der Abreise" = "Avant le départ";
@@ -1221,6 +1228,7 @@
 "Zug & Bus" = "Train et bus";
 "Zugang" = "Accès";
 "Zugang gross anzeigen" = "Afficher l'accès en grand";
+"Zugangshinweis prüfen" = "Vérifier la note d’accès";
 "Zugfahrten" = "Trajets en train";
 "Zuhause" = "Domicile";
 "Zuletzt: %@ am %@" = "Dernier : %@ le %@";

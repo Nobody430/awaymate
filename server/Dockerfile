@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:22-alpine
 WORKDIR /app
 COPY server.mjs core.mjs apns.mjs mcp.mjs guides.mjs ./
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data

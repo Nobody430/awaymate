@@ -676,6 +676,10 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
 - **Kopie vom Server nehmen:** Einstellungen → Echtzeit-Pushs → «Kopie auf dem Server löschen» entfernt die abgeglichenen
   Flüge, Reisen und Buchungen von deinem Server und schaltet den Abgleich auf diesem Gerät aus; auf dem Telefon bleibt alles.
 - **Der JSON-Export** enthält keine Buchungscodes und keine Links zu geteilten Seiten.
+- **Ein Code vom Assistenten braucht dein Ja.** Was ein Assistent als Zugangshinweis hinterlegt, ersetzt oder entfernt von
+  selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» gilt.
+- **Gelöscht bleibt gelöscht:** Ist die Kopie vom Server genommen, lädt kein anderes Gerät sie von selbst wieder hoch; jedes
+  schaltet seinen Abgleich aus und sagt das. Erst wer den Abgleich wieder einschaltet (oder «Jetzt abgleichen» tippt), lädt neu hoch.
 - **Privates in der Zwischenablage:** Ein kopierter Buchungscode bleibt auf diesem Telefon und verschwindet nach zehn Minuten.
 - Keine Keys, Tokens oder Passwörter im Repository; alles liegt in GitHub-Secrets oder auf dem Gerät.
 - Wenn du einen sicherheitsrelevanten Fehler findest, melde ihn bitte über ein privates GitHub-Advisory statt öffentlich.

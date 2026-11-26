@@ -1285,7 +1285,15 @@
   "Auf dem Server gelöscht. Der Abgleich ist aus.": "Supprimé sur le serveur. La synchronisation est désactivée.",
   "Löschen fehlgeschlagen (Fehler %lld).": "Échec de la suppression (erreur %lld).",
   "Ansehen": "Voir",
-  "In Google Maps ansehen": "Voir dans Google Maps"
+  "In Google Maps ansehen": "Voir dans Google Maps",
+  "Von einem Assistenten hinterlegt": "Enregistré par un assistant",
+  "Er möchte den bisherigen Zugangshinweis entfernen.": "Il souhaite supprimer la note d’accès actuelle.",
+  "Bisher: %@": "Jusqu’ici : %@",
+  "Verwerfen": "Rejeter",
+  "Neuer Zugangshinweis – antippen und prüfen": "Nouvelle note d’accès – touche pour vérifier",
+  "Zugangshinweis prüfen": "Vérifier la note d’accès",
+  "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.": "Un assistant a enregistré une note d’accès pour %@. Ouvre l’hébergement pour la voir et l’accepter.",
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "La copie sur le serveur a été supprimée. La synchronisation est maintenant désactivée sur cet appareil."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

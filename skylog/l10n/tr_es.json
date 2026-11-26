@@ -1285,7 +1285,15 @@
   "Auf dem Server gelöscht. Der Abgleich ist aus.": "Borrado del servidor. La sincronización está desactivada.",
   "Löschen fehlgeschlagen (Fehler %lld).": "No se pudo borrar (error %lld).",
   "Ansehen": "Ver",
-  "In Google Maps ansehen": "Ver en Google Maps"
+  "In Google Maps ansehen": "Ver en Google Maps",
+  "Von einem Assistenten hinterlegt": "Guardado por un asistente",
+  "Er möchte den bisherigen Zugangshinweis entfernen.": "Quiere eliminar la nota de acceso actual.",
+  "Bisher: %@": "Hasta ahora: %@",
+  "Verwerfen": "Descartar",
+  "Neuer Zugangshinweis – antippen und prüfen": "Nueva nota de acceso: toca para revisar",
+  "Zugangshinweis prüfen": "Revisa la nota de acceso",
+  "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.": "Un asistente ha guardado una nota de acceso para %@. Abre el alojamiento para verla y aceptarla.",
+  "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "La copia del servidor se ha borrado. La sincronización está ahora desactivada en este dispositivo."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

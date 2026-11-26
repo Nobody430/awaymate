@@ -55,6 +55,7 @@ jobs:
         if: steps.check.outputs.relay == 'true'
         working-directory: relay
         run: |
+          set -o pipefail
           npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
           python3 - <<'PY' > secrets.json
           import json, os
@@ -76,6 +77,7 @@ jobs:
         if: steps.check.outputs.server == 'true'
         working-directory: server
         run: |
+          set -o pipefail
           npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
           python3 - <<'PY' > secrets.json
           import json, os
@@ -110,7 +112,7 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.check.outputs.ready == 'true'
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@98172f70657cb3e15db199af139be99bd3e61200 # master, Nov 2026
         if: steps.check.outputs.ready == 'true'
 
       - name: Create app and volume (first run only)

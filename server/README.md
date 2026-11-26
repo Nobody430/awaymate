@@ -112,3 +112,12 @@ upload). One stored through the connector is encrypted at once with the public k
 (`accessKey`; ECDH P-256, HKDF-SHA256, AES-256-GCM) and saved as `accessSealed`; only the owner's devices can open it. Booking codes,
 notes and the day plan are left out of the answers unless `codes` is true; the personal profile (free text, answers to the travel questions, things for every packing list) is only readable with
 `codes` as well. Keys, tokens and settings are never reachable.
+
+## Running it yourself with Node or Docker: two settings
+
+- `PUBLIC_ORIGIN` – the address the server is reached at, e.g. `https://push.example.com`. Sign-in pages and links are
+  built from it, never from what a request claims. Needed for the connector unless `TRUST_PROXY=1` is set.
+- `TRUST_PROXY=1` – only when the server sits behind a proxy of your own (Fly.io, nginx, Caddy): the caller's address is
+  then taken from the proxy's header. Without it, such headers are ignored. On Fly.io it is set in `fly.toml`.
+
+On Cloudflare neither is needed.

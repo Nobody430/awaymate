@@ -313,6 +313,7 @@
 "Bin in der Luft ✈️ %@ nach %@, Landung ca. %@ Ortszeit." = "I'm in the air ✈️ %@ to %@, landing approx. %@ local time.";
 "Bis" = "To";
 "Bis zu %lld Abfragen pro Monat" = "Up to %lld lookups per month";
+"Bisher: %@" = "So far: %@";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Delete existing flights first (clean re-import)";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier." = "Ask your assistant in the chat for a plan for this trip. It then appears here.";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen." = "Ask your assistant in the chat for a plan for this trip. It then appears here. You can also add places yourself.";
@@ -436,6 +437,7 @@
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "The calendar file contains flights and stays to add to any calendar.";
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "The map is not answering right now. Try again in a moment.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "The map could not find the address for certain. Paste it into Uber as the destination: %@";
+"Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus." = "The copy on the server was deleted. The sync is now off on this device.";
 "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "The copy of your flights, trips and bookings on the server is deleted and the sync is switched off here. Everything stays on this device. Switch the sync off on your other devices too, otherwise they upload their copy again.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "The list depends on the length of the trip: the longer you are away, the more there is to do. Add your own items above; swipe left to delete.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "Mail monitoring is switched off in the settings.";
@@ -475,6 +477,7 @@
 "Echtzeit-Pushs (eigener Server)" = "Real-time push (own server)";
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Own Outlook client ID (only for a self-built app)";
 "Eigener Push-Server (gratis)" = "Own push server (free)";
+"Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "An assistant stored an access note for %@. Open the stay to look at it and accept it.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "A mailbox import with a mini model usually costs just a few cents.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "A suggestion from your assistant – check opening hours, prices and safety on site. Before ordering, look at the destination the ride app shows.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "A suggestion by your assistant – check opening hours, prices and the safety situation on site. Have it changed in the chat.";
@@ -505,6 +508,7 @@
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Compensation is only due from a 3-hour delay on arrival.";
 "Entschädigung möglich: %lld €" = "Compensation possible: €%lld";
 "Entspannt" = "Relaxed";
+"Er möchte den bisherigen Zugangshinweis entfernen." = "It wants to remove the current access note.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Reminders (check-in, boarding, landing)";
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Diet, health, habits, documents …";
 "Ersetzen" = "Replace";
@@ -854,6 +858,7 @@
 "Neue Buchung: %@" = "New booking: %@";
 "Neue Mails automatisch prüfen" = "Check new emails automatically";
 "Neue Reise" = "New trip";
+"Neuer Zugangshinweis – antippen und prüfen" = "New access note – tap to check";
 "Neues Gate %@ (vorher %@)." = "New gate %@ (previously %@).";
 "Nicht abgedeckt" = "Not covered";
 "Nicht prüfbar" = "Cannot be checked";
@@ -1144,6 +1149,7 @@
 "Version" = "Version";
 "Verspätet" = "Delayed";
 "Verspätung %@ – unter 3 h" = "Delay %@ – under 3 h";
+"Verwerfen" = "Discard";
 "Vollgepackt" = "Packed";
 "Vollmacht für eine Vertrauensperson ausstellen" = "Give a trusted person power of attorney";
 "Vom Flughafen %@ zum Hotel" = "From %@ Airport to the hotel";
@@ -1152,6 +1158,7 @@
 "Von %@ zum Flughafen %@ – in Awaymate siehst du, wann du los musst." = "From %@ to %@ Airport – Awaymate shows you when to leave.";
 "Von (Code, z.B. ZRH)" = "From (code, e.g. ZRH)";
 "Von Platz zu Platz, wie die Karte die Strecke legt" = "From place to place, as the map routes it";
+"Von einem Assistenten hinterlegt" = "Stored by an assistant";
 "Von jedem doppelten Flug bleibt der Eintrag mit den besten Daten." = "For each duplicate flight, the entry with the best data is kept.";
 "Von wo fliegst du meistens?" = "Where do you usually fly from?";
 "Vor der Abreise" = "Before leaving";
@@ -1221,6 +1228,7 @@
 "Zug & Bus" = "Train & bus";
 "Zugang" = "Access";
 "Zugang gross anzeigen" = "Show access in large type";
+"Zugangshinweis prüfen" = "Check the access note";
 "Zugfahrten" = "Train rides";
 "Zuhause" = "Home";
 "Zuletzt: %@ am %@" = "Last: %@ on %@";

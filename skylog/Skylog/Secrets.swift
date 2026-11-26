@@ -11,6 +11,16 @@ enum Secrets {
     private static let service = "com.nobody430.skylog.secrets"
     private static let lock = NSLock()
     private static var cache: [String: String] = [:]
+    private static var waiting: [String: String] = [:]
+
+    /// Writes what could not be written before.
+    static func flush() {
+        lock.lock(); let open = waiting; lock.unlock()
+        for (key, value) in open where write(value, key) {
+            UserDefaults.standard.removeObject(forKey: key)
+            lock.lock(); if waiting[key] == value { waiting[key] = nil }; lock.unlock()
+        }
+    }
 
     private static func base(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]
@@ -50,18 +60,21 @@ enum Secrets {
 
     static func set(_ value: String, for key: String) {
         guard names.contains(key) else { UserDefaults.standard.set(value, forKey: key); return }
+        // Never into the settings file. If the keychain does not take it right now (phone not unlocked since it was
+        // switched on), the value waits in memory and is written at the next chance.
         if write(value, key) {
             UserDefaults.standard.removeObject(forKey: key)
+            lock.lock(); cache[key] = value; waiting[key] = nil; lock.unlock()
         } else {
-            UserDefaults.standard.set(value, forKey: key)      // the keychain did not take it: better kept than lost
+            lock.lock(); cache[key] = value; waiting[key] = value; lock.unlock()
         }
-        lock.lock(); cache[key] = value; lock.unlock()
         DispatchQueue.main.async { SecretBox.shared.tick += 1 }
     }
 
     /// Moves what an older build kept in the settings file into the keychain. A value leaves the settings file only
     /// once the keychain has given it back unchanged.
     static func migrate() {
+        flush()
         let d = UserDefaults.standard
         for key in names {
             guard let old = d.string(forKey: key), !old.isEmpty else { continue }

@@ -187,10 +187,12 @@ enum DeviceSync {
         }
     }
 
-    private struct Envelope: Decodable { let rev: Int; let data: String? }
+    private struct Envelope: Decodable { let rev: Int; let data: String?; var cleared: Bool? = nil }
 
+    /// `restart`: the owner asked for it on this device (switched the sync on, tapped "sync now"). Only then is a
+    /// copy that was deleted on the server on purpose written again.
     @discardableResult
-    static func sync() async -> Bool {
+    static func sync(restart: Bool = false) async -> Bool {
         guard enabled, !running else { return false }
         running = true
         // iOS may freeze the app right after it goes to the background – ask for time to finish the request
@@ -205,6 +207,13 @@ enum DeviceSync {
                 // first request after the app was asleep often hits a dead connection: one quiet retry
                 try await Task.sleep(for: .seconds(1))
                 remote = try await fetch()
+            }
+            // The copy was taken off the server on purpose (on any of the owner's devices): this device does not
+            // put it back by itself. It switches its own sync off and says so.
+            if remote.cleared == true, !restart {
+                UserDefaults.standard.set(false, forKey: "deviceSync")
+                lastStatus = String(localized: "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.")
+                return false
             }
             BookingStore.shared.refreshAccess()
             for _ in 0..<3 {
@@ -223,10 +232,13 @@ enum DeviceSync {
                     else if b.access?.isEmpty == true { b.access = nil }
                     // a note an assistant stored arrives locked; it must not get lost when this device's copy of the
                     // booking is the newer one
-                    if b.accessSealed == nil { b.accessSealed = waiting[b.id] ?? nil }
-                    if let sealed = b.accessSealed, let note = AccessSeal.open(sealed) {
-                        b.access = note.isEmpty ? nil : note
-                        b.accessSealed = nil
+                    // It stays locked and waits: nothing an assistant stored replaces or removes a door code until
+                    // the owner has seen it on the phone and said yes (the stay's page shows it).
+                    if b.accessSealed == nil, let sealed = waiting[b.id] ?? nil, !AccessSeal.wasHandled(sealed) { b.accessSealed = sealed }
+                    if let sealed = b.accessSealed, AccessSeal.wasHandled(sealed) { b.accessSealed = nil }
+                    if let sealed = b.accessSealed, AccessSeal.open(sealed) != nil, AccessSeal.announce(sealed) {
+                        Notifier.post(id: "access-\(b.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
+                                      body: String(localized: "Ein Assistent hat bei \(b.name) einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen."))
                     }
                     return b
                 }

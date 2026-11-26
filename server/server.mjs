@@ -64,6 +64,12 @@ const store = {
 const engine = createEngine({ cfg, state, save, sendPush, store, log });
 setInterval(() => engine.loop().catch((e) => log("loop", e.message)), 60_000);
 
+// PUBLIC_ORIGIN: the address this server is reached at (https://…). Sign-in pages and links are built from it, never
+// from what a request claims. TRUST_PROXY=1: the server sits behind a proxy of its own (Fly.io, nginx) whose headers count.
+const publicOrigin = String(env.PUBLIC_ORIGIN || "").replace(/\/+$/, "");
+const trustProxy = env.TRUST_PROXY === "1";
+if (!publicOrigin && !trustProxy) log("note", "PUBLIC_ORIGIN is not set: the connector's sign-in needs it (or TRUST_PROXY=1 behind your own proxy).");
+
 http.createServer(async (req, res) => {
   let body = "";
   req.setEncoding("utf8");   // decode across chunk borders: a split umlaut must not turn into a replacement character
@@ -75,9 +81,10 @@ http.createServer(async (req, res) => {
   for await (const chunk of req) { body += chunk; if (body.length > most) { tooMuch = true; break; } }
   if (tooMuch) { res.writeHead(413, { "content-type": "application/json", connection: "close" }); res.end('{"error":"too large"}'); return; }
   const r = await engine.handle({ method: req.method, path: pathOnly,
-                                  ip: String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket.remoteAddress || "",
+                                  // what a caller writes into a header is believed only behind an own proxy (TRUST_PROXY=1)
+                                  ip: (trustProxy && String(req.headers["fly-client-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "",
                                   query: (req.url || "").includes("?") ? "?" + (req.url || "").split("?").slice(1).join("?") : "",
-                                  origin: `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host || ""}`,
+                                  origin: publicOrigin || `https://${trustProxy ? req.headers.host || "" : ""}`,
                                   authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })
     .catch((e) => { log("error", e.message); return { status: 500, json: { error: "server error" } }; });
