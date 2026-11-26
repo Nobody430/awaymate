@@ -354,6 +354,9 @@ data through an MCP endpoint.
   even with "share codes" on. It only sees that one is stored.
 - **"Share codes":** booking codes, notes, the day plan, access notes and the personal profile are left out of what the
   assistant reads unless this is switched on.
+- **Fixed rules for places:** on connecting, the assistant is told how to write names (as on the booking, not
+  translated), cities and addresses (street and house number, city, country), so the map finds the right door for a
+  ride. If an address is missing or has no house number, the answer to the assistant says so.
 - **Typical uses:** "plan three days in Lisbon and put it into my trip", "enter this booking" with a screenshot,
   "store the door code from this message with my stay".
 - A change reaches the phone at its next sync. After the connector gains new abilities, disconnect and reconnect it in

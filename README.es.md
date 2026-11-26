@@ -358,6 +358,9 @@ de viaje a través de un endpoint MCP.
   pero nunca leerla, ni siquiera con «compartir códigos». Solo ve que hay una guardada.
 - **"Compartir códigos":** los códigos de reserva, las notas, el plan del día, las notas de acceso y el perfil personal quedan fuera de lo que
   lee el asistente, salvo que esto esté activado.
+- **Reglas fijas para los lugares:** al conectarse, el asistente recibe cómo escribir nombres (como en la reserva, sin
+  traducir), ciudades y direcciones (calle y número, ciudad, país), para que el mapa encuentre la puerta correcta para
+  un viaje. Si falta una dirección o el número, la respuesta al asistente lo indica.
 - **Usos típicos:** "planifica tres días en Lisboa y ponlo en mi viaje", "introduce esta reserva" con una captura de pantalla,
   "guarda el código de la puerta de este mensaje en mi alojamiento".
 - Un cambio llega al teléfono en su siguiente sincronización. Cuando el conector gana funciones nuevas, desconéctalo y vuelve a conectarlo en

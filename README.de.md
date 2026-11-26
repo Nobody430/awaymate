@@ -360,6 +360,9 @@ mit deinen Reisedaten arbeiten.
   aber nie auslesen – auch nicht mit „Persönliches mitgeben“. Er sieht nur, dass einer hinterlegt ist.
 - **„Persönliches mitgeben“:** Buchungscodes, Notizen, der Tagesplan, Zugangshinweise und das persönliche Profil werden aus dem, was der
   Assistent liest, weggelassen, solange das nicht eingeschaltet ist.
+- **Feste Regeln für Orte:** Beim Verbinden erfährt der Assistent, wie er Namen (wie auf der Buchung, nicht übersetzt),
+  Städte und Adressen (Strasse und Hausnummer, Stadt, Land) schreiben muss, damit die Karte für eine Fahrt die richtige Tür
+  findet. Fehlt eine Adresse oder die Hausnummer, steht das in der Antwort an den Assistenten.
 - **Typische Anwendungen:** „Plane drei Tage in Lissabon und trag sie in meine Reise ein“, „Trag diese Buchung ein“ mit einem Bildschirmfoto,
   „Speichere den Türcode aus dieser Nachricht bei meiner Unterkunft“.
 - Eine Änderung erreicht das Handy beim nächsten Abgleich. Wenn der Connector neue Fähigkeiten bekommen hat, trenne ihn im Assistenten, verbinde ihn

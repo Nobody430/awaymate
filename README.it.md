@@ -358,6 +358,9 @@ tuoi dati di viaggio tramite un endpoint MCP.
   ma mai leggerla – nemmeno con questa opzione attiva. Vede solo che ce n'è una.
 - **"Includi i codici di prenotazione":** codici di prenotazione, note, piano giornaliero, note di accesso e profilo personale
   restano fuori da ciò che l'assistente legge, a meno che questa opzione non sia attiva.
+- **Regole fisse per i luoghi:** al collegamento l'assistente viene istruito su come scrivere nomi (come sulla
+  prenotazione, non tradotti), città e indirizzi (via e numero civico, città, paese), così la mappa trova la porta giusta
+  per una corsa. Se manca un indirizzo o il numero civico, la risposta all'assistente lo dice.
 - **Usi tipici:** "pianifica tre giorni a Lisbona e mettili nel mio viaggio", "inserisci questa prenotazione" con uno screenshot,
   "salva nel mio alloggio il codice della porta di questo messaggio".
 - Una modifica arriva sul telefono alla sincronizzazione successiva. Quando il connettore acquisisce nuove capacità, scollegalo

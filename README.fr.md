@@ -359,6 +359,9 @@ voyage via un point d'accès MCP.
   mais jamais la lire – même avec « partager les codes ». Il voit seulement qu'il y en a une.
 - **« Partager les codes » :** les codes de réservation, les notes, le plan du jour, les notes d'accès et le profil personnel sont exclus de ce que
   l'assistant lit, sauf si cette option est activée.
+- **Règles fixes pour les lieux :** à la connexion, l'assistant apprend comment écrire les noms (comme sur la réservation,
+  non traduits), les villes et les adresses (rue et numéro, ville, pays), pour que la carte trouve la bonne porte pour une
+  course. Si une adresse ou le numéro manque, la réponse à l'assistant le signale.
 - **Usages typiques :** « planifie trois jours à Lisbonne et mets ça dans mon voyage », « saisis cette réservation » avec une capture d'écran,
   « enregistre le code de porte de ce message avec mon hébergement ».
 - Une modification arrive sur le téléphone à sa prochaine synchronisation. Quand le connecteur gagne de nouvelles capacités, déconnecte-le et reconnecte-le dans
