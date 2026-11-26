@@ -1296,7 +1296,17 @@
   "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "The copy on the server was deleted. The sync is now off on this device.",
   "Persönliches Profil mit abgleichen": "Sync the personal profile too",
   "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.": "Off: your profile with health details stays on this device only and is removed from the server. On: it is kept readable on your server so your other devices and an assistant can use it.",
-  "Zugang kopieren": "Copy access"
+  "Zugang kopieren": "Copy access",
+  "Länder aus der Liste wählen": "Pick countries from the list",
+  "Europa": "Europe",
+  "Asien": "Asia",
+  "Afrika": "Africa",
+  "Nordamerika": "North America",
+  "Südamerika": "South America",
+  "Ozeanien": "Oceania",
+  "Aus deinen Flügen und Übernachtungen": "From your flights and nights",
+  "Land suchen": "Search for a country",
+  "Wo warst du schon?": "Where have you been?"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

@@ -299,6 +299,8 @@ Die Welt als Raster aus Punkten, zuoberst in der Flugstatistik. Jedes Land, in d
   einer Position eingetragen wurden.
 - **Von Hand:** Tippe ein Land an; sein Name erscheint mit dem Knopf „War ich schon“. Das ist für Länder gedacht, in die kein Flug
   in der App führt. Eine Markierung lässt sich wieder entfernen. Von Hand gesetzte Markierungen leuchten immer, egal welches Jahr gewählt ist.
+- **Aus einer Liste:** «Länder aus der Liste wählen» öffnet alle Länder nach Kontinent, mit Suchfeld – einfacher, als ein
+  kleines Land auf der Karte zu treffen. Länder, die deine Flüge und Übernachtungen schon zum Leuchten bringen, sind angehakt und bleiben es.
 - **Aus Google Maps:** „Aus Google Maps übernehmen“ liest einen Export der Google-Maps-Zeitachse (Google Maps →
   Profilbild → Einstellungen → Persönliche Inhalte → Zeitachsendaten exportieren → in Dateien sichern) und bietet die gefundenen
   Länder an. Verwendet werden nur Orte, an denen du dich aufgehalten hast, nicht die Wege dazwischen; ein Flug lässt also die überflogenen

@@ -1296,7 +1296,17 @@
   "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.",
   "Persönliches Profil mit abgleichen",
   "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.",
-  "Zugang kopieren"
+  "Zugang kopieren",
+  "Länder aus der Liste wählen",
+  "Europa",
+  "Asien",
+  "Afrika",
+  "Nordamerika",
+  "Südamerika",
+  "Ozeanien",
+  "Aus deinen Flügen und Übernachtungen",
+  "Land suchen",
+  "Wo warst du schon?"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

@@ -295,6 +295,8 @@ The world as a grid of dots, at the top of the flight statistics. Every country 
   at a position.
 - **By hand:** tap a country; its name appears with the button "I've been there". This is for countries no flight in
   the app leads to. A mark can be removed again. Marks made by hand are always lit, whatever year is chosen.
+- **From a list:** "Pick countries from the list" opens all countries by continent, with a search field – easier than
+  hitting a small country on the map. Countries your flights and nights already light are ticked and stay ticked.
 - **From Google Maps:** "Take over from Google Maps" reads an export of the Google Maps Timeline (Google Maps →
   profile picture → Settings → Personal content → Export Timeline data → save to Files) and offers the countries
   found. Only places you stayed at are used, not the paths in between, so a flight does not light the countries it

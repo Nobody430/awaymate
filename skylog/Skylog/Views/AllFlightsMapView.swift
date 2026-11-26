@@ -31,6 +31,7 @@ struct ScratchMap: View {
     @State private var picked: String?
     @State private var byHand = Scratched.countries
     @State private var importing = false
+    @State private var listing = false
 
     var body: some View {
         let stats = FlightStats(flights: flights)
@@ -49,11 +50,16 @@ struct ScratchMap: View {
             BoardRow(label: String(localized: "Länder"), value: String(localized: "\(visited.count) von 195"),
                      note: String(localized: "\(share) der Welt · tippe ein Land an, um es zu markieren"))
             BoardRow(label: String(localized: "Kontinente"), value: String(localized: "\(continents) von 6"))
+            Button { listing = true } label: {
+                BoardRow(label: String(localized: "Länder aus der Liste wählen"), value: "→")
+            }
+            .buttonStyle(.plain)
             Button { importing = true } label: {
                 BoardRow(label: String(localized: "Aus Google Maps übernehmen"), value: "→")
             }
             .buttonStyle(.plain)
         }
+        .sheet(isPresented: $listing) { CountryListView(known: known, byHand: $byHand) }
         .sheet(isPresented: $importing, onDismiss: { byHand = Scratched.countries }) { TimelineImportView(known: visited) }
     }
 
@@ -81,6 +87,85 @@ struct ScratchMap: View {
                 }
             }
             .padding(.vertical, 8)
+        }
+    }
+}
+
+/// Every country as a list, by continent, to tick the ones one has been to – tapping a small country on the map
+/// is fiddly. Countries that flights or logged nights already light are shown ticked and cannot be unticked here.
+struct CountryListView: View {
+    let known: Set<String>
+    @Binding var byHand: Set<String>
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    private static let order = ["EU", "AS", "AF", "NA", "SA", "OC"]
+    private static func title(_ continent: String) -> String {
+        switch continent {
+        case "EU": return String(localized: "Europa")
+        case "AS": return String(localized: "Asien")
+        case "AF": return String(localized: "Afrika")
+        case "NA": return String(localized: "Nordamerika")
+        case "SA": return String(localized: "Südamerika")
+        default: return String(localized: "Ozeanien")
+        }
+    }
+
+    private struct Row: Identifiable {
+        let code: String
+        let name: String
+        var id: String { code }
+    }
+
+    private func countries(_ continent: String) -> [Row] {
+        let needle = search.trimmingCharacters(in: .whitespaces)
+        return FlightStats.continents.filter { $0.value == continent }
+            .map { Row(code: $0.key, name: CountryInfo.name($0.key)) }
+            .filter { needle.isEmpty || $0.name.localizedCaseInsensitiveContains(needle) || $0.code.caseInsensitiveCompare(needle) == .orderedSame }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Self.order, id: \.self) { continent in
+                    let rows = countries(continent)
+                    if !rows.isEmpty {
+                        let done = rows.filter { known.contains($0.code) || byHand.contains($0.code) }.count
+                        Section {
+                            ForEach(rows) { row in
+                                let fixed = known.contains(row.code), on = fixed || byHand.contains(row.code)
+                                Button {
+                                    guard !fixed else { return }
+                                    if byHand.contains(row.code) { byHand.remove(row.code) } else { byHand.insert(row.code) }
+                                    Scratched.countries = byHand
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(verbatim: row.name).foregroundStyle(.primary)
+                                            if fixed {
+                                                Text("Aus deinen Flügen und Übernachtungen").font(.caption).foregroundStyle(.secondary)
+                                            }
+                                        }
+                                        Spacer(minLength: 8)
+                                        Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                            .font(.title3)
+                                            .foregroundStyle(on ? (fixed ? Color.secondary : Theme.accent) : Color.secondary.opacity(0.5))
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        } header: {
+                            Text(verbatim: "\(Self.title(continent)) · \(done)/\(rows.count)")
+                        }
+                    }
+                }
+            }
+            .searchable(text: $search, prompt: Text("Land suchen"))
+            .navigationTitle("Wo warst du schon?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
         }
     }
 }

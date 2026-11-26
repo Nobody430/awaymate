@@ -1296,7 +1296,17 @@
   "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.": "La copia sul server è stata eliminata. La sincronizzazione è ora disattivata su questo dispositivo.",
   "Persönliches Profil mit abgleichen": "Sincronizza anche il profilo personale",
   "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.": "Disattivato: il tuo profilo con i dati sanitari resta solo su questo dispositivo e viene rimosso dal server. Attivato: resta leggibile sul tuo server perché gli altri tuoi dispositivi e un assistente possano usarlo.",
-  "Zugang kopieren": "Copia l’accesso"
+  "Zugang kopieren": "Copia l’accesso",
+  "Länder aus der Liste wählen": "Scegli i paesi dall’elenco",
+  "Europa": "Europa",
+  "Asien": "Asia",
+  "Afrika": "Africa",
+  "Nordamerika": "Nord America",
+  "Südamerika": "Sud America",
+  "Ozeanien": "Oceania",
+  "Aus deinen Flügen und Übernachtungen": "Dai tuoi voli e pernottamenti",
+  "Land suchen": "Cerca un paese",
+  "Wo warst du schon?": "Dove sei già stato?"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

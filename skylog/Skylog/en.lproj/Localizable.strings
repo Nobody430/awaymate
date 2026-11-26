@@ -178,6 +178,7 @@
 "AeroDataBox auf RapidAPI öffnen." = "Open AeroDataBox on RapidAPI.";
 "AeroDataBox über RapidAPI: Plan „Basic“ ist gratis (begrenzte Abfragen), grössere Pläne kosten monatlich. Live-Positionen kommen gratis von OpenSky. Flugzeug-Details (Alter) nutzen immer AeroDataBox, falls ein Key hinterlegt ist." = "AeroDataBox via RapidAPI: the “Basic” plan is free (limited requests), larger plans have a monthly fee. Live positions come free from OpenSky. Aircraft details (age) always use AeroDataBox if a key is stored.";
 "AeroDataBox-Key (gratis)" = "AeroDataBox key (free)";
+"Afrika" = "Africa";
 "Airline" = "Airline";
 "Airline (optional)" = "Airline (optional)";
 "Airlines" = "Airlines";
@@ -259,6 +260,7 @@
 "Apple Karten" = "Apple Maps";
 "Art" = "Type";
 "Art des Platzes" = "Kind of place";
+"Asien" = "Asia";
 "Auch dein AeroDataBox-Key geht an deinen Server, damit er in der letzten Stunde vor Abflug den echten Boarding-Status abfragen kann." = "Your AeroDataBox key is sent to your server too, so that it can ask for the real boarding status in the last hour before departure.";
 "Auf Sperrbildschirm verfolgen" = "Track on Lock Screen";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "On claude.ai: Settings → Connectors → “Add custom connector”. Name it “Awaymate” and paste the copied address. Then switch the connector on in the chat.";
@@ -275,6 +277,7 @@
 "Aus Google Maps übernehmen" = "Take over from Google Maps";
 "Aus Kalender übernehmen" = "Take over from calendar";
 "Aus Zwischenablage" = "From clipboard";
+"Aus deinen Flügen und Übernachtungen" = "From your flights and nights";
 "Aus dem Kalender" = "From the calendar";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Nothing special follows from the answers.";
 "Aus der Zwischenablage einfügen" = "Paste from clipboard";
@@ -519,6 +522,7 @@
 "Erwartet" = "Expected";
 "Es ist kein Postfach verbunden. Verbinde es in den Einstellungen unter „E-Mail“." = "No mailbox is connected. Connect it in Settings under “Email”.";
 "Etappe im Schnitt" = "Average leg";
+"Europa" = "Europe";
 "Export teilen …" = "Share export …";
 "Familie & Freunde" = "Family & friends";
 "Familie & Freunde einladen" = "Invite family & friends";
@@ -749,6 +753,7 @@
 "Kurs" = "Heading";
 "Kürzester Flug" = "Shortest flight";
 "Lage in %@" = "Situation in %@";
+"Land suchen" = "Search for a country";
 "Landesinfo" = "Country info";
 "Landung" = "Landing";
 "Landung %@" = "Landing %@";
@@ -782,6 +787,7 @@
 "Los spätestens um %@" = "Leave by %@ at the latest";
 "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)" = "Leave by %@ at the latest (at the airport %@ before departure)";
 "Länder" = "Countries";
+"Länder aus der Liste wählen" = "Pick countries from the list";
 "Länder der Flughäfen unbekannt – Flug aktualisieren." = "Airport countries unknown – refresh the flight.";
 "Längste Etappe" = "Longest leg";
 "Längste Reise" = "Longest trip";
@@ -870,6 +876,7 @@
 "Noch keine Statistik" = "No statistics yet";
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Still open: %lld to pack, %lld to do. You find the lists in the trip.";
 "Nochmals senden" = "Send again";
+"Nordamerika" = "North America";
 "Notiz" = "Note";
 "Notiz (z. B. ruhig, Wasser, Preis)" = "Note (e.g. quiet, water, price)";
 "Notiz suchen (z.B. Über mich)" = "Search note (e.g. About me)";
@@ -919,6 +926,7 @@
 "Outlook-Client-ID (Azure)" = "Outlook client ID (Azure)";
 "Outlook-Fehler (%lld). Evtl. neu verbinden." = "Outlook error (%lld). You may need to reconnect.";
 "Outlook-Zugang (Postfach durchsuchen)" = "Outlook access (search mailbox)";
+"Ozeanien" = "Oceania";
 "PDF / E-Mail-Datei wählen" = "Choose PDF / email file";
 "Packliste" = "Packing list";
 "Packliste %lld/%lld" = "Packing list %lld/%lld";
@@ -1070,6 +1078,7 @@
 "Suche „%@“ … (%lld Mails)" = "Searching “%@” … (%lld emails)";
 "Suche …" = "Searching …";
 "Suchen" = "Search";
+"Südamerika" = "South America";
 "Südlichster" = "Southernmost";
 "T%@" = "T%@";
 "TEIL 1 – Projekt kopieren. Bei GitHub anmelden (oder Konto erstellen), das Awaymate-Projekt öffnen und oben rechts auf „Fork“ tippen. Damit hast du deine eigene Kopie." = "PART 1 – Copy the project. Sign in to GitHub (or create an account), open the Awaymate project and tap “Fork” at the top right. This gives you your own copy.";
@@ -1205,6 +1214,7 @@
 "Wo du warst" = "Where you've been";
 "Wo gebucht" = "Booked through";
 "Wo ist mein Flugzeug?" = "Where is my aircraft?";
+"Wo warst du schon?" = "Where have you been?";
 "Wähle den Ordner deines Vaults (in der Dateien-App unter iCloud Drive → Obsidian oder Auf meinem iPhone → Obsidian). Nur die ausgewählten Notizen werden genutzt. Packlisten und Reisepläne kannst du zurück in den Vault speichern (Ordner „Awaymate“)." = "Choose your vault's folder (in the Files app under iCloud Drive → Obsidian or On My iPhone → Obsidian). Only the selected notes are used. You can save packing lists and trip plans back to the vault (folder “Awaymate”).";
 "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte." = "Pick the right hit. This place is handed to Uber and the map as the destination.";
 "Währung" = "Currency";
