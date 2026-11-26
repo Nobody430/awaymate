@@ -297,6 +297,8 @@ El mundo como una cuadrícula de puntos, en la parte superior de las estadístic
   con una posición.
 - **A mano:** toca un país; aparece su nombre con el botón "Ya estuve". Es para los países a los que no lleva ningún vuelo de
   la app. Una marca se puede volver a quitar. Las marcas hechas a mano están siempre encendidas, sea cual sea el año elegido.
+- **Desde una lista:** «Elegir países de la lista» abre todos los países por continente, con un campo de búsqueda: más
+  fácil que acertar un país pequeño en el mapa. Los países que ya iluminan tus vuelos y noches están marcados y siguen así.
 - **Desde Google Maps:** "Importar desde Google Maps" lee una exportación de la cronología de Google Maps (Google Maps →
   foto de perfil → Ajustes → Contenido personal → Exportar datos de la cronología → guardar en Archivos) y ofrece los países
   encontrados. Solo se usan los lugares en los que te quedaste, no los recorridos entre ellos, así que un vuelo no enciende los países que

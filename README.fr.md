@@ -298,6 +298,8 @@ Le monde sous forme d'une grille de points, en haut des statistiques de vol. Cha
   à une position.
 - **À la main :** touche un pays ; son nom apparaît avec le bouton « J'y suis allé ». C'est pour les pays où aucun vol de
   l'app ne mène. Une marque peut être retirée. Les marques faites à la main sont toujours allumées, quelle que soit l'année choisie.
+- **Depuis une liste :** « Choisir les pays dans la liste » ouvre tous les pays par continent, avec un champ de recherche –
+  plus simple que de viser un petit pays sur la carte. Les pays déjà allumés par tes vols et tes nuits sont cochés et le restent.
 - **Depuis Google Maps :** « Reprendre depuis Google Maps » lit un export de Vos trajets de Google Maps (Google Maps →
   photo de profil → Paramètres → Contenu personnel → Exporter les données de vos trajets → enregistrer dans Fichiers) et propose les pays
   trouvés. Seuls les lieux où tu as séjourné sont utilisés, pas les chemins entre eux, donc un vol n'allume pas les pays qu'il

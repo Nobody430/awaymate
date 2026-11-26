@@ -297,6 +297,8 @@ Il mondo come una griglia di punti, in cima alle statistiche dei voli. Ogni paes
   con una posizione.
 - **A mano:** tocca un paese; compare il suo nome con il pulsante "Ci sono stato". Serve per i paesi a cui non porta nessun
   volo nell'app. Un segno si può togliere di nuovo. I segni messi a mano sono sempre accesi, qualunque anno sia scelto.
+- **Da un elenco:** «Scegli i paesi dall'elenco» apre tutti i paesi per continente, con un campo di ricerca – più facile
+  che centrare un paese piccolo sulla mappa. I paesi già accesi dai tuoi voli e pernottamenti sono spuntati e restano tali.
 - **Da Google Maps:** "Importa da Google Maps" legge un'esportazione degli Spostamenti (Timeline) di Google Maps (Google Maps →
   foto del profilo → Impostazioni → Contenuti personali → Esporta i dati degli Spostamenti → salva in File) e propone i paesi
   trovati. Vengono usati solo i luoghi in cui ti sei fermato, non i percorsi in mezzo, così un volo non accende i paesi che
