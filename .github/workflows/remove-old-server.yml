@@ -26,6 +26,6 @@ jobs:
           set -o pipefail
           if [ -z "$SERVER_NAME" ]; then echo "::error::No SERVER_NAME: the server under the default name is your only one. Nothing deleted."; exit 1; fi
           echo "::add-mask::$SERVER_NAME"
-          oldname=$(sed -n 's/^name = "\(.*\)"/\1/p' wrangler.toml)
+          oldname=$(grep -m1 '^name = ' wrangler.toml | sed 's/^name = "\(.*\)"/\1/')
           if [ "$oldname" = "$SERVER_NAME" ]; then echo "::error::SERVER_NAME is the default name. Nothing deleted."; exit 1; fi
           npx --yes wrangler@4.168.0 delete --name "$oldname" --force 2>&1 | sed "s/$SERVER_NAME/***/g"

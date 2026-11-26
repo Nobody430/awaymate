@@ -128,7 +128,7 @@ jobs:
           # The server under the default name, if it still exists: it hands over what the new one lacks and then only
           # points its phones and guests the way. Once it has been removed, nothing of this happens (and it is not
           # created again).
-          oldname=$(sed -n 's/^name = "\(.*\)"/\1/p' wrangler.toml)
+          oldname=$(grep -m1 '^name = ' wrangler.toml | sed 's/^name = "\(.*\)"/\1/')
           old=$(printf '%s' "$new" | sed "s#https://$SERVER_NAME\.#https://$oldname.#")
           if [ "$(curl -s -o /dev/null -w '%{http_code}' "$old/health" || true)" = "200" ]; then
             npx --yes wrangler@4.168.0 deploy 2>&1 | tail -3
