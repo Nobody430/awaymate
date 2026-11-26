@@ -677,8 +677,9 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" takes it over.
 - **Deleted stays deleted:** once the copy is taken off the server, no other device puts it back by itself; each
   switches its sync off and says so. Only switching the sync on again (or "sync now") uploads again.
-- **Door codes stay out of AI requests.** Before a mail goes to the AI, the digits in lines about getting in (door code,
-  key box, PIN …) are blanked on the phone. Notes on packing- and checklist items reach an assistant only with "share codes".
+- **Door codes from mails:** with an AI key, a stay's way in (door code, key box) is taken from the booking mail into the
+  access note, if none is stored yet; one that is there is never replaced by a mail. The mail text goes to the AI provider
+  you chose, code included. Notes on packing- and checklist items reach an assistant only with "share codes".
 - **The personal profile is synced only if you say so.** "Sync the personal profile too" is off by default: the profile
   with its health details then stays on the phone and is taken off the server. Switched on, it is readable on your
   server for your other devices and an assistant.

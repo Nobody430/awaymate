@@ -680,9 +680,10 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   nada por sí solo: el teléfono te avisa, el alojamiento muestra la nota nueva junto a la anterior, y solo vale con «Aceptar».
 - **Lo borrado sigue borrado:** una vez quitada la copia del servidor, ningún otro dispositivo la vuelve a subir por su
   cuenta; cada uno desactiva su sincronización y lo indica. Solo al reactivarla (o con «sincronizar ahora») se sube de nuevo.
-- **Los códigos de puerta no van a la IA.** Antes de enviar un correo a la IA, en el teléfono se ocultan las cifras de las
-  líneas que hablan del acceso (código de puerta, caja de llaves, PIN …). Las notas de las listas solo las ve un asistente
-  con «compartir códigos».
+- **Códigos de puerta desde los correos:** con una clave de IA, el acceso de un alojamiento (código de puerta, caja de
+  llaves) se toma del correo de reserva y pasa a la nota de acceso si aún no hay ninguna; una nota existente nunca se
+  sustituye por un correo. El texto del correo va, código incluido, al proveedor de IA que elegiste. Las notas de las
+  listas solo las ve un asistente con «compartir códigos».
 - **El perfil personal solo se sincroniza si tú quieres.** «Sincronizar también el perfil personal» está desactivado por
   defecto: el perfil con datos de salud se queda en el teléfono y se retira del servidor. Activado, queda legible en tu
   servidor para tus otros dispositivos y un asistente.

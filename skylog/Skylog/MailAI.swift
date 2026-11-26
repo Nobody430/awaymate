@@ -26,6 +26,8 @@ enum MailAI {
         let endDate: String
         let bookingReference: String
         let provider: String
+        /// How to get into a stay, when the mail says so (door code, key box)
+        var access: String? = nil
         let status: String
         let guests: [String]
         let forwarded: Bool
@@ -68,7 +70,9 @@ enum MailAI {
     Mietwagen ("car"), Zug ("train"), Fernbus ("bus"), Fähre ("ferry"), gebuchte Touren/Tickets ("activity"). \
     startDate/endDate im Format YYYY-MM-DD (Hotel: Check-in/Check-out; Mietwagen: Abholung/Rückgabe; Zug: Reisedatum für beide). \
     name = Hotel-/Firmenname bzw. Strecke („Zürich → Mailand“), genau wie in der Mail geschrieben und NICHT übersetzt, city = Ort, provider = Buchungsplattform (z.B. Booking.com), \
-    guests = Namen der Gäste/Mieter/Reisenden, status wie bei Flügen. Keine Werbung oder Angebote.
+    guests = Namen der Gäste/Mieter/Reisenden, status wie bei Flügen. Keine Werbung oder Angebote. \
+    access = nur bei Unterkünften: wie man hineinkommt, wenn es in der Mail steht (Türcode, Schlüsselbox mit Code, Abholort des Schlüssels), \
+    kurz und wörtlich mit dem Code; sonst leer. Buchungscodes und Telefonnummern gehören NICHT in access.
     Erfinde nichts. Wenn eine Mail keine echte Buchung enthält, liefere für sie nichts.
     Nur was ein Anbieter (Airline, Reisebüro, Hotel, Plattform) bestätigt, ist eine Buchung, Umbuchung oder Stornierung. \
     Was der Reisende selbst schreibt oder sich wünscht – Anfragen, Bitten um Umbuchung („ich würde gerne umbuchen auf …“, \
@@ -92,12 +96,12 @@ enum MailAI {
         ]
         let booking: [String: Any] = [
             "type": "object", "additionalProperties": false,
-            "required": ["kind", "name", "city", "address", "startDate", "endDate", "bookingReference", "provider", "status", "guests", "forwarded", "mailIndex"],
+            "required": ["kind", "name", "city", "address", "startDate", "endDate", "bookingReference", "provider", "access", "status", "guests", "forwarded", "mailIndex"],
             "properties": [
                 "kind": ["type": "string", "enum": ["hotel", "car", "train", "bus", "ferry", "activity", "other"]],
                 "name": ["type": "string"], "city": ["type": "string"], "address": ["type": "string"],
                 "startDate": ["type": "string"], "endDate": ["type": "string"],
-                "bookingReference": ["type": "string"], "provider": ["type": "string"],
+                "bookingReference": ["type": "string"], "provider": ["type": "string"], "access": ["type": "string"],
                 "status": ["type": "string", "enum": ["booked", "changed", "cancelled"]],
                 "guests": ["type": "array", "items": ["type": "string"]],
                 "forwarded": ["type": "boolean"], "mailIndex": ["type": "integer"],
@@ -218,30 +222,6 @@ enum MailAI {
         }
         return String(out.prefix(maxCharsPerMail))
     }
-    /// A door code in a mail is nobody's business but the traveller's. Before a mail goes to the AI, the digits in
-    /// every line that talks about getting in (door code, key box, PIN …) and in the line after it are blanked.
-    /// Booking codes are not touched: the AI needs them.
-    static func withoutDoorCodes(_ text: String) -> String {
-        let words = "t(?:ü|ue)r-?\\s?code|zugangs-?\\s?code|eingangs-?\\s?code|schl(?:ü|ue)ssel(?:box|tresor|safe|kasten)|door\\s?code|access\\s?code|entry\\s?code|gate\\s?code|"
-            + "key\\s?(?:box|safe|code)|lock\\s?box|smart\\s?lock|\\bpin\\b|digicode|code\\s+d['’]acc(?:è|e)s|code\\s+(?:de\\s+la\\s+)?porte|bo(?:î|i)te\\s+(?:à|a)\\s+cl(?:é|e)s|"
-            + "codice\\s+(?:di\\s+)?(?:accesso|ingresso)|codice\\s+(?:della\\s+)?porta|c(?:ó|o)digo\\s+de\\s+(?:acceso|entrada)|c(?:ó|o)digo\\s+de\\s+la\\s+puerta|caja\\s+de\\s+llaves|"
-            + "\\bcode\\s+(?:for|to|f(?:ü|ue)r|zum|zur)\\s+(?:the\\s+)?(?:door|gate|building|entrance|apartment|flat|t(?:ü|ue)r|haus|eingang|wohnung)|check-?in\\s+(?:instructions|anleitung|hinweise)|self\\s+check-?in|"
-            + "t(?:ü|ue)r(?:schloss|öffner)|haust(?:ü|ue)r|schl(?:ü|ue)ssel\\s+(?:liegt|befindet|ist\\s+im|im\\s+kasten)|combination|kombination|zahlencode|keypad|tastenfeld"
-        guard let hint = try? NSRegularExpression(pattern: words, options: [.caseInsensitive]),
-              let digits = try? NSRegularExpression(pattern: "[0-9][0-9#* ]{2,}[0-9#*]|[A-Za-z0-9#*-]*[0-9][A-Za-z0-9#*-]*") else { return text }
-        var lines = text.components(separatedBy: "\n")
-        var blankNext = false
-        for i in lines.indices {
-            let line = lines[i], range = NSRange(location: 0, length: (line as NSString).length)
-            let hit = hint.firstMatch(in: line, range: range) != nil
-            if hit || blankNext {
-                lines[i] = digits.stringByReplacingMatches(in: line, range: range, withTemplate: "•••")
-            }
-            blankNext = hit
-        }
-        return lines.joined(separator: "\n")
-    }
-
     static let mailsPerRequest = 6
 
     /// Mails worth sending to the AI (cheap pre-filter).
@@ -283,7 +263,7 @@ enum MailAI {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
         let body = batch.map { index, m in
-            "### Mail \(index)\nVon: \(m.from)\nDatum: \(f.string(from: m.received))\nBetreff: \(withoutDoorCodes(m.subject))\n\n\(withoutDoorCodes(relevantText(m)))"
+            "### Mail \(index)\nVon: \(m.from)\nDatum: \(f.string(from: m.received))\nBetreff: \(m.subject)\n\n\(relevantText(m))"
         }.joined(separator: "\n\n")
         let text = try await AIClient.send(system: fullSystem, user: body, schema: schema, effort: "low", maxTokens: 16000)
         let response = try JSONDecoder().decode(Response.self, from: Data(text.utf8))
@@ -421,9 +401,13 @@ enum MailAI {
             if b.guests.isEmpty && b.forwarded { return nil }
             guard let start = day.date(from: b.startDate) else { return nil }
             let end = day.date(from: b.endDate) ?? start
-            return TravelBooking(kind: TravelBooking.Kind(rawValue: b.kind) ?? .other, name: b.name, city: b.city, address: b.address,
-                                 start: start, end: max(end, start), bookingReference: b.bookingReference,
-                                 provider: b.provider.isEmpty ? mail.from : b.provider, cancelled: b.status == "cancelled")
+            var found = TravelBooking(kind: TravelBooking.Kind(rawValue: b.kind) ?? .other, name: b.name, city: b.city, address: b.address,
+                                      start: start, end: max(end, start), bookingReference: b.bookingReference,
+                                      provider: b.provider.isEmpty ? mail.from : b.provider, cancelled: b.status == "cancelled")
+            // the way in, when the mail tells it – it goes into the keychain like a code typed by hand
+            let way = (b.access ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if found.kind == .hotel, !way.isEmpty { found.access = String(way.prefix(500)) }
+            return found
         }
         .sorted { $0.start > $1.start }
     }

@@ -682,9 +682,10 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» gilt.
 - **Gelöscht bleibt gelöscht:** Ist die Kopie vom Server genommen, lädt kein anderes Gerät sie von selbst wieder hoch; jedes
   schaltet seinen Abgleich aus und sagt das. Erst wer den Abgleich wieder einschaltet (oder «Jetzt abgleichen» tippt), lädt neu hoch.
-- **Türcodes gehen nicht an die KI.** Bevor eine Mail an die KI geht, werden auf dem Telefon die Ziffern in Zeilen über den
-  Zugang (Türcode, Schlüsselbox, PIN …) unkenntlich gemacht. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur
-  mit «Persönliches mitgeben».
+- **Türcodes aus Mails:** Mit KI-Schlüssel wird der Zugang einer Unterkunft (Türcode, Schlüsselbox) aus der Buchungsmail in den
+  Zugangshinweis übernommen, wenn noch keiner hinterlegt ist; ein vorhandener wird von einer Mail nie ersetzt. Der Mailtext geht
+  dabei samt Code an den KI-Anbieter, den du gewählt hast. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur mit
+  «Persönliches mitgeben».
 - **Das persönliche Profil wird nur abgeglichen, wenn du es willst.** «Persönliches Profil mit abgleichen» ist standardmässig
   aus: Das Profil mit den Gesundheitsangaben bleibt dann auf dem Telefon und wird vom Server genommen. Eingeschaltet liegt es
   lesbar auf deinem Server, für deine anderen Geräte und einen Assistenten.

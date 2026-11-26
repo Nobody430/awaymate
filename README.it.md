@@ -680,9 +680,10 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   rimuove nulla da solo: il telefono ti avvisa, l'alloggio mostra la nuova nota accanto alla precedente, e vale solo con «Accetta».
 - **Eliminato resta eliminato:** tolta la copia dal server, nessun altro dispositivo la ricarica da solo; ciascuno disattiva
   la propria sincronizzazione e lo dice. Solo riattivandola (o con «sincronizza ora») si ricarica.
-- **I codici della porta non vanno all'IA.** Prima che una mail vada all'IA, sul telefono vengono oscurate le cifre nelle
-  righe che parlano dell'accesso (codice della porta, cassetta delle chiavi, PIN …). Le note delle liste sono visibili a un
-  assistente solo con «condividi i codici».
+- **Codici della porta dalle mail:** con una chiave IA, l'accesso di un alloggio (codice della porta, cassetta delle chiavi)
+  viene ripreso dalla mail di prenotazione nella nota di accesso, se non ce n'è ancora una; una nota esistente non viene mai
+  sostituita da una mail. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto. Le note delle liste
+  sono visibili a un assistente solo con «condividi i codici».
 - **Il profilo personale si sincronizza solo se lo vuoi.** «Sincronizza anche il profilo personale» è disattivato per
   impostazione predefinita: il profilo con i dati sanitari resta sul telefono e viene tolto dal server. Attivato, è
   leggibile sul tuo server per gli altri tuoi dispositivi e un assistente.

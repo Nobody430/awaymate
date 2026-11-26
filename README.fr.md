@@ -683,9 +683,10 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
   « Accepter » la valide.
 - **Supprimé reste supprimé :** une fois la copie retirée du serveur, aucun autre appareil ne la renvoie de lui-même ; chacun
   désactive sa synchronisation et le signale. Seule la réactivation (ou « synchroniser maintenant ») renvoie les données.
-- **Les codes de porte ne partent pas vers l'IA.** Avant qu'un mail soit envoyé à l'IA, les chiffres des lignes parlant de
-  l'accès (code de porte, boîte à clés, PIN …) sont masqués sur le téléphone. Les notes des listes ne sont visibles pour un
-  assistant qu'avec « partager les codes ».
+- **Codes de porte tirés des mails :** avec une clé d'IA, l'accès d'un hébergement (code de porte, boîte à clés) est repris du
+  mail de réservation dans la note d'accès s'il n'y en a pas encore ; une note existante n'est jamais remplacée par un mail.
+  Le texte du mail part, code compris, vers le fournisseur d'IA que tu as choisi. Les notes des listes ne sont visibles pour
+  un assistant qu'avec « partager les codes ».
 - **Le profil personnel n'est synchronisé que si tu le veux.** « Synchroniser aussi le profil personnel » est désactivé par
   défaut : le profil avec les données de santé reste alors sur le téléphone et est retiré du serveur. Activé, il est lisible
   sur ton serveur pour tes autres appareils et un assistant.

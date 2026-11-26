@@ -285,6 +285,10 @@ final class BookingStore {
             var updated = b
             updated.id = bookings[i].id
             updated.fill(from: bookings[i])      // keep what this mail does not mention (code, city, link entered by hand)
+            // A mail fills in the way in when there is none yet. It never replaces one that is there: that one was
+            // typed or accepted by the owner, and a mail can come from anyone.
+            if !(bookings[i].access ?? "").isEmpty { updated.access = bookings[i].access }
+            updated.accessSealed = bookings[i].accessSealed
             updated.modified = bookings[i].modified
             if updated == bookings[i] { return false }     // nothing new – no second notification
             updated.modified = Date()
