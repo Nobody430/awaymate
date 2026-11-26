@@ -316,25 +316,12 @@ struct TripPlanView: View {
                 }
             }
             if !item.isDone {
-                HStack(spacing: 8) {
-                    if let c = item.coordinate {
-                        Button { Ride.uber(to: mapItem(item, c), address: item.found ?? item.title) } label: {
-                            Label("Uber", systemImage: "car.side.fill")
-                        }
-                        Button { Maps.route(to: mapItem(item, c)) } label: { Label("Route", systemImage: "location") }
-                    }
-                    if item.isPlace {
-                        // the same words the map found the place with, so Google shows the same place
-                        Button { Maps.look([item.title, item.found ?? item.address]) } label: { Label("Ansehen", systemImage: "photo.on.rectangle") }
-                    }
-                    Spacer(minLength: 0)
-                    if !isToday {
-                        Button { change { $0.move(day: spot.day, item: spot.item, to: today) } } label: {
-                            Label("Heute", systemImage: "arrow.up.to.line")
-                        }
-                    }
+                // Words on the buttons while they fit on one line; with large text, only the symbols (each still says
+                // what it does to VoiceOver) – never a word broken over two lines.
+                ViewThatFits(in: .horizontal) {
+                    actions(item, spot: spot, isToday: isToday, words: true)
+                    actions(item, spot: spot, isToday: isToday, words: false)
                 }
-                .buttonStyle(.bordered).controlSize(.small).font(.caption)
             }
         }
         .padding(.vertical, 2)
@@ -353,6 +340,40 @@ struct TripPlanView: View {
             }
             .tint(.gray)
         }
+    }
+
+    @ViewBuilder
+    private func actions(_ item: TripPlan.Item, spot: Spot, isToday: Bool, words: Bool) -> some View {
+        HStack(spacing: 8) {
+            if let c = item.coordinate {
+                Button { Ride.uber(to: mapItem(item, c), address: item.found ?? item.title) } label: {
+                    button("Uber", "car.side.fill", words)
+                }
+                .buttonStyle(.borderedProminent)
+                Button { Maps.route(to: mapItem(item, c)) } label: { button("Route", "location.fill", words) }
+            }
+            if item.isPlace {
+                // the same words the map found the place with, so Google shows the same place
+                Button { Maps.look([item.title, item.found ?? item.address]) } label: { button("Ansehen", "photo.on.rectangle", words) }
+            }
+            Spacer(minLength: 0)
+            if !isToday {
+                Button { change { $0.move(day: spot.day, item: spot.item, to: today) } } label: {
+                    button("Heute", "arrow.up.to.line", words)
+                }
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .buttonBorderShape(.capsule)
+    }
+
+    private func button(_ title: LocalizedStringKey, _ symbol: String, _ words: Bool) -> some View {
+        Label(title, systemImage: symbol)
+            .labelStyle(words ? AnyLabelStyle(.titleAndIcon) : AnyLabelStyle(.iconOnly))
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .fixedSize()
     }
 
     private func mapItem(_ item: TripPlan.Item, _ c: CLLocationCoordinate2D) -> MKMapItem {
@@ -473,4 +494,11 @@ struct BookingRow: View {
         if !booking.bookingReference.isEmpty { parts.append(String(localized: "Code \(booking.bookingReference)")) }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
+}
+
+/// Lets one view switch between two label styles.
+struct AnyLabelStyle: LabelStyle {
+    private let make: (Configuration) -> AnyView
+    init<S: LabelStyle>(_ style: S) { make = { AnyView(style.makeBody(configuration: $0)) } }
+    func makeBody(configuration: Configuration) -> some View { make(configuration) }
 }
