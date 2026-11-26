@@ -1,0 +1,510 @@
+[
+ {
+  "de": "Testen",
+  "en": "Try it"
+ },
+ {
+  "de": "Für iPhone · Beta",
+  "en": "For iPhone · Beta"
+ },
+ {
+  "de": "Der Reisebegleiter, der dir gehört.",
+  "en": "The travel companion that is yours."
+ },
+ {
+  "de": "Flüge live verfolgen, die ganze Reise auf einen Blick, und dein KI-Assistent plant mit und trägt alles ein. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben bei dir.",
+  "en": "Follow flights live, see the whole trip at a glance, and let your AI assistant plan with you and fill it all in. No subscription, no account, no ads. Your data stays with you."
+ },
+ {
+  "de": "Über TestFlight testen",
+  "en": "Try it on TestFlight"
+ },
+ {
+  "de": "Mit KI planen",
+  "en": "Plan with AI"
+ },
+ {
+  "de": "Code auf GitHub",
+  "en": "Code on GitHub"
+ },
+ {
+  "de": "Kostenlos · iOS 17 oder neuer · Deutsch, English, Français, Italiano, Español",
+  "en": "Free · iOS 17 or later · Deutsch, English, Français, Italiano, Español"
+ },
+ {
+  "de": "Pünktlich",
+  "en": "On time"
+ },
+ {
+  "de": "Abflug",
+  "en": "Departure"
+ },
+ {
+  "de": "Ankunft",
+  "en": "Arrival"
+ },
+ {
+  "de": "Gepäckband",
+  "en": "Baggage belt"
+ },
+ {
+  "de": "Wo ist mein Flugzeug?",
+  "en": "Where is my plane?"
+ },
+ {
+  "de": "Gelandet aus Wien, genug Zeit für den Umlauf.",
+  "en": "Landed from Vienna, enough time for the turnaround."
+ },
+ {
+  "de": "Jeder Flug live: Zeiten, Gate, Gepäckband",
+  "en": "Every flight live: times, gate, baggage belt"
+ },
+ {
+  "de": "JETZT · Gelandet 18:27",
+  "en": "NOW · Landed 18:27"
+ },
+ {
+  "de": "Gepäckband 7",
+  "en": "Baggage belt 7"
+ },
+ {
+  "de": "Deine Unterkunft",
+  "en": "Your stay"
+ },
+ {
+  "de": "Zugang",
+  "en": "Access"
+ },
+ {
+  "de": "Code 4471 #",
+  "en": "Code 4471 #"
+ },
+ {
+  "de": "Uber von meinem Standort",
+  "en": "Uber from where I am"
+ },
+ {
+  "de": "Route",
+  "en": "Route"
+ },
+ {
+  "de": "Handy schütteln: was jetzt ansteht",
+  "en": "Shake the phone: what is on right now"
+ },
+ {
+  "de": "Statistik",
+  "en": "Statistics"
+ },
+ {
+  "de": "FLÜGE",
+  "en": "FLIGHTS"
+ },
+ {
+  "de": "DISTANZ",
+  "en": "DISTANCE"
+ },
+ {
+  "de": "UM DIE ERDE",
+  "en": "ROUND THE EARTH"
+ },
+ {
+  "de": "LÄNDER",
+  "en": "COUNTRIES"
+ },
+ {
+  "de": "PÜNKTLICH",
+  "en": "ON TIME"
+ },
+ {
+  "de": "Statistik und Rubbelkarte deiner Welt",
+  "en": "Statistics and a scratch map of your world"
+ },
+ {
+  "de": "Mit deinem KI-Assistenten",
+  "en": "With your AI assistant"
+ },
+ {
+  "de": "Plane im Chat. Die App weiss es schon.",
+  "en": "Plan in the chat. The app already knows."
+ },
+ {
+  "de": "Verbinde Claude oder ChatGPT mit Awaymate. Dein Assistent kennt dann deine Flüge und Unterkünfte, plant mit dir und trägt das Ergebnis direkt in die App ein.",
+  "en": "Connect Claude or ChatGPT to Awaymate. Your assistant then knows your flights and stays, plans with you and writes the result straight into the app."
+ },
+ {
+  "de": "„Plane mir drei Tage in Lissabon und trag sie in meine Reise ein.“",
+  "en": "“Plan three days in Lisbon and put them into my trip.”"
+ },
+ {
+  "de": "„Hier ist die Bestätigung vom Hotel, trag sie ein.“",
+  "en": "“Here is the hotel confirmation, enter it.”"
+ },
+ {
+  "de": "„Was fehlt noch auf meiner Packliste für zwei Wochen Japan?“",
+  "en": "“What is still missing on my packing list for two weeks in Japan?”"
+ },
+ {
+  "de": "„Speichere den Türcode aus dieser Nachricht bei meiner Unterkunft.“",
+  "en": "“Store the door code from this message with my stay.”"
+ },
+ {
+  "de": "Der Plan erscheint in der App mit Orten, Entfernung und einem Knopf für Uber oder die Route",
+  "en": "The plan shows up in the app with places, distance and a button for Uber or the route"
+ },
+ {
+  "de": "Du entscheidest, was der Assistent sehen und ändern darf, und meldest ihn jederzeit wieder ab",
+  "en": "You decide what the assistant may see and change, and sign it out at any time"
+ },
+ {
+  "de": "Du nutzt das Abo, das du schon hast. Die App selbst braucht dafür keinen KI-Schlüssel",
+  "en": "You use the subscription you already have. The app itself needs no AI key for this"
+ },
+ {
+  "de": "Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung.",
+  "en": "Needs your own small server, free on Cloudflare, about 20 minutes of setup once."
+ },
+ {
+  "de": "Du:",
+  "en": "You:"
+ },
+ {
+  "de": "Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.",
+  "en": "Store the door code from this message with my stay in Milan and plan two days for me."
+ },
+ {
+  "de": "2 Tage, 9 Orte",
+  "en": "2 days, 9 places"
+ },
+ {
+  "de": "Assistent:",
+  "en": "Assistant:"
+ },
+ {
+  "de": "Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.",
+  "en": "Done. The code is with the stay, the plan in your trip. Both reach the iPhone at its next sync."
+ },
+ {
+  "de": "Was die App kann",
+  "en": "What it does"
+ },
+ {
+  "de": "Vom Buchen bis zum Türcode.",
+  "en": "From the booking to the door code."
+ },
+ {
+  "de": "Flüge",
+  "en": "Flights"
+ },
+ {
+  "de": "Live, ohne dass du nachschaust",
+  "en": "Live, without you checking"
+ },
+ {
+  "de": "Gate-Wechsel, Verspätung, Start, Landung und Gepäckband kommen als Mitteilung und stehen auf dem Sperrbildschirm. Du siehst sogar, wo dein Flugzeug vorher herkommt.",
+  "en": "Gate changes, delays, take-off, landing and the baggage belt arrive as notifications and sit on the lock screen. You even see where your plane is coming from."
+ },
+ {
+  "de": "Reisen",
+  "en": "Trips"
+ },
+ {
+  "de": "Die ganze Reise als ein Ablauf",
+  "en": "The whole trip as one timeline"
+ },
+ {
+  "de": "Flug, Unterkunft, Zug, wieder Flug, mit dem Weg dazwischen. Packliste, Checkliste für zu Hause, Wetter und Landesinfos sind schon da, wenn du sie brauchst.",
+  "en": "Flight, stay, train, flight again, with the way in between. Packing list, checklist for home, weather and country info are there when you need them."
+ },
+ {
+  "de": "Am Ziel",
+  "en": "On arrival"
+ },
+ {
+  "de": "Schütteln, und du weisst weiter",
+  "en": "Shake it and you know what's next"
+ },
+ {
+  "de": "Gepäckband, Adresse der Unterkunft, Türcode, und ein Knopf für Uber oder die Route von dort, wo du gerade stehst.",
+  "en": "Baggage belt, the address of your stay, the door code, and a button for Uber or the route from where you are standing."
+ },
+ {
+  "de": "Plan",
+  "en": "Plan"
+ },
+ {
+  "de": "Heute dies, morgen das",
+  "en": "This today, that tomorrow"
+ },
+ {
+  "de": "Sehenswürdigkeiten pro Tag, nach Entfernung sortiert. Hol auf heute, was dir passt, hak ab, was erledigt ist. Dein KI-Assistent kann den Plan für dich schreiben.",
+  "en": "Sights per day, sorted by distance. Pull into today what suits you, tick off what is done. Your AI assistant can write the plan for you."
+ },
+ {
+  "de": "Unterwegs",
+  "en": "On the road"
+ },
+ {
+  "de": "Auch mit dem Camper",
+  "en": "By camper van, too"
+ },
+ {
+  "de": "Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder.",
+  "en": "One tap on “Tonight here” logs the place. The app works out the kilometres driven and counts nights, places and countries."
+ },
+ {
+  "de": "Familie",
+  "en": "Family"
+ },
+ {
+  "de": "Zu Hause wissen sie Bescheid",
+  "en": "At home they know"
+ },
+ {
+  "de": "Ein Link zeigt deinen Flug live im Browser, ganz ohne App. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.",
+  "en": "A link shows your flight live in the browser, no app needed. With an invitation, family and friends use the app without setting anything up."
+ },
+ {
+  "de": "Deine Welt zum Freirubbeln",
+  "en": "Your world to scratch off"
+ },
+ {
+  "de": "Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen.",
+  "en": "Every country you have been to lights up on the map. Plus flights, kilometres, records, punctuality and nights away, like on a departure board. Countries can be taken over from Google Maps."
+ },
+ {
+  "de": "Automatisch",
+  "en": "Automatic"
+ },
+ {
+  "de": "Buchungen tragen sich selbst ein",
+  "en": "Bookings enter themselves"
+ },
+ {
+  "de": "Verbinde dein Postfach, und Flüge, Hotels, Mietwagen und Züge aus den Bestätigungsmails erscheinen von selbst in der richtigen Reise. Umbuchungen und Stornos auch.",
+  "en": "Connect your mailbox, and flights, hotels, rental cars and trains from confirmation emails appear in the right trip by themselves. Rebookings and cancellations too."
+ },
+ {
+  "de": "Abreise",
+  "en": "Departure"
+ },
+ {
+  "de": "Wann du los musst",
+  "en": "When you have to leave"
+ },
+ {
+  "de": "Die App rechnet vom Abflug zurück: Zeit am Flughafen, Weg von der Unterkunft, etwas Reserve. Zwanzig Minuten vorher erinnert sie dich, und die Bordkarte liegt am Reisetag zuoberst.",
+  "en": "The app counts back from departure: time at the airport, the way from your stay, a little reserve. It reminds you twenty minutes before, and on the travel day the boarding pass is on top."
+ },
+ {
+  "de": "Und ausserdem",
+  "en": "And besides"
+ },
+ {
+  "de": "Live-Aktivität auf Sperrbildschirm und Dynamic Island",
+  "en": "Live Activity on the lock screen and Dynamic Island"
+ },
+ {
+  "de": "Widgets für Home- und Sperrbildschirm",
+  "en": "Widgets for home and lock screen"
+ },
+ {
+  "de": "Packliste, die die Reisedauer kennt, auch als PDF",
+  "en": "Packing list that knows the length of the trip, also as a PDF"
+ },
+ {
+  "de": "Checkliste für zu Hause vor der Abreise",
+  "en": "Checklist for home before leaving"
+ },
+ {
+  "de": "Wetter am Ziel, Tag für Tag",
+  "en": "Weather at the destination, day by day"
+ },
+ {
+  "de": "Landesinfos: Notruf, Steckdose, Währung, Trinkgeld",
+  "en": "Country info: emergency numbers, sockets, currency, tipping"
+ },
+ {
+  "de": "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft",
+  "en": "Hints when a night has no stay or the passport runs out"
+ },
+ {
+  "de": "Adresse in grosser Schrift zum Zeigen im Taxi, auch offline",
+  "en": "Address in large letters to show a driver, also offline"
+ },
+ {
+  "de": "Anschlussflug mit Warnung, wenn es knapp wird",
+  "en": "Connecting flight with a warning when it gets tight"
+ },
+ {
+  "de": "Entschädigung nach EU 261: Einschätzung und Brieftext",
+  "en": "Compensation under EU 261: assessment and letter"
+ },
+ {
+  "de": "Flüge und Unterkünfte im iPhone-Kalender",
+  "en": "Flights and stays in the iPhone calendar"
+ },
+ {
+  "de": "Google Maps oder Apple Karten, wie du willst",
+  "en": "Google Maps or Apple Maps, as you like"
+ },
+ {
+  "de": "Deine Daten",
+  "en": "Your data"
+ },
+ {
+  "de": "Kein Konto. Kein Abo. Keine Zentrale.",
+  "en": "No account. No subscription. No headquarters."
+ },
+ {
+  "de": "Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar.",
+  "en": "Awaymate has no server that holds your trips. Everything stays on your iPhone, and the code is open to read."
+ },
+ {
+  "de": "Konten, die du anlegen musst",
+  "en": "accounts you have to create"
+ },
+ {
+  "de": "Kosten für die App. Wer Live-Daten will, nutzt eigene Schlüssel mit Gratis-Kontingent.",
+  "en": "for the app. Those who want live data use their own keys with a free allowance."
+ },
+ {
+  "de": "Sprachen: Deutsch, Englisch, Französisch, Italienisch, Spanisch",
+  "en": "languages: German, English, French, Italian, Spanish"
+ },
+ {
+  "de": "Offen",
+  "en": "Open"
+ },
+ {
+  "de": "Der ganze Quellcode liegt auf GitHub, frei für private Nutzung.",
+  "en": "The whole source code is on GitHub, free for private use."
+ },
+ {
+  "de": "Für Bastler",
+  "en": "For tinkerers"
+ },
+ {
+  "de": "So viel Technik, wie du willst.",
+  "en": "As much tech as you want."
+ },
+ {
+  "de": "Die App funktioniert ohne jede Einrichtung. Wer mehr will, schaltet den Nerd-Modus ein.",
+  "en": "The app works with no setup at all. Those who want more switch on nerd mode."
+ },
+ {
+  "de": "Eigener Push-Server, gratis auf Cloudflare: Mitteilungen sofort, auch bei gesperrtem iPhone",
+  "en": "Your own push server, free on Cloudflare: notifications at once, even on a locked iPhone"
+ },
+ {
+  "de": "Buchungen automatisch aus deinem Postfach",
+  "en": "Bookings straight from your mailbox"
+ },
+ {
+  "de": "Abgleich zwischen iPhone und iPad über deinen eigenen Server",
+  "en": "Sync between iPhone and iPad through your own server"
+ },
+ {
+  "de": "Anleitung auf GitHub",
+  "en": "Guide on GitHub"
+ },
+ {
+  "de": "Einrichten lassen statt selber suchen",
+  "en": "Have it set up instead of searching yourself"
+ },
+ {
+  "de": "Gib deinem KI-Assistenten den Link zur Einrichtungs-Anleitung. Er führt dich Schritt für Schritt durch Schlüssel, Postfach und Server und fragt nie nach einem Passwort im Chat.",
+  "en": "Give your AI assistant the link to the setup guide. It walks you through keys, mailbox and server step by step and never asks for a password in the chat."
+ },
+ {
+  "de": "Anleitung für Assistenten",
+  "en": "Guide for assistants"
+ },
+ {
+  "de": "Unterstützen",
+  "en": "Support"
+ },
+ {
+  "de": "Spendier mir einen Kaffee.",
+  "en": "Buy me a coffee."
+ },
+ {
+  "de": "Awaymate ist kostenlos und bleibt es. Wenn dir die App eine Reise leichter gemacht hat, freue ich mich über einen Kaffee.",
+  "en": "Awaymate is free and stays free. If the app made a trip easier for you, I am happy about a coffee."
+ },
+ {
+  "de": "Bitcoin · Netzwerk Bitcoin",
+  "en": "Bitcoin · Bitcoin network"
+ },
+ {
+  "de": "Adresse kopieren",
+  "en": "Copy address"
+ },
+ {
+  "de": "Nur Bitcoin (BTC) an diese Adresse senden. Andere Coins oder Netzwerke gehen verloren.",
+  "en": "Send only Bitcoin (BTC) to this address. Other coins or networks are lost."
+ },
+ {
+  "de": "USDT · Netzwerk Ethereum (ERC-20)",
+  "en": "USDT · Ethereum network (ERC-20)"
+ },
+ {
+  "de": "USDT nur über das Ethereum-Netzwerk (ERC-20) senden. Über Tron, Solana oder andere Netze kommt es nicht an.",
+  "en": "Send USDT over the Ethereum network (ERC-20) only. Over Tron, Solana or other networks it does not arrive."
+ },
+ {
+  "de": "Loslegen",
+  "en": "Get started"
+ },
+ {
+  "de": "In zwei Minuten startklar.",
+  "en": "Ready in two minutes."
+ },
+ {
+  "de": "Awaymate ist in der Testphase und wird über Apples TestFlight verteilt.",
+  "en": "Awaymate is in beta and distributed through Apple's TestFlight."
+ },
+ {
+  "de": "TestFlight laden",
+  "en": "Get TestFlight"
+ },
+ {
+  "de": "Apples kostenlose App für Testversionen, aus dem App Store.",
+  "en": "Apple's free app for beta versions, from the App Store."
+ },
+ {
+  "de": "Einladung öffnen",
+  "en": "Open the invitation"
+ },
+ {
+  "de": "Tippe unten auf den Knopf, TestFlight installiert Awaymate.",
+  "en": "Tap the button below; TestFlight installs Awaymate."
+ },
+ {
+  "de": "Ersten Flug eintragen",
+  "en": "Add your first flight"
+ },
+ {
+  "de": "Stadt tippen, Flughafen wählen, fertig. Alles Weitere ist freiwillig.",
+  "en": "Type the city, pick the airport, done. Everything else is optional."
+ },
+ {
+  "de": "Der öffentliche Testlink folgt in Kürze.",
+  "en": "The public test link follows shortly."
+ },
+ {
+  "de": "Kaffee spendieren",
+  "en": "Buy me a coffee"
+ },
+ {
+  "de": "Datenschutz",
+  "en": "Privacy"
+ },
+ {
+  "de": "Lizenz: PolyForm Noncommercial",
+  "en": "Licence: PolyForm Noncommercial"
+ },
+ {
+  "de": "Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten.",
+  "en": "A private project, not affiliated with any airline or ride service. This page sets no cookies and loads nothing from third parties."
+ }
+]

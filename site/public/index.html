@@ -33,7 +33,7 @@ header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; 
 header.top .in { display: flex; align-items: center; gap: 14px; padding-block: 12px; }
 .brand { font: 700 17px var(--display); margin-right: auto; display: flex; align-items: center; gap: 9px; }
 .brand i { width: 22px; height: 22px; border-radius: 7px; background: var(--blue); display: grid; place-items: center; font-style: normal; font-size: 13px; }
-.lang { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 99px; padding: 6px 12px; font: 600 12px var(--mono); cursor: pointer; }
+.lang { background: var(--bg); border: 1px solid var(--line); color: var(--dim); border-radius: 99px; padding: 6px 10px; font: 600 13px var(--sans); cursor: pointer; max-width: 9.5em; }
 .btn { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 650 16px var(--display); border-radius: 14px; padding: 14px 22px; }
 .btn.go { background: var(--blue); color: var(--blue-ink); }
 .btn.go:hover { filter: brightness(1.08); }
@@ -107,7 +107,10 @@ footer a { color: var(--dim); }
 <body>
 <header class="top"><div class="in">
   <span class="brand"><i>✈︎</i>Awaymate</span>
-  <button class="lang" id="lang" type="button" aria-label="Sprache wechseln">EN</button>
+  <select class="lang" id="lang" aria-label="Language">
+    <option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option>
+    <option value="it">Italiano</option><option value="es">Español</option>
+  </select>
   <a class="btn go small testflight" href="https://testflight.apple.com/join/daXXhRkg" data-de="Testen" data-en="Try it">Testen</a>
 </div></header>
 
@@ -297,16 +300,31 @@ footer a { color: var(--dim); }
 // The public TestFlight invitation. Empty until there is one: the buttons then lead to the steps and say so.
 const TESTFLIGHT = "https://testflight.apple.com/join/daXXhRkg";
 
-// ---- language: German or English, from the browser, switchable
-let lang = (navigator.language || "de").toLowerCase().startsWith("de") ? "de" : "en";
+// ---- language: the visitor's own, as far as the app speaks it (German, English, French, Italian, Spanish);
+// English for everyone else. A choice made by hand is remembered on this device.
+const LANGS = ["de", "en", "fr", "it", "es"];
+function preferred() {
+  try { const kept = localStorage.getItem("lang"); if (LANGS.includes(kept)) return kept; } catch {}
+  for (const tag of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"])) {
+    const short = String(tag).toLowerCase().slice(0, 2);
+    if (LANGS.includes(short)) return short;
+  }
+  return "en";
+}
+let lang = preferred();
+const picker = document.getElementById("lang");
 function paint() {
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-de]").forEach(el => { el.textContent = el.dataset[lang]; });
-  document.getElementById("lang").textContent = lang === "de" ? "EN" : "DE";
+  picker.value = lang;
+  document.querySelectorAll("[data-de]").forEach(el => { el.textContent = el.dataset[lang] || el.dataset.en; });
   document.querySelectorAll(".testflight").forEach(a => { if (TESTFLIGHT) a.href = TESTFLIGHT; });
   document.getElementById("soon").hidden = !!TESTFLIGHT;
 }
-document.getElementById("lang").addEventListener("click", () => { lang = lang === "de" ? "en" : "de"; paint(); });
+picker.addEventListener("change", () => {
+  lang = picker.value;
+  try { localStorage.setItem("lang", lang); } catch {}
+  paint();
+});
 paint();
 
 // ---- copy an address; the label answers, and falls back to selecting the text where copying is refused
@@ -314,12 +332,13 @@ document.querySelectorAll("[data-copy]").forEach(button => button.addEventListen
   const code = document.getElementById(button.dataset.copy);
   try {
     await navigator.clipboard.writeText(code.textContent.trim());
-    button.textContent = lang === "de" ? "Kopiert" : "Copied";
+    button.textContent = { de: "Kopiert", en: "Copied", fr: "Copié", it: "Copiato", es: "Copiado" }[lang];
   } catch {
     getSelection().selectAllChildren(code);
-    button.textContent = lang === "de" ? "Markiert – jetzt kopieren" : "Selected – copy now";
+    button.textContent = { de: "Markiert – jetzt kopieren", en: "Selected – copy now", fr: "Sélectionné – copie maintenant",
+                           it: "Selezionato – ora copia", es: "Seleccionado: ahora copia" }[lang];
   }
-  setTimeout(() => { button.textContent = button.dataset[lang]; }, 2500);
+  setTimeout(() => { button.textContent = button.dataset[lang] || button.dataset.en; }, 2500);
 }));
 
 // ---- hero: the world as dots; countries light up one after the other, like the scratch map in the app
