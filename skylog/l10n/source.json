@@ -1252,7 +1252,28 @@
   "Ort, an dem ihr losgefahren seid",
   "Start der Reise",
   "Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise.",
-  "Doch nicht annulliert"
+  "Doch nicht annulliert",
+  "Heute %lld offen",
+  "Plan und Orte",
+  "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen.",
+  "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt.",
+  "Auf welchen Tag?",
+  "Heute",
+  "Ort hinzufügen",
+  "Ort suchen",
+  "Hol dir aus den Tagen unten, was du heute machen willst, oder füge einen Ort hinzu.",
+  "Heute · %@",
+  "Ort nicht gefunden – antippen zum Suchen",
+  "Uber",
+  "Route",
+  "Verschieben",
+  "Ort ändern",
+  "Name oder Adresse",
+  "Suchen",
+  "Suche …",
+  "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.",
+  "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.",
+  "Heute geplant"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",
@@ -1286,7 +1307,7 @@
  ],
  "InfoPlist": {
   "NSCalendarsFullAccessUsageDescription": "Awaymate trägt deine Flüge und Hotels in den Kalender ein, hält Zeiten und Gates dort aktuell und kann Flüge aus deinem Kalender importieren.",
-  "NSLocationWhenInUseUsageDescription": "Awaymate nutzt deinen ungefähren Standort am Reisetag, um Flugdaten aktuell zu halten, und deinen Standort, wenn du einen Übernachtungsplatz einträgst.",
+  "NSLocationWhenInUseUsageDescription": "Awaymate nutzt deinen ungefähren Standort am Reisetag, um Flugdaten aktuell zu halten, und deinen Standort, wenn du einen Übernachtungsplatz einträgst oder die Entfernung zu den Orten deines Reiseplans siehst.",
   "NSLocationAlwaysAndWhenInUseUsageDescription": "Am Reisetag hält Awaymate die App über deinen ungefähren Standort wach und aktualisiert Gate, Verspätungen und Landung – auch wenn die App geschlossen ist. Am Flughafen wird automatisch aktualisiert.",
   "NSMicrophoneUsageDescription": "Awaymate nutzt das Mikrofon, damit du die Fragen im Reiseprofil sprechen statt tippen kannst.",
   "NSSpeechRecognitionUsageDescription": "Awaymate wandelt deine gesprochenen Antworten im Reiseprofil in Text um."

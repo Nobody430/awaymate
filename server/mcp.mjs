@@ -79,11 +79,12 @@ const WRITE_TOOLS = [
     inputSchema: obj({ trip: TRIP, name: { type: "string" }, from: DAY, to: DAY, notes: { type: "string" } }, ["trip"]) },
   { name: "delete_trip", description: "Deletes a trip with its lists and plan (its flights and bookings stay). Ask the traveller before deleting.",
     inputSchema: obj({ trip: TRIP }, ["trip"]) },
-  { name: "set_trip_plan", description: "Writes the day-by-day plan of a trip (it replaces the plan that is there; `days: []` removes it). The app shows it under the trip. Write it in the traveller's language. `kind` of an item: sight, food, activity, transport, relax, nightlife or shopping.",
+  { name: "set_trip_plan", description: "Writes the day-by-day plan of a trip (it replaces the plan that is there; `days: []` removes it). On the phone the traveller ticks items off, moves them between days, pulls them into today and orders a ride to a place – so read the current plan with get_trip first, keep the items they already have unless asked otherwise, and give every place its exact name and an address. Items that keep their title keep their done mark and the place the phone found. Write it in the traveller's language. `kind` of an item: sight, food, activity, transport, relax, nightlife or shopping.",
     inputSchema: obj({ trip: TRIP, summary: { type: "string" },
                        days: { type: "array", items: obj({ date: DAY, title: { type: "string" },
-                                 items: { type: "array", items: obj({ time: { type: "string", description: "e.g. 09:30 or Morning" }, title: { type: "string" },
-                                                                         description: { type: "string" }, kind: { type: "string" } }, ["title"]) } }, ["date", "items"]) },
+                                 items: { type: "array", items: obj({ time: { type: "string", description: "e.g. 09:30 or Morning" }, title: { type: "string", description: "Name of the place as a map knows it, e.g. \"Cementerio de la Recoleta\"" },
+                                                                         description: { type: "string" }, kind: { type: "string" },
+                                                                         address: { type: "string", description: "Street address or district and city of the place. The phone looks the place up on the map with name and address; never give coordinates." } }, ["title"]) } }, ["date", "items"]) },
                        tips: { type: "array", items: { type: "string" } }, budget: { type: "string" } }, ["trip", "days"]) },
   { name: "update_checklist", description: "Changes the packing list (list: packing) or the checklist for home before leaving (list: preparation) of a trip: add items, tick them off, untick or remove them. Items are named as they appear in get_trip.",
     inputSchema: obj({ trip: TRIP, list: { type: "string", enum: ["packing", "preparation"] },
@@ -219,10 +220,24 @@ function write(name, args, doc) {
       return { deleted: t.name };
     }
     if (name === "set_trip_plan") {
+      // what the phone knows about an item (ticked off, the place its map found) survives a rewrite, as long as the
+      // item keeps its title; a new address makes the phone look the place up again
+      const known = new Map();
+      for (const d of (t.plan?.days || [])) for (const i of (d.items || [])) known.set(String(i.title || "").trim().toLowerCase(), i);
       const days = (Array.isArray(args.days) ? args.days : []).slice(0, 60).filter((d) => d && isDay(d.date)).map((d) => ({
         date: d.date, title: text(d.title, 120),
-        items: (Array.isArray(d.items) ? d.items : []).slice(0, 30).filter((i) => i && text(i.title)).map((i) => ({
-          time: text(i.time, 20), title: text(i.title, 160), description: text(i.description, 600), kind: text(i.kind, 20) || "sight" })) }));
+        items: (Array.isArray(d.items) ? d.items : []).slice(0, 30).filter((i) => i && text(i.title)).map((i) => {
+          const item = { time: text(i.time, 20), title: text(i.title, 160), description: text(i.description, 600), kind: text(i.kind, 20) || "sight" };
+          const before = known.get(item.title.trim().toLowerCase());
+          const address = text(i.address, 300) || before?.address;
+          if (address) item.address = address;
+          if (before?.done === true) item.done = true;
+          if (before && (before.address || "") === (address || "") && typeof before.lat === "number" && typeof before.lon === "number") {
+            item.lat = before.lat; item.lon = before.lon;
+            if (before.found) item.found = before.found;
+          }
+          return item;
+        }) }));
       if (!days.length) {
         if (Array.isArray(args.days) && args.days.length) return fail("Every day needs a date (YYYY-MM-DD).");
         delete t.plan;

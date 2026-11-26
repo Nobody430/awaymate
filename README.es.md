@@ -139,7 +139,17 @@ asignar nada a mano.
 - **Avisos:** noches sin alojamiento, alojamientos que se solapan, otro aeropuerto para el siguiente vuelo, llegadas muy tardías o muy
   tempranas, un pasaporte que caduca en menos de seis meses. Los trenes, autobuses y ferris cuentan como cobertura de una noche.
 - **Notas:** texto libre por viaje, plegado por defecto, con negrita, cursiva y enlaces.
-- **Plan de viaje:** un plan día a día que escribe tu asistente a través del conector; la app solo lo muestra.
+- **Plan de viaje y lugares:** un plan día a día de visitas, comidas y actividades. Tu asistente lo escribe a través
+  del conector, con el nombre y la dirección de cada lugar; también puedes añadir lugares tú mismo buscándolos.
+  - **Hoy arriba:** los puntos de hoy, el más cercano primero, cada uno con la distancia desde donde estás y botones de
+    **Uber** y **Ruta**. «Hoy» en cualquier otro punto lo trae a hoy; deslizando lo mueves a otro día o lo borras. Lo
+    hecho se marca y baja al final.
+  - **Dónde está un lugar lo dice el mapa, nunca el asistente.** El iPhone busca cada punto por nombre y dirección
+    cerca del alojamiento de ese día. La línea bajo el punto muestra lo que encontró el mapa; ahí va el viaje. Un lugar
+    que el mapa no conoce no tiene botón de Uber sino «Lugar no encontrado: toca para buscar», donde eliges el
+    resultado correcto.
+  - Cuando el asistente reescribe el plan, los puntos que conservan su título conservan su marca y su lugar.
+  - La [tarjeta "Ahora"](#la-tarjeta-ahora) lista los lugares de hoy pendientes, cada uno con un botón de Uber.
 - **Lista de equipaje:** agrupada por categorías (documentos, salud, tecnología, ropa, higiene, otros), con el progreso. Los elementos
   marcados "por día" se cuentan según la duración del viaje. "Todo guardado" lo marca todo con un toque. Un PDF para imprimir
   tiene casillas para marcar. Los viajes nuevos empiezan con tu lista personal del perfil de viaje.

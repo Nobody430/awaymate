@@ -263,6 +263,7 @@
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Choisis ensuite « Connecter » et saisis le mot de passe du connecteur sur la page de connexion.";
 "Auf der Karte" = "Sur la carte";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique.";
+"Auf welchen Tag?" = "Quel jour ?";
 "Aufnahme beenden" = "Arrêter l’enregistrement";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Nettoyer : supprimer %lld vols incomplets";
 "Aus E-Mails importieren" = "Importer depuis les e-mails";
@@ -310,6 +311,7 @@
 "Bis zu %lld Abfragen pro Monat" = "Jusqu’à %lld requêtes par mois";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Supprimer d'abord les vols existants (réimport propre)";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier." = "Demande à ton assistant dans la conversation un plan pour ce voyage. Il apparaîtra ici.";
+"Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen." = "Demande à ton assistant, dans le chat, un plan pour ce voyage. Il apparaîtra ici. Tu peux aussi ajouter des lieux toi-même.";
 "Boarding" = "Embarquement";
 "Boarding hat begonnen" = "L'embarquement a commencé";
 "Boardingpass, Buchungsbestätigung, Hotel … hier ablegen – auch offline verfügbar." = "Carte d'embarquement, confirmation de réservation, hôtel… dépose-les ici – disponibles aussi hors ligne.";
@@ -467,6 +469,7 @@
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Propre ID client Outlook (uniquement pour une app compilée soi-même)";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";
+"Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la sécurité. Avant de commander, regarde la destination affichée par l'app de transport.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la situation sécuritaire. Fais-le modifier dans la conversation.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Une autre source indique la porte %@. Vérifie sur les écrans de l'aéroport.";
 "Eingefügter Text" = "Texte collé";
@@ -632,8 +635,12 @@
 "Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)" = "Gare / arrêt de domicile (p. ex. Frauenfeld)";
 "Heimat-Flughafen (Code, z.B. ZRH)" = "Aéroport d'attache (code, p. ex. ZRH)";
 "Heizung herunterdrehen" = "Baisser le chauffage";
+"Heute" = "Aujourd'hui";
+"Heute %lld offen" = "%lld à faire aujourd'hui";
 "Heute Nacht hier" = "Cette nuit ici";
 "Heute Nacht hier (Camping)" = "Cette nuit ici (camping)";
+"Heute geplant" = "Prévu aujourd'hui";
+"Heute · %@" = "Aujourd'hui · %@";
 "Hier gilt dein normales Passwort für das Postfach." = "Ici, ton mot de passe habituel de la boîte mail s’applique.";
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Colle ici p. ex. les souvenirs de ChatGPT (Paramètres → Personnalisation → Gérer les souvenirs) ou de Claude : habitudes, santé, loisirs, appareils… Envoyé à l'IA uniquement pour la liste de bagages et la planification du voyage.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Aller : %@ → %@, arrivée au plus tard à %@ (%lld min avant le départ)";
@@ -641,6 +648,7 @@
 "Hinweise" = "Remarques";
 "Hinzufügen" = "Ajouter";
 "Hinzufügen …" = "Ajouter…";
+"Hol dir aus den Tagen unten, was du heute machen willst, oder füge einen Ort hinzu." = "Prends dans les jours ci-dessous ce que tu veux faire aujourd'hui, ou ajoute un lieu.";
 "Hotels, Mietwagen und Züge in neuen Mails und PDFs von selbst erkennen." = "Reconnaître automatiquement hôtels, voitures de location et trains dans les nouveaux e-mails et PDF.";
 "Hygiene" = "Hygiène";
 "Höhe" = "Altitude";
@@ -820,6 +828,7 @@
 "Name" = "Nom";
 "Name (z.B. Buenos Aires)" = "Nom (p. ex. Buenos Aires)";
 "Name des Platzes" = "Nom de l'emplacement";
+"Name oder Adresse" = "Nom ou adresse";
 "Name und wie oft am Tag, z.B. «Blutdrucktablette, 1× morgens»" = "Nom et fréquence par jour, p. ex. « comprimé pour la tension, 1× le matin »";
 "Name, z.B. Papa" = "Nom, p. ex. Papa";
 "Nerd-Modus" = "Mode nerd";
@@ -837,6 +846,7 @@
 "Neues Gate %@ (vorher %@)." = "Nouvelle porte %@ (avant : %@).";
 "Nicht abgedeckt" = "Non couvert";
 "Nicht prüfbar" = "Non vérifiable";
+"Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Rien trouvé. Essaie avec l'adresse ou le nom dans la langue du pays.";
 "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen." = "Pas encore de jeton push – autorise les notifications et rouvre l'app.";
 "Noch keine Flüge" = "Pas encore de vols";
 "Noch keine Reisen." = "Pas encore de voyages.";
@@ -874,6 +884,10 @@
 "OpenAI-Plattform öffnen und mit deinem ChatGPT-/OpenAI-Konto anmelden." = "Ouvre la plateforme OpenAI et connecte-toi avec ton compte ChatGPT/OpenAI.";
 "Optional. Mit deinem Awaymate-Server kommen Gate-Wechsel, Verspätungen, Boarding (ca.), Gate verlassen, Start, Landung und Gepäckband sofort – und die Live-Aktivität aktualisiert sich in Echtzeit. Läuft gratis bei Cloudflare, mit deinen eigenen Keys. Mit „Geräte abgleichen“ hält derselbe Server Flüge, Reisen und Buchungen auf allen deinen Geräten gleich (auf jedem Gerät dieselbe Adresse und dasselbe Token eintragen). Dokumente und Keys werden nicht übertragen." = "Facultatif. Avec ton serveur Awaymate, changements de porte, retards, embarquement (env.), départ de la porte, décollage, atterrissage et tapis à bagages arrivent immédiatement – et l'Activité en direct se met à jour en temps réel. Tourne gratuitement chez Cloudflare, avec tes propres clés. Avec « Synchroniser les appareils », le même serveur garde vols, voyages et réservations identiques sur tous tes appareils (saisis la même adresse et le même jeton sur chacun). Les documents et les clés ne sont pas transférés.";
 "Ort" = "Lieu";
+"Ort hinzufügen" = "Ajouter un lieu";
+"Ort nicht gefunden – antippen zum Suchen" = "Lieu introuvable – touche pour chercher";
+"Ort suchen" = "Chercher le lieu";
+"Ort ändern" = "Changer le lieu";
 "Ort, an dem ihr losgefahren seid" = "Lieu de départ";
 "Orte" = "Lieux";
 "Ortszeit" = "Heure locale";
@@ -912,6 +926,7 @@
 "Plan erstellen" = "Créer le plan";
 "Plan ist leer" = "Le plan est vide";
 "Plan neu erstellen" = "Recréer le plan";
+"Plan und Orte" = "Plan et lieux";
 "Planmässig" = "Comme prévu";
 "Planzeit" = "Heure prévue";
 "Polizei %@ · Ambulanz %@" = "Police %@ · Ambulance %@";
@@ -966,6 +981,7 @@
 "Rollen" = "Roulage";
 "Rollt zum Start" = "Roule vers la piste";
 "Rollt zur Startbahn." = "Roule vers la piste.";
+"Route" = "Itinéraire";
 "Route von meinem Standort" = "Itinéraire depuis ma position";
 "Route öffnen" = "Ouvrir l’itinéraire";
 "Rufzeichen" = "Indicatif";
@@ -1034,6 +1050,8 @@
 "Strecken" = "Trajets";
 "Suche „%@“ … (%lld Mails geprüft)" = "Recherche « %@ »… (%lld e-mails vérifiés)";
 "Suche „%@“ … (%lld Mails)" = "Recherche « %@ »… (%lld e-mails)";
+"Suche …" = "Recherche …";
+"Suchen" = "Chercher";
 "Südlichster" = "Le plus au sud";
 "T%@" = "T%@";
 "TEIL 1 – Projekt kopieren. Bei GitHub anmelden (oder Konto erstellen), das Awaymate-Projekt öffnen und oben rechts auf „Fork“ tippen. Damit hast du deine eigene Kopie." = "PARTIE 1 – Copier le projet. Connecte-toi à GitHub (ou crée un compte), ouvre le projet Awaymate et touche « Fork » en haut à droite. Tu as ainsi ta propre copie.";
@@ -1073,6 +1091,7 @@
 "Typ %@ · %lld V" = "Type %@ · %lld V";
 "Typen" = "Types";
 "Türcode, Schlüsselbox, Hinweis" = "Code de porte, boîte à clés, remarque";
+"Uber" = "Uber";
 "Uber bestellen" = "Commander un Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber et l’itinéraire partent de l’endroit où tu te trouves. L’adresse en grand est à montrer dans le taxi et fonctionne aussi sans internet.";
 "Uber von meinem Standort" = "Uber depuis ma position";
@@ -1109,6 +1128,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Connecté. %lld e-mails dans la boîte de réception.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Finir les denrées périssables du frigo";
 "Vergangen" = "Passés";
+"Verschieben" = "Déplacer";
 "Verschiedene Typen" = "Types différents";
 "Version" = "Version";
 "Verspätet" = "Retardé";
@@ -1165,6 +1185,7 @@
 "Wo gebucht" = "Réservé via";
 "Wo ist mein Flugzeug?" = "Où est mon avion ?";
 "Wähle den Ordner deines Vaults (in der Dateien-App unter iCloud Drive → Obsidian oder Auf meinem iPhone → Obsidian). Nur die ausgewählten Notizen werden genutzt. Packlisten und Reisepläne kannst du zurück in den Vault speichern (Ordner „Awaymate“)." = "Choisis le dossier de ton coffre (dans l'app Fichiers, sous iCloud Drive → Obsidian ou Sur mon iPhone → Obsidian). Seules les notes sélectionnées sont utilisées. Tu peux enregistrer les listes de bagages et les plans de voyage dans le coffre (dossier « Awaymate »).";
+"Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte." = "Choisis le bon résultat. Ce lieu est transmis à Uber et à la carte comme destination.";
 "Währung" = "Monnaie";
 "Wünsche (z.B. „ein Tag Weinregion“, „kein Museum“)" = "Souhaits (p. ex. « une journée dans le vignoble », « pas de musée »)";
 "Zahnbürste & Kulturbeutel" = "Brosse à dents et trousse de toilette";

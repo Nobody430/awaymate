@@ -138,7 +138,16 @@ assigned by hand.
 - **Hints:** nights without a stay, overlapping stays, another airport for the next flight, very late or early
   arrivals, a passport that runs out within six months. Trains, buses and ferries count as cover for a night.
 - **Notes:** free text per trip, folded by default, with bold, italics and links.
-- **Trip plan:** a day-by-day plan written by your assistant through the connector; the app only shows it.
+- **Trip plan and places:** a day-by-day plan of sights, food and activities. Your assistant writes it through the
+  connector with the name and address of every place; you can also add places yourself by searching for them.
+  - **Today on top:** the items of today, the nearest first, each with the distance from where you are and buttons for
+    **Uber** and a **route** there. "Today" on any other item pulls it into today; a swipe moves it to another day or
+    deletes it. Done items are ticked off and sink to the end.
+  - **Where a place is comes from the map, never from the assistant.** The phone looks every item up by name and
+    address near the stay of that day. The line under the item shows what the map found; that is what a ride goes to.
+    A place the map does not know gets no ride button but "Place not found – tap to search", where you pick the right hit.
+  - When the assistant rewrites the plan, items that keep their title keep their tick and their place.
+  - The ["Now" card](#the-now-card) lists today's open places with an Uber button each.
 - **Packing list:** grouped by category (documents, health, tech, clothes, hygiene, other), with progress. Items
   marked "per day" are counted for the length of the trip. "All packed" ticks everything in one tap. A printable PDF
   has boxes to tick. New trips start with your personal list from the travel profile.

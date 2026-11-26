@@ -139,7 +139,17 @@ attribuer à la main.
 - **Remarques :** nuits sans hébergement, hébergements qui se chevauchent, autre aéroport pour le vol suivant, arrivées très tardives ou très
   matinales, passeport qui expire dans les six mois. Les trains, bus et ferries comptent comme couverture pour une nuit.
 - **Notes :** texte libre par voyage, replié par défaut, avec gras, italique et liens.
-- **Plan de voyage :** un plan jour par jour écrit par ton assistant via le connecteur ; l'app ne fait que l'afficher.
+- **Plan de voyage et lieux :** un plan jour par jour de visites, repas et activités. Ton assistant l'écrit via le
+  connecteur, avec le nom et l'adresse de chaque lieu ; tu peux aussi ajouter des lieux toi-même en les cherchant.
+  - **Aujourd'hui en haut :** les points du jour, le plus proche d'abord, chacun avec la distance depuis ta position et
+    des boutons **Uber** et **Itinéraire**. « Aujourd'hui » sur un autre point le ramène à aujourd'hui ; un balayage le
+    déplace vers un autre jour ou le supprime. Ce qui est fait est coché et descend à la fin.
+  - **L'emplacement d'un lieu vient de la carte, jamais de l'assistant.** L'iPhone cherche chaque point par son nom et
+    son adresse près de l'hébergement du jour. La ligne sous le point montre ce que la carte a trouvé ; c'est là que va
+    la course. Un lieu inconnu de la carte n'a pas de bouton Uber mais « Lieu introuvable – touche pour chercher », où
+    tu choisis le bon résultat.
+  - Quand l'assistant réécrit le plan, les points qui gardent leur titre gardent leur coche et leur lieu.
+  - La [carte "Maintenant"](#la-carte-maintenant) liste les lieux du jour encore à faire, chacun avec un bouton Uber.
 - **Liste de bagages :** groupée par catégorie (documents, santé, technique, vêtements, hygiène, divers), avec la progression. Les éléments
   marqués « par jour » sont comptés selon la durée du voyage. « Tout est emballé » coche tout d'un seul geste. Un PDF imprimable
   a des cases à cocher. Les nouveaux voyages démarrent avec ta liste personnelle tirée du profil de voyage.

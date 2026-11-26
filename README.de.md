@@ -140,7 +140,17 @@ von Hand zugeordnet werden.
 - **Hinweise:** Nächte ohne Unterkunft, sich überschneidende Unterkünfte, ein anderer Flughafen für den nächsten Flug, sehr späte oder frühe
   Ankünfte, ein Pass, der innerhalb von sechs Monaten abläuft. Züge, Busse und Fähren gelten als Abdeckung für eine Nacht.
 - **Notizen:** freier Text pro Reise, standardmässig eingeklappt, mit Fett, Kursiv und Links.
-- **Reiseplan:** ein Tag-für-Tag-Plan, den dein Assistent über den Connector schreibt; die App zeigt ihn nur an.
+- **Reiseplan und Orte:** ein Tag-für-Tag-Plan mit Sehenswürdigkeiten, Essen und Aktivitäten. Dein Assistent schreibt
+  ihn über den Connector, mit Name und Adresse jedes Ortes; eigene Orte fügst du per Suche selbst hinzu.
+  - **Heute zuoberst:** die Punkte von heute, der nächste zuerst, jeweils mit der Entfernung von deinem Standort und
+    Knöpfen für **Uber** und eine **Route** dorthin. „Heute“ bei jedem anderen Punkt holt ihn auf heute; mit Wischen
+    verschiebst du ihn auf einen anderen Tag oder löschst ihn. Erledigtes wird abgehakt und rutscht ans Ende.
+  - **Wo ein Ort liegt, bestimmt die Karte, nie der Assistent.** Das iPhone sucht jeden Punkt mit Name und Adresse in
+    der Nähe der Unterkunft dieses Tages. Die Zeile unter dem Punkt zeigt, was die Karte gefunden hat; dorthin geht die
+    Fahrt. Ein Ort, den die Karte nicht kennt, bekommt keinen Uber-Knopf, sondern „Ort nicht gefunden – antippen zum
+    Suchen“, wo du den richtigen Treffer auswählst.
+  - Schreibt der Assistent den Plan neu, behalten Punkte mit gleichem Titel ihren Haken und ihren Ort.
+  - Die [Karte „Jetzt“](#die-karte-jetzt) zeigt die offenen Orte von heute mit je einem Uber-Knopf.
 - **Packliste:** nach Kategorie gruppiert (Dokumente, Gesundheit, Technik, Kleidung, Hygiene, Sonstiges), mit Fortschritt. Dinge
   mit der Angabe „pro Tag“ werden für die Länge der Reise hochgerechnet. „Alles eingepackt“ hakt mit einem Tippen alles ab. Ein druckbares PDF
   hat Kästchen zum Abhaken. Neue Reisen beginnen mit deiner persönlichen Liste aus dem Reiseprofil.

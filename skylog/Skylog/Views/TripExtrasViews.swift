@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 import AppIntents
 
 /// What does not add up in a trip: nights without a stay, overlapping stays, another airport, passport.
@@ -200,6 +201,8 @@ struct NowCard {
     var flight: Flight?
     var phase: Phase = .before
     var stays: [TravelBooking] = []
+    /// What the plan has for today and is not done yet, with a place found on the map
+    var places: [TripPlan.Item] = []
 
     /// Set when the card was asked for from outside the app (shortcut, link) before the app was on screen.
     static var pending = false
@@ -231,7 +234,12 @@ struct NowCard {
         } else if card.phase != .air {
             card.stays = BookingStore.shared.staysNow
         }
-        return card.flight == nil && card.stays.isEmpty ? nil : card
+        if card.phase != .air {
+            let key = TripPlan.dayKey()
+            card.places = TripStore.shared.trips.flatMap { $0.plan?.days.first { $0.date == key }?.items ?? [] }
+                .filter { !$0.isDone && $0.coordinate != nil }
+        }
+        return card.flight == nil && card.stays.isEmpty && card.places.isEmpty ? nil : card
     }
 }
 
@@ -245,7 +253,8 @@ struct NowCardView: View {
                 VStack(alignment: .leading, spacing: 28) {
                     if let f = card.flight { flight(f) }
                     ForEach(card.stays) { stay($0) }
-                    if card.flight == nil, card.stays.isEmpty {
+                    if !card.places.isEmpty { places }
+                    if card.flight == nil, card.stays.isEmpty, card.places.isEmpty {
                         Text("Gerade steht nichts an.").font(.title3).foregroundStyle(.secondary)
                     }
                 }
@@ -296,6 +305,27 @@ struct NowCardView: View {
                 Label("Route von meinem Standort", systemImage: "location").frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
+        }
+    }
+
+    /// Today's places from the trip plan, each with a ride there from where you are.
+    private var places: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Heute geplant", systemImage: "map").font(.headline).foregroundStyle(.secondary)
+            ForEach(Array(card.places.prefix(4).enumerated()), id: \.offset) { _, item in
+                HStack(spacing: 10) {
+                    Text(item.title).font(.title3.weight(.semibold)).lineLimit(2)
+                    Spacer(minLength: 8)
+                    if let c = item.coordinate {
+                        Button {
+                            let place = MKMapItem(placemark: MKPlacemark(coordinate: c))
+                            place.name = item.title
+                            Ride.uber(to: place, address: item.found ?? item.title)
+                        } label: { Label("Uber", systemImage: "car.side.fill") }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
         }
     }
 

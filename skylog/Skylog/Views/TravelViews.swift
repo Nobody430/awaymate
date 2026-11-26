@@ -476,15 +476,13 @@ struct TripDetailView: View {
                 let tripBookings = bookingStore.bookings(for: trip)
                 TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
                 campSection(trip, tripBookings.filter { $0.camp != nil })
-                if trip.plan != nil {
-                    Section("Reiseplan") {
-                        NavigationLink { TripPlanView(tripID: trip.id) } label: {
-                            Label("Tag-für-Tag-Plan ansehen", systemImage: "map")
-                        }
+                Section("Reiseplan") {
+                    NavigationLink { TripPlanView(tripID: trip.id) } label: {
+                        let open = (trip.plan?.days.first { $0.date == TripPlan.dayKey() }?.items ?? []).filter { !$0.isDone }.count
+                        Label(open > 0 ? String(localized: "Heute \(open) offen") : String(localized: "Plan und Orte"), systemImage: "map")
                     }
-                } else if nerd, AssistantConnector.enabled {
-                    Section("Reiseplan") {
-                        Text("Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier.")
+                    if trip.plan == nil, nerd, AssistantConnector.enabled {
+                        Text("Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }

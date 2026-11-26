@@ -1252,7 +1252,28 @@
   "Ort, an dem ihr losgefahren seid": "Lugar desde el que salisteis",
   "Start der Reise": "Inicio del viaje",
   "Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise.": "Para que cuente la primera etapa. La app recuerda el lugar para el próximo viaje.",
-  "Doch nicht annulliert": "Al final no está cancelado"
+  "Doch nicht annulliert": "Al final no está cancelado",
+  "Heute %lld offen": "%lld pendientes hoy",
+  "Plan und Orte": "Plan y lugares",
+  "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen.": "Pide a tu asistente en el chat un plan para este viaje. Aparecerá aquí. También puedes añadir lugares tú mismo.",
+  "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt.": "Una sugerencia de tu asistente: comprueba horarios, precios y seguridad en el lugar. Antes de pedir, mira el destino que muestra la app de transporte.",
+  "Auf welchen Tag?": "¿A qué día?",
+  "Heute": "Hoy",
+  "Ort hinzufügen": "Añadir lugar",
+  "Ort suchen": "Buscar lugar",
+  "Hol dir aus den Tagen unten, was du heute machen willst, oder füge einen Ort hinzu.": "Trae de los días de abajo lo que quieras hacer hoy, o añade un lugar.",
+  "Heute · %@": "Hoy · %@",
+  "Ort nicht gefunden – antippen zum Suchen": "Lugar no encontrado: toca para buscar",
+  "Uber": "Uber",
+  "Route": "Ruta",
+  "Verschieben": "Mover",
+  "Ort ändern": "Cambiar lugar",
+  "Name oder Adresse": "Nombre o dirección",
+  "Suchen": "Buscar",
+  "Suche …": "Buscando …",
+  "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.": "No se encontró nada. Prueba con la dirección o con el nombre en el idioma local.",
+  "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.": "Elige el resultado correcto. Este lugar se pasa a Uber y al mapa como destino.",
+  "Heute geplant": "Planeado para hoy"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",
@@ -1286,7 +1307,7 @@
  },
  "InfoPlist": {
   "NSCalendarsFullAccessUsageDescription": "Awaymate añade tus vuelos y hoteles al calendario, mantiene allí los horarios y las puertas al día y puede importar vuelos desde tu calendario.",
-  "NSLocationWhenInUseUsageDescription": "Awaymate usa tu ubicación aproximada el día del viaje para mantener al día los datos del vuelo, y tu ubicación cuando registras un sitio para pasar la noche.",
+  "NSLocationWhenInUseUsageDescription": "Awaymate usa tu ubicación aproximada el día del viaje para mantener al día los datos del vuelo, y tu ubicación cuando registras un sitio para pasar la noche o miras la distancia a los lugares de tu plan de viaje.",
   "NSLocationAlwaysAndWhenInUseUsageDescription": "El día del viaje, Awaymate mantiene la app activa mediante tu ubicación aproximada y actualiza la puerta, los retrasos y el aterrizaje, incluso con la app cerrada. En el aeropuerto se actualiza automáticamente.",
   "NSMicrophoneUsageDescription": "Awaymate usa el micrófono para que puedas dictar tus respuestas en el perfil de viaje en lugar de escribirlas.",
   "NSSpeechRecognitionUsageDescription": "Awaymate convierte en texto tus respuestas dictadas en el perfil de viaje."

@@ -1252,7 +1252,28 @@
   "Ort, an dem ihr losgefahren seid": "Place you set off from",
   "Start der Reise": "Start of the trip",
   "Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise.": "So that the first leg counts. The app remembers the place for the next trip.",
-  "Doch nicht annulliert": "Not cancelled after all"
+  "Doch nicht annulliert": "Not cancelled after all",
+  "Heute %lld offen": "%lld open today",
+  "Plan und Orte": "Plan and places",
+  "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen.": "Ask your assistant in the chat for a plan for this trip. It then appears here. You can also add places yourself.",
+  "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt.": "A suggestion from your assistant – check opening hours, prices and safety on site. Before ordering, look at the destination the ride app shows.",
+  "Auf welchen Tag?": "To which day?",
+  "Heute": "Today",
+  "Ort hinzufügen": "Add place",
+  "Ort suchen": "Find place",
+  "Hol dir aus den Tagen unten, was du heute machen willst, oder füge einen Ort hinzu.": "Pull what you want to do today from the days below, or add a place.",
+  "Heute · %@": "Today · %@",
+  "Ort nicht gefunden – antippen zum Suchen": "Place not found – tap to search",
+  "Uber": "Uber",
+  "Route": "Route",
+  "Verschieben": "Move",
+  "Ort ändern": "Change place",
+  "Name oder Adresse": "Name or address",
+  "Suchen": "Search",
+  "Suche …": "Searching …",
+  "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.": "Nothing found. Try the address, or the name in the local language.",
+  "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.": "Pick the right hit. This place is handed to Uber and the map as the destination.",
+  "Heute geplant": "Planned for today"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",
@@ -1286,7 +1307,7 @@
  },
  "InfoPlist": {
   "NSCalendarsFullAccessUsageDescription": "Awaymate adds your flights and hotels to the calendar, keeps times and gates up to date there, and can import flights from your calendar.",
-  "NSLocationWhenInUseUsageDescription": "Awaymate uses your approximate location on the travel day to keep flight data up to date, and your location when you log a place for the night.",
+  "NSLocationWhenInUseUsageDescription": "Awaymate uses your approximate location on the travel day to keep flight data up to date, and your location when you log a place for the night or look at the distance to the places of your trip plan.",
   "NSLocationAlwaysAndWhenInUseUsageDescription": "On the travel day, Awaymate uses your approximate location to keep the app awake and updates gate, delays and landing – even when the app is closed. At the airport it updates automatically.",
   "NSMicrophoneUsageDescription": "Awaymate uses the microphone so you can speak your answers in the travel profile instead of typing.",
   "NSSpeechRecognitionUsageDescription": "Awaymate turns your spoken answers in the travel profile into text."

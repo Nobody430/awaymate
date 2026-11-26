@@ -263,6 +263,7 @@
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "En claude.ai: Ajustes → Conectores → «Añadir conector personalizado». Nombre «Awaymate» y pega la dirección copiada. Luego elige «Conectar» e introduce la contraseña del conector en la página de inicio de sesión.";
 "Auf der Karte" = "En el mapa";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "El conector se cambió más tarde en otro dispositivo. Vuelve a cambiarlo aquí para que valga este ajuste.";
+"Auf welchen Tag?" = "¿A qué día?";
 "Aufnahme beenden" = "Detener grabación";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Limpiar: eliminar %lld vuelos incompletos";
 "Aus E-Mails importieren" = "Importar desde correos";
@@ -310,6 +311,7 @@
 "Bis zu %lld Abfragen pro Monat" = "Hasta %lld consultas al mes";
 "Bisherige Flüge vorher löschen (sauberer Neuimport)" = "Eliminar antes los vuelos actuales (reimportación limpia)";
 "Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier." = "Pide a tu asistente en el chat un plan para este viaje. Aparecerá aquí.";
+"Bitte deinen Assistenten im Chat um einen Plan für diese Reise. Er erscheint dann hier. Eigene Orte kannst du auch selbst hinzufügen." = "Pide a tu asistente en el chat un plan para este viaje. Aparecerá aquí. También puedes añadir lugares tú mismo.";
 "Boarding" = "Embarque";
 "Boarding hat begonnen" = "El embarque ha comenzado";
 "Boardingpass, Buchungsbestätigung, Hotel … hier ablegen – auch offline verfügbar." = "Tarjeta de embarque, confirmación de reserva, hotel… guárdalos aquí; también disponibles sin conexión.";
@@ -467,6 +469,7 @@
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "ID de cliente de Outlook propio (solo para app compilada por uno mismo)";
 "Eigener Push-Server (gratis)" = "Servidor push propio (gratis)";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "Importar un buzón con un modelo mini suele costar solo unos céntimos.";
+"Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Una sugerencia de tu asistente: comprueba horarios, precios y seguridad en el lugar. Antes de pedir, mira el destino que muestra la app de transporte.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Una sugerencia de tu asistente – comprueba horarios, precios y seguridad sobre el terreno. Pídele cambios en el chat.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Otra fuente indica la puerta %@. Compruébalo en las pantallas del aeropuerto.";
 "Eingefügter Text" = "Texto pegado";
@@ -632,8 +635,12 @@
 "Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)" = "Estación / parada de casa (p. ej. Frauenfeld)";
 "Heimat-Flughafen (Code, z.B. ZRH)" = "Aeropuerto de casa (código, p. ej. ZRH)";
 "Heizung herunterdrehen" = "Bajar la calefacción";
+"Heute" = "Hoy";
+"Heute %lld offen" = "%lld pendientes hoy";
 "Heute Nacht hier" = "Esta noche aquí";
 "Heute Nacht hier (Camping)" = "Esta noche aquí (camping)";
+"Heute geplant" = "Planeado para hoy";
+"Heute · %@" = "Hoy · %@";
 "Hier gilt dein normales Passwort für das Postfach." = "Aquí vale tu contraseña normal del buzón.";
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Pega aquí, p. ej., las memorias de ChatGPT (Configuración → Personalización → Gestionar memorias) o de Claude: hábitos, salud, aficiones, dispositivos… Solo se envía a la IA para la lista de equipaje y la planificación del viaje.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Ida: %@ → %@, llegada como muy tarde %@ (%lld min antes de la salida)";
@@ -641,6 +648,7 @@
 "Hinweise" = "Avisos";
 "Hinzufügen" = "Añadir";
 "Hinzufügen …" = "Añadir…";
+"Hol dir aus den Tagen unten, was du heute machen willst, oder füge einen Ort hinzu." = "Trae de los días de abajo lo que quieras hacer hoy, o añade un lugar.";
 "Hotels, Mietwagen und Züge in neuen Mails und PDFs von selbst erkennen." = "Reconocer por sí sola hoteles, coches de alquiler y trenes en correos y PDF nuevos.";
 "Hygiene" = "Higiene";
 "Höhe" = "Altitud";
@@ -820,6 +828,7 @@
 "Name" = "Nombre";
 "Name (z.B. Buenos Aires)" = "Nombre (p. ej. Buenos Aires)";
 "Name des Platzes" = "Nombre del sitio";
+"Name oder Adresse" = "Nombre o dirección";
 "Name und wie oft am Tag, z.B. «Blutdrucktablette, 1× morgens»" = "Nombre y cuántas veces al día, p. ej. «pastilla para la tensión, 1× por la mañana»";
 "Name, z.B. Papa" = "Nombre, p. ej. Papá";
 "Nerd-Modus" = "Modo nerd";
@@ -837,6 +846,7 @@
 "Neues Gate %@ (vorher %@)." = "Nueva puerta %@ (antes %@).";
 "Nicht abgedeckt" = "No cubierto";
 "Nicht prüfbar" = "No comprobable";
+"Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "No se encontró nada. Prueba con la dirección o con el nombre en el idioma local.";
 "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen." = "Aún no hay token push: permite las notificaciones y vuelve a abrir la app.";
 "Noch keine Flüge" = "Aún no hay vuelos";
 "Noch keine Reisen." = "Aún no hay viajes.";
@@ -874,6 +884,10 @@
 "OpenAI-Plattform öffnen und mit deinem ChatGPT-/OpenAI-Konto anmelden." = "Abre la plataforma de OpenAI e inicia sesión con tu cuenta de ChatGPT/OpenAI.";
 "Optional. Mit deinem Awaymate-Server kommen Gate-Wechsel, Verspätungen, Boarding (ca.), Gate verlassen, Start, Landung und Gepäckband sofort – und die Live-Aktivität aktualisiert sich in Echtzeit. Läuft gratis bei Cloudflare, mit deinen eigenen Keys. Mit „Geräte abgleichen“ hält derselbe Server Flüge, Reisen und Buchungen auf allen deinen Geräten gleich (auf jedem Gerät dieselbe Adresse und dasselbe Token eintragen). Dokumente und Keys werden nicht übertragen." = "Opcional. Con tu servidor de Awaymate, los cambios de puerta, los retrasos, el embarque (aprox.), la salida de la puerta, el despegue, el aterrizaje y la cinta de equipaje llegan al instante, y la Actividad en directo se actualiza en tiempo real. Funciona gratis en Cloudflare, con tus propias claves. Con «Sincronizar dispositivos», el mismo servidor mantiene vuelos, viajes y reservas iguales en todos tus dispositivos (introduce la misma dirección y el mismo token en cada uno). Los documentos y las claves no se transfieren.";
 "Ort" = "Lugar";
+"Ort hinzufügen" = "Añadir lugar";
+"Ort nicht gefunden – antippen zum Suchen" = "Lugar no encontrado: toca para buscar";
+"Ort suchen" = "Buscar lugar";
+"Ort ändern" = "Cambiar lugar";
 "Ort, an dem ihr losgefahren seid" = "Lugar desde el que salisteis";
 "Orte" = "Lugares";
 "Ortszeit" = "Hora local";
@@ -912,6 +926,7 @@
 "Plan erstellen" = "Crear plan";
 "Plan ist leer" = "El plan está vacío";
 "Plan neu erstellen" = "Volver a crear el plan";
+"Plan und Orte" = "Plan y lugares";
 "Planmässig" = "Según horario";
 "Planzeit" = "Hora programada";
 "Polizei %@ · Ambulanz %@" = "Policía %@ · Ambulancia %@";
@@ -966,6 +981,7 @@
 "Rollen" = "Rodaje";
 "Rollt zum Start" = "Rodando hacia la pista";
 "Rollt zur Startbahn." = "Rodando hacia la pista.";
+"Route" = "Ruta";
 "Route von meinem Standort" = "Ruta desde mi ubicación";
 "Route öffnen" = "Abrir ruta";
 "Rufzeichen" = "Indicativo";
@@ -1034,6 +1050,8 @@
 "Strecken" = "Rutas";
 "Suche „%@“ … (%lld Mails geprüft)" = "Buscando «%@»… (%lld correos revisados)";
 "Suche „%@“ … (%lld Mails)" = "Buscando «%@»… (%lld correos)";
+"Suche …" = "Buscando …";
+"Suchen" = "Buscar";
 "Südlichster" = "Más al sur";
 "T%@" = "T%@";
 "TEIL 1 – Projekt kopieren. Bei GitHub anmelden (oder Konto erstellen), das Awaymate-Projekt öffnen und oben rechts auf „Fork“ tippen. Damit hast du deine eigene Kopie." = "PARTE 1 – Copiar el proyecto. Inicia sesión en GitHub (o crea una cuenta), abre el proyecto Awaymate y toca «Fork» arriba a la derecha. Así tendrás tu propia copia.";
@@ -1073,6 +1091,7 @@
 "Typ %@ · %lld V" = "Tipo %@ · %lld V";
 "Typen" = "Tipos";
 "Türcode, Schlüsselbox, Hinweis" = "Código de puerta, caja de llaves, nota";
+"Uber" = "Uber";
 "Uber bestellen" = "Pedir un Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber y la ruta salen de donde estás ahora. La dirección en grande es para enseñar en el taxi y también funciona sin internet.";
 "Uber von meinem Standort" = "Uber desde mi ubicación";
@@ -1109,6 +1128,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Conectado. %lld correos en la bandeja de entrada.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Gastar lo perecedero de la nevera";
 "Vergangen" = "Pasados";
+"Verschieben" = "Mover";
 "Verschiedene Typen" = "Tipos distintos";
 "Version" = "Versión";
 "Verspätet" = "Retrasado";
@@ -1165,6 +1185,7 @@
 "Wo gebucht" = "Reservado en";
 "Wo ist mein Flugzeug?" = "¿Dónde está mi avión?";
 "Wähle den Ordner deines Vaults (in der Dateien-App unter iCloud Drive → Obsidian oder Auf meinem iPhone → Obsidian). Nur die ausgewählten Notizen werden genutzt. Packlisten und Reisepläne kannst du zurück in den Vault speichern (Ordner „Awaymate“)." = "Elige la carpeta de tu vault (en la app Archivos, en iCloud Drive → Obsidian o En mi iPhone → Obsidian). Solo se usan las notas seleccionadas. Puedes guardar las listas de equipaje y los planes de viaje de vuelta en el vault (carpeta «Awaymate»).";
+"Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte." = "Elige el resultado correcto. Este lugar se pasa a Uber y al mapa como destino.";
 "Währung" = "Moneda";
 "Wünsche (z.B. „ein Tag Weinregion“, „kein Museum“)" = "Deseos (p. ej. «un día en la región vinícola», «nada de museos»)";
 "Zahnbürste & Kulturbeutel" = "Cepillo de dientes y neceser";

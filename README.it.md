@@ -139,7 +139,17 @@ bisogna assegnare nulla a mano.
 - **Avvisi:** notti senza alloggio, alloggi che si sovrappongono, un altro aeroporto per il volo successivo, arrivi
   molto tardi o molto presto, un passaporto che scade entro sei mesi. Treni, autobus e traghetti contano come copertura di una notte.
 - **Note:** testo libero per ogni viaggio, chiuso per impostazione predefinita, con grassetto, corsivo e link.
-- **Piano di viaggio:** un piano giorno per giorno scritto dal tuo assistente tramite il connettore; l'app lo mostra soltanto.
+- **Piano di viaggio e luoghi:** un piano giorno per giorno di visite, pasti e attività. Il tuo assistente lo scrive
+  tramite il connettore, con nome e indirizzo di ogni luogo; puoi anche aggiungere luoghi tu stesso cercandoli.
+  - **Oggi in alto:** le voci di oggi, la più vicina per prima, ognuna con la distanza da dove ti trovi e i pulsanti
+    **Uber** e **Percorso**. «Oggi» su qualsiasi altra voce la porta a oggi; con uno scorrimento la sposti a un altro
+    giorno o la elimini. Le voci fatte vengono spuntate e scendono in fondo.
+  - **Dove si trova un luogo lo dice la mappa, mai l'assistente.** L'iPhone cerca ogni voce per nome e indirizzo vicino
+    all'alloggio di quel giorno. La riga sotto la voce mostra che cosa ha trovato la mappa; è lì che va la corsa. Un
+    luogo che la mappa non conosce non ha il pulsante Uber ma «Luogo non trovato – tocca per cercare», dove scegli il
+    risultato giusto.
+  - Quando l'assistente riscrive il piano, le voci che mantengono il titolo mantengono la spunta e il luogo.
+  - La [scheda "Adesso"](#la-scheda-adesso) elenca i luoghi di oggi ancora da fare, ognuno con un pulsante Uber.
 - **Lista bagagli:** raggruppata per categoria (documenti, salute, tecnologia, abbigliamento, igiene, altro), con
   l'avanzamento. Le voci segnate "al giorno" vengono calcolate sulla durata del viaggio. "Tutto in valigia" spunta tutto
   con un tocco. Un PDF stampabile ha le caselle da spuntare. I nuovi viaggi partono dalla tua lista personale del profilo di viaggio.
