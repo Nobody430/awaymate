@@ -349,6 +349,8 @@ voyage via un point d'accès MCP.
 - **Lecture :** voyages, vols, réservations, liste de bagages, checklist, profil.
 - **Écriture** (seulement si tu l'autorises) : ajouter, modifier et supprimer des réservations, des voyages et des vols ; écrire le plan de voyage ; cocher ou
   ajouter des éléments de la checklist et de la liste de bagages ; remplir le profil ; définir la note d'accès d'un hébergement.
+- **Codes de porte en écriture seule :** un assistant peut enregistrer ou remplacer la note d'accès d'un hébergement,
+  mais jamais la lire – même avec « partager les codes ». Il voit seulement qu'il y en a une.
 - **« Partager les codes » :** les codes de réservation, les notes, le plan du jour, les notes d'accès et le profil personnel sont exclus de ce que
   l'assistant lit, sauf si cette option est activée.
 - **Usages typiques :** « planifie trois jours à Lisbonne et mets ça dans mon voyage », « saisis cette réservation » avec une capture d'écran,

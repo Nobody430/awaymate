@@ -345,6 +345,8 @@ data through an MCP endpoint.
 - **Reading:** trips, flights, bookings, packing list, checklist, profile.
 - **Writing** (only if you allow it): add, change and delete bookings, trips and flights; write the trip plan; tick or
   add checklist and packing items; fill in the profile; set a stay's access note.
+- **Door codes are write-only:** an assistant can store or replace a stay's access note, but never read it – not
+  even with "share codes" on. It only sees that one is stored.
 - **"Share codes":** booking codes, notes, the day plan, access notes and the personal profile are left out of what the
   assistant reads unless this is switched on.
 - **Typical uses:** "plan three days in Lisbon and put it into my trip", "enter this booking" with a screenshot,

@@ -350,6 +350,8 @@ mit deinen Reisedaten arbeiten.
 - **Lesen:** Reisen, Flüge, Buchungen, Packliste, Checkliste, Profil.
 - **Schreiben** (nur wenn du es erlaubst): Buchungen, Reisen und Flüge hinzufügen, ändern und löschen; den Reiseplan schreiben; Punkte auf Checkliste
   und Packliste abhaken oder ergänzen; das Profil ausfüllen; den Zugangshinweis einer Unterkunft setzen.
+- **Türcodes nur speichern, nie lesen:** Ein Assistent kann den Zugangshinweis einer Unterkunft hinterlegen oder ersetzen,
+  aber nie auslesen – auch nicht mit „Persönliches mitgeben“. Er sieht nur, dass einer hinterlegt ist.
 - **„Persönliches mitgeben“:** Buchungscodes, Notizen, der Tagesplan, Zugangshinweise und das persönliche Profil werden aus dem, was der
   Assistent liest, weggelassen, solange das nicht eingeschaltet ist.
 - **Typische Anwendungen:** „Plane drei Tage in Lissabon und trag sie in meine Reise ein“, „Trag diese Buchung ein“ mit einem Bildschirmfoto,
