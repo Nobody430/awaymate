@@ -106,6 +106,6 @@ token `/mcp` answers 401 and points to the metadata. While the connector is off,
 **Tools:** `setup_status` (what is set up in the app, as yes/no flags the app reports with `/sync`, and what is still open), `get_setup_guide` (the guides from `guides.mjs`), `list_trips`, `get_trip`, `list_flights`, `list_bookings`, `get_profile`; with `write` also `update_profile`, `add_booking`,
 `update_booking`, `delete_booking`, `add_trip`, `update_trip`, `delete_trip`, `set_trip_plan`, `update_checklist`, `add_flight`,
 `update_flight`, `delete_flight`. `add_booking` and `update_booking` also take `access` (how to get into a stay: door
-code, key box). Booking codes, notes, access notes and the day plan are left out of the answers unless `codes` is
-true; the personal profile (free text, answers to the travel questions, things for every packing list) is only readable with
+code, key box); the access note is write-only – no tool ever returns it, only whether one is stored. Booking codes,
+notes and the day plan are left out of the answers unless `codes` is true; the personal profile (free text, answers to the travel questions, things for every packing list) is only readable with
 `codes` as well. Keys, tokens and settings are never reachable.

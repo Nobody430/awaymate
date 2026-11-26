@@ -348,6 +348,8 @@ tuoi dati di viaggio tramite un endpoint MCP.
 - **Lettura:** viaggi, voli, prenotazioni, lista bagagli, checklist, profilo.
 - **Scrittura** (solo se lo consenti): aggiungere, modificare ed eliminare prenotazioni, viaggi e voli; scrivere il piano di
   viaggio; spuntare o aggiungere voci della checklist e della lista bagagli; compilare il profilo; impostare la nota di accesso di un alloggio.
+- **Codici della porta in sola scrittura:** un assistente può salvare o sostituire la nota di accesso di un alloggio,
+  ma mai leggerla – nemmeno con questa opzione attiva. Vede solo che ce n'è una.
 - **"Includi i codici di prenotazione":** codici di prenotazione, note, piano giornaliero, note di accesso e profilo personale
   restano fuori da ciò che l'assistente legge, a meno che questa opzione non sia attiva.
 - **Usi tipici:** "pianifica tre giorni a Lisbona e mettili nel mio viaggio", "inserisci questa prenotazione" con uno screenshot,

@@ -348,6 +348,8 @@ de viaje a través de un endpoint MCP.
 - **Leer:** viajes, vuelos, reservas, lista de equipaje, lista de tareas, perfil.
 - **Escribir** (solo si lo permites): añadir, cambiar y eliminar reservas, viajes y vuelos; escribir el plan de viaje; marcar o
   añadir elementos de la lista de tareas y de la lista de equipaje; rellenar el perfil; poner la nota de acceso de un alojamiento.
+- **Códigos de puerta solo de escritura:** un asistente puede guardar o sustituir la nota de acceso de un alojamiento,
+  pero nunca leerla, ni siquiera con «compartir códigos». Solo ve que hay una guardada.
 - **"Compartir códigos":** los códigos de reserva, las notas, el plan del día, las notas de acceso y el perfil personal quedan fuera de lo que
   lee el asistente, salvo que esto esté activado.
 - **Usos típicos:** "planifica tres días en Lisboa y ponlo en mi viaje", "introduce esta reserva" con una captura de pantalla,
