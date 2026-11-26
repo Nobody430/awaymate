@@ -352,8 +352,9 @@ voyage via un point d'accès MCP.
   ajouter des éléments de la checklist et de la liste de bagages ; remplir le profil ; définir la note d'accès d'un hébergement.
 - **Les codes de porte restent sur tes appareils.** La note d'accès d'un hébergement est conservée dans le trousseau de
   l'iPhone, pas sur le serveur push ; avec le trousseau iCloud activé, Apple la transmet à tes autres appareils, chiffrée de
-  bout en bout. Un code enregistré par un assistant n'attend sur le serveur que jusqu'à la prochaine synchronisation : le
-  téléphone le place alors dans le trousseau et efface la copie du serveur.
+  bout en bout. Un code enregistré par un assistant est aussitôt chiffré sur le serveur avec une clé que seuls tes appareils peuvent
+  ouvrir ; le téléphone le déchiffre à la prochaine synchronisation. Pour cela, le téléphone doit avoir synchronisé une
+  fois avec une version récente.
 - **Codes de porte en écriture seule :** un assistant peut enregistrer ou remplacer la note d'accès d'un hébergement,
   mais jamais la lire – même avec « partager les codes ». Il voit seulement qu'il y en a une.
 - **« Partager les codes » :** les codes de réservation, les notes, le plan du jour, les notes d'accès et le profil personnel sont exclus de ce que

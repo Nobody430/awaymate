@@ -351,8 +351,9 @@ tuoi dati di viaggio tramite un endpoint MCP.
   viaggio; spuntare o aggiungere voci della checklist e della lista bagagli; compilare il profilo; impostare la nota di accesso di un alloggio.
 - **I codici della porta restano sui tuoi dispositivi.** La nota di accesso di un alloggio è nel portachiavi dell'iPhone,
   non sul server push; con il portachiavi iCloud attivo, Apple la porta sugli altri tuoi dispositivi, cifrata end-to-end.
-  Un codice salvato da un assistente aspetta sul server solo fino alla prossima sincronizzazione: il telefono lo sposta
-  nel portachiavi e cancella la copia sul server.
+  Un codice salvato da un assistente viene subito cifrato sul server con una chiave che solo i tuoi dispositivi possono
+  aprire; il telefono lo apre alla sincronizzazione successiva. Per questo il telefono deve aver sincronizzato una volta
+  con una versione recente.
 - **Codici della porta in sola scrittura:** un assistente può salvare o sostituire la nota di accesso di un alloggio,
   ma mai leggerla – nemmeno con questa opzione attiva. Vede solo che ce n'è una.
 - **"Includi i codici di prenotazione":** codici di prenotazione, note, piano giornaliero, note di accesso e profilo personale

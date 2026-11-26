@@ -348,7 +348,8 @@ data through an MCP endpoint.
   add checklist and packing items; fill in the profile; set a stay's access note.
 - **Door codes stay on your devices.** A stay's access note is kept in the iPhone's keychain, not on the push server;
   with iCloud Keychain on, Apple carries it to your other devices, encrypted end to end. A code an assistant stores
-  waits on the server only until the phone's next sync, which moves it into the keychain and clears the server's copy.
+  is locked on the server at once with a key only your devices can open; the phone unlocks it at its next sync. The
+  phone must have synced once with a current build before an assistant can store a code.
 - **Door codes are write-only:** an assistant can store or replace a stay's access note, but never read it – not
   even with "share codes" on. It only sees that one is stored.
 - **"Share codes":** booking codes, notes, the day plan, access notes and the personal profile are left out of what the

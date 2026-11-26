@@ -45,7 +45,10 @@ enum DeviceSync {
         var version: Int? = nil
         /// What the traveller told the app about themselves – also so that an assistant can read and extend it
         var profile: Profile? = nil
-        static let current = 3
+        /// Public half of the lock for access notes (see AccessSeal). The server locks a door code an assistant
+        /// stores with it; only the owner's devices hold the key that opens it.
+        var accessKey: String? = nil
+        static let current = 4
     }
 
     /// The personal profile as it travels: every field optional, so a partly filled one (written by an assistant
@@ -151,6 +154,7 @@ enum DeviceSync {
         }
         out.flights = kept
         out.version = Document.current
+        out.accessKey = AccessSeal.publicKey(known: remote.accessKey ?? local.accessKey)
         // the profile as a whole: the one changed last
         let a = local.profile, b = remote.profile
         func filled(_ p: Profile?) -> Bool {
@@ -212,10 +216,18 @@ enum DeviceSync {
                 // device; one an assistant just stored there is taken over (an empty text removes it) – and what goes
                 // up carries no code, so the server's copy is cleared with this sync.
                 let mine = Dictionary(local.bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
+                let waiting = Dictionary(remoteDoc.bookings.map { ($0.id, $0.accessSealed) }, uniquingKeysWith: { a, _ in a })
                 merged.bookings = merged.bookings.map { booking in
                     var b = booking
                     if b.access == nil { if let own = mine[b.id], !own.isEmpty { b.access = own } }
                     else if b.access?.isEmpty == true { b.access = nil }
+                    // a note an assistant stored arrives locked; it must not get lost when this device's copy of the
+                    // booking is the newer one
+                    if b.accessSealed == nil { b.accessSealed = waiting[b.id] ?? nil }
+                    if let sealed = b.accessSealed, let note = AccessSeal.open(sealed) {
+                        b.access = note.isEmpty ? nil : note
+                        b.accessSealed = nil
+                    }
                     return b
                 }
                 var up = merged

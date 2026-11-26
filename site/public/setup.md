@@ -144,7 +144,7 @@ Needs the push server. Einstellungen → Echtzeit-Pushs → Einladungen (Invitat
 
 Topic: `connector`
 
-Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Persönliches mitgeben"). A stay's access note (door code) can be stored by the assistant but is never shown to it. The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
+Needs the push server and the device sync. Einstellungen → connector for AI assistants: switch it on, set a connector password (different from the server password), choose whether the assistant may change things ("Schreiben erlauben") and whether it may see booking codes, notes, access notes and the profile ("Persönliches mitgeben"). A stay's access note (door code) can be stored by the assistant but is never shown to it; it is stored encrypted for the owner's devices, which needs the phone to have synced once with a current build. The page shows the address to add as a custom connector / MCP server in the assistant (it ends in /mcp). The assistant then opens a sign-in page that asks for the connector password.
 
 After the app gained new connector abilities: disconnect and reconnect the connector in the assistant and start a new chat, because assistants remember the list of tools.
 "Alle abmelden" (Sign all out) or a new password ends every assistant's access.

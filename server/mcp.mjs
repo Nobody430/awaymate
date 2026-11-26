@@ -51,7 +51,7 @@ const flight = (f) => ({ id: f.id, number: f.number, airline: f.airlineName, sta
 const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.address || undefined, from: day(b.start), to: day(b.end),
                           bookingReference: b.bookingReference || undefined, provider: b.provider || undefined, cancelled: b.cancelled || undefined,
                           // the note itself (a door code) never goes out; it only waits here until the phone has fetched it
-                          accessNoteWaitingForPhone: b.access ? true : undefined });
+                          accessNoteWaitingForPhone: b.accessSealed ? true : undefined });
 
 const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined }));
 
@@ -69,11 +69,11 @@ const WRITE_TOOLS = [
   { name: "add_booking", description: "Adds a booking (hotel stay, rental car, train, bus, ferry, activity). For a hotel, `from` is the check-in day and `to` the check-out day. Give the name exactly as the provider writes it, never translated, and look with list_bookings first so nothing is added twice.",
     inputSchema: obj({ kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" }, address: { type: "string" },
                        from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
-                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you. At its next sync the phone moves it into its keychain and removes it from the server; the traveller sees it in the app." } }, ["kind", "name", "from"]) },
+                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you. It is stored encrypted so that only the traveller's own devices can open it; the traveller sees it in the app after the next sync." } }, ["kind", "name", "from"]) },
   { name: "update_booking", description: "Changes a booking. Only the fields given are changed. Find the id with list_bookings or get_trip.",
     inputSchema: obj({ id: { type: "string" }, kind: { type: "string", enum: KINDS }, name: { type: "string" }, city: { type: "string" },
                        address: { type: "string" }, from: DAY, to: DAY, bookingReference: { type: "string" }, provider: { type: "string" },
-                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you. At its next sync the phone moves it into its keychain and removes it from the server; the traveller sees it in the app." },
+                       access: { type: "string", description: "How to get into a stay: door code, key box, the host's note. Write-only: you can store or replace it (an empty text removes it), but it is never shown to you. It is stored encrypted so that only the traveller's own devices can open it; the traveller sees it in the app after the next sync." },
                        cancelled: { type: "boolean" } }, ["id"]) },
   { name: "delete_booking", description: "Deletes a booking for good. Ask the traveller before deleting.", inputSchema: obj({ id: { type: "string" } }, ["id"]) },
   { name: "add_trip", description: "Creates a trip. Flights and bookings whose dates fall into it belong to it automatically.",
@@ -183,6 +183,27 @@ const tripDay = (d) => d + "T12:00:00Z";
 const sameId = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const fail = (message) => ({ error: message });
 
+const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const b64 = (u8) => { let s = ""; for (const b of u8) s += String.fromCharCode(b); return btoa(s); };
+
+/** Locks a text so that only the traveller's own devices can open it: their public key is in the sync document, the
+ *  matching private key never leaves their keychain. (ECDH P-256 with a one-time key, HKDF-SHA256, AES-256-GCM;
+ *  result = one-time public key (65 bytes) + nonce (12) + ciphertext with tag, base64.) */
+export async function seal(plain, publicKey) {
+  const theirs = await crypto.subtle.importKey("raw", bytes(publicKey), { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const once = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const oncePublic = new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey));
+  const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: theirs }, once.privateKey, 256);
+  const base = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: oncePublic, info: new TextEncoder().encode("awaymate access v1") },
+                                            base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
+  const locked = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, new TextEncoder().encode(plain)));
+  const out = new Uint8Array(oncePublic.length + nonce.length + locked.length);
+  out.set(oncePublic); out.set(nonce, oncePublic.length); out.set(locked, oncePublic.length + nonce.length);
+  return b64(out);
+}
+
 function write(name, args, doc, codes) {
   const now = stamp();
   // Without the owner's permission for personal details the assistant neither sees them nor overwrites them blind.
@@ -201,7 +222,7 @@ function write(name, args, doc, codes) {
     const b = { id: uuid(), kind: args.kind, name: text(args.name), city: text(args.city, 80), address: text(args.address, 300),
                 start: bookingDay(args.from), end: bookingDay(to), bookingReference: text(args.bookingReference, 40),
                 provider: text(args.provider, 80), cancelled: false, modified: now };
-    if (text(args.access, 500)) b.access = text(args.access, 500);
+    if (args.accessSealed) b.accessSealed = args.accessSealed;
     doc.bookings.push(b);
     return { added: { id: b.id, ...booking(hide(b)) } };
   }
@@ -215,9 +236,10 @@ function write(name, args, doc, codes) {
     }
     const b = doc.bookings[i];
     if (args.kind !== undefined) { if (!KINDS.includes(args.kind)) return fail("Unknown kind."); b.kind = args.kind; }
-    for (const [key, max] of [["name", 200], ["city", 80], ["address", 300], ["bookingReference", 40], ["provider", 80], ["access", 500]]) {
+    for (const [key, max] of [["name", 200], ["city", 80], ["address", 300], ["bookingReference", 40], ["provider", 80]]) {
       if (args[key] !== undefined) b[key] = text(args[key], max);
     }
+    if (args.accessSealed) b.accessSealed = args.accessSealed;
     if (!b.name) return fail("A booking needs a name.");
     if (args.from !== undefined) { if (!isDay(args.from)) return fail("from must be YYYY-MM-DD."); b.start = bookingDay(args.from); }
     if (args.to !== undefined) { if (!isDay(args.to)) return fail("to must be YYYY-MM-DD."); b.end = bookingDay(args.to); }
@@ -409,7 +431,24 @@ export async function mcp(message, ctx) {
     const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
     const doc = { ...raw, flights: list(raw.flights), trips: list(raw.trips), bookings: list(raw.bookings),
                   deleted: raw.deleted && typeof raw.deleted === "object" ? raw.deleted : {} };
-    const args = (typeof params.arguments === "object" && params.arguments) || {};
+    let args = (typeof params.arguments === "object" && params.arguments) || {};
+    // A door code is locked right here, before anything is stored: the server keeps only what the traveller's own
+    // devices can open. (An empty text is locked too – it tells the phone to remove the note.)
+    if (args.access !== undefined || args.accessSealed !== undefined) {
+      const { access, accessSealed, ...rest } = args;
+      args = rest;
+      if (access !== undefined && (params.name === "add_booking" || params.name === "update_booking")) {
+        const note = text(access, 500);
+        if (note || params.name === "update_booking") {
+          let locked = null;
+          try { if (typeof raw.accessKey === "string" && raw.accessKey.length < 200) locked = await seal(note, raw.accessKey); } catch {}
+          if (!locked) {
+            return ok({ content: [{ type: "text", text: JSON.stringify({ error: "The access note cannot be stored yet: the phone has not set up its lock. Ask the person to open Awaymate (build 236 or newer) once so it syncs, then try again. Nothing was saved." }) }], isError: true });
+          }
+          args.accessSealed = locked;
+        }
+      }
+    }
     let result = read(params.name, args, doc, ctx.codes);
     if (result === null) {
       result = write(params.name, args, doc, ctx.codes);

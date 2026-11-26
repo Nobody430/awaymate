@@ -45,6 +45,9 @@ struct TravelBooking: Identifiable, Codable, Hashable {
     var manageURL: String? = nil
     /// How to get in: door code, key box, a note from the host. Only for the traveller, never on the shared page.
     var access: String? = nil
+    /// An access note an assistant stored through the connector, locked for the owner's devices. The phone opens it
+    /// at its next sync, moves it to `access` and removes this.
+    var accessSealed: String? = nil
     /// A night in the camper, logged where it was spent: "site" (campsite), "pitch" (camper pitch) or "wild".
     var camp: String? = nil
     var lat: Double? = nil
