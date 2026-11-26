@@ -407,6 +407,12 @@ el calendario y el servidor push paso a paso, y tiene la instrucción de no pedi
 de fuente, posiciones en directo, sincronización, comprobaciones del correo, lo que se le pasó a Uber. No contiene claves, contraseñas ni contenido de correos
 y está ahí para compartirlo cuando algo va mal.
 
+**Niveles y cierres inesperados:** el registro se puede desactivar, dejar en «normal» o poner en «detallado» (cada paso de
+la sincronización, cada petición a una fuente de datos de vuelo con su código de respuesta y duración, las ejecuciones en
+segundo plano). Anota cada inicio de la app, un cierre inesperado en primer plano y los informes de fallos y bloqueos que
+recoge iOS. El archivo compartido empieza con un resumen en sí/no y cifras: qué claves están en el llavero, cuántas notas
+de acceso hay guardadas y confirmadas, qué comparte la sincronización; nunca un valor.
+
 **Idiomas:** alemán, inglés, francés, italiano, español (sigue el idioma del iPhone).
 
 ## Primeros pasos

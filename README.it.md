@@ -407,6 +407,12 @@ IA, calendario e server push un passo alla volta, e ha l'istruzione di non chied
 scelta della fonte, posizioni live, sincronizzazione, controlli della posta, ciò che è stato passato a Uber. Non contiene chiavi,
 password né contenuti delle e-mail e serve da condividere quando qualcosa non funziona.
 
+**Livelli e arresti anomali:** il registro si può disattivare, lasciare su «normale» o impostare su «dettagliato» (ogni
+passo della sincronizzazione, ogni richiesta a una fonte di dati di volo con codice di risposta e durata, le esecuzioni in
+background). Annota ogni avvio dell'app, una chiusura inattesa in primo piano e i rapporti di crash e blocco raccolti da
+iOS. Il file condiviso inizia con un riepilogo in sì/no e numeri – quali chiavi sono nel portachiavi, quante note di
+accesso sono salvate e confermate, cosa condivide la sincronizzazione – mai un valore.
+
 **Lingue:** tedesco, inglese, francese, italiano, spagnolo (segue la lingua dell'iPhone).
 
 ## Per iniziare
