@@ -50,6 +50,10 @@ function clean(payload, type) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // never over an unencrypted connection
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      return Response.json({ ok: false, reason: "https only" }, { status: 400 });
+    }
     const creds = { keyId: env.APNS_KEY_ID || "", teamId: env.APPLE_TEAM_ID || "", p8: env.APNS_KEY_P8 || "",
                     topic: env.APNS_TOPIC || "com.nobody430.skylog" };
     if (url.pathname === "/health") return Response.json({ ok: true, apns: !!(creds.keyId && creds.p8 && creds.teamId) });

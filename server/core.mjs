@@ -763,7 +763,19 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         // someone else wrote in between: the app must merge again
         if ((cur?.rev || 0) !== (put.rev || 0)) return { status: 409, json: { rev: cur?.rev || 0, data: cur?.data ?? null } };
         const rev = (cur?.rev || 0) + 1;
-        await store.put({ rev, data: put.data });
+        // Door codes belong on the phone only. An older build of the app still sends them along: they are taken out
+        // here, so they are never stored, whatever version uploads.
+        let data = put.data;
+        if (data.includes('"access"')) {
+          try {
+            const doc = JSON.parse(data);
+            if (doc && Array.isArray(doc.bookings)) {
+              for (const b of doc.bookings) if (b && typeof b === "object") delete b.access;
+              data = JSON.stringify(doc);
+            }
+          } catch {}
+        }
+        await store.put({ rev, data });
         return { status: 200, json: { rev } };
       }
     }

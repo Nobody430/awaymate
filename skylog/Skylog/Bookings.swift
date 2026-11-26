@@ -147,7 +147,9 @@ final class BookingStore {
         writable = loaded.writable
         bookings = loaded.value ?? []
         mergeDuplicates()
-        if takeAccessFromVault() { save() } else { keepAccessInVault() }
+        takeAccessFromVault()
+        // a file written by an older build still holds door codes: move them over and write the file without them
+        if loaded.value?.contains(where: { !($0.access ?? "").isEmpty }) == true { save() } else { keepAccessInVault() }
     }
 
     /// Brings door codes in from the keychain: what another of the owner's devices stored or changed, and what it removed.
@@ -235,8 +237,17 @@ final class BookingStore {
         guard writable else { return }
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
-        try? e.encode(bookings).write(to: file, options: .atomic)
+        // Door codes go into the keychain first; the file on the phone then holds every booking without its code
+        // (the file is part of phone backups, the keychain entry is protected separately). A code stays in the file
+        // only in the rare case that the keychain did not take it, so it can never get lost.
         keepAccessInVault()
+        let plain = bookings.map { booking -> TravelBooking in
+            guard let text = booking.access, !text.isEmpty, AccessVault.get(booking.id) == text else { return booking }
+            var b = booking
+            b.access = nil
+            return b
+        }
+        try? e.encode(plain).write(to: file, options: .atomic)
         HotelRoute.replan()
     }
 
