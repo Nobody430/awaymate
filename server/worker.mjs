@@ -24,11 +24,14 @@ export class SkylogState extends DurableObject {
         const meta = await storage.get("sync:meta");
         if (!meta) return null;
         const parts = await storage.get(Array.from({ length: meta.chunks }, (_, i) => `sync:${i}`));
+        // no chunks: the owner took the document off the server
+        if (!meta.chunks) return { rev: meta.rev, data: null };
         return { rev: meta.rev, data: Array.from({ length: meta.chunks }, (_, i) => parts.get(`sync:${i}`) || "").join("") };
       },
       put: async ({ rev, data }) => {
         const size = 100_000, old = (await storage.get("sync:meta"))?.chunks || 0;
-        const chunks = Math.max(1, Math.ceil(data.length / size));
+        // data null = delete: every stored piece goes, only the revision counter stays
+        const chunks = typeof data === "string" ? Math.max(1, Math.ceil(data.length / size)) : 0;
         for (let i = 0; i < chunks; i++) await storage.put(`sync:${i}`, data.slice(i * size, (i + 1) * size));
         for (let i = chunks; i < old; i++) await storage.delete(`sync:${i}`);
         await storage.put("sync:meta", { rev, chunks });
