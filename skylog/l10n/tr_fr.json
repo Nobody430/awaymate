@@ -1311,7 +1311,9 @@
   "Normal": "Normal",
   "Ausführlich": "Détaillé",
   "Diagnose-Protokoll": "Journal de diagnostic",
-  "Protokoll leeren": "Vider le journal"
+  "Protokoll leeren": "Vider le journal",
+  "Diagnose-Protokoll leeren?": "Vider le journal de diagnostic ?",
+  "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.": "Toutes les entrées jusqu’ici sont supprimées, y compris les traces de plantages antérieurs. Impossible d’annuler."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

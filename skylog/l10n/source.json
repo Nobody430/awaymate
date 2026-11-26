@@ -1311,7 +1311,9 @@
   "Normal",
   "Ausführlich",
   "Diagnose-Protokoll",
-  "Protokoll leeren"
+  "Protokoll leeren",
+  "Diagnose-Protokoll leeren?",
+  "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

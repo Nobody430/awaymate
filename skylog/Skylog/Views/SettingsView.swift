@@ -34,6 +34,7 @@ struct SettingsView: View {
     @AppStorage("deviceSync") private var deviceSync = false
     @AppStorage("profileSync") private var profileSync = false
     @AppStorage("diagLevel") private var diagLevel = 1
+    @State private var confirmClearLog = false
     @AppStorage(AppMode.key) private var nerd = false
     @State private var syncStatus: String?
     @State private var askClearServer = false
@@ -318,7 +319,13 @@ struct SettingsView: View {
                     } label: {
                         Label("Diagnose-Protokoll teilen", systemImage: "stethoscope")
                     }
-                    Button { DiagLog.clear() } label: { Label("Protokoll leeren", systemImage: "eraser") }
+                    Button(role: .destructive) { confirmClearLog = true } label: { Label("Protokoll leeren", systemImage: "eraser") }
+                        .confirmationDialog("Diagnose-Protokoll leeren?", isPresented: $confirmClearLog, titleVisibility: .visible) {
+                            Button("Protokoll leeren", role: .destructive) { DiagLog.clear() }
+                            Button("Abbrechen", role: .cancel) {}
+                        } message: {
+                            Text("Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.")
+                        }
                     Button(role: .destructive) { confirmWipe = true } label: {
                         Label("Alle Flüge löschen", systemImage: "trash")
                     }

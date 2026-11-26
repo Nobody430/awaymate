@@ -1311,7 +1311,9 @@
   "Normal": "Normal",
   "Ausführlich": "Detailed",
   "Diagnose-Protokoll": "Diagnostic log",
-  "Protokoll leeren": "Clear the log"
+  "Protokoll leeren": "Clear the log",
+  "Diagnose-Protokoll leeren?": "Clear the diagnostic log?",
+  "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.": "All entries so far are deleted, including notes on earlier crashes. This cannot be undone."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

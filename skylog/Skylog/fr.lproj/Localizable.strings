@@ -196,6 +196,7 @@
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "Toutes les heures sont en heure locale de l'aéroport concerné. État : %@ · créé avec Awaymate";
 "Alle abmelden" = "Tout déconnecter";
 "Alle anzeigen" = "Tout afficher";
+"Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen." = "Toutes les entrées jusqu’ici sont supprimées, y compris les traces de plantages antérieurs. Impossible d’annuler.";
 "Alle diese Länder leuchten auf deiner Karte schon." = "Tous ces pays sont déjà allumés sur ta carte.";
 "Alle löschen" = "Tout supprimer";
 "Alle zurücksetzen" = "Tout réinitialiser";
@@ -427,6 +428,7 @@
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La position n'est pas disponible. Autorise-la dans les réglages de l'iPhone sous Awaymate → Position.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Journal de diagnostic";
+"Diagnose-Protokoll leeren?" = "Vider le journal de diagnostic ?";
 "Diagnose-Protokoll teilen" = "Partager le journal de diagnostic";
 "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "L’adresse seule ne sert à personne : à l’ajout, une page de connexion de ton serveur s’ouvre, où l’on saisit le mot de passe du connecteur.";
 "Die Anfrage wurde abgelehnt." = "La demande a été refusée.";
