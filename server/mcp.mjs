@@ -79,7 +79,7 @@ const WRITE_TOOLS = [
     inputSchema: obj({ trip: TRIP, name: { type: "string" }, from: DAY, to: DAY, notes: { type: "string" } }, ["trip"]) },
   { name: "delete_trip", description: "Deletes a trip with its lists and plan (its flights and bookings stay). Ask the traveller before deleting.",
     inputSchema: obj({ trip: TRIP }, ["trip"]) },
-  { name: "set_trip_plan", description: "Writes the day-by-day plan of a trip (it replaces the plan that is there; `days: []` removes it). On the phone the traveller ticks items off, moves them between days, pulls them into today and orders a ride to a place – so read the current plan with get_trip first, keep the items they already have unless asked otherwise, and give every place its exact name and an address. Items that keep their title keep their done mark and the place the phone found. Write it in the traveller's language. `kind` of an item: sight, food, activity, transport, relax, nightlife or shopping.",
+  { name: "set_trip_plan", description: "Writes the day-by-day plan of a trip (it replaces the plan that is there; `days: []` removes it). On the phone the traveller ticks items off, moves them between days, pulls them into today and orders a ride to a place – so read the current plan with get_trip first, keep the items they already have unless asked otherwise, and give every place its exact name and an address. Items that keep their title keep their done mark and the place the phone found. Write it in the traveller's language. `kind` of an item: sight, food, activity, transport, relax, nightlife, shopping – or task for something to do and note for a reminder, which have no place. Give an address only for a real place the traveller goes to; a task or note gets none.",
     inputSchema: obj({ trip: TRIP, summary: { type: "string" },
                        days: { type: "array", items: obj({ date: DAY, title: { type: "string" },
                                  items: { type: "array", items: obj({ time: { type: "string", description: "e.g. 09:30 or Morning" }, title: { type: "string", description: "Name of the place as a map knows it, e.g. \"Cementerio de la Recoleta\"" },
@@ -232,6 +232,7 @@ function write(name, args, doc) {
           const address = text(i.address, 300) || before?.address;
           if (address) item.address = address;
           if (before?.done === true) item.done = true;
+          if (before?.picked === true) item.picked = true;
           if (before && (before.address || "") === (address || "") && typeof before.lat === "number" && typeof before.lon === "number") {
             item.lat = before.lat; item.lon = before.lon;
             if (before.found) item.found = before.found;

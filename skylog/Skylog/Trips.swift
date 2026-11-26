@@ -77,7 +77,15 @@ struct TripPlan: Codable, Hashable {
         var found: String? = nil
         /// The map was asked and knew no such place
         var searched: Bool? = nil
+        /// The traveller chose the place from a search (it is kept whatever kind the item has)
+        var picked: Bool? = nil
         var done: Bool? = nil
+
+        /// A plan also holds things to do and reminders. Only what names a place is looked up on the map: an item
+        /// with an address, or a sight, a meal, a shop or a night out.
+        var isPlace: Bool {
+            !(address ?? "").isEmpty || ["sight", "food", "nightlife", "shopping"].contains(kind)
+        }
 
         var isDone: Bool { done == true }
         var coordinate: CLLocationCoordinate2D? {

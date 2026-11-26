@@ -264,6 +264,7 @@
 "Auf der Karte" = "On the map";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "The connector was changed later on another device. Switch it once more here to make this setting count.";
 "Auf welchen Tag?" = "To which day?";
+"Aufgabe hinzufügen" = "Add task";
 "Aufnahme beenden" = "Stop recording";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Clean up: delete %lld incomplete flights";
 "Aus E-Mails importieren" = "Import from emails";
@@ -1156,6 +1157,7 @@
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "What you can set up, what it brings and what it costs – in the order that makes sense.";
 "Was gezählt wird" = "What is counted";
 "Was hast du schon einmal vergessen?" = "What have you forgotten before?";
+"Was ist zu tun?" = "What is to do?";
 "Was machst du unterwegs gern?" = "What do you like doing on trips?";
 "Was sollte die App sonst über dich wissen?" = "What else should the app know about you?";
 "Wasser am Haupthahn abstellen" = "Shut off the water at the main tap";

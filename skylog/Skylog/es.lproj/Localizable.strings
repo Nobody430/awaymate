@@ -264,6 +264,7 @@
 "Auf der Karte" = "En el mapa";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "El conector se cambió más tarde en otro dispositivo. Vuelve a cambiarlo aquí para que valga este ajuste.";
 "Auf welchen Tag?" = "¿A qué día?";
+"Aufgabe hinzufügen" = "Añadir tarea";
 "Aufnahme beenden" = "Detener grabación";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Limpiar: eliminar %lld vuelos incompletos";
 "Aus E-Mails importieren" = "Importar desde correos";
@@ -1156,6 +1157,7 @@
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Lo que puedes configurar, lo que aporta y lo que cuesta – en el orden lógico.";
 "Was gezählt wird" = "Qué se cuenta";
 "Was hast du schon einmal vergessen?" = "¿Qué has olvidado alguna vez?";
+"Was ist zu tun?" = "¿Qué hay que hacer?";
 "Was machst du unterwegs gern?" = "¿Qué te gusta hacer de viaje?";
 "Was sollte die App sonst über dich wissen?" = "¿Qué más debería saber la app sobre ti?";
 "Wasser am Haupthahn abstellen" = "Cerrar el agua en la llave de paso";

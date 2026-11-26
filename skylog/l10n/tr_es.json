@@ -1273,7 +1273,9 @@
   "Suche …": "Buscando …",
   "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.": "No se encontró nada. Prueba con la dirección o con el nombre en el idioma local.",
   "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.": "Elige el resultado correcto. Este lugar se pasa a Uber y al mapa como destino.",
-  "Heute geplant": "Planeado para hoy"
+  "Heute geplant": "Planeado para hoy",
+  "Aufgabe hinzufügen": "Añadir tarea",
+  "Was ist zu tun?": "¿Qué hay que hacer?"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

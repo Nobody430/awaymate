@@ -264,6 +264,7 @@
 "Auf der Karte" = "Sulla mappa";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Il connettore è stato modificato più tardi su un altro dispositivo. Cambialo di nuovo qui perché valga questa impostazione.";
 "Auf welchen Tag?" = "A quale giorno?";
+"Aufgabe hinzufügen" = "Aggiungi attività";
 "Aufnahme beenden" = "Termina registrazione";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Pulizia: elimina %lld voli incompleti";
 "Aus E-Mails importieren" = "Importa dalle e-mail";
@@ -1156,6 +1157,7 @@
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Cosa puoi configurare, cosa offre e quanto costa – nell’ordine sensato.";
 "Was gezählt wird" = "Cosa viene contato";
 "Was hast du schon einmal vergessen?" = "Cosa hai già dimenticato una volta?";
+"Was ist zu tun?" = "Che cosa c'è da fare?";
 "Was machst du unterwegs gern?" = "Cosa ti piace fare in viaggio?";
 "Was sollte die App sonst über dich wissen?" = "Cos’altro dovrebbe sapere l’app su di te?";
 "Wasser am Haupthahn abstellen" = "Chiudere l’acqua al rubinetto principale";

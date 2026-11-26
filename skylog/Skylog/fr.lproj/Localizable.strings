@@ -264,6 +264,7 @@
 "Auf der Karte" = "Sur la carte";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique.";
 "Auf welchen Tag?" = "Quel jour ?";
+"Aufgabe hinzufügen" = "Ajouter une tâche";
 "Aufnahme beenden" = "Arrêter l’enregistrement";
 "Aufräumen: %lld unvollständige Flüge löschen" = "Nettoyer : supprimer %lld vols incomplets";
 "Aus E-Mails importieren" = "Importer depuis les e-mails";
@@ -1156,6 +1157,7 @@
 "Was du einrichten kannst, was es bringt und was es kostet – in der sinnvollen Reihenfolge." = "Ce que tu peux configurer, ce que ça apporte et ce que ça coûte – dans l’ordre logique.";
 "Was gezählt wird" = "Ce qui est compté";
 "Was hast du schon einmal vergessen?" = "Qu’as-tu déjà oublié une fois ?";
+"Was ist zu tun?" = "Qu'y a-t-il à faire ?";
 "Was machst du unterwegs gern?" = "Qu’aimes-tu faire en voyage ?";
 "Was sollte die App sonst über dich wissen?" = "Que devrait encore savoir l’app sur toi ?";
 "Wasser am Haupthahn abstellen" = "Couper l’eau au robinet principal";

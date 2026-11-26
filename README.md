@@ -146,6 +146,9 @@ assigned by hand.
   - **Where a place is comes from the map, never from the assistant.** The phone looks every item up by name and
     address near the stay of that day. The line under the item shows what the map found; that is what a ride goes to.
     A place the map does not know gets no ride button but "Place not found – tap to search", where you pick the right hit.
+  - **Not everything is a place.** The plan also holds things to do and reminders (kind "task" or "note", added by the
+    assistant or with "Add task"). They are ticked off and moved like the rest but are not looked up on the map. Only
+    an item with an address, or a sight, a meal, a shop or a night out is searched for.
   - When the assistant rewrites the plan, items that keep their title keep their tick and their place.
   - The ["Now" card](#the-now-card) lists today's open places with an Uber button each.
 - **Packing list:** grouped by category (documents, health, tech, clothes, hygiene, other), with progress. Items

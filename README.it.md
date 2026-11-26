@@ -148,6 +148,9 @@ bisogna assegnare nulla a mano.
     all'alloggio di quel giorno. La riga sotto la voce mostra che cosa ha trovato la mappa; è lì che va la corsa. Un
     luogo che la mappa non conosce non ha il pulsante Uber ma «Luogo non trovato – tocca per cercare», dove scegli il
     risultato giusto.
+  - **Non tutto è un luogo.** Il piano contiene anche cose da fare e promemoria (tipo «task» o «note», aggiunti
+    dall'assistente o con «Aggiungi attività»). Si spuntano e si spostano come il resto ma non vengono cercati sulla
+    mappa. Viene cercato solo ciò che ha un indirizzo, oppure è una visita, un pasto, un negozio o una serata.
   - Quando l'assistente riscrive il piano, le voci che mantengono il titolo mantengono la spunta e il luogo.
   - La [scheda "Adesso"](#la-scheda-adesso) elenca i luoghi di oggi ancora da fare, ognuno con un pulsante Uber.
 - **Lista bagagli:** raggruppata per categoria (documenti, salute, tecnologia, abbigliamento, igiene, altro), con

@@ -148,6 +148,9 @@ asignar nada a mano.
     cerca del alojamiento de ese día. La línea bajo el punto muestra lo que encontró el mapa; ahí va el viaje. Un lugar
     que el mapa no conoce no tiene botón de Uber sino «Lugar no encontrado: toca para buscar», donde eliges el
     resultado correcto.
+  - **No todo es un lugar.** El plan también contiene cosas por hacer y recordatorios (tipo «task» o «note», añadidos
+    por el asistente o con «Añadir tarea»). Se marcan y se mueven como el resto, pero no se buscan en el mapa. Solo se
+    busca lo que tiene dirección, o es una visita, una comida, una tienda o una salida nocturna.
   - Cuando el asistente reescribe el plan, los puntos que conservan su título conservan su marca y su lugar.
   - La [tarjeta "Ahora"](#la-tarjeta-ahora) lista los lugares de hoy pendientes, cada uno con un botón de Uber.
 - **Lista de equipaje:** agrupada por categorías (documentos, salud, tecnología, ropa, higiene, otros), con el progreso. Los elementos

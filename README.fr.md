@@ -148,6 +148,10 @@ attribuer à la main.
     son adresse près de l'hébergement du jour. La ligne sous le point montre ce que la carte a trouvé ; c'est là que va
     la course. Un lieu inconnu de la carte n'a pas de bouton Uber mais « Lieu introuvable – touche pour chercher », où
     tu choisis le bon résultat.
+  - **Tout n'est pas un lieu.** Le plan contient aussi des choses à faire et des rappels (type « task » ou « note »,
+    ajoutés par l'assistant ou avec « Ajouter une tâche »). Ils se cochent et se déplacent comme le reste mais ne sont
+    pas cherchés sur la carte. Seul ce qui a une adresse, ou qui est une visite, un repas, une boutique ou une sortie,
+    est recherché.
   - Quand l'assistant réécrit le plan, les points qui gardent leur titre gardent leur coche et leur lieu.
   - La [carte "Maintenant"](#la-carte-maintenant) liste les lieux du jour encore à faire, chacun avec un bouton Uber.
 - **Liste de bagages :** groupée par catégorie (documents, santé, technique, vêtements, hygiène, divers), avec la progression. Les éléments

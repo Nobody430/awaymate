@@ -149,6 +149,10 @@ von Hand zugeordnet werden.
     der Nähe der Unterkunft dieses Tages. Die Zeile unter dem Punkt zeigt, was die Karte gefunden hat; dorthin geht die
     Fahrt. Ein Ort, den die Karte nicht kennt, bekommt keinen Uber-Knopf, sondern „Ort nicht gefunden – antippen zum
     Suchen“, wo du den richtigen Treffer auswählst.
+  - **Nicht alles ist ein Ort.** Im Plan stehen auch Aufgaben und Erinnerungen (Art „task“ oder „note“, vom Assistenten
+    eingetragen oder über „Aufgabe hinzufügen“). Sie werden abgehakt und verschoben wie der Rest, aber nicht auf der
+    Karte gesucht. Gesucht wird nur, was eine Adresse hat oder eine Sehenswürdigkeit, ein Essen, ein Laden oder ein
+    Abend im Ausgang ist.
   - Schreibt der Assistent den Plan neu, behalten Punkte mit gleichem Titel ihren Haken und ihren Ort.
   - Die [„Jetzt“-Karte](#die-jetzt-karte) zeigt die offenen Orte von heute mit je einem Uber-Knopf.
 - **Packliste:** nach Kategorie gruppiert (Dokumente, Gesundheit, Technik, Kleidung, Hygiene, Sonstiges), mit Fortschritt. Dinge

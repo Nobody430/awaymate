@@ -34,7 +34,17 @@ enum PlanPlaces {
         for d in out.days.indices {
             var near: CLLocationCoordinate2D?
             var anchored = false
-            for i in out.days[d].items.indices where out.days[d].items[i].lat == nil && out.days[d].items[i].searched != true {
+            // a to-do or a reminder is no place: what an earlier version found for it by chance is dropped
+            for i in out.days[d].items.indices where !out.days[d].items[i].isPlace && out.days[d].items[i].picked != true
+                && (out.days[d].items[i].lat != nil || out.days[d].items[i].searched == true) {
+                out.days[d].items[i].lat = nil
+                out.days[d].items[i].lon = nil
+                out.days[d].items[i].found = nil
+                out.days[d].items[i].searched = nil
+                changed = true
+            }
+            for i in out.days[d].items.indices where out.days[d].items[i].isPlace && out.days[d].items[i].lat == nil
+                && out.days[d].items[i].searched != true {
                 guard asked < 25 else { return changed ? out : nil }
                 if !anchored { near = await anchor(for: out.days[d].date, trip: trip); anchored = true }
                 let item = out.days[d].items[i]
@@ -62,6 +72,8 @@ struct TripPlanView: View {
     @State private var here: CLLocation?
     @State private var locator = OneShotLocation()
     @State private var adding = false
+    @State private var addingTask = false
+    @State private var taskText = ""
     @State private var fixing: Spot?
     @State private var moving: Spot?
     let tripID: UUID
@@ -140,13 +152,26 @@ struct TripPlanView: View {
             .toolbar {
                 if trip.plan != nil { ShareLink(item: shareText(trip.name, plan)) { Image(systemName: "square.and.arrow.up") } }
             }
+            .alert("Aufgabe hinzufügen", isPresented: $addingTask) {
+                TextField("Was ist zu tun?", text: $taskText)
+                Button("Hinzufügen") {
+                    let text = taskText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    taskText = ""
+                    guard !text.isEmpty else { return }
+                    change { plan in
+                        let d = plan.day(today)
+                        plan.days[d].items.append(TripPlan.Item(time: "", title: text, description: "", kind: "task"))
+                    }
+                }
+                Button("Abbrechen", role: .cancel) { taskText = "" }
+            }
             .sheet(isPresented: $adding) {
                 PlaceSearchView(title: String(localized: "Ort hinzufügen"), query: "", trip: trip, day: today) { hit in
                     change { plan in
                         let d = plan.day(today)
                         plan.days[d].items.append(TripPlan.Item(time: "", title: hit.name ?? PlanPlaces.line(hit), description: "", kind: "sight",
                                                                  lat: hit.placemark.coordinate.latitude, lon: hit.placemark.coordinate.longitude,
-                                                                 found: PlanPlaces.line(hit)))
+                                                                 found: PlanPlaces.line(hit), picked: true))
                     }
                 }
             }
@@ -159,6 +184,7 @@ struct TripPlanView: View {
                             plan.days[spot.day].items[spot.item].lat = hit.placemark.coordinate.latitude
                             plan.days[spot.day].items[spot.item].lon = hit.placemark.coordinate.longitude
                             plan.days[spot.day].items[spot.item].found = PlanPlaces.line(hit)
+                            plan.days[spot.day].items[spot.item].picked = true
                         }
                     }
                 }
@@ -206,6 +232,7 @@ struct TripPlanView: View {
             }
             ForEach(ordered) { spot in row(plan.days[spot.day].items[spot.item], spot, isToday: true) }
             Button { adding = true } label: { Label("Ort hinzufügen", systemImage: "plus") }
+            Button { addingTask = true } label: { Label("Aufgabe hinzufügen", systemImage: "checklist") }
         } header: {
             Text("Heute · \(dayLabel(today))")
         }
@@ -233,7 +260,8 @@ struct TripPlanView: View {
                     if let found = item.found, item.lat != nil {
                         Text([distance(item).map { Fmt.km($0) }, found].compactMap { $0 }.joined(separator: " · "))
                             .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                    } else if item.searched == true {
+                    } else if item.searched == true, !(item.address ?? "").isEmpty {
+                        // only worth a warning when a place was named and the map did not know it
                         Button { fixing = spot } label: {
                             Label("Ort nicht gefunden – antippen zum Suchen", systemImage: "mappin.slash").font(.caption2)
                         }
@@ -270,9 +298,10 @@ struct TripPlanView: View {
         }
         .swipeActions(edge: .leading) {
             Button { moving = spot } label: { Label("Verschieben", systemImage: "calendar") }.tint(Theme.accent)
-            if item.coordinate != nil {
-                Button { fixing = spot } label: { Label("Ort ändern", systemImage: "mappin.and.ellipse") }.tint(.gray)
+            Button { fixing = spot } label: {
+                Label(item.coordinate != nil ? String(localized: "Ort ändern") : String(localized: "Ort suchen"), systemImage: "mappin.and.ellipse")
             }
+            .tint(.gray)
         }
     }
 
@@ -284,7 +313,7 @@ struct TripPlanView: View {
 
     private func icon(_ kind: String) -> String {
         ["sight": "building.columns", "food": "fork.knife", "activity": "figure.hiking", "transport": "tram",
-         "relax": "sun.max", "nightlife": "music.note", "shopping": "bag"][kind] ?? "mappin"
+         "relax": "sun.max", "nightlife": "music.note", "shopping": "bag", "task": "checklist", "note": "note.text"][kind] ?? "mappin"
     }
 
     private func dayLabel(_ iso: String) -> String {

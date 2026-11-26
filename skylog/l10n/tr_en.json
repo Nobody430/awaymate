@@ -1273,7 +1273,9 @@
   "Suche …": "Searching …",
   "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.": "Nothing found. Try the address, or the name in the local language.",
   "Wähle den richtigen Treffer. Dieser Ort geht als Ziel an Uber und an die Karte.": "Pick the right hit. This place is handed to Uber and the map as the destination.",
-  "Heute geplant": "Planned for today"
+  "Heute geplant": "Planned for today",
+  "Aufgabe hinzufügen": "Add task",
+  "Was ist zu tun?": "What is to do?"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",
