@@ -519,6 +519,7 @@
 "Entspannt" = "Détendu";
 "Er möchte den bisherigen Zugangshinweis entfernen." = "Il souhaite supprimer la note d’accès actuelle.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Rappels (enregistrement, embarquement, atterrissage)";
+"Erledigt" = "Fait";
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Alimentation, santé, habitudes, documents …";
 "Ersetzen" = "Remplacer";
 "Erstellt eine Seite auf deinem Server, die den Flugstatus live zeigt. Wer den Link hat, kann sie sehen." = "Crée une page sur ton serveur qui affiche le statut du vol en direct. Toute personne ayant le lien peut la voir.";
@@ -1212,6 +1213,7 @@
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Important : un abonnement ChatGPT (Plus/Pro) ne vaut pas pour l'API. Il faut du crédit API sur platform.openai.com → Billing.";
 "Wie heisst du?" = "Comment t’appelles-tu ?";
 "Wie reist du meistens?" = "Comment voyages-tu le plus souvent ?";
+"Wieder offen" = "À refaire";
 "Willkommen bei Awaymate" = "Bienvenue dans Awaymate";
 "Willkommen in %@!" = "Bienvenue à %@ !";
 "Wird beim Eintragen eines Flugs vorgeschlagen. Du kannst es später ändern." = "Proposé lors de la saisie d’un vol. Tu peux le modifier plus tard.";

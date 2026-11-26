@@ -155,7 +155,7 @@ assigned by hand.
     assistant or with "Add task"). They are ticked off and moved like the rest but are not looked up on the map. Only
     an item with an address, or a sight, a meal, a shop or a night out is searched for.
   - When the assistant rewrites the plan, items that keep their title keep their tick and their place.
-  - The ["Now" card](#the-now-card) lists today's open places with an Uber button each; tapping the name opens the place in Google Maps.
+  - The ["Now" card](#the-now-card) lists today's open places with an Uber button each; tapping the name opens the place in Google Maps, and the circle in front ticks it off (as in the plan; tap again to undo).
 - **Packing list:** grouped by category (documents, health, tech, clothes, hygiene, other), with progress. Items
   marked "per day" are counted for the length of the trip. "All packed" ticks everything in one tap. A printable PDF
   has boxes to tick. New trips start with your personal list from the travel profile.

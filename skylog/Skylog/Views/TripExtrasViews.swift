@@ -205,6 +205,8 @@ struct NowCard {
     var stays: [TravelBooking] = []
     /// What the plan has for today and is not done yet, with a place found on the map
     var places: [TripPlan.Item] = []
+    /// The trip each of today's places belongs to (same order as `places`), so one can be ticked off from the card.
+    var placeTrips: [UUID] = []
 
     /// Set when the card was asked for from outside the app (shortcut, link) before the app was on screen.
     static var pending = false
@@ -238,8 +240,11 @@ struct NowCard {
         }
         if card.phase != .air {
             let key = TripPlan.dayKey()
-            card.places = TripStore.shared.trips.flatMap { $0.plan?.days.first { $0.date == key }?.items ?? [] }
-                .filter { !$0.isDone && $0.coordinate != nil }
+            let today = TripStore.shared.trips.flatMap { trip in
+                (trip.plan?.days.first { $0.date == key }?.items ?? []).map { (trip.id, $0) }
+            }.filter { !$0.1.isDone && $0.1.coordinate != nil }
+            card.places = today.map(\.1)
+            card.placeTrips = today.map(\.0)
         }
         return card.flight == nil && card.stays.isEmpty && card.places.isEmpty ? nil : card
     }
@@ -248,6 +253,23 @@ struct NowCard {
 struct NowCardView: View {
     let card: NowCard
     @Environment(\.dismiss) private var dismiss
+    /// Places ticked off on this card (they stay visible, struck through, so a tap by mistake can be undone)
+    @State private var ticked: Set<Int> = []
+
+    /// Ticks today's item off (or on again) in its trip's plan – the same as the tick in the trip plan.
+    private func tick(_ index: Int) {
+        guard index < card.places.count, index < card.placeTrips.count,
+              var trip = TripStore.shared.trips.first(where: { $0.id == card.placeTrips[index] }),
+              var plan = trip.plan, let d = plan.days.firstIndex(where: { $0.date == TripPlan.dayKey() }) else { return }
+        let item = card.places[index]
+        guard let i = plan.days[d].items.firstIndex(where: { $0.title == item.title && $0.time == item.time }) else { return }
+        let done = !ticked.contains(index)
+        plan.days[d].items[i].done = done ? true : nil
+        trip.plan = plan
+        TripStore.shared.upsert(trip)
+        if done { ticked.insert(index) } else { ticked.remove(index) }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
 
     var body: some View {
         NavigationStack {
@@ -321,16 +343,24 @@ struct NowCardView: View {
     private var places: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Heute geplant", systemImage: "map").font(.headline).foregroundStyle(.secondary)
-            ForEach(Array(card.places.prefix(4).enumerated()), id: \.offset) { _, item in
+            ForEach(Array(card.places.prefix(4).enumerated()), id: \.offset) { index, item in
+                let isTicked = ticked.contains(index)
                 HStack(spacing: 10) {
+                    Button { tick(index) } label: {
+                        Image(systemName: isTicked ? "checkmark.circle.fill" : "circle").font(.title2)
+                            .foregroundStyle(isTicked ? Theme.accent : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(isTicked ? "Wieder offen" : "Erledigt"))
                     // the name opens Google Maps on the place: photos, hours, what it is at all
                     Button { Maps.look([item.title, item.found ?? item.address]) } label: {
                         Label(item.title, systemImage: "photo.on.rectangle").font(.title3.weight(.semibold)).lineLimit(2)
                             .multilineTextAlignment(.leading)
+                            .strikethrough(isTicked).foregroundStyle(isTicked ? .secondary : .primary)
                     }
                     .buttonStyle(.plain)
                     Spacer(minLength: 8)
-                    if let c = item.coordinate {
+                    if let c = item.coordinate, !isTicked {
                         Button {
                             let place = MKMapItem(placemark: MKPlacemark(coordinate: c))
                             place.name = item.title

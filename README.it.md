@@ -157,7 +157,7 @@ bisogna assegnare nulla a mano.
     dall'assistente o con «Aggiungi attività»). Si spuntano e si spostano come il resto ma non vengono cercati sulla
     mappa. Viene cercato solo ciò che ha un indirizzo, oppure è una visita, un pasto, un negozio o una serata.
   - Quando l'assistente riscrive il piano, le voci che mantengono il titolo mantengono la spunta e il luogo.
-  - La [scheda "Adesso"](#la-scheda-adesso) elenca i luoghi di oggi ancora da fare, ognuno con un pulsante Uber; toccando il nome si apre il luogo in Google Maps.
+  - La [scheda "Adesso"](#la-scheda-adesso) elenca i luoghi di oggi ancora da fare, ognuno con un pulsante Uber; toccando il nome si apre il luogo in Google Maps, e il cerchio davanti lo spunta (come nel programma; toccare di nuovo annulla).
 - **Lista bagagli:** raggruppata per categoria (documenti, salute, tecnologia, abbigliamento, igiene, altro), con
   l'avanzamento. Le voci segnate "al giorno" vengono calcolate sulla durata del viaggio. "Tutto in valigia" spunta tutto
   con un tocco. Un PDF stampabile ha le caselle da spuntare. I nuovi viaggi partono dalla tua lista personale del profilo di viaggio.

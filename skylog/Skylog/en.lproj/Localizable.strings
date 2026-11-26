@@ -519,6 +519,7 @@
 "Entspannt" = "Relaxed";
 "Er möchte den bisherigen Zugangshinweis entfernen." = "It wants to remove the current access note.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Reminders (check-in, boarding, landing)";
+"Erledigt" = "Done";
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Diet, health, habits, documents …";
 "Ersetzen" = "Replace";
 "Erstellt eine Seite auf deinem Server, die den Flugstatus live zeigt. Wer den Link hat, kann sie sehen." = "Creates a page on your server that shows the flight status live. Anyone with the link can see it.";
@@ -1212,6 +1213,7 @@
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Important: a ChatGPT subscription (Plus/Pro) does not cover the API. You need API credit at platform.openai.com → Billing.";
 "Wie heisst du?" = "What is your name?";
 "Wie reist du meistens?" = "How do you usually travel?";
+"Wieder offen" = "Open again";
 "Willkommen bei Awaymate" = "Welcome to Awaymate";
 "Willkommen in %@!" = "Welcome to %@!";
 "Wird beim Eintragen eines Flugs vorgeschlagen. Du kannst es später ändern." = "Suggested when you enter a flight. You can change it later.";
