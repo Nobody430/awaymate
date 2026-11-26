@@ -82,6 +82,8 @@ struct BookingEditor: View {
     @State private var booking: TravelBooking
     @State private var showingAddress = false
     @State private var showingAccess = false
+    /// Proposals from an assistant the owner decided about in this sheet; they count once the stay is saved
+    @State private var decided: [String] = []
     @State private var notFound = false
     @State private var noAddress = false
 
@@ -162,7 +164,7 @@ struct BookingEditor: View {
                                 if proposal.isEmpty {
                                     Text("Er möchte den bisherigen Zugangshinweis entfernen.").font(.subheadline)
                                 } else {
-                                    Text(proposal).font(.body.monospaced()).textSelection(.enabled)
+                                    Text(proposal).font(.body.monospaced())
                                 }
                                 if !(booking.access ?? "").isEmpty, !proposal.isEmpty {
                                     Text("Bisher: \(booking.access ?? "")").font(.caption).foregroundStyle(.secondary)
@@ -171,12 +173,12 @@ struct BookingEditor: View {
                                     Button("Übernehmen") {
                                         booking.access = proposal.isEmpty ? nil : proposal
                                         booking.accessSealed = nil
-                                        AccessSeal.handled(sealed)
+                                        decided.append(sealed)
                                     }
                                     .buttonStyle(.borderedProminent)
                                     Button("Verwerfen", role: .destructive) {
                                         booking.accessSealed = nil
-                                        AccessSeal.handled(sealed)
+                                        decided.append(sealed)
                                     }
                                     .buttonStyle(.bordered)
                                 }
@@ -227,6 +229,7 @@ struct BookingEditor: View {
                     Button("Sichern") {
                         if booking.end < booking.start { booking.end = booking.start }
                         BookingStore.shared.store(booking)
+                        decided.forEach(AccessSeal.handled)
                         dismiss()
                     }
                     .disabled(booking.name.trimmingCharacters(in: .whitespaces).isEmpty)

@@ -1,6 +1,9 @@
-# The landing page: a static site served by Cloudflare (no code runs, only the files in ./public).
+# The landing page: the files in ./public, served by Cloudflare. worker.mjs only sends http on to https.
 name = "awaymate"
+main = "worker.mjs"
 compatibility_date = "2025-06-01"
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
+run_worker_first = true

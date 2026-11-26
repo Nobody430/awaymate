@@ -224,9 +224,11 @@ enum MailAI {
     static func withoutDoorCodes(_ text: String) -> String {
         let words = "t(?:ü|ue)r-?\\s?code|zugangs-?\\s?code|eingangs-?\\s?code|schl(?:ü|ue)ssel(?:box|tresor|safe|kasten)|door\\s?code|access\\s?code|entry\\s?code|gate\\s?code|"
             + "key\\s?(?:box|safe|code)|lock\\s?box|smart\\s?lock|\\bpin\\b|digicode|code\\s+d['’]acc(?:è|e)s|code\\s+(?:de\\s+la\\s+)?porte|bo(?:î|i)te\\s+(?:à|a)\\s+cl(?:é|e)s|"
-            + "codice\\s+(?:di\\s+)?(?:accesso|ingresso)|codice\\s+(?:della\\s+)?porta|c(?:ó|o)digo\\s+de\\s+(?:acceso|entrada)|c(?:ó|o)digo\\s+de\\s+la\\s+puerta|caja\\s+de\\s+llaves"
+            + "codice\\s+(?:di\\s+)?(?:accesso|ingresso)|codice\\s+(?:della\\s+)?porta|c(?:ó|o)digo\\s+de\\s+(?:acceso|entrada)|c(?:ó|o)digo\\s+de\\s+la\\s+puerta|caja\\s+de\\s+llaves|"
+            + "\\bcode\\s+(?:for|to|f(?:ü|ue)r|zum|zur)\\s+(?:the\\s+)?(?:door|gate|building|entrance|apartment|flat|t(?:ü|ue)r|haus|eingang|wohnung)|check-?in\\s+(?:instructions|anleitung|hinweise)|self\\s+check-?in|"
+            + "t(?:ü|ue)r(?:schloss|öffner)|haust(?:ü|ue)r|schl(?:ü|ue)ssel\\s+(?:liegt|befindet|ist\\s+im|im\\s+kasten)|combination|kombination|zahlencode|keypad|tastenfeld"
         guard let hint = try? NSRegularExpression(pattern: words, options: [.caseInsensitive]),
-              let digits = try? NSRegularExpression(pattern: "[0-9][0-9#* ]{2,}[0-9#*]|[0-9]{3,}") else { return text }
+              let digits = try? NSRegularExpression(pattern: "[0-9][0-9#* ]{2,}[0-9#*]|[A-Za-z0-9#*-]*[0-9][A-Za-z0-9#*-]*") else { return text }
         var lines = text.components(separatedBy: "\n")
         var blankNext = false
         for i in lines.indices {

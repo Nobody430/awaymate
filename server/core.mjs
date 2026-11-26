@@ -776,7 +776,13 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (typeof put.data !== "string" || put.data.length > 4_000_000) return { status: 413, json: { error: "too large" } };
         const cur = await store.get();
         // someone else wrote in between: the app must merge again
-        if ((cur?.rev || 0) !== (put.rev || 0)) return { status: 409, json: { rev: cur?.rev || 0, data: cur?.data ?? null } };
+        const cleared = !!cur && cur.data == null && (cur.rev || 0) > 0;
+        if ((cur?.rev || 0) !== (put.rev || 0)) {
+          return { status: 409, json: { rev: cur?.rev || 0, data: typeof cur?.data === "string" ? withoutAccess(cur.data) : null, cleared: cleared || undefined } };
+        }
+        // The owner took the copy off the server. It only comes back when a device says the owner asked for that
+        // (switched the sync on again) – an older build or a sync that was under way cannot put it back.
+        if (cleared && put.restart !== true) return { status: 409, json: { rev: cur.rev, data: null, cleared: true } };
         const rev = (cur?.rev || 0) + 1;
         // Door codes belong on the phone only. An older build of the app still sends them along: they are taken out
         // here, so they are never stored, whatever version uploads.
@@ -810,7 +816,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (Array.isArray(body.trips)) {
         dev.trips = body.trips.slice(0, 5)
           .filter((x) => x && typeof x.token === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x.token))
-          .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), items: (Array.isArray(x.items) ? x.items : []).slice(0, 60) }));
+          .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), end: /^\d{4}-\d\d-\d\d$/.test(x.end || "") ? x.end : undefined, items: (Array.isArray(x.items) ? x.items : []).slice(0, 60) }));
       }
       // only real push addresses, and not more than the phone has flights
       const live = Object.entries(body.liveTokens && typeof body.liveTokens === "object" ? body.liveTokens : {})
@@ -1027,7 +1033,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // … and a trip's link a day after its last flight has landed or its last stay has ended
     if (trip) {
       const ends = (trip.items || []).map((i) => (i && i.kind === "flight" ? Date.parse(i.arr || i.dep || "") : i && i.end ? Date.parse(i.end + "T23:59:59Z") : NaN))
-        .filter((t) => !Number.isNaN(t));
+        .concat(trip.end ? [Date.parse(trip.end + "T23:59:59Z")] : []).filter((t) => !Number.isNaN(t));
       if (ends.length && Date.now() > Math.max(...ends) + DAY_AFTER) trip = null;
     }
     if (!trip) return statusPage("", language);

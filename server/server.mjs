@@ -25,7 +25,7 @@ let state = { devices: {} };
 try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch {}
 async function save() {
   // written next to the file and then swapped in: a crash in the middle never leaves half a file
-  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state)); fs.renameSync(stateFile + ".tmp", stateFile); } catch (e) { log("save", e.message); }
+  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state), { mode: 0o600 }); fs.renameSync(stateFile + ".tmp", stateFile); } catch (e) { log("save", e.message); }
 }
 
 // Apple only speaks HTTP/2, which Node's fetch doesn't – so the direct path uses node:http2.
@@ -59,7 +59,7 @@ const sendPush = (t, p, o) => direct ? sendDirect(t, p, o) : relay ? pushViaRela
 const dataFile = path.join(dataDir, "sync.json");
 const store = {
   get: async () => { try { return JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { return null; } },
-  put: async (doc) => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(dataFile + ".tmp", JSON.stringify(doc)); fs.renameSync(dataFile + ".tmp", dataFile); },
+  put: async (doc) => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(dataFile + ".tmp", JSON.stringify(doc), { mode: 0o600 }); fs.renameSync(dataFile + ".tmp", dataFile); },
 };
 const engine = createEngine({ cfg, state, save, sendPush, store, log });
 setInterval(() => engine.loop().catch((e) => log("loop", e.message)), 60_000);

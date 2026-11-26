@@ -65,7 +65,7 @@ const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.a
                           // the note itself (a door code) never goes out; it only waits here until the phone has fetched it
                           accessNoteWaitingForPhone: b.accessSealed ? true : undefined });
 
-const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined }));
+const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined, personal: i.personal === true || undefined }));
 
 const ANSWERS = { meds: "Medication taken regularly (name, how often)", allergies: "Allergies and intolerances",
                   aids: "Glasses, contact lenses, hearing aid and other aids", devices: "Devices taken on trips",
@@ -157,8 +157,9 @@ function read(name, args, doc, codes) {
              flights: scoped(flights.filter((f) => inside(flightTime(f))), "all", flightTime).map(flight),
              bookings: scoped(bookings.filter((b) => Date.parse(b.end) >= from && Date.parse(b.start) <= to), "all", (b) => Date.parse(b.start)).map((b) => ({ id: b.id, ...booking(b) })),
              // notes on list items are free text (a medicine, a code): only with the owner's permission for personal details
-             packingList: checklist(t.packing).map((i) => (codes ? i : { ...i, note: undefined })),
-             preparation: checklist(t.prep).map((i) => (codes ? i : { ...i, note: undefined })),
+             // … and so are the things that came from the traveller's own profile (a medicine, an aid)
+             packingList: checklist(t.packing).filter((i) => codes || !i.personal).map((i) => ({ ...i, note: codes ? i.note : undefined, personal: undefined })),
+             preparation: checklist(t.prep).filter((i) => codes || !i.personal).map((i) => ({ ...i, note: codes ? i.note : undefined, personal: undefined })),
              plan: t.plan ? { summary: t.plan.summary, days: t.plan.days, tips: t.plan.tips } : undefined };
   }
   if (name === "list_flights") {

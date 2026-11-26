@@ -56,7 +56,9 @@ enum AccessSeal {
         if let known, !known.isEmpty, let own, own != known {
             DiagLog.add("sync", "Fremdes Schloss für Zugangshinweise im Abgleich ersetzt")
         }
-        return own ?? known
+        // No key of this device's own (the keychain is not available right now): then no lock at all, and the server
+        // refuses to take a code, rather than one this device cannot vouch for.
+        return own
     }
 
     // What the owner already decided about (accepted or discarded), so it is not offered again; and what was

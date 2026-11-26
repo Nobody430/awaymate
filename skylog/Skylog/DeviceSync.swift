@@ -274,7 +274,12 @@ enum DeviceSync {
                    merged.trips == remoteDoc.trips, up.bookings == remoteDoc.bookings, merged.deleted == remoteDoc.deleted {
                     unchanged = true
                 }
-                if !unchanged, let next = try await put(rev: remote.rev, data: text) {
+                if !unchanged, let next = try await put(rev: remote.rev, data: text, restart: restart) {
+                    if next.cleared == true, !restart {
+                        UserDefaults.standard.set(false, forKey: "deviceSync")
+                        lastStatus = String(localized: "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.")
+                        return false
+                    }
                     remote = next          // someone else was faster – merge again with their version
                     continue
                 }
@@ -339,8 +344,8 @@ enum DeviceSync {
     }
 
     /// Returns nil when stored; the newer server version when someone else wrote in between.
-    private static func put(rev: Int, data text: String) async throws -> Envelope? {
-        let body = try JSONSerialization.data(withJSONObject: ["rev": rev, "data": text])
+    private static func put(rev: Int, data text: String, restart: Bool) async throws -> Envelope? {
+        let body = try JSONSerialization.data(withJSONObject: ["rev": rev, "data": text, "restart": restart] as [String: Any])
         let (data, response) = try await URLSession.shared.data(for: try request("PUT", body: body))
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 409 { return try JSONDecoder().decode(Envelope.self, from: data) }
