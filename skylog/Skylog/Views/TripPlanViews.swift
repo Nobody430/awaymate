@@ -346,8 +346,9 @@ struct TripPlanView: View {
     private func actions(_ item: TripPlan.Item, spot: Spot, isToday: Bool, words: Bool) -> some View {
         HStack(spacing: 8) {
             if let c = item.coordinate {
-                Button { Ride.uber(to: mapItem(item, c), address: item.found ?? item.title) } label: {
-                    button("Uber", "car.side.fill", words)
+                RideMenu(uber: { Ride.uber(to: mapItem(item, c), address: item.found ?? item.title) },
+                         address: item.found ?? item.address ?? item.title) {
+                    button("Taxi", "car.side.fill", words)
                 }
                 .buttonStyle(.borderedProminent)
                 Button { Maps.route(to: mapItem(item, c)) } label: { button("Route", "location.fill", words) }

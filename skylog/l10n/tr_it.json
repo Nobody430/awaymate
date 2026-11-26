@@ -1315,7 +1315,9 @@
   "Diagnose-Protokoll leeren?": "Svuotare il registro di diagnosi?",
   "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.": "Tutte le voci finora vengono eliminate, anche le tracce di arresti anomali precedenti. Non si può annullare.",
   "Wieder offen": "Di nuovo aperto",
-  "Erledigt": "Fatto"
+  "Erledigt": "Fatto",
+  "Taxi": "Taxi",
+  "Taxi von meinem Standort": "Taxi dalla mia posizione"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

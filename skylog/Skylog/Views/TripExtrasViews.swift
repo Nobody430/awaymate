@@ -321,8 +321,8 @@ struct NowCardView: View {
             }
             if !b.address.isEmpty {
                 Text(b.address).font(.title3)
-                Button { Task { await Ride.uber(to: b) } } label: {
-                    Label("Uber von meinem Standort", systemImage: "car.side.fill").frame(maxWidth: .infinity)
+                RideMenu(uber: { Task { await Ride.uber(to: b) } }, address: HotelRoute.streetAddress(b)) {
+                    Label("Taxi von meinem Standort", systemImage: "car.side.fill").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
             }
@@ -361,11 +361,13 @@ struct NowCardView: View {
                     .buttonStyle(.plain)
                     Spacer(minLength: 8)
                     if let c = item.coordinate, !isTicked {
-                        Button {
+                        RideMenu(uber: {
                             let place = MKMapItem(placemark: MKPlacemark(coordinate: c))
                             place.name = item.title
                             Ride.uber(to: place, address: item.found ?? item.title)
-                        } label: { Label("Uber", systemImage: "car.side.fill") }
+                        }, address: item.found ?? item.address ?? item.title) {
+                            Label("Taxi", systemImage: "car.side.fill")
+                        }
                         .buttonStyle(.borderedProminent)
                     }
                 }

@@ -1315,7 +1315,9 @@
   "Diagnose-Protokoll leeren?",
   "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.",
   "Wieder offen",
-  "Erledigt"
+  "Erledigt",
+  "Taxi",
+  "Taxi von meinem Standort"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

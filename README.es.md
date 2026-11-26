@@ -206,7 +206,9 @@ Toda ruta y todo trayecto empieza **donde está el teléfono en ese momento**, n
   calle y ese mismo número. Si no, Uber se abre sin destino, la dirección queda en el portapapeles y una
   notificación te dice que la pegues. Un alojamiento sin dirección no ofrece ningún trayecto. Lo que se le pasó a Uber queda escrito
   en el registro de diagnóstico.
-- **Bolt, Cabify, FREE NOW:** se abren con la dirección de destino en el portapapeles.
+- **Bolt, Cabify, DiDi, inDrive, FREE NOW:** se abren con la dirección de destino en el portapapeles.
+- **El botón Taxi** del plan, de la tarjeta "Ahora" y del menú de un alojamiento los ofrece todos; Uber recibe el destino,
+  los demás la dirección para pegar.
 - **Cuándo salir** hacia el aeropuerto: la salida menos el tiempo que has elegido para estar en el aeropuerto, menos el camino desde el alojamiento,
   menos diez minutos de reserva.
 - **Un vistazo al lugar:** «Ver» en un lugar del plan, o «Ver en Google Maps» en el menú de un alojamiento (pulsación

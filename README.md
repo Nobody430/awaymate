@@ -204,7 +204,9 @@ Every route and every ride starts **where the phone is right now**, not where th
   street and house number. Otherwise Uber opens without a destination, the address is on the clipboard, and a
   notification says to paste it. A stay without an address offers no ride at all. What was handed to Uber is written
   to the diagnostic log.
-- **Bolt, Cabify, FREE NOW:** opened with the destination address on the clipboard.
+- **Bolt, Cabify, DiDi, inDrive, FREE NOW:** opened with the destination address on the clipboard.
+- **The taxi button** in the trip plan, on the "Now" card and in a stay's menu offers all of them; Uber gets the destination
+  filled in, the others the address to paste.
 - **When to leave** for the airport: departure minus your chosen time at the airport, minus the way from the stay,
   minus ten minutes in reserve.
 - **A look at the place:** "Look" on a place in the plan, or "Look at it in Google Maps" in a stay's menu (long press),

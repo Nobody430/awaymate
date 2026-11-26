@@ -178,6 +178,11 @@ struct StayCard: View {
                 Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
             } else {
                 Button { Task { await Ride.uber(to: booking) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                ForEach(RideApp.others) { app in
+                    Button { app.open(destination: HotelRoute.streetAddress(booking)) } label: {
+                        Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
+                    }
+                }
             }
             Button { Task { _ = await Ride.to(booking, Ride.route) } } label: { Label("Route von meinem Standort", systemImage: "location") }
             if booking.hasPlace {
@@ -368,6 +373,8 @@ struct RideApp: Identifiable {
     static let others = [
         RideApp(name: "Bolt", scheme: "bolt://", web: "https://bolt.eu"),
         RideApp(name: "Cabify", scheme: "cabify://", web: "https://cabify.com"),
+        RideApp(name: "DiDi", scheme: "didiglobal://", web: "https://web.didiglobal.com"),
+        RideApp(name: "inDrive", scheme: "indriver://", web: "https://indrive.com"),
         RideApp(name: "FREE NOW", scheme: "mytaxi://", web: "https://www.free-now.com"),
     ]
 
@@ -378,6 +385,25 @@ struct RideApp: Identifiable {
         UIApplication.shared.open(app) { ok in
             if !ok, let site = URL(string: web) { UIApplication.shared.open(site) }
         }
+    }
+}
+
+/// The taxi button: a choice of ride apps. Uber gets the destination filled in (once the map confirmed it); the others
+/// open with the address on the clipboard, ready to paste.
+struct RideMenu<L: View>: View {
+    let uber: () -> Void
+    let address: String
+    @ViewBuilder let label: () -> L
+
+    var body: some View {
+        Menu {
+            Button(action: uber) { Label("Uber", systemImage: "car.side.fill") }
+            ForEach(RideApp.others) { app in
+                Button { app.open(destination: address) } label: {
+                    Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
+                }
+            }
+        } label: { label() }
     }
 }
 

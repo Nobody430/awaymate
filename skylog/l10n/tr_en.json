@@ -1315,7 +1315,9 @@
   "Diagnose-Protokoll leeren?": "Clear the diagnostic log?",
   "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.": "All entries so far are deleted, including notes on earlier crashes. This cannot be undone.",
   "Wieder offen": "Open again",
-  "Erledigt": "Done"
+  "Erledigt": "Done",
+  "Taxi": "Taxi",
+  "Taxi von meinem Standort": "Taxi from where I am"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

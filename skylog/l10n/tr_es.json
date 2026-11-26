@@ -1315,7 +1315,9 @@
   "Diagnose-Protokoll leeren?": "¿Vaciar el registro de diagnóstico?",
   "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.": "Se borran todas las entradas hasta ahora, también los avisos de cierres inesperados anteriores. No se puede deshacer.",
   "Wieder offen": "Otra vez pendiente",
-  "Erledigt": "Hecho"
+  "Erledigt": "Hecho",
+  "Taxi": "Taxi",
+  "Taxi von meinem Standort": "Taxi desde mi ubicación"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

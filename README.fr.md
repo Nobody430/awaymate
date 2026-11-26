@@ -208,7 +208,9 @@ Chaque itinéraire et chaque course part de **là où le téléphone se trouve �
   rue et ce numéro. Sinon, Uber s'ouvre sans destination, l'adresse est dans le presse-papiers et une
   notification te dit de la coller. Un hébergement sans adresse ne propose aucune course. Ce qui a été transmis à Uber est écrit
   dans le journal de diagnostic.
-- **Bolt, Cabify, FREE NOW :** ouverts avec l'adresse de destination dans le presse-papiers.
+- **Bolt, Cabify, DiDi, inDrive, FREE NOW :** ouverts avec l'adresse de destination dans le presse-papiers.
+- **Le bouton Taxi** du programme, de la carte « Maintenant » et du menu d'un hébergement les propose tous ; Uber reçoit la
+  destination, les autres l'adresse à coller.
 - **Quand partir** pour l'aéroport : l'heure de départ moins le temps que tu as choisi de passer à l'aéroport, moins le trajet depuis l'hébergement,
   moins dix minutes de réserve.
 - **Un coup d'œil au lieu :** « Voir » sur un lieu du programme, ou « Voir dans Google Maps » dans le menu d'un hébergement
