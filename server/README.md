@@ -47,7 +47,7 @@ With `Authorization: Bearer <SERVER_TOKEN>`:
 
 | Call | Purpose |
 |---|---|
-| `GET /health` | state (no password) |
+| `GET /health` | answers `{"ok":true}` and nothing else (no password) |
 | `POST /sync` | the app reports device, language, upcoming flights, shared trips, Live Activity tokens, the connector setting and optionally the FlightAware and AeroDataBox keys |
 | `POST /test` | test notification |
 | `POST /mcp-config` | switches the connector for AI assistants on or off (see below) |

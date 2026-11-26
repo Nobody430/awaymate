@@ -662,7 +662,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
   async function handle(req) {
     if (req.path === "/health") {
-      return { status: 200, json: { ok: true, devices: Object.keys(state.devices).length, push: cfg.pushMode, flightaware: !!cfg.faKey } };
+      // says only that the server is alive: how many phones it knows and what it is set up with is nobody's business
+      return { status: 200, json: { ok: true } };
     }
     // Public status page: the unguessable id in the link is the key
     if (req.method === "GET" && req.path.startsWith("/s/")) return statusPage(req.path.slice(3), req.language);

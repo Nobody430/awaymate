@@ -43,6 +43,12 @@ export class SkylogState extends DurableObject {
     const engine = await this.engine();
     const url = new URL(request.url);
     if (url.pathname === "/__tick") { await engine.loop(); return new Response("ok"); }
+    // Never over an unencrypted connection: a page is sent on to the safe address, everything else is refused,
+    // so a password or sign-in can not travel in the clear.
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      if (request.method === "GET" || request.method === "HEAD") return Response.redirect("https://" + url.host + url.pathname + url.search, 308);
+      return Response.json({ error: "https only" }, { status: 400 });
+    }
     // only the upload of the sync document may be large; everything else is small by nature
     const most = url.pathname === "/data" && request.method === "PUT" ? 4_500_000 : 300_000;
     if (Number(request.headers.get("content-length") || 0) > most * 4) return Response.json({ error: "too large" }, { status: 413 });
