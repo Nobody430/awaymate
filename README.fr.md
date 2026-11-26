@@ -472,6 +472,12 @@ Détails techniques et Docker : [`server/README.md`](server/README.md). Adresse 
 à intervalles croissants ; un quota épuisé ne met en pause que la source concernée. Un vol typique demande environ 15 à 40 requêtes
 payantes. Avec ton propre serveur push, le serveur vérifie chaque minute.
 
+**Ce qui est conservé entre deux lancements.** Ce qui ne change pas à la minute est demandé une fois puis gardé sur
+l'iPhone : l'emplacement d'un hébergement sur la carte (jusqu'à ce que son nom ou son adresse change), les temps de
+trajet entre les étapes d'un voyage (deux semaines), les prévisions pour un hébergement (trois heures), la position
+d'une ville, les lieux du plan de voyage et les derniers taux de change. iOS peut vider ce stockage quand la place
+manque ; il se remplit alors simplement à nouveau.
+
 ## Où se trouve l'IA
 
 L'app elle-même n'utilise une IA que pour une seule chose : lire toute seule les nouveaux e-mails de voyage et les PDF partagés, pour que les réservations apparaissent

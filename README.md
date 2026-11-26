@@ -468,6 +468,11 @@ On top of that comes the free live position every minute once the flight is airb
 with growing intervals; a used-up quota only pauses the source concerned. A typical flight needs about 15–40 paid
 queries. With your own push server, the server checks every minute.
 
+**What is kept between starts.** Things that do not change by the minute are asked once and then kept on the phone:
+where a stay is on the map (until its name or address changes), the travel times between the stops of a trip (two
+weeks), the forecast for a stay (three hours), where a city lies, the places of the trip plan and the last exchange
+rates. iOS may clear this store when space runs short; it is then simply filled again.
+
 ## Where the AI is
 
 The app itself uses an AI for one thing only: reading new travel emails and shared PDFs by itself, so bookings appear
@@ -538,6 +543,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/DeviceSync.swift` | sync between your own devices through your own server |
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |
+| `Skylog/Kept.swift` | what was looked up once and is kept between starts (stay locations, travel times, forecasts) |
 | `Skylog/Trips.swift`, `Bookings.swift`, `HotelRoute.swift` | trips; bookings and the rules that fold duplicates; locating a stay (address only, confirmed street and number), way to the stay, when to leave |
 | `Skylog/CampLog.swift` | camper diary: one-shot location, logging a night, drive between places, ending a trip |
 | `Skylog/TimelineImport.swift` | reading a Google Maps Timeline export into countries |

@@ -290,9 +290,41 @@ struct TripLegRow: View {
         }
     }
 
+    /// A way that was worked out once, as it is kept between starts.
+    private struct KeptLeg: Codable {
+        let times: HotelRoute.Times
+        let from: [Double]
+        let to: [Double]
+        let fromName: String?
+        let toName: String?
+    }
+
+    /// The way as far as its times depend on it: another address on either side is worked out afresh.
+    private var keptKey: String {
+        func part(_ p: TripLeg.Place) -> String {
+            switch p {
+            case .airport(let e): return e.code
+            case .stay(let b): return [b.id.uuidString, b.address, b.city, b.name].joined(separator: "|")
+            }
+        }
+        return part(leg.from) + ">" + part(leg.to)
+    }
+
     private func load() async {
         if let cached = TripLegCache.entries[leg.id] { entry = cached; done = true; return }
         if TripLegCache.failed.contains(leg.id) { done = true; return }
+        // travel times change little from week to week: what was worked out in the last two weeks is shown at once
+        if let k: KeptLeg = Kept.get("legs", keptKey, maxAge: 14 * 86400), k.from.count == 2, k.to.count == 2 {
+            let a = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: k.from[0], longitude: k.from[1])))
+            let b = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: k.to[0], longitude: k.to[1])))
+            a.name = k.fromName
+            b.name = k.toName
+            let e = TripLegCache.Entry(times: k.times, from: a, to: b)
+            TripLegCache.entries[leg.id] = e
+            entry = e
+            done = true
+            return
+        }
         guard let a = await item(leg.from), let b = await item(leg.to) else {
             TripLegCache.failed.insert(leg.id)
             done = true
@@ -304,6 +336,9 @@ struct TripLegRow: View {
             let e = TripLegCache.Entry(times: times, from: a, to: b)
             TripLegCache.entries[leg.id] = e
             entry = e
+            Kept.set("legs", keptKey, KeptLeg(times: times, from: [a.placemark.coordinate.latitude, a.placemark.coordinate.longitude],
+                                               to: [b.placemark.coordinate.latitude, b.placemark.coordinate.longitude],
+                                               fromName: a.name, toName: b.name))
             if let f = leg.flight, !f.isPast, let travel = times.transit ?? times.car {
                 HotelRoute.noteTravel(travel, for: f, flights: flights.flights)
             }

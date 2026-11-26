@@ -473,6 +473,12 @@ Dazu kommt jede Minute die kostenlose Live-Position, sobald der Flug in der Luft
 in wachsenden Abständen wiederholt; ein aufgebrauchtes Kontingent pausiert nur die betroffene Quelle. Ein typischer Flug braucht etwa 15–40 kostenpflichtige
 Abfragen. Mit deinem eigenen Push-Server prüft der Server jede Minute.
 
+**Was zwischen den Starts erhalten bleibt.** Was sich nicht im Minutentakt ändert, wird einmal abgefragt und dann auf dem
+iPhone behalten: wo eine Unterkunft auf der Karte liegt (bis sich Name oder Adresse ändern), die Reisezeiten zwischen den
+Stationen einer Reise (zwei Wochen), die Vorhersage für eine Unterkunft (drei Stunden), wo eine Stadt liegt, die Orte
+des Reiseplans und die letzten Wechselkurse. iOS darf diesen Speicher bei Platzmangel leeren; er füllt sich dann einfach
+wieder.
+
 ## Wo die KI steckt
 
 Die App selbst braucht eine KI nur für eines: neue Reise-E-Mails und geteilte PDFs von selbst zu lesen, damit Buchungen erscheinen,

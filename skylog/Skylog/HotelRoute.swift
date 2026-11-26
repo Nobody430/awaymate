@@ -78,7 +78,46 @@ enum HotelRoute {
 
     // MARK: Location
 
+    /// A place that was found once, as it is kept between starts.
+    private struct KeptPlace: Codable {
+        let lat: Double
+        let lon: Double
+        let name: String?
+        let street: String?
+        /// Confirmed by street and house number – good enough to hand to a driver
+        let exact: Bool
+    }
+
+    /// The stay as far as its place depends on it: a changed name or address is looked up afresh.
+    private static func placeKey(_ b: TravelBooking) -> String {
+        [b.id.uuidString, b.name, b.address, b.city].joined(separator: "|")
+    }
+
+    private static func kept(_ b: TravelBooking, near: CLLocationCoordinate2D?, exactOnly: Bool) -> MKMapItem? {
+        guard let k: KeptPlace = Kept.get("places", placeKey(b), maxAge: 90 * 86400), k.exact || !exactOnly else { return nil }
+        let c = CLLocationCoordinate2D(latitude: k.lat, longitude: k.lon)
+        if let near, Geo.distanceKm(c, near) >= 150 { return nil }
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: c, addressDictionary: k.street.map { ["Street": $0] }))
+        item.name = k.name
+        return item
+    }
+
+    private static func keep(_ item: MKMapItem, for b: TravelBooking, exact: Bool) {
+        let c = item.placemark.coordinate
+        Kept.set("places", placeKey(b), KeptPlace(lat: c.latitude, lon: c.longitude, name: item.name, street: item.placemark.title, exact: exact))
+    }
+
+    /// Where a stay is, for routes and travel times. Asked once and then kept: geocoding at every opening of a trip
+    /// is slow and Apple's service stops answering when asked too often.
     static func locate(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
+        if let known = kept(b, near: near, exactOnly: false) { return known }
+        let found = await locateFresh(b, near: near)
+        // what `exact` confirmed has been kept by it already, as exact
+        if let found, kept(b, near: near, exactOnly: false) == nil { keep(found, for: b, exact: false) }
+        return found
+    }
+
+    private static func locateFresh(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = [b.name, b.address.isEmpty ? b.city : b.address].filter { !$0.isEmpty }.joined(separator: ", ")
         if let near { request.region = MKCoordinateRegion(center: near, latitudinalMeters: 150_000, longitudinalMeters: 150_000) }
@@ -112,6 +151,13 @@ enum HotelRoute {
     /// Where the stay's address is – only when the map found that very street and house number. Anything less
     /// certain is nil: this is what a driver gets as the destination.
     static func exact(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
+        if b.lat == nil, let known = kept(b, near: near, exactOnly: true) { return known }
+        let found = await exactFresh(b, near: near)
+        if let found, b.lat == nil { keep(found, for: b, exact: true) }
+        return found
+    }
+
+    private static func exactFresh(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
         if let lat = b.lat, let lon = b.lon {            // logged on the spot: the position itself
             let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)))
             item.name = b.name
@@ -133,7 +179,7 @@ enum HotelRoute {
         return nil
     }
 
-    struct Times: Equatable {
+    struct Times: Equatable, Codable {
         var car: TimeInterval?
         var transit: TimeInterval?
         var walk: TimeInterval?

@@ -471,6 +471,12 @@ A questo si aggiunge la posizione live gratuita ogni minuto, una volta che il vo
 ripetute a intervalli crescenti; una quota esaurita mette in pausa solo la fonte interessata. Un volo tipico richiede circa
 15–40 richieste a pagamento. Con il tuo server push, il server controlla ogni minuto.
 
+**Che cosa resta tra un avvio e l'altro.** Ciò che non cambia di minuto in minuto viene chiesto una volta e poi tenuto
+sull'iPhone: dove si trova un alloggio sulla mappa (finché non cambiano nome o indirizzo), i tempi di percorrenza tra le
+tappe di un viaggio (due settimane), le previsioni per un alloggio (tre ore), dove si trova una città, i luoghi del
+piano di viaggio e gli ultimi tassi di cambio. iOS può svuotare questo archivio quando lo spazio scarseggia; allora si
+riempie semplicemente di nuovo.
+
 ## Dove si trova l'IA
 
 L'app in sé usa un'IA per una cosa sola: leggere da sola le nuove e-mail di viaggio e i PDF condivisi, così le prenotazioni

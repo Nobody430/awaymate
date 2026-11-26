@@ -196,8 +196,8 @@ extension CountryInfo {
 // MARK: - Weather during a stay
 
 extension Weather {
-    struct Stay {
-        struct Day: Identifiable {
+    struct Stay: Codable {
+        struct Day: Identifiable, Codable {
             let date: Date
             let low: Double
             let high: Double
@@ -242,10 +242,17 @@ extension Weather {
         f.dateFormat = "yyyy-MM-dd"
         let key = "\(query)|\(f.string(from: from))|\(f.string(from: to))"
         if let cached = stays[key] { return cached }
+        // a forecast of the last three hours is good enough; where a city lies does not change at all
+        if let kept: Stay = Kept.get("weather", key, maxAge: 3 * 3600) { stays[key] = kept; return kept }
         var place = places[query]
+        if place == nil, let known: [Double] = Kept.get("cities", query, maxAge: 365 * 86400), known.count == 2 {
+            place = CLLocationCoordinate2D(latitude: known[0], longitude: known[1])
+            places[query] = place
+        }
         if place == nil {
             place = try? await CLGeocoder().geocodeAddressString(query).first?.location?.coordinate
             places[query] = place
+            if let place { Kept.set("cities", query, [place.latitude, place.longitude]) }
         }
         guard let place else { return nil }
         var c = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
@@ -278,6 +285,7 @@ extension Weather {
             }
         }
         stays[key] = result
+        Kept.set("weather", key, result)
         return result
     }
 }

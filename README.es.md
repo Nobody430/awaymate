@@ -471,6 +471,12 @@ A eso se suma la posición en directo gratuita cada minuto en cuanto el vuelo es
 con intervalos crecientes; una cuota agotada solo pone en pausa la fuente afectada. Un vuelo típico necesita unas 15–40 consultas
 de pago. Con tu propio servidor push, el servidor comprueba cada minuto.
 
+**Lo que se conserva entre arranques.** Lo que no cambia de un minuto a otro se pregunta una vez y luego se guarda en
+el iPhone: dónde está un alojamiento en el mapa (hasta que cambie su nombre o dirección), los tiempos de trayecto entre
+las paradas de un viaje (dos semanas), la previsión para un alojamiento (tres horas), dónde está una ciudad, los
+lugares del plan de viaje y los últimos tipos de cambio. iOS puede vaciar este almacén cuando falta espacio; entonces
+simplemente se vuelve a llenar.
+
 ## Dónde está la IA
 
 La propia app usa una IA para una sola cosa: leer por su cuenta los correos de viaje nuevos y los PDF compartidos, para que las reservas aparezcan
