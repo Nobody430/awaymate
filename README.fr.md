@@ -37,6 +37,7 @@ L'app est disponible en allemand, anglais, français, italien et espagnol.
 - [Build](#build)
 - [Relais](#relais)
 - [Sécurité](#sécurité)
+- [Licence](#licence)
 
 ## L'app en un coup d'œil
 
@@ -641,3 +642,19 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
 
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.
+
+## Licence
+
+Awaymate est publié sous la [PolyForm Noncommercial License 1.0.0](LICENSE.md). Le texte anglais de la licence fait foi.
+
+- **Autorisé :** lire le code, le copier, le modifier et l'utiliser pour toi – y compris faire tourner ton propre serveur
+  et compiler l'app pour tes propres appareils – ainsi que d'autres usages non commerciaux.
+- **Interdit :** tout usage commercial : vendre l'app ou une version dérivée, la proposer comme service payant ou
+  l'intégrer à un produit.
+- **Conserver la mention :** les copies doivent contenir la licence et la ligne de [`NOTICE`](NOTICE).
+- Pour une licence commerciale, adresse-toi au titulaire des droits.
+
+Le code source est consultable, mais ce n'est pas une licence « open source » au sens strict, car elle exclut l'usage
+commercial. La base de données des aéroports (MIT) et les contours des pays (Natural Earth, domaine public) gardent
+leurs propres conditions.
+
