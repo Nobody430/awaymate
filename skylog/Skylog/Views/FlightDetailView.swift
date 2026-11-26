@@ -303,10 +303,10 @@ struct FlightDetailView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             LazyVGrid(columns: columns, spacing: 8) {
-                InfoTile(title: String(localized: "Höhe"), value: p.altitudeM.map { "\(Int($0 * 3.28084).formatted()) ft" }, icon: "arrow.up.to.line")
-                InfoTile(title: String(localized: "Geschwindigkeit"), value: p.speedKmh.map { "\(Int($0)) km/h" }, icon: "speedometer")
-                InfoTile(title: String(localized: "Kurs"), value: p.heading.map { "\(Int($0))°" }, icon: "location.north.line")
-                InfoTile(title: String(localized: "Steigrate"), value: p.verticalRate.map { "\(Int($0 * 196.85)) ft/min" }, icon: "arrow.up.right")
+                InfoTile(title: String(localized: "Höhe"), value: p.altitudeM.map { "\(Safe.int($0 * 3.28084).formatted()) ft" }, icon: "arrow.up.to.line")
+                InfoTile(title: String(localized: "Geschwindigkeit"), value: p.speedKmh.map { "\(Safe.int($0)) km/h" }, icon: "speedometer")
+                InfoTile(title: String(localized: "Kurs"), value: p.heading.map { "\(Safe.int($0))°" }, icon: "location.north.line")
+                InfoTile(title: String(localized: "Steigrate"), value: p.verticalRate.map { "\(Safe.int($0 * 196.85)) ft/min" }, icon: "arrow.up.right")
             }
         }
     }

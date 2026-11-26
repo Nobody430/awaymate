@@ -183,7 +183,8 @@ enum AssistantConnector {
     @discardableResult
     static func send(password: String? = nil, revoke: Bool = false) async -> String? {
         defaults.set(false, forKey: "mcpConfirmed")
-        guard var state = serverState, let url = PushClient.endpoint("/mcp-config") else { return String(localized: "Kein Server eingerichtet.") }
+        // the connector password only ever goes to the own server, never to one a guest was invited to
+        guard PushClient.isOwner, var state = serverState, let url = PushClient.endpoint("/mcp-config") else { return String(localized: "Kein Server eingerichtet.") }
         // the server has the password only as a fingerprint; send it again whenever the connector is on, so a server
         // that was set up anew knows it as well
         if enabled { state["password"] = password ?? Self.password }

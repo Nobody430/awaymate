@@ -1276,7 +1276,10 @@
   "Heute geplant": "Planned for today",
   "Aufgabe hinzufügen": "Add task",
   "Was ist zu tun?": "What is to do?",
-  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "The map is not answering right now. Try again in a moment."
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "The map is not answering right now. Try again in a moment.",
+  "Einladung annehmen?": "Accept invitation?",
+  "Annehmen": "Accept",
+  "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst.": "Your flights will then be sent to the server %@ so it can look them up for you. Only accept invitations from people you know."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

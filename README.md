@@ -640,6 +640,16 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
 
 ## Security
 
+- **Invitation links ask first.** A link changes nothing by itself: the app shows which server your flights would go
+  to and waits for your yes. One invitation works on up to three phones.
+- **Mails cannot simply delete things.** A cancellation mail removes a stay only if it names that stay's booking
+  code; a re-booking mail replaces a flight only with the full, matching booking code.
+- **Connector:** only sign-ins the server itself issued count. Ten wrong passwords from one address pause that address
+  for 15 minutes. Changing or deleting needs the trip's exact name or id. Without "share codes" an assistant can
+  neither read nor overwrite codes, notes, the day plan or the profile.
+- **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
+- **The push relay** passes on plain notifications and Live Activity updates, nothing else.
+- **Private things on the clipboard:** a copied booking code stays on this phone and disappears after ten minutes.
 - No keys, tokens or passwords in the repository; everything is in GitHub secrets or on the device.
 - If you find a security-related bug, please report it through a private GitHub advisory instead of publicly.
 

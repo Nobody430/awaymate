@@ -236,6 +236,7 @@
 "Anmeldung abgebrochen." = "Connexion annulée.";
 "Anmeldung fehlgeschlagen: %@" = "Échec de la connexion : %@";
 "Anmeldung …" = "Connexion…";
+"Annehmen" = "Accepter";
 "Annulliert" = "Annulé";
 "Annullierung: bis zu %lld €" = "Annulation : jusqu'à %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "La correspondance %@ sera probablement manquée";
@@ -397,6 +398,7 @@
 "Deine Antworten" = "Tes réponses";
 "Deine Apps auf RapidAPI öffnen." = "Ouvre tes apps sur RapidAPI.";
 "Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Tes vols et voyages au même endroit. Trois informations et c’est parti.";
+"Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "Vos vols seront alors envoyés au serveur %@ pour qu’il les recherche pour vous. N’acceptez que les invitations de personnes que vous connaissez.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Ton arrêt de domicile (p. ex. Frauenfeld)";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "Tu trouveras le lien dans l’e-mail de confirmation (« Gérer la réservation »). Sans lien, l’app ouvre la page des réservations du prestataire.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "L’assistant travaille avec l’état de la dernière synchronisation. Les menus de Claude et ChatGPT changent souvent et peuvent porter d’autres noms. Si tu avais connecté le connecteur avec l’ancienne adresse secrète, ajoute-le à nouveau avec cette adresse.";
@@ -480,6 +482,7 @@
 "Eingeladene nutzen Flugsuche, Live-Status und Mitteilungen über deinen Server und deine Zugangsschlüssel. Jede Abfrage zählt gegen dein eigenes Kontingent beim Datendienst; mit dem Limit begrenzt du das pro Person. Ein verfolgter Flug braucht am Reisetag etwa 15 bis 40 Abfragen." = "Les invités utilisent la recherche de vols, le statut en direct et les notifications via ton serveur et tes clés d’accès. Chaque requête est décomptée de ton propre quota auprès du service de données ; la limite le plafonne par personne. Un vol suivi demande environ 15 à 40 requêtes le jour du voyage.";
 "Eingepacktes ausblenden" = "Masquer ce qui est emballé";
 "Einladung" = "Invitation";
+"Einladung annehmen?" = "Accepter l’invitation ?";
 "Einladung einfügen" = "Coller l’invitation";
 "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet." = "Invitation utilisée. La recherche de vols et le statut en direct sont maintenant activés.";
 "Einladung entfernen" = "Retirer l’invitation";

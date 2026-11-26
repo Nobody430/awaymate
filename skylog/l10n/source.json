@@ -1276,7 +1276,10 @@
   "Heute geplant",
   "Aufgabe hinzufügen",
   "Was ist zu tun?",
-  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal."
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.",
+  "Einladung annehmen?",
+  "Annehmen",
+  "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

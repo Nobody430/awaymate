@@ -81,6 +81,8 @@ struct RootView: View {
     @State private var attachFile: ImportFile?
     @State private var welcome = !AppMode.welcomed
     @State private var inviteMessage: String?
+    /// An invitation that came in by link and waits for a yes
+    @State private var inviteAsk: String?
     @State private var now: NowCard?
 
     private func showRequested() {
@@ -117,6 +119,17 @@ struct RootView: View {
         .alert(inviteMessage ?? "", isPresented: Binding(get: { inviteMessage != nil }, set: { if !$0 { inviteMessage = nil } })) {
             Button("OK", role: .cancel) {}
         }
+        .alert(String(localized: "Einladung annehmen?"), isPresented: Binding(get: { inviteAsk != nil }, set: { if !$0 { inviteAsk = nil } }), presenting: inviteAsk) { link in
+            Button(String(localized: "Annehmen")) {
+                Task {
+                    inviteMessage = await Invite.accept(link) ?? String(localized: "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet.")
+                    if Invite.active { PushClient.scheduleSync() }
+                }
+            }
+            Button(String(localized: "Abbrechen"), role: .cancel) {}
+        } message: { link in
+            Text(String(localized: "Deine Flüge werden dann an den Server \(Invite.parse(link)?.server ?? "") geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst."))
+        }
         .onOpenURL { url in
             // an invitation link: awaymate://invite?s=server&c=code
             if url.scheme?.lowercased() == "awaymate", url.host?.lowercased() == "now" {
@@ -125,10 +138,8 @@ struct RootView: View {
                 return
             }
             if url.scheme?.lowercased() == "awaymate" {
-                Task {
-                    inviteMessage = await Invite.accept(url.absoluteString) ?? String(localized: "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet.")
-                    if Invite.active { PushClient.scheduleSync() }
-                }
+                // A link alone changes nothing: whoever taps it sees where their flights would go and says yes or no.
+                if url.host?.lowercased() == "invite", Invite.parse(url.absoluteString) != nil { inviteAsk = url.absoluteString }
                 return
             }
             guard url.isFileURL else { return }

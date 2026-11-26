@@ -1276,7 +1276,10 @@
   "Heute geplant": "In programma oggi",
   "Aufgabe hinzufügen": "Aggiungi attività",
   "Was ist zu tun?": "Che cosa c'è da fare?",
-  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "La mappa al momento non risponde. Riprova tra un attimo."
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "La mappa al momento non risponde. Riprova tra un attimo.",
+  "Einladung annehmen?": "Accettare l’invito?",
+  "Annehmen": "Accetta",
+  "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst.": "I tuoi voli verranno quindi inviati al server %@ perché li cerchi per te. Accetta solo inviti da persone che conosci."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

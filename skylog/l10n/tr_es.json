@@ -1276,7 +1276,10 @@
   "Heute geplant": "Planeado para hoy",
   "Aufgabe hinzufügen": "Añadir tarea",
   "Was ist zu tun?": "¿Qué hay que hacer?",
-  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "El mapa no responde ahora mismo. Inténtalo de nuevo en un momento."
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "El mapa no responde ahora mismo. Inténtalo de nuevo en un momento.",
+  "Einladung annehmen?": "¿Aceptar la invitación?",
+  "Annehmen": "Aceptar",
+  "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst.": "Tus vuelos se enviarán entonces al servidor %@ para que los busque por ti. Acepta solo invitaciones de personas que conoces."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

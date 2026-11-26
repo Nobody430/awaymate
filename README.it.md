@@ -642,6 +642,16 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
 
 ## Sicurezza
 
+- **I link d'invito chiedono prima.** Un link da solo non cambia nulla: l'app mostra a quale server andrebbero i tuoi
+  voli e aspetta il tuo sì. Un invito vale per tre telefoni al massimo.
+- **Le mail non possono semplicemente cancellare.** Una mail di cancellazione rimuove un alloggio solo se ne cita il
+  codice di prenotazione; una mail di cambio sostituisce un volo solo con il codice di prenotazione completo e uguale.
+- **Connettore:** contano solo gli accessi rilasciati dal server stesso. Dieci password sbagliate da un indirizzo
+  bloccano quell'indirizzo per 15 minuti. Per modificare o eliminare serve il nome esatto del viaggio o il suo id.
+  Senza «condividi i codici» un assistente non può né leggere né sovrascrivere codici, note, programma o profilo.
+- **Gli ospiti** raggiungono solo le ricerche di voli che fa l'app stessa; le tue chiavi non lasciano mai il server.
+- **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale.
+- **Dati privati negli appunti:** un codice di prenotazione copiato resta su questo telefono e sparisce dopo dieci minuti.
 - Nessuna chiave, token o password nel repository; tutto si trova nei secret di GitHub o sul dispositivo.
 - Se trovi un bug che riguarda la sicurezza, segnalalo tramite un advisory privato di GitHub invece che pubblicamente.
 

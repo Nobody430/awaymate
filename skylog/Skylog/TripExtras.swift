@@ -218,7 +218,7 @@ extension Weather {
 
         /// What it means for packing, in a few words.
         var summary: String {
-            var parts = [String(localized: "\(Int(low.rounded())) bis \(Int(high.rounded())) Grad")]
+            var parts = [String(localized: "\(Safe.int(low.rounded())) bis \(Safe.int(high.rounded())) Grad")]
             if !days.isEmpty {
                 parts.append(rainyDays == 0 ? String(localized: "kaum Regen") : String(localized: "Regen an \(rainyDays) von \(days.count) Tagen"))
             }

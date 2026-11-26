@@ -643,6 +643,17 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
 
 ## Sécurité
 
+- **Les liens d'invitation demandent d'abord.** Un lien seul ne change rien : l'app montre à quel serveur tes vols
+  iraient et attend ton accord. Une invitation vaut pour trois téléphones au plus.
+- **Les mails ne peuvent pas simplement supprimer.** Un mail d'annulation ne retire un hébergement que s'il cite son
+  code de réservation ; un mail de changement ne remplace un vol qu'avec le code de réservation complet et identique.
+- **Connecteur :** seules comptent les connexions que le serveur a lui-même délivrées. Dix mots de passe erronés depuis
+  une adresse bloquent cette adresse pendant 15 minutes. Modifier ou supprimer exige le nom exact du voyage ou son
+  identifiant. Sans « partager les codes », un assistant ne peut ni lire ni écraser les codes, les notes, le programme
+  ou le profil.
+- **Les invités** n'atteignent que les recherches de vols que l'app fait elle-même ; tes clés ne quittent jamais le serveur.
+- **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct.
+- **Données privées dans le presse-papiers :** un code de réservation copié reste sur ce téléphone et disparaît après dix minutes.
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.
 

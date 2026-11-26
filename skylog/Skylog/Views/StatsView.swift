@@ -9,7 +9,7 @@ struct FlightStats {
     /// Flights without times are estimated from the distance (≈ 800 km/h + 30 min)
     var minutes: Int {
         flights.reduce(0) { sum, f in
-            sum + (f.durationMinutes ?? f.computedDistanceKm.map { Int($0 / 800 * 60) + 30 } ?? 0)
+            sum + (f.durationMinutes ?? f.computedDistanceKm.map { Safe.int($0 / 800 * 60) + 30 } ?? 0)
         }
     }
     var airports: Set<String> { Set(flights.flatMap { [$0.departure.code, $0.arrival.code] }.filter { $0 != "???" }) }

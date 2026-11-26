@@ -1276,7 +1276,10 @@
   "Heute geplant": "Prévu aujourd'hui",
   "Aufgabe hinzufügen": "Ajouter une tâche",
   "Was ist zu tun?": "Qu'y a-t-il à faire ?",
-  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "La carte ne répond pas pour l'instant. Réessaie dans un instant."
+  "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.": "La carte ne répond pas pour l'instant. Réessaie dans un instant.",
+  "Einladung annehmen?": "Accepter l’invitation ?",
+  "Annehmen": "Accepter",
+  "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst.": "Vos vols seront alors envoyés au serveur %@ pour qu’il les recherche pour vous. N’acceptez que les invitations de personnes que vous connaissez."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

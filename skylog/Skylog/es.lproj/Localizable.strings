@@ -236,6 +236,7 @@
 "Anmeldung abgebrochen." = "Inicio de sesión cancelado.";
 "Anmeldung fehlgeschlagen: %@" = "Error al iniciar sesión: %@";
 "Anmeldung …" = "Iniciando sesión…";
+"Annehmen" = "Aceptar";
 "Annulliert" = "Cancelado";
 "Annullierung: bis zu %lld €" = "Cancelación: hasta %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "Probablemente perderás la conexión %@";
@@ -397,6 +398,7 @@
 "Deine Antworten" = "Tus respuestas";
 "Deine Apps auf RapidAPI öffnen." = "Abre tus apps en RapidAPI.";
 "Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Tus vuelos y viajes en un solo lugar. Tres datos y listo.";
+"Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "Tus vuelos se enviarán entonces al servidor %@ para que los busque por ti. Acepta solo invitaciones de personas que conoces.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Tu parada de casa (p. ej. Frauenfeld)";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "Encontrarás el enlace en el correo de confirmación («Gestionar reserva»). Sin enlace, la app abre la página de reservas del proveedor.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "El asistente trabaja con el estado de la última sincronización. Los menús de Claude y ChatGPT cambian a menudo y pueden llamarse distinto. Quien había conectado el conector con la antigua dirección secreta lo añade de nuevo con esta dirección.";
@@ -480,6 +482,7 @@
 "Eingeladene nutzen Flugsuche, Live-Status und Mitteilungen über deinen Server und deine Zugangsschlüssel. Jede Abfrage zählt gegen dein eigenes Kontingent beim Datendienst; mit dem Limit begrenzt du das pro Person. Ein verfolgter Flug braucht am Reisetag etwa 15 bis 40 Abfragen." = "Los invitados usan la búsqueda de vuelos, el estado en directo y las notificaciones a través de tu servidor y tus claves de acceso. Cada consulta cuenta en tu propio cupo del servicio de datos; el límite lo acota por persona. Un vuelo seguido necesita entre 15 y 40 consultas el día del viaje.";
 "Eingepacktes ausblenden" = "Ocultar lo ya guardado";
 "Einladung" = "Invitación";
+"Einladung annehmen?" = "¿Aceptar la invitación?";
 "Einladung einfügen" = "Pegar invitación";
 "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet." = "Invitación canjeada. La búsqueda de vuelos y el estado en directo ya están activos.";
 "Einladung entfernen" = "Quitar invitación";

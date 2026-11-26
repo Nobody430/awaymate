@@ -2,6 +2,7 @@ name: Awaymate to TestFlight
 
 on:
   push:
+    branches: [main]
     paths:
       - 'skylog/**'
       - '.github/workflows/testflight.yml'
@@ -51,7 +52,7 @@ jobs:
 
       - name: Select latest Xcode (App Store requires the current SDK)
         if: steps.check.outputs.ready == 'true'
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: '27'
 
@@ -86,6 +87,10 @@ jobs:
           security import "$RUNNER_TEMP/wwdr.cer" -k "$KEYCHAIN" -A || true
           security import "$SIGN/dist.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci "$KEYCHAIN"
+          # the name on the certificate must not show up in the public build log
+          security find-identity -v -p codesigning "$KEYCHAIN" | sed -n 's/.*"Apple Distribution: \(.*\) (.*/\1/p' | sort -u | while read -r n; do
+            [ -n "$n" ] && echo "::add-mask::$n"
+          done
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
 
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"

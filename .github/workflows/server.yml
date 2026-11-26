@@ -64,7 +64,7 @@ jobs:
           echo "::notice::Relay is running: $url"
           # a fresh workers.dev address can take a minute or two to answer
           for i in $(seq 1 18); do
-            if curl -fsS "$url/health"; then echo; exit 0; fi
+            if curl -fsS -o /dev/null "$url/health"; then echo "answers"; exit 0; fi
             sleep 10
           done
           echo "::warning::$url/health does not answer yet – check again in a few minutes."
@@ -87,7 +87,7 @@ jobs:
           echo "::notice::Push server is running: $url"
           # a fresh workers.dev address can take a minute or two to answer
           for i in $(seq 1 18); do
-            if curl -fsS "$url/health"; then echo; exit 0; fi
+            if curl -fsS -o /dev/null "$url/health"; then echo "answers"; exit 0; fi
             sleep 10
           done
           echo "::warning::$url/health does not answer yet – check again in a few minutes."

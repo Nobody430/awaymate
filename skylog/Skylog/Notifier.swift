@@ -8,7 +8,7 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     static let ignoreAction = "IGNORE_FLIGHT"
 
     static func registerCategories() {
-        let add = UNNotificationAction(identifier: addAction, title: String(localized: "Hinzufügen"), options: [])
+        let add = UNNotificationAction(identifier: addAction, title: String(localized: "Hinzufügen"), options: [.authenticationRequired])
         let ignore = UNNotificationAction(identifier: ignoreAction, title: String(localized: "Ignorieren"), options: [.destructive])
         let category = UNNotificationCategory(identifier: newFlightCategory, actions: [add, ignore], intentIdentifiers: [])
         UNUserNotificationCenter.current().setNotificationCategories([category])

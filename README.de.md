@@ -644,6 +644,16 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
 
 ## Sicherheit
 
+- **Einladungslinks fragen zuerst.** Ein Link allein ändert nichts: Die App zeigt, an welchen Server deine Flüge
+  gehen würden, und wartet auf dein Ja. Eine Einladung gilt für höchstens drei Telefone.
+- **Mails können nicht einfach löschen.** Eine Storno-Mail entfernt eine Unterkunft nur, wenn sie deren Buchungscode
+  nennt; eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden Buchungscode.
+- **Connector:** Es zählen nur Anmeldungen, die der Server selbst ausgestellt hat. Zehn falsche Passwörter von einer
+  Adresse sperren diese Adresse für 15 Minuten. Ändern und Löschen braucht den genauen Namen der Reise oder ihre ID.
+  Ohne «Persönliches mitgeben» kann ein Assistent Codes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
+- **Gäste** erreichen nur die Flugabfragen, die die App selbst macht; deine Schlüssel verlassen den Server nie.
+- **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter.
+- **Privates in der Zwischenablage:** Ein kopierter Buchungscode bleibt auf diesem Telefon und verschwindet nach zehn Minuten.
 - Keine Keys, Tokens oder Passwörter im Repository; alles liegt in GitHub-Secrets oder auf dem Gerät.
 - Wenn du einen sicherheitsrelevanten Fehler findest, melde ihn bitte über ein privates GitHub-Advisory statt öffentlich.
 

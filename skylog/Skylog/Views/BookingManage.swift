@@ -20,7 +20,7 @@ enum ManageLinks {
     /// Link for a hotel or other booking and whether it leads straight to the provider (false = web search).
     static func booking(_ b: TravelBooking) -> (url: URL, direct: Bool)? {
         if let own = b.manageURL?.trimmingCharacters(in: .whitespaces), !own.isEmpty,
-           let url = URL(string: own.contains("://") ? own : "https://" + own) {
+           let url = URL(string: own.contains("://") ? own : "https://" + own), Safe.web(url) {
             return (url, true)
         }
         let provider = b.provider.lowercased()
@@ -46,7 +46,7 @@ struct FlightBookingCard: View {
             if !flight.isPast, let url = ManageLinks.flight(flight) {
                 Button {
                     if let code = flight.bookingReference, !code.isEmpty {
-                        UIPasteboard.general.string = code
+                        Safe.copyPrivate(code)
                         copied = true
                     }
                     openURL(url)
@@ -109,7 +109,7 @@ struct BookingEditor: View {
                 if !isNew, let link = ManageLinks.booking(booking) {
                     Section {
                         Button {
-                            if !booking.bookingReference.isEmpty { UIPasteboard.general.string = booking.bookingReference }
+                            if !booking.bookingReference.isEmpty { Safe.copyPrivate(booking.bookingReference) }
                             openURL(link.url)
                         } label: {
                             Label(link.direct ? String(localized: "Buchung verwalten") : String(localized: "Im Web suchen"),

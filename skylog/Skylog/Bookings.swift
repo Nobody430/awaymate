@@ -200,9 +200,13 @@ final class BookingStore {
     func upsert(_ b: TravelBooking) -> Bool {
         if b.cancelled {
             let before = bookings.count
-            let gone = bookings.filter { $0.isSame(as: b) }
+            // Only a cancellation that names the booking's own code removes it: anyone can write "your stay at
+            // hotel X is cancelled", but not with the right code.
+            let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
+            let hit: (TravelBooking) -> Bool = { $0.isSame(as: b) && code.count >= 4 && $0.bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code }
+            let gone = bookings.filter(hit)
             DeviceSync.noteDeleted(gone.map(\.id))
-            bookings.removeAll { $0.isSame(as: b) }
+            bookings.removeAll(where: hit)
             save()
             return bookings.count != before
         }

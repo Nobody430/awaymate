@@ -402,7 +402,10 @@ struct TripDetailView: View {
 
     /// Bold, italics and links as written (Markdown), line breaks kept.
     private static func formatted(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+        guard var out = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else { return AttributedString(text) }
+        // notes can come from an assistant: a link only stays tappable when it is an ordinary web link
+        for run in out.runs { if let link = run.link, !Safe.web(link) { out[run.range].link = nil } }
+        return out
     }
 
     /// The camper nights of the trip in one place: what they add up to, each place to open or delete, and one to add.

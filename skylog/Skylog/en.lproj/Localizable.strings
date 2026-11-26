@@ -236,6 +236,7 @@
 "Anmeldung abgebrochen." = "Sign-in cancelled.";
 "Anmeldung fehlgeschlagen: %@" = "Sign-in failed: %@";
 "Anmeldung …" = "Signing in …";
+"Annehmen" = "Accept";
 "Annulliert" = "Cancelled";
 "Annullierung: bis zu %lld €" = "Cancellation: up to €%lld";
 "Anschluss %@ wird voraussichtlich verpasst" = "Connection %@ will probably be missed";
@@ -397,6 +398,7 @@
 "Deine Antworten" = "Your answers";
 "Deine Apps auf RapidAPI öffnen." = "Open your apps on RapidAPI.";
 "Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Your flights and trips in one place. Three quick details and you are ready.";
+"Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "Your flights will then be sent to the server %@ so it can look them up for you. Only accept invitations from people you know.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Your home stop (e.g. Frauenfeld)";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "You’ll find the link in the confirmation email (“Manage booking”). Without a link the app opens the provider’s bookings page.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "The assistant works with the state of the last device sync. The menus of Claude and ChatGPT change often and may be named differently. Whoever had connected the connector with the earlier secret address adds it again with this address.";
@@ -480,6 +482,7 @@
 "Eingeladene nutzen Flugsuche, Live-Status und Mitteilungen über deinen Server und deine Zugangsschlüssel. Jede Abfrage zählt gegen dein eigenes Kontingent beim Datendienst; mit dem Limit begrenzt du das pro Person. Ein verfolgter Flug braucht am Reisetag etwa 15 bis 40 Abfragen." = "Guests use flight search, live status and notifications through your server and your access keys. Every lookup counts against your own allowance with the data service; the limit caps it per person. A tracked flight needs about 15 to 40 lookups on the travel day.";
 "Eingepacktes ausblenden" = "Hide packed items";
 "Einladung" = "Invitation";
+"Einladung annehmen?" = "Accept invitation?";
 "Einladung einfügen" = "Paste invitation";
 "Einladung eingelöst. Flugsuche und Live-Status sind jetzt eingeschaltet." = "Invitation redeemed. Flight search and live status are now switched on.";
 "Einladung entfernen" = "Remove invitation";

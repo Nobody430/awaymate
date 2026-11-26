@@ -351,7 +351,9 @@ enum MailAI {
         let flights: [FlightCandidate] = latest.values.compactMap { item -> FlightCandidate? in
             let (e, mail) = item
             guard Self.belongsToOwner(e), let d = day.date(from: e.date),
-                  e.flightNumber.count >= 3, e.from.count == 3, e.to.count == 3 else { return nil }
+                  e.flightNumber.uppercased().replacingOccurrences(of: " ", with: "").range(of: "^[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?$", options: .regularExpression) != nil,
+                  e.from.range(of: "^[A-Za-z]{3}$", options: .regularExpression) != nil,
+                  e.to.range(of: "^[A-Za-z]{3}$", options: .regularExpression) != nil else { return nil }
             let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: d) ?? d
             var c = FlightCandidate(number: e.flightNumber.uppercased().replacingOccurrences(of: " ", with: ""),
                                     date: noon, source: mail.subject.isEmpty ? mail.from : mail.subject,

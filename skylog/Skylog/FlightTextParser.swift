@@ -136,22 +136,22 @@ enum FlightTextParser {
         }
 
         // 12.11.2026, 12/11/26
-        each("(?<!\\d)(\\d{1,2})[./](\\d{1,2})[./](\\d{4}|\\d{2})(?!\\d)") { m in
-            make(Int(group(m, 1)!)!, Int(group(m, 2)!)!, Int(group(m, 3)!), at: m.range.location)
+        each("(?<![0-9])([0-9]{1,2})[./]([0-9]{1,2})[./]([0-9]{4}|[0-9]{2})(?![0-9])") { m in
+            make((group(m, 1).flatMap { Int($0) } ?? 0), (group(m, 2).flatMap { Int($0) } ?? 0), group(m, 3).flatMap { Int($0) }, at: m.range.location)
         }
         // 2026-11-12
-        each("(?<!\\d)(\\d{4})-(\\d{2})-(\\d{2})(?!\\d)") { m in
-            make(Int(group(m, 3)!)!, Int(group(m, 2)!)!, Int(group(m, 1)!), at: m.range.location)
+        each("(?<![0-9])([0-9]{4})-([0-9]{2})-([0-9]{2})(?![0-9])") { m in
+            make((group(m, 3).flatMap { Int($0) } ?? 0), (group(m, 2).flatMap { Int($0) } ?? 0), group(m, 1).flatMap { Int($0) }, at: m.range.location)
         }
         // 12. November 2026, 12 Nov 26, 12NOV
-        each("(?<![\\d.])(\\d{1,2})\\.?\\s?(\(monthPattern)[a-zäéû]*)\\.?,?\\s?(\\d{4}|\\d{2})?(?![\\d:])") { m in
+        each("(?<![0-9.])([0-9]{1,2})\\.?\\s?(\(monthPattern)[a-zäéû]*)\\.?,?\\s?([0-9]{4}|[0-9]{2})?(?![0-9:])") { m in
             guard let word = group(m, 2), isMonthWord(word), let mo = month(word) else { return }
-            make(Int(group(m, 1)!)!, mo, group(m, 4).flatMap { Int($0) }, at: m.range.location)
+            make((group(m, 1).flatMap { Int($0) } ?? 0), mo, group(m, 4).flatMap { Int($0) }, at: m.range.location)
         }
         // November 12, 2026
-        each("(\(monthPattern)[a-zäéû]*)\\.?\\s(\\d{1,2}),?\\s(\\d{4})") { m in
+        each("(\(monthPattern)[a-zäéû]*)\\.?\\s([0-9]{1,2}),?\\s([0-9]{4})") { m in
             guard let word = group(m, 1), isMonthWord(word), let mo = month(word) else { return }
-            make(Int(group(m, 3)!)!, mo, Int(group(m, 4)!), at: m.range.location)
+            make((group(m, 3).flatMap { Int($0) } ?? 0), mo, group(m, 4).flatMap { Int($0) }, at: m.range.location)
         }
         return found
     }
@@ -170,10 +170,31 @@ enum DocumentText {
         return stripHTML(text)
     }
 
-    static func decodeMIME(_ raw: String) -> String {
+    /// Text from outside is cut to a size that every step here handles quickly, whatever it contains.
+    static func bounded(_ s: String, _ max: Int = 400_000) -> String { s.utf16.count > max ? String(s.prefix(max)) : s }
+
+    /// Removes <style>…</style> and <script>…</script> in one pass (a pattern would crawl on a mail made to slow it down).
+    private static func withoutBlocks(_ s: String) -> String {
+        let ns = s as NSString
+        var out = "", at = 0
+        while at < ns.length {
+            let open = ns.range(of: "<(style|script)\\b", options: [.regularExpression, .caseInsensitive], range: NSRange(location: at, length: ns.length - at))
+            guard open.location != NSNotFound else { break }
+            let tag = ns.substring(with: NSRange(location: open.location + 1, length: open.length - 1))
+            let close = ns.range(of: "</" + tag, options: .caseInsensitive, range: NSRange(location: open.location, length: ns.length - open.location))
+            guard close.location != NSNotFound else { break }
+            out += ns.substring(with: NSRange(location: at, length: open.location - at)) + " "
+            let end = ns.range(of: ">", range: NSRange(location: close.location, length: ns.length - close.location))
+            at = end.location == NSNotFound ? ns.length : end.location + 1
+        }
+        return out + (at < ns.length ? ns.substring(from: at) : "")
+    }
+
+    static func decodeMIME(_ whole: String) -> String {
+        let raw = bounded(whole, 4_000_000)
         var out = decodeQuotedPrintable(raw)
         let regex = try! NSRegularExpression(
-            pattern: "Content-Transfer-Encoding:\\s*base64[^\\n]*\\n(?:[^\\n]*\\S[^\\n]*\\n)*?\\s*\\n([A-Za-z0-9+/=\\r\\n]+)",
+            pattern: "Content-Transfer-Encoding:\\s*base64[^\\n]*\\n(?:[ \\t]*[^\\s][^\\n]*\\n){0,40}?\\s*\\n([A-Za-z0-9+/=\\r\\n]+)",
             options: [.caseInsensitive])
         let ns = raw as NSString
         for m in regex.matches(in: raw, range: NSRange(location: 0, length: ns.length)) {
@@ -204,9 +225,10 @@ enum DocumentText {
         return String(decoding: bytes, as: UTF8.self)
     }
 
-    static func stripHTML(_ s: String) -> String {
+    static func stripHTML(_ whole: String) -> String {
+        let s = bounded(whole, 1_500_000)
         guard s.range(of: "<[a-zA-Z/][^>]*>", options: .regularExpression) != nil else { return s }
-        var t = s.replacingOccurrences(of: "(?is)<(style|script)[^>]*>.*?</\\1>", with: " ", options: .regularExpression)
+        var t = withoutBlocks(s)
         t = t.replacingOccurrences(of: "(?i)<br\\s*/?>|</p>|</tr>|</div>|</h\\d>|</li>", with: "\n", options: .regularExpression)
         t = t.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
         let entities = ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'",

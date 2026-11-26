@@ -91,7 +91,7 @@ enum PushClient {
         if let reg = f.aircraftReg, !reg.isEmpty { p["reg"] = reg }
         // what the app itself sees right now – the status page shows the newer of this and the server's own data
         if let pos = f.liveTelemetry, f.isInAir {
-            var q: [String: Any] = ["t": Int(pos.timestamp.timeIntervalSince1970 * 1000), "ground": pos.onGround]
+            var q: [String: Any] = ["t": Safe.int(pos.timestamp.timeIntervalSince1970 * 1000), "ground": pos.onGround]
             if f.livePosition != nil { q["lat"] = pos.lat; q["lon"] = pos.lon }      // coordinates only when they are real
             if let a = pos.altitudeM { q["altFt"] = a / 0.3048 }
             if let v = pos.speedKmh { q["kt"] = v / 1.852 }

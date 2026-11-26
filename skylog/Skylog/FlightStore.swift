@@ -48,9 +48,11 @@ final class FlightStore {
     /// Stored upcoming flight that a new flight from a re-booking mail replaces:
     /// same booking code, not the same flight, same route or same origin/destination within 2 days.
     func rebookedFlight(for new: Flight, stillBooked: Set<String>) -> Flight? {
-        guard let ref = new.bookingReference, !ref.isEmpty else { return nil }
+        // the whole code, not a part of it: otherwise a mail with the "code" E would fit every flight
+        guard let ref = new.bookingReference?.uppercased(), ref.count >= 5 else { return nil }
         return flights.first { old in
-            guard !old.isPast, old.bookingReference == ref || old.notes.uppercased().contains(ref.uppercased()), !Self.isSameFlight(old, new),
+            let inNotes = old.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == ref }
+            guard !old.isPast, old.bookingReference?.uppercased() == ref || inNotes, !Self.isSameFlight(old, new),
                   !stillBooked.contains(Self.normalizedNumber(old.number) + "|" + old.date) else { return false }
             let days = abs(old.sortDate.timeIntervalSince(new.sortDate)) / 86400
             let sameFrom = old.departure.code == new.departure.code, sameTo = old.arrival.code == new.arrival.code
@@ -585,7 +587,7 @@ final class FlightStore {
             positionQueries[id] = Date()
             pos = try? await FlightAware.position(faID)
         }
-        if let pos { DiagLog.add("position", "\(now.number) \(pos.source) " + String(format: "%.3f/%.3f", pos.lat, pos.lon) + " alt=\(pos.altitudeM.map { String(Int($0)) } ?? "–")m plausibel=\(now.isPlausible(pos))") }
+        if let pos { DiagLog.add("position", "\(now.number) \(pos.source) " + String(format: "%.3f/%.3f", pos.lat, pos.lon) + " alt=\(pos.altitudeM.map { String(format: "%.0f", $0) } ?? "–")m plausibel=\(now.isPlausible(pos))") }
         guard let pos, var current = flight(id), current.isPlausible(pos) || Flight.hasNoCoordinates(pos) else { return }
         if let old = current.lastPosition, old.timestamp >= pos.timestamp { return }
         current.lastPosition = pos
@@ -648,7 +650,10 @@ final class FlightStore {
         let imported = try Self.decoder.decode([Flight].self, from: data)
         var added = 0
         for f in imported where !flights.contains(where: { $0.id == f.id || Self.isSameFlight($0, f) }) {
-            flights.append(Self.tidied(f))
+            // a public link belongs to the phone that made it: a file from outside must not bring one along
+            var own = Self.tidied(f)
+            own.shareToken = nil
+            flights.append(own)
             added += 1
         }
         save()
