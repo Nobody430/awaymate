@@ -209,6 +209,8 @@ Jede Route und jede Fahrt beginnt **dort, wo das Handy gerade ist**, nicht dort,
 - **Bolt, Cabify, FREE NOW:** werden mit der Zieladresse in der Zwischenablage geöffnet.
 - **Wann du los musst** zum Flughafen: Abflug minus die von dir gewählte Zeit am Flughafen, minus der Weg von der Unterkunft,
   minus zehn Minuten Reserve.
+- **Ein Blick auf den Ort:** «Ansehen» bei einem Ort im Plan oder «In Google Maps ansehen» im Menü einer Unterkunft (lange
+  drücken) öffnet Google Maps an diesem Ort – Fotos, Öffnungszeiten, Bewertungen.
 
 ## Die „Jetzt“-Karte
 

@@ -241,6 +241,7 @@
 "Annullierung: bis zu %lld €" = "Cancellation: up to €%lld";
 "Anschluss %@ wird voraussichtlich verpasst" = "Connection %@ will probably be missed";
 "Anschlussflug" = "Connecting flight";
+"Ansehen" = "Look";
 "Ansicht" = "View";
 "Anspruch wahrscheinlich: %lld € pro Person" = "Claim likely: €%lld per person";
 "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam." = "You are entitled if the cancellation was announced less than 14 days before departure and the alternative transport arrived too late.";
@@ -671,6 +672,7 @@
 "In %@" = "In %@";
 "In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo." = "In ChatGPT: Settings → Connectors → switch on developer mode → create a connector. Paste the address and choose “None” as authentication. Not every plan has this feature.";
 "In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „OAuth“ wählen. Die Funktion gibt es nicht in jedem Abo." = "In ChatGPT: Settings → Connectors → switch on developer mode → create a connector. Paste the address and choose “OAuth” as authentication. Not every plan has this feature.";
+"In Google Maps ansehen" = "Look at it in Google Maps";
 "In Obsidian gespeichert: %@" = "Saved to Obsidian: %@";
 "In der Luft" = "In the air";
 "In der Luft · Landung %@" = "In the air · Landing %@";

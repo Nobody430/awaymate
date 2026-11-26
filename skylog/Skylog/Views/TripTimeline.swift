@@ -177,6 +177,11 @@ struct StayCard: View {
                 Button { Task { await Ride.uber(to: booking) } } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
             }
             Button { Task { _ = await Ride.to(booking, Ride.route) } } label: { Label("Route von meinem Standort", systemImage: "location") }
+            if booking.hasPlace {
+                Button { Maps.look([booking.name, booking.address.isEmpty ? booking.city : booking.address]) } label: {
+                    Label("In Google Maps ansehen", systemImage: "photo.on.rectangle")
+                }
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

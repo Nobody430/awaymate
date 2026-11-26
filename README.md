@@ -205,6 +205,8 @@ Every route and every ride starts **where the phone is right now**, not where th
 - **Bolt, Cabify, FREE NOW:** opened with the destination address on the clipboard.
 - **When to leave** for the airport: departure minus your chosen time at the airport, minus the way from the stay,
   minus ten minutes in reserve.
+- **A look at the place:** "Look" on a place in the plan, or "Look at it in Google Maps" in a stay's menu (long press),
+  opens Google Maps on that place – photos, opening hours, reviews.
 
 ## The "Now" card
 

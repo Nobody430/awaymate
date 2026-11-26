@@ -1283,7 +1283,9 @@
   "Kopie auf dem Server löschen": "Delete the copy on the server",
   "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch.": "The copy of your flights, trips and bookings on the server is deleted and the sync is switched off here. Everything stays on this device. Switch the sync off on your other devices too, otherwise they upload their copy again.",
   "Auf dem Server gelöscht. Der Abgleich ist aus.": "Deleted on the server. The sync is off.",
-  "Löschen fehlgeschlagen (Fehler %lld).": "Deleting failed (error %lld)."
+  "Löschen fehlgeschlagen (Fehler %lld).": "Deleting failed (error %lld).",
+  "Ansehen": "Look",
+  "In Google Maps ansehen": "Look at it in Google Maps"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

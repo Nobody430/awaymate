@@ -1283,7 +1283,9 @@
   "Kopie auf dem Server löschen": "Elimina la copia sul server",
   "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch.": "La copia dei tuoi voli, viaggi e prenotazioni sul server viene eliminata e la sincronizzazione viene disattivata qui. Su questo dispositivo resta tutto. Disattiva la sincronizzazione anche sugli altri tuoi dispositivi, altrimenti ricaricano la loro copia.",
   "Auf dem Server gelöscht. Der Abgleich ist aus.": "Eliminato sul server. La sincronizzazione è disattivata.",
-  "Löschen fehlgeschlagen (Fehler %lld).": "Eliminazione non riuscita (errore %lld)."
+  "Löschen fehlgeschlagen (Fehler %lld).": "Eliminazione non riuscita (errore %lld).",
+  "Ansehen": "Guarda",
+  "In Google Maps ansehen": "Guarda in Google Maps"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

@@ -1283,7 +1283,9 @@
   "Kopie auf dem Server löschen",
   "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch.",
   "Auf dem Server gelöscht. Der Abgleich ist aus.",
-  "Löschen fehlgeschlagen (Fehler %lld)."
+  "Löschen fehlgeschlagen (Fehler %lld).",
+  "Ansehen",
+  "In Google Maps ansehen"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

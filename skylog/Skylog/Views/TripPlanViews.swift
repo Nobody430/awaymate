@@ -323,6 +323,10 @@ struct TripPlanView: View {
                         }
                         Button { Maps.route(to: mapItem(item, c)) } label: { Label("Route", systemImage: "location") }
                     }
+                    if item.isPlace {
+                        // the same words the map found the place with, so Google shows the same place
+                        Button { Maps.look([item.title, item.found ?? item.address]) } label: { Label("Ansehen", systemImage: "photo.on.rectangle") }
+                    }
                     Spacer(minLength: 0)
                     if !isToday {
                         Button { change { $0.move(day: spot.day, item: spot.item, to: today) } } label: {

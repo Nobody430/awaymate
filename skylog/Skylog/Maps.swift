@@ -50,6 +50,16 @@ enum Maps {
         }
     }
 
+    /// Opens Google Maps on a place by its name – in the Google Maps app when it is installed, otherwise in the
+    /// browser. That is where the photos, opening hours and reviews are: a quick look at what the place is.
+    static func look(_ parts: [String?]) {
+        let text = parts.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: ", ")
+        guard !text.isEmpty else { return }
+        var c = URLComponents(string: "https://www.google.com/maps/search/")!
+        c.queryItems = [URLQueryItem(name: "api", value: "1"), URLQueryItem(name: "query", value: text)]
+        if let url = c.url { UIApplication.shared.open(url) }
+    }
+
     /// Shows a place on the map.
     static func show(_ item: MKMapItem) {
         switch app {
