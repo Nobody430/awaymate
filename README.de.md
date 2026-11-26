@@ -150,7 +150,7 @@ von Hand zugeordnet werden.
     Fahrt. Ein Ort, den die Karte nicht kennt, bekommt keinen Uber-Knopf, sondern „Ort nicht gefunden – antippen zum
     Suchen“, wo du den richtigen Treffer auswählst.
   - Schreibt der Assistent den Plan neu, behalten Punkte mit gleichem Titel ihren Haken und ihren Ort.
-  - Die [Karte „Jetzt“](#die-karte-jetzt) zeigt die offenen Orte von heute mit je einem Uber-Knopf.
+  - Die [„Jetzt“-Karte](#die-jetzt-karte) zeigt die offenen Orte von heute mit je einem Uber-Knopf.
 - **Packliste:** nach Kategorie gruppiert (Dokumente, Gesundheit, Technik, Kleidung, Hygiene, Sonstiges), mit Fortschritt. Dinge
   mit der Angabe „pro Tag“ werden für die Länge der Reise hochgerechnet. „Alles eingepackt“ hakt mit einem Tippen alles ab. Ein druckbares PDF
   hat Kästchen zum Abhaken. Neue Reisen beginnen mit deiner persönlichen Liste aus dem Reiseprofil.
