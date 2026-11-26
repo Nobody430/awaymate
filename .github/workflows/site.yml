@@ -1,0 +1,43 @@
+name: Deploy landing page
+
+# Publishes the static landing page in site/public to Cloudflare. Needs CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID, the same secrets the push server uses.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "cf=true" >> "$GITHUB_OUTPUT"; else
+            echo "cf=false" >> "$GITHUB_OUTPUT"; echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID missing – nothing deployed."; fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.cf == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.cf == 'true'
+        with:
+          node-version: 22
+      - name: Deploy
+        if: steps.check.outputs.cf == 'true'
+        working-directory: site
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          url=$(grep -o 'https://[a-z0-9.-]*workers\.dev' deploy.log | head -1)
+          echo "### Landing page" >> "$GITHUB_STEP_SUMMARY"
+          echo "${url:-see the log}" >> "$GITHUB_STEP_SUMMARY"

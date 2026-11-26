@@ -95,6 +95,8 @@ ol.steps p { color: var(--dim); font-size: 15px; }
 .coin code { font: 13px/1.5 var(--mono); color: var(--fg); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .coin button { align-self: flex-start; font: 650 14px var(--display); color: var(--blue-ink); background: var(--blue); border: 0; border-radius: 11px; padding: 9px 15px; cursor: pointer; }
 .coin .warn { color: var(--dim); font-size: 14px; }
+.asks { display: grid; gap: 8px; margin-top: 24px; }
+.asks span { background: var(--card); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 11px 14px; font-size: 16px; justify-self: start; max-width: 100%; }
 footer .in { padding-block: 30px 44px; color: var(--dim); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
 footer a { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -112,10 +114,11 @@ footer a { color: var(--dim); }
   <div class="in">
     <span class="eyebrow" data-de="Für iPhone · Beta" data-en="For iPhone · Beta">Für iPhone · Beta</span>
     <h1 data-de="Der Reisebegleiter, der dir gehört." data-en="The travel companion that is yours.">Der Reisebegleiter, der dir gehört.</h1>
-    <p class="lead" data-de="Flüge live verfolgen, die ganze Reise auf einen Blick, und am Ziel weisst du, wohin. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben auf deinem iPhone."
-       data-en="Follow flights live, see the whole trip at a glance, and know where to go once you land. No subscription, no account, no ads. Your data stays on your iPhone.">Flüge live verfolgen, die ganze Reise auf einen Blick, und am Ziel weisst du, wohin. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben auf deinem iPhone.</p>
+    <p class="lead" data-de="Flüge live verfolgen, die ganze Reise auf einen Blick, und dein KI-Assistent plant mit und trägt alles ein. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben bei dir."
+       data-en="Follow flights live, see the whole trip at a glance, and let your AI assistant plan with you and fill it all in. No subscription, no account, no ads. Your data stays with you.">Flüge live verfolgen, die ganze Reise auf einen Blick, und dein KI-Assistent plant mit und trägt alles ein. Ohne Abo, ohne Konto, ohne Werbung. Deine Daten bleiben bei dir.</p>
     <div class="cta">
       <a class="btn go testflight" href="https://testflight.apple.com/join/daXXhRkg" data-de="Über TestFlight testen" data-en="Try it on TestFlight">Über TestFlight testen</a>
+      <a class="btn ghost" href="#ki" data-de="Mit KI planen" data-en="Plan with AI">Mit KI planen</a>
       <a class="btn ghost" href="https://github.com/Nobody430/awaymate" data-de="Code auf GitHub" data-en="Code on GitHub">Code auf GitHub</a>
     </div>
     <p class="fine" data-de="Kostenlos · iOS 17 oder neuer · Deutsch, English, Français, Italiano, Español" data-en="Free · iOS 17 or later · Deutsch, English, Français, Italiano, Español">Kostenlos · iOS 17 oder neuer · Deutsch, English, Français, Italiano, Español</p>
@@ -156,7 +159,30 @@ footer a { color: var(--dim); }
   </div><figcaption data-de="Statistik und Rubbelkarte deiner Welt" data-en="Statistics and a scratch map of your world">Statistik und Rubbelkarte deiner Welt</figcaption></figure>
 </div></div>
 
-<section class="band"><div class="in">
+<section class="band" id="ki"><div class="in"><div class="split">
+  <div>
+    <span class="eyebrow" data-de="Mit deinem KI-Assistenten" data-en="With your AI assistant">Mit deinem KI-Assistenten</span>
+    <h2 data-de="Plane im Chat. Die App weiss es schon." data-en="Plan in the chat. The app already knows.">Plane im Chat. Die App weiss es schon.</h2>
+    <p class="lead" data-de="Verbinde Claude oder ChatGPT mit Awaymate. Dein Assistent kennt dann deine Flüge und Unterkünfte, plant mit dir und trägt das Ergebnis direkt in die App ein." data-en="Connect Claude or ChatGPT to Awaymate. Your assistant then knows your flights and stays, plans with you and writes the result straight into the app.">Verbinde Claude oder ChatGPT mit Awaymate. Dein Assistent kennt dann deine Flüge und Unterkünfte, plant mit dir und trägt das Ergebnis direkt in die App ein.</p>
+    <div class="asks">
+      <span data-de="„Plane mir drei Tage in Lissabon und trag sie in meine Reise ein.“" data-en="“Plan three days in Lisbon and put them into my trip.”">„Plane mir drei Tage in Lissabon und trag sie in meine Reise ein.“</span>
+      <span data-de="„Hier ist die Bestätigung vom Hotel, trag sie ein.“" data-en="“Here is the hotel confirmation, enter it.”">„Hier ist die Bestätigung vom Hotel, trag sie ein.“</span>
+      <span data-de="„Was fehlt noch auf meiner Packliste für zwei Wochen Japan?“" data-en="“What is still missing on my packing list for two weeks in Japan?”">„Was fehlt noch auf meiner Packliste für zwei Wochen Japan?“</span>
+      <span data-de="„Speichere den Türcode aus dieser Nachricht bei meiner Unterkunft.“" data-en="“Store the door code from this message with my stay.”">„Speichere den Türcode aus dieser Nachricht bei meiner Unterkunft.“</span>
+    </div>
+    <ul class="plain">
+      <li data-de="Der Plan erscheint in der App mit Orten, Entfernung und einem Knopf für Uber oder die Route" data-en="The plan shows up in the app with places, distance and a button for Uber or the route">Der Plan erscheint in der App mit Orten, Entfernung und einem Knopf für Uber oder die Route</li>
+      <li data-de="Du entscheidest, was der Assistent sehen und ändern darf, und meldest ihn jederzeit wieder ab" data-en="You decide what the assistant may see and change, and sign it out at any time">Du entscheidest, was der Assistent sehen und ändern darf, und meldest ihn jederzeit wieder ab</li>
+      <li data-de="Du nutzt das Abo, das du schon hast. Die App selbst braucht dafür keinen KI-Schlüssel" data-en="You use the subscription you already have. The app itself needs no AI key for this">Du nutzt das Abo, das du schon hast. Die App selbst braucht dafür keinen KI-Schlüssel</li>
+    </ul>
+    <p class="fine" style="margin-top:18px;font:500 13px var(--mono);color:var(--dim)" data-de="Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung." data-en="Needs your own small server, free on Cloudflare, about 20 minutes of setup once.">Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung.</p>
+  </div>
+  <div class="term" aria-label="Beispiel"><b data-de="Du:" data-en="You:">Du:</b> <span data-de="Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage." data-en="Store the door code from this message with my stay in Milan and plan two days for me.">Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.</span><br><br>
+    <em>→ update_booking</em> · Casa Brera<br><em>→ set_trip_plan</em> · <span data-de="2 Tage, 9 Orte" data-en="2 days, 9 places">2 Tage, 9 Orte</span><br><br>
+    <b data-de="Assistent:" data-en="Assistant:">Assistent:</b> <span data-de="Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone." data-en="Done. The code is with the stay, the plan in your trip. Both reach the iPhone at its next sync.">Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.</span></div>
+</div></div></section>
+
+<section><div class="in">
   <span class="eyebrow" data-de="Was die App kann" data-en="What it does">Was die App kann</span>
   <h2 data-de="Vom Buchen bis zum Türcode." data-en="From the booking to the door code.">Vom Buchen bis zum Türcode.</h2>
   <div class="grid">
@@ -169,7 +195,7 @@ footer a { color: var(--dim); }
   </div>
 </div></section>
 
-<section><div class="in">
+<section class="band"><div class="in">
   <span class="eyebrow" data-de="Deine Daten" data-en="Your data">Deine Daten</span>
   <h2 data-de="Kein Konto. Kein Abo. Keine Zentrale." data-en="No account. No subscription. No headquarters.">Kein Konto. Kein Abo. Keine Zentrale.</h2>
   <p class="lead" data-de="Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar." data-en="Awaymate has no server that holds your trips. Everything stays on your iPhone, and the code is open to read.">Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar.</p>
@@ -181,22 +207,23 @@ footer a { color: var(--dim); }
   </div>
 </div></section>
 
-<section class="band"><div class="in"><div class="split">
+<section><div class="in"><div class="split">
   <div>
     <span class="eyebrow" data-de="Für Bastler" data-en="For tinkerers">Für Bastler</span>
     <h2 data-de="So viel Technik, wie du willst." data-en="As much tech as you want.">So viel Technik, wie du willst.</h2>
     <p class="lead" data-de="Die App funktioniert ohne jede Einrichtung. Wer mehr will, schaltet den Nerd-Modus ein." data-en="The app works with no setup at all. Those who want more switch on nerd mode.">Die App funktioniert ohne jede Einrichtung. Wer mehr will, schaltet den Nerd-Modus ein.</p>
     <ul class="plain">
       <li data-de="Eigener Push-Server, gratis auf Cloudflare: Mitteilungen sofort, auch bei gesperrtem iPhone" data-en="Your own push server, free on Cloudflare: notifications at once, even on a locked iPhone">Eigener Push-Server, gratis auf Cloudflare: Mitteilungen sofort, auch bei gesperrtem iPhone</li>
-      <li data-de="Connector für Claude und ChatGPT: dein Assistent liest und pflegt deine Reisen" data-en="Connector for Claude and ChatGPT: your assistant reads and maintains your trips">Connector für Claude und ChatGPT: dein Assistent liest und pflegt deine Reisen</li>
       <li data-de="Buchungen automatisch aus deinem Postfach" data-en="Bookings straight from your mailbox">Buchungen automatisch aus deinem Postfach</li>
       <li data-de="Abgleich zwischen iPhone und iPad über deinen eigenen Server" data-en="Sync between iPhone and iPad through your own server">Abgleich zwischen iPhone und iPad über deinen eigenen Server</li>
     </ul>
     <p style="margin-top:24px"><a class="btn ghost small" href="https://github.com/Nobody430/awaymate#readme" data-de="Anleitung auf GitHub" data-en="Guide on GitHub">Anleitung auf GitHub</a></p>
   </div>
-  <div class="term" aria-label="Beispiel"><b data-de="Du:" data-en="You:">Du:</b> <span data-de="Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage." data-en="Store the door code from this message with my stay in Milan and plan two days for me.">Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.</span><br><br>
-    <em>→ update_booking</em> · Casa Brera<br><em>→ set_trip_plan</em> · <span data-de="2 Tage, 9 Orte" data-en="2 days, 9 places">2 Tage, 9 Orte</span><br><br>
-    <b data-de="Assistent:" data-en="Assistant:">Assistent:</b> <span data-de="Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone." data-en="Done. The code is with the stay, the plan in your trip. Both reach the iPhone at its next sync.">Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.</span></div>
+  <div class="tile" style="padding:22px">
+    <h3 data-de="Einrichten lassen statt selber suchen" data-en="Have it set up instead of searching yourself">Einrichten lassen statt selber suchen</h3>
+    <p style="color:var(--dim);font-size:16px;margin-top:6px" data-de="Gib deinem KI-Assistenten den Link zur Einrichtungs-Anleitung. Er führt dich Schritt für Schritt durch Schlüssel, Postfach und Server und fragt nie nach einem Passwort im Chat." data-en="Give your AI assistant the link to the setup guide. It walks you through keys, mailbox and server step by step and never asks for a password in the chat.">Gib deinem KI-Assistenten den Link zur Einrichtungs-Anleitung. Er führt dich Schritt für Schritt durch Schlüssel, Postfach und Server und fragt nie nach einem Passwort im Chat.</p>
+    <p style="margin-top:16px"><a class="btn ghost small" href="https://github.com/Nobody430/awaymate/blob/main/docs/ASSISTANT-SETUP.md" data-de="Anleitung für Assistenten" data-en="Guide for assistants">Anleitung für Assistenten</a></p>
+  </div>
 </div></div></section>
 
 <section class="band" id="coffee"><div class="in">

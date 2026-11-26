@@ -1,0 +1,6 @@
+# The landing page: a static site served by Cloudflare (no code runs, only the files in ./public).
+name = "awaymate"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./public"
