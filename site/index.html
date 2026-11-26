@@ -88,6 +88,13 @@ ol.steps li { counter-increment: s; background: var(--card); border-radius: 18px
 ol.steps li::before { content: counter(s); font: 700 15px var(--mono); color: var(--blue-ink); background: var(--blue); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; }
 ol.steps p { color: var(--dim); font-size: 15px; }
 .final { text-align: center; } .final .lead { margin: 0 auto; } .final .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+.give { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 28px; }
+.coin { background: var(--card); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.coin .qr { background: #fff; border-radius: 12px; padding: 6px; width: 144px; height: 144px; } .coin .qr svg { display: block; width: 100%; height: 100%; }
+.coin .net { font: 600 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--blue); }
+.coin code { font: 13px/1.5 var(--mono); color: var(--fg); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.coin button { align-self: flex-start; font: 650 14px var(--display); color: var(--blue-ink); background: var(--blue); border: 0; border-radius: 11px; padding: 9px 15px; cursor: pointer; }
+.coin .warn { color: var(--dim); font-size: 14px; }
 footer .in { padding-block: 30px 44px; color: var(--dim); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
 footer a { color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -192,6 +199,21 @@ footer a { color: var(--dim); }
     <b data-de="Assistent:" data-en="Assistant:">Assistent:</b> <span data-de="Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone." data-en="Done. The code is with the stay, the plan in your trip. Both reach the iPhone at its next sync.">Erledigt. Der Code steht bei der Unterkunft, der Plan in deiner Reise. Beides ist beim nächsten Abgleich auf dem iPhone.</span></div>
 </div></div></section>
 
+<section class="band" id="coffee"><div class="in">
+  <span class="eyebrow" data-de="Unterstützen" data-en="Support">Unterstützen</span>
+  <h2 data-de="Spendier mir einen Kaffee." data-en="Buy me a coffee.">Spendier mir einen Kaffee.</h2>
+  <p class="lead" data-de="Awaymate ist kostenlos und bleibt es. Wenn dir die App eine Reise leichter gemacht hat, freue ich mich über einen Kaffee." data-en="Awaymate is free and stays free. If the app made a trip easier for you, I am happy about a coffee.">Awaymate ist kostenlos und bleibt es. Wenn dir die App eine Reise leichter gemacht hat, freue ich mich über einen Kaffee.</p>
+  <div class="give">
+    <div class="coin">
+      <span class="net" data-de="Bitcoin · Netzwerk Bitcoin" data-en="Bitcoin · Bitcoin network">Bitcoin · Netzwerk Bitcoin</span>
+      <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" role="img" aria-label="QR-Code Bitcoin"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#06101f" d="M2 2.5h7m1 0h2m3 0h2m2 0h2m3 0h7m-29 1h1m5 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h4m2 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h4m2 0h4m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m2 0h1m4 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h1m2 0h2m4 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m1 0h1m5 0h2m-20 1h1m1 0h1m3 0h2m3 0h1m4 0h2m1 0h2m2 0h1m2 0h1m1 0h1m-26 1h3m1 0h6m1 0h3m2 0h3m1 0h1m4 0h1m-28 1h3m1 0h2m1 0h1m2 0h1m1 0h4m2 0h1m1 0h1m6 0h1m-24 1h1m2 0h1m1 0h2m2 0h2m2 0h1m3 0h1m1 0h2m-26 1h3m3 0h1m3 0h1m1 0h2m2 0h2m3 0h5m2 0h1m-29 1h1m2 0h1m3 0h1m3 0h2m1 0h3m1 0h1m1 0h4m1 0h4m-26 1h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m3 0h1m-29 1h2m3 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m-24 1h1m1 0h2m2 0h2m1 0h1m1 0h1m3 0h1m2 0h2m1 0h1m1 0h1m-27 1h4m3 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m-29 1h3m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h1m-27 1h4m1 0h1m1 0h1m2 0h1m1 0h3m1 0h2m2 0h1m1 0h2m2 0h1m-29 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h1m4 0h6m1 0h2m-21 1h2m2 0h1m1 0h2m4 0h1m3 0h3m1 0h1m-29 1h7m1 0h3m3 0h3m3 0h1m1 0h1m1 0h2m2 0h1m-29 1h1m5 0h1m2 0h1m1 0h2m3 0h1m2 0h2m3 0h1m3 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h3m1 0h1m1 0h6m2 0h1m-28 1h1m1 0h3m1 0h1m9 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m3 0h3m1 0h2m-29 1h1m5 0h1m3 0h3m1 0h3m1 0h2m1 0h1m1 0h2m-25 1h7m1 0h5m3 0h1m3 0h1m1 0h3m3 0h1"/></g></svg></div>
+      <code id="btc">39hKZ6vuYk7YbibkGUgfWoT7Ujivf2qUUR</code>
+      <button type="button" data-copy="btc" data-de="Adresse kopieren" data-en="Copy address">Adresse kopieren</button>
+      <span class="warn" data-de="Nur Bitcoin (BTC) an diese Adresse senden. Andere Coins oder Netzwerke gehen verloren." data-en="Send only Bitcoin (BTC) to this address. Other coins or networks are lost.">Nur Bitcoin (BTC) an diese Adresse senden. Andere Coins oder Netzwerke gehen verloren.</span>
+    </div>
+  </div>
+</div></section>
+
 <section id="start"><div class="in final">
   <span class="eyebrow" data-de="Loslegen" data-en="Get started">Loslegen</span>
   <h2 data-de="In zwei Minuten startklar." data-en="Ready in two minutes.">In zwei Minuten startklar.</h2>
@@ -211,6 +233,7 @@ footer a { color: var(--dim); }
 <footer><div class="in">
   <span>© 2026 Awaymate</span>
   <a href="https://github.com/Nobody430/awaymate">GitHub</a>
+  <a href="#coffee" data-de="Kaffee spendieren" data-en="Buy me a coffee">Kaffee spendieren</a>
   <a href="https://github.com/Nobody430/awaymate#privacy" data-de="Datenschutz" data-en="Privacy">Datenschutz</a>
   <a href="https://github.com/Nobody430/awaymate/blob/main/LICENSE.md" data-de="Lizenz: PolyForm Noncommercial" data-en="Licence: PolyForm Noncommercial">Lizenz: PolyForm Noncommercial</a>
   <span data-de="Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten." data-en="A private project, not affiliated with any airline or ride service. This page sets no cookies and loads nothing from third parties.">Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten.</span>
@@ -231,6 +254,19 @@ function paint() {
 }
 document.getElementById("lang").addEventListener("click", () => { lang = lang === "de" ? "en" : "de"; paint(); });
 paint();
+
+// ---- copy an address; the label answers, and falls back to selecting the text where copying is refused
+document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+  const code = document.getElementById(button.dataset.copy);
+  try {
+    await navigator.clipboard.writeText(code.textContent.trim());
+    button.textContent = lang === "de" ? "Kopiert" : "Copied";
+  } catch {
+    getSelection().selectAllChildren(code);
+    button.textContent = lang === "de" ? "Markiert – jetzt kopieren" : "Selected – copy now";
+  }
+  setTimeout(() => { button.textContent = button.dataset[lang]; }, 2500);
+}));
 
 // ---- hero: the world as dots; countries light up one after the other, like the scratch map in the app
 const canvas = document.getElementById("map"), g = canvas.getContext("2d");
