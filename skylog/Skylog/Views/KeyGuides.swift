@@ -103,16 +103,16 @@ extension KeyGuide {
 
     var isDone: Bool {
         let d = UserDefaults.standard
-        if id == "push" { return !(d.string(forKey: "pushServerToken") ?? "").isEmpty && !(d.string(forKey: "pushServerURL") ?? "").isEmpty }
-        return storageKey.map { !(d.string(forKey: $0) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
+        if id == "push" { return !Secrets.get("pushServerToken").isEmpty && !(d.string(forKey: "pushServerURL") ?? "").isEmpty }
+        return storageKey.map { !Secrets.get($0).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
     }
 
     /// Stores a pasted key and switches the app over to use it.
     func store(_ value: String) {
         guard let storageKey else { return }
         let d = UserDefaults.standard
-        d.set(value.trimmingCharacters(in: .whitespacesAndNewlines), forKey: storageKey)
-        let adb = !(d.string(forKey: "apiKey") ?? "").isEmpty, fa = !(d.string(forKey: "flightawareKey") ?? "").isEmpty
+        Secrets.set(value.trimmingCharacters(in: .whitespacesAndNewlines), for: storageKey)
+        let adb = !Secrets.get("apiKey").isEmpty, fa = !Secrets.get("flightawareKey").isEmpty
         if id == "adb" || id == "fa" {
             d.set((adb && fa ? FlightProvider.both : fa ? .flightaware : .aerodatabox).rawValue, forKey: "provider")
         }

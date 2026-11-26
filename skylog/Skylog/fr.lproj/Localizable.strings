@@ -262,6 +262,7 @@
 "Auf Sperrbildschirm verfolgen" = "Suivre sur l'écran verrouillé";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Active ensuite le connecteur dans la conversation.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Choisis ensuite « Connecter » et saisis le mot de passe du connecteur sur la page de connexion.";
+"Auf dem Server gelöscht. Der Abgleich ist aus." = "Supprimé sur le serveur. La synchronisation est désactivée.";
 "Auf der Karte" = "Sur la carte";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique.";
 "Auf welchen Tag?" = "Quel jour ?";
@@ -434,6 +435,7 @@
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "Le fichier calendrier contient les vols et hébergements à ajouter à n’importe quel calendrier.";
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "La carte ne répond pas pour l'instant. Réessaie dans un instant.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@";
+"Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "La copie de tes vols, voyages et réservations sur le serveur est supprimée et la synchronisation est désactivée ici. Tout reste sur cet appareil. Désactive aussi la synchronisation sur tes autres appareils, sinon ils renvoient leur copie.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La liste dépend de la durée du voyage : plus tu pars longtemps, plus il y a à faire. Ajoute tes propres points en haut ; balaie vers la gauche pour supprimer.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "La surveillance des e-mails est désactivée dans les réglages.";
 "Die Mails konnten nicht geprüft werden: %@" = "Impossible de vérifier tes e-mails : %@";
@@ -727,6 +729,7 @@
 "Kontinente" = "Continents";
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Type de compte : « Comptes dans un annuaire d'organisation et comptes Microsoft personnels » → Inscrire.";
 "Kopfhörer" = "Écouteurs";
+"Kopie auf dem Server löschen" = "Supprimer la copie sur le serveur";
 "Kopien von Pass und Tickets aufs Handy laden" = "Mettre des copies du passeport et des billets sur le téléphone";
 "Kopiert" = "Copié";
 "Kosten werden direkt von deinem Claude-Guthaben abgebucht. Die Mail-Texte gehen dafür verschlüsselt an Anthropic." = "Les coûts sont débités directement de ton crédit Claude. Pour cela, le texte des e-mails est envoyé chiffré à Anthropic.";
@@ -779,6 +782,7 @@
 "Längster Flug" = "Vol le plus long";
 "Längster Flug: %@ → %@ · %@" = "Vol le plus long : %@ → %@ · %@";
 "Löschen" = "Supprimer";
+"Löschen fehlgeschlagen (Fehler %lld)." = "Échec de la suppression (erreur %lld).";
 "Mail-Text einfügen" = "Coller le texte de l'e-mail";
 "Mails geprüft" = "E-mails vérifiés";
 "Mails jetzt prüfen" = "Vérifier les e-mails maintenant";

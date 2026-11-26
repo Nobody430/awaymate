@@ -45,11 +45,12 @@ enum TravelProfile {
     }
 
     private static func json<T: Decodable>(_ key: String, _ type: T.Type) -> T? {
-        UserDefaults.standard.string(forKey: key).flatMap { try? JSONDecoder().decode(type, from: Data($0.utf8)) }
+        let text = Secrets.get(key)
+        return text.isEmpty ? nil : try? JSONDecoder().decode(type, from: Data(text.utf8))
     }
 
     private static func store<T: Encodable>(_ value: T, _ key: String) {
-        UserDefaults.standard.set((try? JSONEncoder().encode(value)).flatMap { String(data: $0, encoding: .utf8) }, forKey: key)
+        Secrets.set((try? JSONEncoder().encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? "", for: key)
     }
 
     static var answers: [String: String] {

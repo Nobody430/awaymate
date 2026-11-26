@@ -665,6 +665,12 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   Ohne «Persönliches mitgeben» kann ein Assistent Codes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
 - **Gäste** erreichen nur die Flugabfragen, die die App selbst macht; deine Schlüssel verlassen den Server nie.
 - **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter.
+- **Schlüssel liegen im Schlüsselbund.** API-Schlüssel, das Server-Passwort, ein Einladungscode und das persönliche Profil
+  (Freitext und Antworten) liegen im Schlüsselbund des iPhones, nicht in der Einstellungsdatei der App. Ein gelöschter
+  Schlüssel ist weg; ein Update zieht vorhandene von selbst um.
+- **Kopie vom Server nehmen:** Einstellungen → Echtzeit-Pushs → «Kopie auf dem Server löschen» entfernt die abgeglichenen
+  Flüge, Reisen und Buchungen von deinem Server und schaltet den Abgleich auf diesem Gerät aus; auf dem Telefon bleibt alles.
+- **Der JSON-Export** enthält keine Buchungscodes und keine Links zu geteilten Seiten.
 - **Privates in der Zwischenablage:** Ein kopierter Buchungscode bleibt auf diesem Telefon und verschwindet nach zehn Minuten.
 - Keine Keys, Tokens oder Passwörter im Repository; alles liegt in GitHub-Secrets oder auf dem Gerät.
 - Wenn du einen sicherheitsrelevanten Fehler findest, melde ihn bitte über ein privates GitHub-Advisory statt öffentlich.

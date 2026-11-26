@@ -11,6 +11,7 @@ struct SkylogApp: App {
     init() {
         // after a reinstall: keys and settings come back from the keychain before anything reads them
         SettingsBackup.restoreIfNeeded()
+        Secrets.migrate()
         AppMode.decide(hasFlights: !FlightStore.shared.flights.isEmpty)
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         NotificationDelegate.registerCategories()

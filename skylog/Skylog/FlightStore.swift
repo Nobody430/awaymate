@@ -638,7 +638,18 @@ final class FlightStore {
 
     func exportURL() -> URL? {
         let url = FileManager.default.temporaryDirectory.appending(path: "Awaymate-Fluege.json")
-        guard let data = try? Self.encoder.encode(flights), (try? data.write(to: url)) != nil else { return nil }
+        // The file is meant to be passed on or kept somewhere: booking codes and the links to shared pages stay out.
+        let plain = flights.map { flight -> Flight in
+            var f = flight
+            if let code = f.bookingReference?.uppercased(), !code.isEmpty {
+                f.notes = f.notes.split(separator: "\n", omittingEmptySubsequences: false)
+                    .filter { !$0.uppercased().contains(code) }.joined(separator: "\n")
+            }
+            f.bookingReference = nil
+            f.shareToken = nil
+            return f
+        }
+        guard let data = try? Self.encoder.encode(plain), (try? data.write(to: url)) != nil else { return nil }
         return url
     }
 

@@ -5,7 +5,7 @@ import UIKit
 @MainActor
 enum PushClient {
     private static var ownURL: String { (UserDefaults.standard.string(forKey: "pushServerURL") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
-    private static var ownToken: String { (UserDefaults.standard.string(forKey: "pushServerToken") ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+    private static var ownToken: String { Secrets.get("pushServerToken").trimmingCharacters(in: .whitespacesAndNewlines) }
     /// The user's own server – or, for a guest, the server of whoever invited them (with the invitation code as password).
     static var isGuest: Bool { Invite.active }
     static var serverURL: String { isGuest ? Invite.server : ownURL }

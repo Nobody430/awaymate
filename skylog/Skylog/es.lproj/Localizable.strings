@@ -262,6 +262,7 @@
 "Auf Sperrbildschirm verfolgen" = "Seguir en la pantalla de bloqueo";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "En claude.ai: Ajustes → Conectores → «Añadir conector personalizado». Nombre «Awaymate» y pega la dirección copiada. Después activa el conector en el chat.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "En claude.ai: Ajustes → Conectores → «Añadir conector personalizado». Nombre «Awaymate» y pega la dirección copiada. Luego elige «Conectar» e introduce la contraseña del conector en la página de inicio de sesión.";
+"Auf dem Server gelöscht. Der Abgleich ist aus." = "Borrado del servidor. La sincronización está desactivada.";
 "Auf der Karte" = "En el mapa";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "El conector se cambió más tarde en otro dispositivo. Vuelve a cambiarlo aquí para que valga este ajuste.";
 "Auf welchen Tag?" = "¿A qué día?";
@@ -434,6 +435,7 @@
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "El archivo de calendario contiene vuelos y alojamientos para añadir a cualquier calendario.";
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "El mapa no responde ahora mismo. Inténtalo de nuevo en un momento.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "El mapa no encontró la dirección con certeza. Pégala en Uber como destino: %@";
+"Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "Se borra la copia de tus vuelos, viajes y reservas del servidor y la sincronización se desactiva aquí. En este dispositivo se conserva todo. Desactiva también la sincronización en tus otros dispositivos; si no, volverán a subir su copia.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La lista depende de la duración del viaje: cuanto más tiempo estés fuera, más hay que hacer. Añade tus puntos arriba; desliza a la izquierda para borrar.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "La supervisión del correo está desactivada en los ajustes.";
 "Die Mails konnten nicht geprüft werden: %@" = "No se pudieron comprobar los correos: %@";
@@ -727,6 +729,7 @@
 "Kontinente" = "Continentes";
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Tipo de cuenta: «Cuentas en cualquier directorio organizativo y cuentas personales de Microsoft» → Registrar.";
 "Kopfhörer" = "Auriculares";
+"Kopie auf dem Server löschen" = "Borrar la copia del servidor";
 "Kopien von Pass und Tickets aufs Handy laden" = "Guardar en el móvil copias del pasaporte y los billetes";
 "Kopiert" = "Copiado";
 "Kosten werden direkt von deinem Claude-Guthaben abgebucht. Die Mail-Texte gehen dafür verschlüsselt an Anthropic." = "El coste se descuenta directamente de tu saldo de Claude. Para ello, los textos de los correos se envían cifrados a Anthropic.";
@@ -779,6 +782,7 @@
 "Längster Flug" = "Vuelo más largo";
 "Längster Flug: %@ → %@ · %@" = "Vuelo más largo: %@ → %@ · %@";
 "Löschen" = "Eliminar";
+"Löschen fehlgeschlagen (Fehler %lld)." = "No se pudo borrar (error %lld).";
 "Mail-Text einfügen" = "Pegar texto del correo";
 "Mails geprüft" = "Correos comprobados";
 "Mails jetzt prüfen" = "Comprobar correos ahora";

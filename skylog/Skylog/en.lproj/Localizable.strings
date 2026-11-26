@@ -262,6 +262,7 @@
 "Auf Sperrbildschirm verfolgen" = "Track on Lock Screen";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "On claude.ai: Settings → Connectors → “Add custom connector”. Name it “Awaymate” and paste the copied address. Then switch the connector on in the chat.";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "On claude.ai: Settings → Connectors → “Add custom connector”. Name it “Awaymate” and paste the copied address. Then choose “Connect” and enter the connector password on the sign-in page.";
+"Auf dem Server gelöscht. Der Abgleich ist aus." = "Deleted on the server. The sync is off.";
 "Auf der Karte" = "On the map";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "The connector was changed later on another device. Switch it once more here to make this setting count.";
 "Auf welchen Tag?" = "To which day?";
@@ -434,6 +435,7 @@
 "Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "The calendar file contains flights and stays to add to any calendar.";
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "The map is not answering right now. Try again in a moment.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "The map could not find the address for certain. Paste it into Uber as the destination: %@";
+"Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "The copy of your flights, trips and bookings on the server is deleted and the sync is switched off here. Everything stays on this device. Switch the sync off on your other devices too, otherwise they upload their copy again.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "The list depends on the length of the trip: the longer you are away, the more there is to do. Add your own items above; swipe left to delete.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "Mail monitoring is switched off in the settings.";
 "Die Mails konnten nicht geprüft werden: %@" = "Your emails could not be checked: %@";
@@ -727,6 +729,7 @@
 "Kontinente" = "Continents";
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Account type: “Accounts in any organizational directory and personal Microsoft accounts” → Register.";
 "Kopfhörer" = "Headphones";
+"Kopie auf dem Server löschen" = "Delete the copy on the server";
 "Kopien von Pass und Tickets aufs Handy laden" = "Put copies of passport and tickets on your phone";
 "Kopiert" = "Copied";
 "Kosten werden direkt von deinem Claude-Guthaben abgebucht. Die Mail-Texte gehen dafür verschlüsselt an Anthropic." = "Costs are charged directly to your Claude credit. The email text is sent encrypted to Anthropic for this.";
@@ -779,6 +782,7 @@
 "Längster Flug" = "Longest flight";
 "Längster Flug: %@ → %@ · %@" = "Longest flight: %@ → %@ · %@";
 "Löschen" = "Delete";
+"Löschen fehlgeschlagen (Fehler %lld)." = "Deleting failed (error %lld).";
 "Mail-Text einfügen" = "Paste email text";
 "Mails geprüft" = "Emails checked";
 "Mails jetzt prüfen" = "Check emails now";

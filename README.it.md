@@ -663,6 +663,12 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   Senza «condividi i codici» un assistente non può né leggere né sovrascrivere codici, note, programma o profilo.
 - **Gli ospiti** raggiungono solo le ricerche di voli che fa l'app stessa; le tue chiavi non lasciano mai il server.
 - **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale.
+- **Le chiavi sono nel portachiavi.** Le chiavi API, la password del server, un codice d'invito e il profilo personale
+  (testo libero e risposte) sono nel portachiavi dell'iPhone, non nel file delle impostazioni dell'app. Una chiave
+  eliminata non c'è più; un aggiornamento sposta da solo quelle esistenti.
+- **Togliere la copia dal server:** Impostazioni → push in tempo reale → «Elimina la copia sul server» rimuove dal tuo
+  server voli, viaggi e prenotazioni sincronizzati e disattiva la sincronizzazione su questo dispositivo; sul telefono resta tutto.
+- **L'esportazione JSON** non contiene codici di prenotazione né link a pagine condivise.
 - **Dati privati negli appunti:** un codice di prenotazione copiato resta su questo telefono e sparisce dopo dieci minuti.
 - Nessuna chiave, token o password nel repository; tutto si trova nei secret di GitHub o sul dispositivo.
 - Se trovi un bug che riguarda la sicurezza, segnalalo tramite un advisory privato di GitHub invece che pubblicamente.

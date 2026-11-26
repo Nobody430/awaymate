@@ -14,6 +14,9 @@ concurrency:
   group: site-deploy
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   cloudflare:
     runs-on: ubuntu-latest
@@ -37,7 +40,7 @@ jobs:
         working-directory: site
         run: |
           set -o pipefail
-          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
           url=$(grep -o 'https://[a-z0-9.-]*workers\.dev' deploy.log | head -1)
           echo "### Landing page" >> "$GITHUB_STEP_SUMMARY"
           echo "${url:-see the log}" >> "$GITHUB_STEP_SUMMARY"

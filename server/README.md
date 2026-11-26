@@ -47,6 +47,7 @@ With `Authorization: Bearer <SERVER_TOKEN>`:
 
 | Call | Purpose |
 |---|---|
+| `DELETE /data` | removes the synced document from the server (server password) |
 | `GET /health` | answers `{"ok":true}` and nothing else (no password) |
 | `POST /sync` | the app reports device, language, upcoming flights, shared trips, Live Activity tokens, the connector setting and optionally the FlightAware and AeroDataBox keys |
 | `POST /test` | test notification |

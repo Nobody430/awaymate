@@ -63,7 +63,7 @@ enum DeviceSync {
 
         /// The profile as it is on this device.
         static var local: Profile {
-            Profile(aboutMe: UserDefaults.standard.string(forKey: "aboutMe") ?? "", answers: TravelProfile.answers,
+            Profile(aboutMe: Secrets.get("aboutMe"), answers: TravelProfile.answers,
                     essentials: TravelProfile.essentials, modified: UserDefaults.standard.object(forKey: stampKey) as? Date)
         }
 
@@ -78,7 +78,7 @@ enum DeviceSync {
         func apply() {
             let d = UserDefaults.standard
             guard let modified, modified > (d.object(forKey: Profile.stampKey) as? Date ?? .distantPast) else { return }
-            if let aboutMe { d.set(aboutMe, forKey: "aboutMe") }
+            if let aboutMe { Secrets.set(aboutMe, for: "aboutMe") }
             if let answers { TravelProfile.answers = answers }
             if let essentials {
                 let known = Set(TravelProfile.essentials)
@@ -288,6 +288,21 @@ enum DeviceSync {
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = body
         return r
+    }
+
+    /// Removes the copy on the server and switches the sync off on this device. What is on the device stays.
+    /// Returns what to tell the user.
+    static func clearServer() async -> String {
+        do {
+            let (_, response) = try await URLSession.shared.data(for: try request("DELETE"))
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard code == 200 else { return String(localized: "Löschen fehlgeschlagen (Fehler \(code)).") }
+            UserDefaults.standard.set(false, forKey: "deviceSync")
+            lastStatus = nil
+            return String(localized: "Auf dem Server gelöscht. Der Abgleich ist aus.")
+        } catch {
+            return error.localizedDescription
+        }
     }
 
     private static func fetch() async throws -> Envelope {

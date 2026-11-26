@@ -663,6 +663,12 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   códigos», un asistente no puede leer ni sobrescribir códigos, notas, el plan diario ni el perfil.
 - **Los invitados** solo llegan a las búsquedas de vuelos que hace la propia app; tus claves nunca salen del servidor.
 - **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo.
+- **Las claves están en el llavero.** Las claves de API, la contraseña del servidor, un código de invitación y el perfil
+  personal (texto libre y respuestas) se guardan en el llavero del iPhone, no en el archivo de ajustes de la app. Una
+  clave borrada desaparece; una actualización traslada sola las existentes.
+- **Quitar la copia del servidor:** Ajustes → push en tiempo real → «Borrar la copia del servidor» elimina de tu servidor
+  los vuelos, viajes y reservas sincronizados y desactiva la sincronización en este dispositivo; el teléfono lo conserva todo.
+- **La exportación JSON** no incluye códigos de reserva ni enlaces a páginas compartidas.
 - **Datos privados en el portapapeles:** un código de reserva copiado se queda en este teléfono y desaparece a los diez minutos.
 - No hay claves, tokens ni contraseñas en el repositorio; todo está en los secretos de GitHub o en el dispositivo.
 - Si encuentras un fallo relacionado con la seguridad, comunícalo mediante un aviso privado de GitHub (advisory) en vez de hacerlo públicamente.

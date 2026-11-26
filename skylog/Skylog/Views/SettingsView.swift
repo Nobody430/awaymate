@@ -3,23 +3,23 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(FlightStore.self) private var store
-    @AppStorage("apiKey") private var apiKey = ""
+    @Secret("apiKey") private var apiKey = ""
     @AppStorage("provider") private var provider = FlightProvider.aerodatabox.rawValue
-    @AppStorage("flightawareKey") private var flightawareKey = ""
+    @Secret("flightawareKey") private var flightawareKey = ""
     @AppStorage("autoRefresh") private var autoRefresh = true
     @AppStorage("notifyChanges") private var notifyChanges = true
     @AppStorage("reminders") private var reminders = true
     @AppStorage("liveActivities") private var liveActivities = true
     @AppStorage("outlookClientID") private var outlookClientID = ""
-    @AppStorage("anthropicKey") private var anthropicKey = ""
-    @AppStorage("openaiKey") private var openaiKey = ""
+    @Secret("anthropicKey") private var anthropicKey = ""
+    @Secret("openaiKey") private var openaiKey = ""
     @AppStorage("openaiModel") private var openaiModel = "gpt-5-mini"
     @AppStorage("aiProvider") private var aiProvider = AIClient.Provider.claudeFast.rawValue
     @AppStorage("passengerName") private var passengerName = ""
     @AppStorage("mailWatch") private var mailWatch = true
     @AppStorage("pushServerURL") private var pushServerURL = ""
     @AppStorage("travelMode") private var travelMode = true
-    @AppStorage("pushServerToken") private var pushServerToken = ""
+    @Secret("pushServerToken") private var pushServerToken = ""
     @State private var pushStatus: String?
     @AppStorage("mailAutoAdd") private var mailAutoAdd = false
     @AppStorage("homeStation") private var homeStation = ""
@@ -34,6 +34,7 @@ struct SettingsView: View {
     @AppStorage("deviceSync") private var deviceSync = false
     @AppStorage(AppMode.key) private var nerd = false
     @State private var syncStatus: String?
+    @State private var askClearServer = false
     @State private var diagFile: SharedFile?
     @State private var exportFile: URL?
     @State private var confirmDupes = false
@@ -211,6 +212,18 @@ struct SettingsView: View {
                             Task { await DeviceSync.sync(); syncStatus = DeviceSync.lastStatus }
                         }
                         if let s = syncStatus ?? DeviceSync.lastStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                    }
+                    if !pushServerURL.isEmpty && !pushServerToken.isEmpty {
+                        Button("Kopie auf dem Server löschen", role: .destructive) { askClearServer = true }
+                            .confirmationDialog("Kopie auf dem Server löschen", isPresented: $askClearServer, titleVisibility: .visible) {
+                                Button("Löschen", role: .destructive) {
+                                    Task { syncStatus = await DeviceSync.clearServer() }
+                                }
+                                Button("Abbrechen", role: .cancel) {}
+                            } message: {
+                                Text("Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch.")
+                            }
+                        if !deviceSync, let s = syncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
                     }
                     NavigationLink { KeyGuideView(guide: .pushServer) } label: {
                         Label("So richtest du den Server ein", systemImage: "questionmark.circle")

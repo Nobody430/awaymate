@@ -665,6 +665,12 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
   ou le profil.
 - **Les invités** n'atteignent que les recherches de vols que l'app fait elle-même ; tes clés ne quittent jamais le serveur.
 - **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct.
+- **Les clés sont dans le trousseau.** Les clés API, le mot de passe du serveur, un code d'invitation et le profil
+  personnel (texte libre et réponses) sont conservés dans le trousseau de l'iPhone, pas dans le fichier de réglages de
+  l'app. Une clé supprimée a disparu ; une mise à jour déplace d'elle-même celles qui existent.
+- **Retirer la copie du serveur :** Réglages → push en temps réel → « Supprimer la copie sur le serveur » retire de ton
+  serveur les vols, voyages et réservations synchronisés et désactive la synchronisation sur cet appareil ; le téléphone garde tout.
+- **L'export JSON** ne contient ni codes de réservation ni liens vers des pages partagées.
 - **Données privées dans le presse-papiers :** un code de réservation copié reste sur ce téléphone et disparaît après dix minutes.
 - Pas de clés, de jetons ni de mots de passe dans le dépôt ; tout est dans les secrets GitHub ou sur l'appareil.
 - Si tu trouves un bug lié à la sécurité, signale-le via un avis de sécurité GitHub privé plutôt que publiquement.

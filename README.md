@@ -660,6 +660,12 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   neither read nor overwrite codes, notes, the day plan or the profile.
 - **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
 - **The push relay** passes on plain notifications and Live Activity updates, nothing else.
+- **Keys are in the keychain.** API keys, the server password, an invitation code and the personal profile (free text and
+  answers) are kept in the iPhone's keychain, not in the app's settings file. A key you delete is gone; an update moves
+  existing ones over by itself.
+- **Take the copy off the server:** Settings → real-time pushes → "Delete the copy on the server" removes the synced
+  flights, trips and bookings from your server and switches the sync off on that device; the phone keeps everything.
+- **The JSON export** carries no booking codes and no links to shared pages.
 - **Private things on the clipboard:** a copied booking code stays on this phone and disappears after ten minutes.
 - No keys, tokens or passwords in the repository; everything is in GitHub secrets or on the device.
 - If you find a security-related bug, please report it through a private GitHub advisory instead of publicly.

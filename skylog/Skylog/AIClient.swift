@@ -19,7 +19,7 @@ enum AIClient {
     }
 
     private static func setting(_ key: String) -> String {
-        (UserDefaults.standard.string(forKey: key) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        Secrets.get(key).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static var hasKey: Bool {

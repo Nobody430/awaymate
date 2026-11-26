@@ -244,7 +244,7 @@ enum FlightAware {
     static let base = "https://aeroapi.flightaware.com/aeroapi"
 
     static var apiKey: String {
-        (UserDefaults.standard.string(forKey: "flightawareKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        Secrets.get("flightawareKey").trimmingCharacters(in: .whitespacesAndNewlines)
     }
     /// A key of one's own, or an invitation whose server has one
     static var hasKey: Bool { !apiKey.isEmpty || Invite.hasFlightAware }

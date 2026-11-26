@@ -7,12 +7,12 @@ enum Invite {
     private static var d: UserDefaults { .standard }
 
     static var server: String { d.string(forKey: "inviteServer") ?? "" }
-    static var code: String { d.string(forKey: "inviteCode") ?? "" }
+    static var code: String { Secrets.get("inviteCode") }
     static var host: String { d.string(forKey: "inviteName") ?? "" }
 
     /// In use: a code is stored and no server of one's own is set up (that one always comes first).
     static var active: Bool {
-        !server.isEmpty && !code.isEmpty && (d.string(forKey: "pushServerToken") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !server.isEmpty && !code.isEmpty && Secrets.get("pushServerToken").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     /// What the inviting server can look up (depends on the keys its owner entered).
     static var hasAeroDataBox: Bool { active && d.bool(forKey: "inviteADB") }
@@ -73,7 +73,7 @@ enum Invite {
         do {
             let r = try await check(server: server, code: code)
             d.set(server, forKey: "inviteServer")
-            d.set(code, forKey: "inviteCode")
+            Secrets.set(code, for: "inviteCode")
             d.set(r.status.name, forKey: "inviteName")
             d.set(r.fa, forKey: "inviteFA")
             d.set(r.adb, forKey: "inviteADB")
@@ -92,7 +92,8 @@ enum Invite {
     }
 
     static func leave() {
-        for k in ["inviteServer", "inviteCode", "inviteName", "inviteFA", "inviteADB"] { d.removeObject(forKey: k) }
+        for k in ["inviteServer", "inviteName", "inviteFA", "inviteADB"] { d.removeObject(forKey: k) }
+        Secrets.set("", for: "inviteCode")
     }
 
     /// A request to one of the data services, sent to the inviting server instead ("adb" or "fa").

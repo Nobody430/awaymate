@@ -219,7 +219,7 @@ enum OpenSky {
 
 enum Settings {
     static var apiKey: String {
-        (UserDefaults.standard.string(forKey: "apiKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        Secrets.get("apiKey").trimmingCharacters(in: .whitespacesAndNewlines)
     }
     /// A key of one's own, or an invitation whose server has one
     static var hasKey: Bool { !apiKey.isEmpty || Invite.hasAeroDataBox }

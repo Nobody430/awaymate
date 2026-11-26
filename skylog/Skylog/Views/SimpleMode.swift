@@ -15,7 +15,7 @@ enum AppMode {
         let d = UserDefaults.standard
         guard d.object(forKey: key) == nil else { return }
         let keys = ["apiKey", "flightawareKey", "anthropicKey", "openaiKey", "outlookClientID", "pushServerToken"]
-        let configured = keys.contains { !(d.string(forKey: $0) ?? "").isEmpty }
+        let configured = keys.contains { !Secrets.get($0).isEmpty }
         d.set(configured, forKey: key)
         if configured || hasFlights { d.set(true, forKey: "welcomed") }
     }

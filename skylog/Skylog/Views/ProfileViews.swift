@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Passport and the free text about oneself.
 struct ProfileSettingsView: View {
-    @AppStorage("aboutMe") private var aboutMe = ""
+    @Secret("aboutMe") private var aboutMe = ""
     @State private var passport = Passport.expiry
 
     var body: some View {

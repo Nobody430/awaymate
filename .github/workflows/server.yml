@@ -17,6 +17,9 @@ concurrency:
   group: server-deploy
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   cloudflare:
     runs-on: ubuntu-latest
@@ -52,12 +55,12 @@ jobs:
         if: steps.check.outputs.relay == 'true'
         working-directory: relay
         run: |
-          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
           python3 - <<'PY' > secrets.json
           import json, os
           print(json.dumps({k: os.environ[k] for k in ("APNS_KEY_ID", "APNS_KEY_P8", "APPLE_TEAM_ID")}))
           PY
-          npx --yes wrangler@4 secret bulk secrets.json
+          npx --yes wrangler@4.168.0 secret bulk secrets.json
           rm -f secrets.json
           url=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' deploy.log | head -1)
           echo "### Relay: $url" >> "$GITHUB_STEP_SUMMARY"
@@ -73,13 +76,13 @@ jobs:
         if: steps.check.outputs.server == 'true'
         working-directory: server
         run: |
-          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
           python3 - <<'PY' > secrets.json
           import json, os
           keys = ("SERVER_TOKEN", "APNS_KEY_ID", "APNS_KEY_P8", "APPLE_TEAM_ID", "RELAY_URL", "FLIGHTAWARE_KEY")
           print(json.dumps({k: os.environ[k] for k in keys if os.environ.get(k)}))
           PY
-          npx --yes wrangler@4 secret bulk secrets.json
+          npx --yes wrangler@4.168.0 secret bulk secrets.json
           rm -f secrets.json
           url=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' deploy.log | head -1)
           echo "### Push-Server: $url" >> "$GITHUB_STEP_SUMMARY"

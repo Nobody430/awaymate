@@ -758,6 +758,12 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         const doc = await store.get();
         return { status: 200, json: { rev: doc?.rev || 0, data: doc?.data ?? null } };
       }
+      // the owner takes the copy off the server (the phone keeps everything)
+      if (req.method === "DELETE") {
+        const cur = await store.get();
+        await store.put({ rev: (cur?.rev || 0) + 1, data: null });
+        return { status: 200, json: { ok: true } };
+      }
       if (req.method === "PUT") {
         let put;
         try { put = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "json" } }; }
