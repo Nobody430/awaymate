@@ -144,3 +144,21 @@ On Cloudflare neither is needed.
 
 - The relay passes on only plain notifications and Live Activity updates, and only to the Awaymate app. It does not
   verify who the sender is; anyone who knows a device's push token could send that device a notification through it.
+
+## A name of your own, and moving the server
+
+Set the repository secret `SERVER_NAME` (lower-case letters, digits, hyphens; at most 63). The workflow then deploys
+the server under that name and masks the name and address in the log, so the address is written nowhere public.
+
+If a server under the default name (`wrangler.toml`) already runs, the same run moves it:
+
+1. the old server is deployed with the current code;
+2. the new one is deployed under `SERVER_NAME` with the same secrets;
+3. `GET /move/export` on the old server (server password) hands over devices, invitations, the connector setting and
+   the synced document; `POST /move/import` on the new one takes them only while it is empty (409 otherwise);
+4. the secret `MOVED_TO` on the old server makes it a signpost: its own phones and guests (they prove who they are)
+   get `410 {"moved": "https://…"}` and the app takes the new address over; a valid shared link is sent on with 308;
+   anyone else gets 404 and learns nothing. A moved server checks no flights and sends nothing.
+
+Assistants sign in again at the new address. Delete the old Worker in Cloudflare once all devices have moved.
+

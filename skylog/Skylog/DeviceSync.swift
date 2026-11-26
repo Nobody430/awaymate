@@ -340,6 +340,7 @@ enum DeviceSync {
 
     private static func fetch() async throws -> Envelope {
         let (data, response) = try await URLSession.shared.data(for: try request("GET"))
+        if PushClient.followMove(data, response) { throw APIError.http(410) }
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw APIError.http(code) }
         return try JSONDecoder().decode(Envelope.self, from: data)

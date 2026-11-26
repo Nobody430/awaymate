@@ -473,6 +473,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
 
   let running = false;
   async function loop() {
+    // a server that has moved watches nothing any more: the new one does, and two would notify twice
+    if (cfg.movedTo) return;
     if (running) return;
     running = true;
     let dirty = false;
@@ -664,6 +666,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
   async function handle(req) {
+    if (cfg.movedTo) return movedAnswer(req);
     if (req.path === "/health") {
       // says only that the server is alive: how many phones it knows and what it is set up with is nobody's business
       return { status: 200, json: { ok: true } };
@@ -753,6 +756,31 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (!cfg.token || !safeEqual(req.authorization || "", `Bearer ${cfg.token}`)) return { status: 401, json: { error: "unauthorized" } };
 
     // Device sync: one opaque document per server, merged by the apps (the server only stores it)
+    // Moving to another server: the owner takes everything along (the new server only accepts it while empty).
+    if (req.path === "/move/export" && req.method === "GET") {
+      const doc = store ? await store.get() : null;
+      return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, mcp: state.mcp, setup: state.setup },
+                                    sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? withoutAccess(doc.data) : null } : null } };
+    }
+    if (req.path === "/move/import" && req.method === "POST") {
+      const cur = store ? await store.get() : null;
+      if (Object.keys(state.devices || {}).length || Object.keys(state.guests || {}).length || (cur?.rev || 0) > 0) {
+        return { status: 409, json: { error: "not empty" } };
+      }
+      let m;
+      try { m = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "json" } }; }
+      const s = m && typeof m.state === "object" && m.state ? m.state : {};
+      if (s.devices && typeof s.devices === "object") state.devices = s.devices;
+      if (s.guests && typeof s.guests === "object") state.guests = s.guests;
+      // the connector moves with its password; every assistant signs in again at the new address
+      if (s.mcp && typeof s.mcp === "object") state.mcp = s.mcp;
+      if (s.setup && typeof s.setup === "object") state.setup = s.setup;
+      if (store && m.sync && typeof m.sync.data === "string" && m.sync.data.length <= 4_000_000) {
+        await store.put({ rev: Math.max(1, Number(m.sync.rev) || 1), data: withoutAccess(m.sync.data) });
+      }
+      await save();
+      return { status: 200, json: { ok: true, devices: Object.keys(state.devices).length, guests: Object.keys(state.guests || {}).length } };
+    }
     if (req.path === "/data" && store) {
       if (req.method === "GET") {
         const doc = await store.get();
@@ -1084,6 +1112,24 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   function dev_updated(f) {
     for (const dev of Object.values(state.devices)) if ((dev.flights || []).includes(f)) return dev.updated;
     return null;
+  }
+
+  /** What a server that has moved still answers. Its own phones and guests learn the new address (they prove who they
+   *  are); a valid shared link is sent on; anyone else learns nothing, not even that there is a new address. */
+  function movedAnswer(req) {
+    const to = String(cfg.movedTo).replace(/\/+$/, "");
+    if (req.path === "/health") return { status: 200, json: { ok: true } };
+    if (req.method === "GET" && (req.path.startsWith("/s/") || req.path.startsWith("/t/"))) {
+      const token = req.path.slice(3).split("/")[0];
+      const known = /^[A-Za-z0-9_-]{20,64}$/.test(token) && Object.values(state.devices).some((d) =>
+        (d.flights || []).some((f) => f.share === token) || (d.trips || []).some((t) => t.token === token));
+      return known ? { status: 308, redirect: to + req.path } : { status: 404, json: { error: "not found" } };
+    }
+    const bearer = (req.authorization || "").replace(/^Bearer\s+/i, "");
+    const owner = cfg.token && safeEqual(req.authorization || "", `Bearer ${cfg.token}`);
+    const isGuest = /^[A-Za-z0-9]{12,32}$/.test(bearer) && !!guest(bearer);
+    if (owner || isGuest) return { status: 410, json: { error: "moved", moved: to } };
+    return { status: 404, json: { error: "not found" } };
   }
 
   return { loop, handle };

@@ -502,6 +502,13 @@ Kurz gesagt: Projekt forken → Cloudflare-Konto → vier Secrets in deinem Fork
 (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SERVER_TOKEN`, `RELAY_URL`) → den Workflow
 "Deploy push server" ausführen → Adresse und Passwort in Awaymate unter *Einstellungen → Echtzeit-Pushs* eintragen.
 
+**Ein eigener Name für den Server (optional):** Leg im Geheimnis `SERVER_NAME` einen beliebigen Namen ab (Kleinbuchstaben,
+Ziffern und Bindestriche). Der Ablauf betreibt deinen Server dann unter diesem Namen; die Adresse steht nirgends im
+öffentlichen Projekt und wird im Build-Protokoll geschwärzt. Läuft schon ein Server unter dem Standardnamen, übergibt er
+alles (Geräte, Einladungen, Connector, abgeglichene Daten) und zeigt deinen Telefonen und Gästen danach nur noch den Weg zur
+neuen Adresse; die App übernimmt sie von selbst. Danach den Connector im Assistenten mit der neuen Adresse neu eintragen (sie
+steht in der App). Früher geteilte Links funktionieren weiter, solange der alte Server besteht.
+
 Schritt für Schritt: in der App unter *Einstellungen → Echtzeit-Pushs → So richtest du den Server ein*.
 Technische Details und Docker: [`server/README.md`](server/README.md). Relay-Adresse: siehe [Relay](#relay).
 

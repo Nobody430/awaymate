@@ -14,6 +14,28 @@ enum PushClient {
     /// Things only the owner of a server can use: sync between devices, the connector, invitations.
     static var isOwner: Bool { isConfigured && !isGuest }
 
+    /// The server has moved: it answers its own phones and guests with the new address (410, {"moved": "https://…"}).
+    /// The app takes it over and carries on there. Returns true when it did.
+    @discardableResult
+    static func followMove(_ data: Data, _ response: URLResponse?) -> Bool {
+        guard (response as? HTTPURLResponse)?.statusCode == 410,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let to = json["moved"] as? String, let url = URL(string: to), url.scheme == "https",
+              let host = url.host, host.range(of: "^[a-z0-9.-]+$", options: .regularExpression) != nil else { return false }
+        let d = UserDefaults.standard
+        if isGuest {
+            guard Invite.server != host else { return false }
+            d.set(host, forKey: "inviteServer")
+        } else {
+            guard ownURL != host else { return false }
+            d.set(host, forKey: "pushServerURL")
+        }
+        DiagLog.add("server", "Server ist umgezogen – neue Adresse übernommen")
+        scheduleSync()
+        Task { await DeviceSync.sync() }
+        return true
+    }
+
     /// Language the app is shown in ("de", "en" …) – the server writes its notifications in it.
     static var appLanguage: String { String((Bundle.main.preferredLocalizations.first ?? "de").prefix(2)) }
 
@@ -163,6 +185,7 @@ enum PushClient {
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
+            if followMove(data, response) { return }
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             lastStatus = code == 200 ? String(localized: "Verbunden · \(flights.count) Flüge beobachtet") : String(localized: "Fehler \(code): \(String(data: data, encoding: .utf8) ?? "")")
         } catch {

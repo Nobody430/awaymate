@@ -13,7 +13,8 @@ export class SkylogState extends DurableObject {
                     topic: env.APNS_TOPIC || "com.nobody430.skylog" };
     const direct = !!(creds.keyId && creds.p8 && creds.teamId);
     const relay = env.RELAY_URL || "";
-    const cfg = { token: env.SERVER_TOKEN || "", faKey: env.FLIGHTAWARE_KEY || "", maxDevices: Number(env.MAX_DEVICES || 20),
+    // MOVED_TO: this server has moved there (set by the deploy when a hidden server name is in use)
+    const cfg = { movedTo: /^https:\/\/[a-z0-9.-]+$/.test(env.MOVED_TO || "") ? env.MOVED_TO : "", token: env.SERVER_TOKEN || "", faKey: env.FLIGHTAWARE_KEY || "", maxDevices: Number(env.MAX_DEVICES || 20),
                   pushMode: direct ? "direct" : relay ? "relay" : "off" };
     const sendPush = (t, p, o) => direct ? pushViaFetch(creds, t, p, o) : relay ? pushViaRelay(relay, t, p, o)
       : Promise.resolve({ ok: false, status: 0, reason: "no push configured" });

@@ -27,6 +27,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
+      # optional: the owner's own name for their server; the address then appears nowhere in this public project
+      SERVER_NAME: ${{ secrets.SERVER_NAME }}
       APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
       APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -78,24 +80,70 @@ jobs:
         working-directory: server
         run: |
           set -o pipefail
-          npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
-          python3 - <<'PY' > secrets.json
+          secrets() {
+            python3 - <<'PY' > secrets.json
           import json, os
           keys = ("SERVER_TOKEN", "APNS_KEY_ID", "APNS_KEY_P8", "APPLE_TEAM_ID", "RELAY_URL", "FLIGHTAWARE_KEY")
           print(json.dumps({k: os.environ[k] for k in keys if os.environ.get(k)}))
           PY
-          npx --yes wrangler@4.168.0 secret bulk secrets.json
-          rm -f secrets.json
-          url=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' deploy.log | head -1)
-          echo "### Push-Server: $url" >> "$GITHUB_STEP_SUMMARY"
-          echo "Enter this address (without https://) and your SERVER_TOKEN in Awaymate → Settings → Real-time pushes." >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice::Push server is running: $url"
-          # a fresh workers.dev address can take a minute or two to answer
-          for i in $(seq 1 18); do
-            if curl -fsS -o /dev/null "$url/health"; then echo "answers"; exit 0; fi
-            sleep 10
-          done
-          echo "::warning::$url/health does not answer yet – check again in a few minutes."
+            npx --yes wrangler@4.168.0 secret bulk secrets.json "$@"
+            rm -f secrets.json
+          }
+          answers() {
+            for i in $(seq 1 18); do
+              if curl -fsS -o /dev/null "$1/health"; then echo "answers"; return 0; fi
+              sleep 10
+            done
+            echo "::warning::the server does not answer yet – check again in a few minutes."
+            return 1
+          }
+
+          if [ -z "$SERVER_NAME" ]; then
+            # the server under the name in wrangler.toml, as everyone who copies the project gets it
+            npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
+            secrets
+            url=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' deploy.log | head -1)
+            echo "### Push-Server: $url" >> "$GITHUB_STEP_SUMMARY"
+            echo "Enter this address (without https://) and your SERVER_TOKEN in Awaymate → Settings → Real-time pushes." >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::Push server is running: $url"
+            answers "$url" || true
+            exit 0
+          fi
+
+          # A name of the owner's own: the server's address is written nowhere public and is masked in this log.
+          if ! printf '%s' "$SERVER_NAME" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'; then
+            echo "::error::SERVER_NAME may only contain lower-case letters, digits and hyphens (at most 63, no hyphen at the start or end)."
+            exit 1
+          fi
+          echo "::add-mask::$SERVER_NAME"
+
+          # 1. the server under the old name stays and gets the current code: it becomes the signpost to the new one
+          npx --yes wrangler@4.168.0 deploy 2>&1 | tee old.log
+          old=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' old.log | head -1)
+
+          # 2. the new server under the owner's name
+          npx --yes wrangler@4.168.0 deploy --name "$SERVER_NAME" > deploy.log 2>&1 || { sed "s/$SERVER_NAME/***/g" deploy.log; exit 1; }
+          secrets --name "$SERVER_NAME"
+          new=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' deploy.log | head -1)
+          rm -f deploy.log
+          echo "::add-mask::$new"
+          answers "$new"
+
+          # 3. once: everything the old server knows moves over (the new one only takes it while it is empty)
+          code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$old/move/export" || true)
+          if [ "$code" = "200" ]; then
+            result=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
+              -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
+            echo "Moved the data over: $result (409 = the new server had data already, nothing overwritten)"
+          else
+            echo "The old server has nothing more to hand over ($code)."
+          fi
+          rm -f move.json
+
+          # 4. the old server now only points its own phones and guests to the new address
+          printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
+          echo "### Push-Server: under your own name (SERVER_NAME)" >> "$GITHUB_STEP_SUMMARY"
+          echo "The address is not shown here. Awaymate takes it over by itself; it is in the app under Settings → Real-time pushes." >> "$GITHUB_STEP_SUMMARY"
 
   fly:
     runs-on: ubuntu-latest
