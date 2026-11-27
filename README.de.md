@@ -104,7 +104,8 @@ Details auf der Seite:
 - **„Buchung verwalten“:** kopiert den Buchungscode und öffnet eine Suche nach der Buchungsseite der Airline.
 - **Dokumente:** Bordkarte, Buchungsbestätigung, beliebige PDFs oder Bilder. Am Reisetag erscheinen sie zuoberst als
   „Bordkarte öffnen“.
-- **Infos zum Ziel:** Ortszeit, Zeitunterschied, Wetter bei Ankunft, Wechselkurs, Steckdosen.
+- **Infos zum Ziel:** Ortszeit, Zeitunterschied, Wetter bei Ankunft, Wechselkurs, Steckdosen. Der
+  Wechselkurs gilt ab deiner eigenen Währung: der der iPhone-Region oder der unter Einstellungen → Zuhause gewählten.
 - **Lage am Abflughafen:** Wetter zur Abflugzeit und gemeldete Verspätungen (leichte / grössere, mit Grund).
 - **Zug und Bus** von und zu deiner Heimat-Haltestelle (Schweiz).
 - **Entschädigung nach EU 261/2004:** eine Einschätzung und ein Antragstext auf Deutsch oder Englisch.

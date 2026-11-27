@@ -86,9 +86,25 @@ enum Weather {
 }
 
 enum FX {
-    /// How many units of `currency` you get for 1 CHF (Coinbase public rates).
-    static func perCHF(_ currency: String) async throws -> Double? {
-        let (data, _) = try await URLSession.shared.data(from: URL(string: "https://api.coinbase.com/v2/exchange-rates?currency=CHF")!)
+    /// The traveller's own currency: chosen in the settings, otherwise the one of the iPhone's region.
+    static var home: String {
+        let chosen = UserDefaults.standard.string(forKey: "homeCurrency") ?? ""
+        if chosen.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil { return chosen }
+        return automatic
+    }
+    /// What the iPhone's region suggests (Settings → General → Language & Region).
+    static var automatic: String { Locale.current.currency?.identifier ?? "CHF" }
+
+    /// Currencies to choose from: those of the countries the app knows, plus the iPhone's own.
+    static var choices: [String] {
+        Array(Set(CountryInfo.data.values.map(\.currency) + [automatic])).sorted()
+    }
+
+    /// How many units of `currency` you get for one unit of the own currency (Coinbase public rates).
+    static func perHome(_ currency: String) async throws -> Double? {
+        guard let base = home.addingPercentEncoding(withAllowedCharacters: .alphanumerics),
+              let url = URL(string: "https://api.coinbase.com/v2/exchange-rates?currency=" + base) else { return nil }
+        let (data, _) = try await URLSession.shared.data(from: url)
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let rates = (json["data"] as? [String: Any])?["rates"] as? [String: Any] else { return nil }
         return rates[currency].flatMap { Double("\($0)") }

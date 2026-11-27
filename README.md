@@ -104,7 +104,8 @@ Details on the page:
 - **"Manage booking":** copies the booking code and opens a search for the airline's booking page.
 - **Documents:** boarding pass, booking confirmation, any PDF or image. On the travel day they appear on top as
   "Open boarding pass".
-- **Destination info:** local time, time difference, weather on arrival, exchange rate, power sockets.
+- **Destination info:** local time, time difference, weather on arrival, exchange rate, power sockets. The
+  exchange rate is shown from your own currency: the one of the iPhone's region, or the one chosen in Settings → Home.
 - **Conditions at the departure airport:** weather at departure time and reported delays (minor / major, with reason).
 - **Train and bus** from and to your home stop (Switzerland).
 - **Compensation under EU 261/2004:** an assessment and a claim text in German or English.

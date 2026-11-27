@@ -89,9 +89,9 @@ struct CountryInfoView: View {
                     if let n = CountryInfo.emergencyText(c.code) { row("Notruf", n, "cross.case") }
                     if let info = CountryInfo.info(c.code) {
                         row("Steckdose", String(localized: "Typ \(info.plugs) · \(info.voltage) V"), "powerplug")
-                        if info.currency != "CHF" {
+                        if info.currency != FX.home {
                             row("Währung", rates[info.currency].map {
-                                "1 CHF = \($0.formatted(.number.precision(.significantDigits(3...5)))) \(info.currency)"
+                                "1 \(FX.home) = \($0.formatted(.number.precision(.significantDigits(3...5)))) \(info.currency)"
                             } ?? info.currency, "banknote")
                         }
                     }
@@ -106,8 +106,8 @@ struct CountryInfoView: View {
         .navigationTitle("Landesinfo")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            for currency in Set(countries.compactMap { CountryInfo.info($0.code)?.currency }) where currency != "CHF" {
-                if let r = try? await FX.perCHF(currency) { rates[currency] = r }
+            for currency in Set(countries.compactMap { CountryInfo.info($0.code)?.currency }) where currency != FX.home {
+                if let r = try? await FX.perHome(currency) { rates[currency] = r }
             }
             FXCache.rates = rates
         }
@@ -131,9 +131,16 @@ struct CountryInfoView: View {
 
 /// Last known exchange rates, so the country page also shows them without a connection.
 enum FXCache {
+    /// Kept per own currency: after a change of the own currency the old rates are not shown as if they were new.
     static var rates: [String: Double] {
-        get { UserDefaults.standard.dictionary(forKey: "fxRates") as? [String: Double] ?? [:] }
-        set { UserDefaults.standard.set(newValue, forKey: "fxRates") }
+        get {
+            guard UserDefaults.standard.string(forKey: "fxRatesBase") == FX.home else { return [:] }
+            return UserDefaults.standard.dictionary(forKey: "fxRates") as? [String: Double] ?? [:]
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "fxRates")
+            UserDefaults.standard.set(FX.home, forKey: "fxRatesBase")
+        }
     }
 }
 

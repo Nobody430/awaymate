@@ -104,7 +104,8 @@ Dettagli della pagina:
 - **"Gestisci prenotazione":** copia il codice di prenotazione e apre una ricerca della pagina prenotazioni della compagnia.
 - **Documenti:** carta d'imbarco, conferma di prenotazione, qualsiasi PDF o immagine. Il giorno del viaggio compaiono
   in alto come "Apri carta d’imbarco".
-- **Info sulla destinazione:** ora locale, differenza di fuso, meteo all'arrivo, tasso di cambio, prese elettriche.
+- **Info sulla destinazione:** ora locale, differenza di fuso, meteo all'arrivo, tasso di cambio, prese elettriche. Il
+  tasso di cambio parte dalla tua valuta: quella della regione dell'iPhone, o quella scelta in Impostazioni → Casa.
 - **Situazione all'aeroporto di partenza:** meteo all'ora della partenza e ritardi segnalati (lievi / forti, con il motivo).
 - **Treno e autobus** da e verso la tua fermata di casa (Svizzera).
 - **Risarcimento secondo il regolamento UE 261/2004:** una valutazione e un testo di richiesta in tedesco o in inglese.

@@ -24,6 +24,7 @@ struct SettingsView: View {
     @AppStorage("mailAutoAdd") private var mailAutoAdd = false
     @AppStorage("homeStation") private var homeStation = ""
     @AppStorage("homeAirport") private var homeAirport = ""
+    @AppStorage("homeCurrency") private var homeCurrency = ""
     @AppStorage(Maps.key) private var mapsApp = Maps.app.rawValue
     @AppStorage(AirportBuffer.key) private var airportBuffer = 0
 
@@ -124,6 +125,12 @@ struct SettingsView: View {
                             }
                         if homeAirport.count == 3, let info = AirportLookup.bundledInfo(homeAirport) {
                             Text(info.city ?? info.name ?? "").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Picker("Eigene Währung", selection: $homeCurrency) {
+                        Text("Automatisch (\(FX.automatic))").tag("")
+                        ForEach(FX.choices, id: \.self) { code in
+                            Text(verbatim: "\(code) · \(Locale.current.localizedString(forCurrencyCode: code) ?? code)").tag(code)
                         }
                     }
                     Picker("Karten-App", selection: $mapsApp) {

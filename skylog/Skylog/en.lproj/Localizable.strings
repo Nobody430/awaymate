@@ -485,6 +485,7 @@
 "E-Mail-Import" = "Email import";
 "Echtzeit-Pushs (eigener Server)" = "Real-time push (own server)";
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Own Outlook client ID (only for a self-built app)";
+"Eigene Währung" = "Own currency";
 "Eigener Push-Server (gratis)" = "Own push server (free)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "An assistant stored an access note for %@. Open the stay to look at it and accept it.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "A mailbox import with a mini model usually costs just a few cents.";

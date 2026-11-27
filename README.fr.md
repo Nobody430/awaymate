@@ -104,7 +104,8 @@ Détails de la page :
 - **« Gérer la réservation » :** copie le code de réservation et ouvre une recherche de la page de réservation de la compagnie.
 - **Documents :** carte d'embarquement, confirmation de réservation, n'importe quel PDF ou image. Le jour du voyage, ils apparaissent en haut sous
   « Ouvrir la carte d'embarquement ».
-- **Infos sur la destination :** heure locale, décalage horaire, météo à l'arrivée, taux de change, prises électriques.
+- **Infos sur la destination :** heure locale, décalage horaire, météo à l'arrivée, taux de change, prises électriques. Le
+  taux de change part de ta monnaie : celle de la région de l'iPhone, ou celle choisie dans Réglages → Domicile.
 - **Conditions à l'aéroport de départ :** météo à l'heure du départ et retards signalés (légers / importants, avec la raison).
 - **Train et bus** depuis et vers ton arrêt de domicile (Suisse).
 - **Indemnisation selon le règlement UE 261/2004 :** une évaluation et un texte de réclamation en allemand ou en anglais.

@@ -19,8 +19,8 @@ struct DestinationCard: View {
                              value: "\(Int(w.temperature.rounded()))°" + (w.precipitationChance.map { " · \($0)% 💧" } ?? ""),
                              icon: w.symbol)
                 }
-                if let info, info.currency != "CHF" {
-                    InfoTile(title: String(localized: "1 CHF ="), value: rate.map { "\($0.formatted(.number.precision(.significantDigits(3...5)))) \(info.currency)" } ?? info.currency,
+                if let info, info.currency != FX.home {
+                    InfoTile(title: "1 \(FX.home) =", value: rate.map { "\($0.formatted(.number.precision(.significantDigits(3...5)))) \(info.currency)" } ?? info.currency,
                              icon: "banknote")
                 }
                 if let info, info.plugs != home?.plugs {
@@ -39,7 +39,7 @@ struct DestinationCard: View {
             if let lat = flight.arrival.lat, let lon = flight.arrival.lon, let arr = flight.arrival.best {
                 weather = try? await Weather.forecast(lat: lat, lon: lon, at: arr)
             }
-            if let c = info?.currency, c != "CHF" { rate = try? await FX.perCHF(c) }
+            if let c = info?.currency, c != FX.home { rate = try? await FX.perHome(c) }
         }
     }
 

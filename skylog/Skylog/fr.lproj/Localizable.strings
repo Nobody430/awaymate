@@ -485,6 +485,7 @@
 "E-Mail-Import" = "Import d'e-mails";
 "Echtzeit-Pushs (eigener Server)" = "Push en temps réel (serveur perso)";
 "Eigene Outlook-Client-ID (nur bei selbst gebauter App)" = "Propre ID client Outlook (uniquement pour une app compilée soi-même)";
+"Eigene Währung" = "Ta monnaie";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un assistant a enregistré une note d’accès pour %@. Ouvre l’hébergement pour la voir et l’accepter.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";

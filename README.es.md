@@ -104,7 +104,8 @@ Detalles de la página:
 - **"Gestionar reserva":** copia el código de reserva y abre una búsqueda de la página de reservas de la aerolínea.
 - **Documentos:** tarjeta de embarque, confirmación de reserva, cualquier PDF o imagen. El día de viaje aparecen arriba como
   "Abrir tarjeta de embarque".
-- **Información del destino:** hora local, diferencia horaria, tiempo a la llegada, tipo de cambio, enchufes.
+- **Información del destino:** hora local, diferencia horaria, tiempo a la llegada, tipo de cambio, enchufes. El tipo
+  de cambio parte de tu moneda: la de la región del iPhone, o la elegida en Ajustes → Casa.
 - **Condiciones en el aeropuerto de salida:** el tiempo a la hora de salida y los retrasos notificados (leves / importantes, con el motivo).
 - **Tren y autobús** desde y hasta tu parada de casa (Suiza).
 - **Compensación según el Reglamento UE 261/2004:** una valoración y un texto de reclamación en alemán o inglés.
