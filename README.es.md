@@ -637,6 +637,13 @@ Base de datos de aeropuertos: [mwgg/Airports](https://github.com/mwgg/Airports) 
 
 ## Límites
 
+**Fuera de Suiza.** Las horas siguen el ajuste de 12 o 24 horas del iPhone (también en las notificaciones de tu
+servidor), las distancias y temperaturas sus unidades (millas y °F donde las usa), el tipo de cambio su moneda
+(modificable en los ajustes). Enchufes y tensión se comparan con tu propio país (el de tu aeropuerto de casa, si no la
+región del iPhone). Los idiomas que la app no tiene pasan al inglés. La tarjeta de tren y autobús usa el horario suizo y
+solo aparece para quien vive en Suiza. La carta de compensación va en inglés, salvo que la app esté en alemán. Los
+correos también se leen en francés, italiano, español y portugués, y se reconocen las fechas de EE. UU. (mes/día).
+
 - **Info del país:** los números de emergencia y las costumbres de propina son una orientación aproximada, no contrastada con una fuente oficial.
 - **Avisos por viaje:** la app no conoce los horarios de recepción; señala las llegadas después de las 22:00 y antes de las 10:00.
 - **Conector para asistentes de IA:** los pasos para añadir un conector personalizado varían según el asistente y cambian

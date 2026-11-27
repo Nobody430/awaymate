@@ -635,6 +635,13 @@ Database degli aeroporti: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT
 
 ## Limiti
 
+**Fuori dalla Svizzera.** Gli orari seguono l'impostazione 12 o 24 ore dell'iPhone (anche nelle notifiche del tuo server),
+distanze e temperature le sue unità (miglia e °F dove le usa), il tasso di cambio la sua valuta (modificabile nelle
+impostazioni). Prese e tensione sono confrontate con il tuo paese (quello dell'aeroporto di casa, altrimenti la regione
+dell'iPhone). Le lingue che l'app non ha passano all'inglese. La scheda treno e bus usa l'orario svizzero e compare solo
+per chi vive in Svizzera. La lettera di risarcimento è in inglese, a meno che l'app sia in tedesco. Le mail vengono lette
+anche in francese, italiano, spagnolo e portoghese, e le date statunitensi (mese/giorno) vengono riconosciute.
+
 - **Info paese:** numeri di emergenza e abitudini sulla mancia sono un'indicazione di massima, non verificata con una fonte ufficiale.
 - **Avvisi per viaggio:** l'app non conosce gli orari della reception; segnala gli arrivi dopo le 22:00 e prima delle 10:00.
 - **Connettore per assistenti IA:** i passaggi per aggiungere un connettore personalizzato cambiano da un assistente all'altro

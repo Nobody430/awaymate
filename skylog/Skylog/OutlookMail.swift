@@ -192,7 +192,10 @@ enum OutlookMail {
                           "flight booking", "deine reise", "your trip", "ihre reise", "votre vol", "su vuelo",
                           "swiss", "lufthansa", "easyjet", "edelweiss", "ryanair", "eurowings", "iberia", "aerolineas",
                           "delta", "emirates", "qatar", "turkish", "klm", "air france", "british airways", "tap",
-                          "skyscanner", "edreams", "opodo", "expedia", "lastminute", "kiwi.com"]
+                          "skyscanner", "edreams", "opodo", "expedia", "lastminute", "kiwi.com",
+                          "réservation", "reserva", "prenotazione", "carte d'embarquement", "tarjeta de embarque",
+                          "carta d'imbarco", "cartão de embarque", "il tuo volo", "seu voo",
+                          "united", "american airlines", "latam", "avianca", "aeromexico", "vueling", "ita airways", "air europa"]
 
     private struct Page: Decodable {
         let value: [Message]

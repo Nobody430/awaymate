@@ -628,6 +628,14 @@ Airport database: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, see `S
 
 ## Limits
 
+**Outside Switzerland.** Times follow the iPhone's 12- or 24-hour setting (also in notifications from your server),
+distances and temperatures its units (miles and °F where it uses them), the exchange rate its currency (changeable in
+the settings). Power sockets and voltage are compared with your own country (that of your home airport, otherwise the
+iPhone's region). Languages the app does not have fall back to English. The train and bus card uses the Swiss
+timetable and only appears for people who live in Switzerland. The compensation letter is written in English unless
+the app is in German. Mails are also read in French, Italian, Spanish and Portuguese, and US dates (month/day) are
+recognised.
+
 - **Country info:** emergency numbers and tipping habits are a rough guide, not checked against an official source.
 - **Hints per trip:** the app does not know reception hours; it points out arrivals after 22:00 and before 10:00.
 - **Connector for AI assistants:** the steps to add a custom connector differ between assistants and change

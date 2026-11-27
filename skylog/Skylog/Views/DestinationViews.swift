@@ -6,7 +6,13 @@ struct DestinationCard: View {
     @State private var rate: Double?
 
     private var info: CountryInfo.Info? { CountryInfo.info(flight.arrival.countryCode) }
-    private var home: CountryInfo.Info? { CountryInfo.info("CH") }
+    /// The user's own country: the one of the home airport, otherwise the iPhone's region.
+    static var homeCountry: String? {
+        if let code = UserDefaults.standard.string(forKey: "homeAirport"), code.count == 3,
+           let c = AirportLookup.bundledInfo(code)?.countryCode, !c.isEmpty { return c.uppercased() }
+        return Locale.current.region?.identifier
+    }
+    private var home: CountryInfo.Info? { CountryInfo.info(Self.homeCountry) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -16,7 +22,7 @@ struct DestinationCard: View {
                 InfoTile(title: String(localized: "Zeitverschiebung"), value: offset, icon: "globe")
                 if let w = weather {
                     InfoTile(title: String(localized: "Wetter bei Ankunft"),
-                             value: "\(Int(w.temperature.rounded()))°" + (w.precipitationChance.map { " · \($0)% 💧" } ?? ""),
+                             value: "\(Fmt.degrees(w.temperature))°" + (w.precipitationChance.map { " · \($0)% 💧" } ?? ""),
                              icon: w.symbol)
                 }
                 if let info, info.currency != FX.home {
@@ -27,8 +33,8 @@ struct DestinationCard: View {
                     InfoTile(title: String(localized: "Steckdose"), value: String(localized: "Typ \(info.plugs) · \(info.voltage) V"), icon: "powerplug")
                 }
             }
-            if let info, info.voltage < 200 {
-                Text("Achtung: \(info.voltage) V – Ladegeräte sind meist ok, Föhn/Glätteisen aus der Schweiz oft nicht.")
+            if let info, let home, abs(info.voltage - home.voltage) >= 50 {
+                Text("Achtung: \(info.voltage) V statt \(home.voltage) V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.")
                     .font(.caption).foregroundStyle(.orange)
             }
         }
@@ -44,10 +50,7 @@ struct DestinationCard: View {
     }
 
     private var localTime: String {
-        let f = DateFormatter()
-        f.timeZone = flight.arrival.tz
-        f.dateFormat = "HH:mm"
-        return f.string(from: Date())
+        Fmt.time(Date(), flight.arrival.tz)
     }
 
     private var offset: String {

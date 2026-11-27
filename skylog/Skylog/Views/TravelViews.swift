@@ -39,7 +39,8 @@ struct ClaimView: View {
     let flight: Flight
     let result: Compensation.Result
     @State private var claimant = Compensation.Claimant.saved
-    @State private var english = false
+    /// The letter in English unless the app is shown in German
+    @State private var english = !(Bundle.main.preferredLocalizations.first ?? "de").hasPrefix("de")
 
     var body: some View {
         NavigationStack {
@@ -103,10 +104,14 @@ struct TransitCard: View {
     @AppStorage("homeAirport") private var homeAirport = ""
     // Only for trips from/to home (abroad the hotel card shows the way)
     private var depStation: String? {
-        homeAirport.isEmpty || homeAirport == flight.departure.code ? Transit.airportStations[flight.departure.code] : nil
+        isHome(flight.departure.code) ? Transit.airportStations[flight.departure.code] : nil
     }
     private var arrStation: String? {
-        homeAirport.isEmpty || homeAirport == flight.arrival.code ? Transit.airportStations[flight.arrival.code] : nil
+        isHome(flight.arrival.code) ? Transit.airportStations[flight.arrival.code] : nil
+    }
+    /// The Swiss timetable only helps someone who lives in Switzerland: a visitor landing in Zurich has no home stop there.
+    private func isHome(_ airport: String) -> Bool {
+        homeAirport.isEmpty ? DestinationCard.homeCountry == "CH" : homeAirport == airport
     }
 
     var body: some View {

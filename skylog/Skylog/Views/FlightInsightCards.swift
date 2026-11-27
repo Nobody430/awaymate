@@ -208,7 +208,7 @@ struct UpdatesCard: View {
 // MARK: - Airline
 
 enum Alliance {
-    static let star: Set<String> = ["LX", "LH", "OS", "SN", "UA", "AC", "TK", "SQ", "NH", "TG", "TP", "SK", "LO", "A3", "OU", "ET", "SA", "MS", "AI", "CA", "ZH", "BR", "OZ", "NZ", "AV", "CM", "EN", "CL", "WK"]
+    static let star: Set<String> = ["LX", "LH", "OS", "SN", "UA", "AC", "TK", "SQ", "NH", "TG", "TP", "SK", "LO", "A3", "OU", "ET", "SA", "MS", "AI", "CA", "ZH", "BR", "OZ", "NZ", "AV", "CM", "EN", "CL"]
     static let oneworld: Set<String> = ["BA", "AA", "QR", "CX", "JL", "QF", "IB", "AY", "MH", "RJ", "AT", "UL", "AS", "WY", "FJ"]
     static let skyteam: Set<String> = ["AF", "KL", "DL", "AZ", "KE", "MU", "AM", "AR", "UX", "CI", "GA", "KQ", "ME", "SV", "RO", "VN", "VS", "MF"]
 
@@ -246,7 +246,7 @@ struct DepartureConditionsCard: View {
                             Image(systemName: w.symbol).font(.title3).frame(width: 28)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("Wetter beim Abflug").font(.caption).foregroundStyle(.secondary)
-                                Text("\(Int(w.temperature.rounded()))°" + (w.precipitationChance.map { String(localized: " · \($0)% Regen") } ?? "") + (w.isRough ? String(localized: " · kann Verspätungen bringen") : ""))
+                                Text("\(Fmt.degrees(w.temperature))°" + (w.precipitationChance.map { String(localized: " · \($0)% Regen") } ?? "") + (w.isRough ? String(localized: " · kann Verspätungen bringen") : ""))
                                     .font(.subheadline.weight(.medium))
                             }
                         }

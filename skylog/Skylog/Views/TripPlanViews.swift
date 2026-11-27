@@ -27,6 +27,8 @@ enum PlanPlaces {
         if let stay = all.first(where: { TripPlan.dayKey($0.startDay) <= day && day <= TripPlan.dayKey($0.endDay) }),
            let c = await coordinate(stay) { return (c, true) }
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
         f.dateFormat = "yyyy-MM-dd"
         let date = f.date(from: day) ?? Date()
         let nearest = all.min { abs($0.startDay.timeIntervalSince(date)) < abs($1.startDay.timeIntervalSince(date)) }
@@ -390,6 +392,8 @@ struct TripPlanView: View {
 
     private func dayLabel(_ iso: String) -> String {
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
         f.dateFormat = "yyyy-MM-dd"
         guard let d = f.date(from: iso) else { return iso }
         return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))

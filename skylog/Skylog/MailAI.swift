@@ -120,15 +120,20 @@ enum MailAI {
         return e.passengers.contains { p in
             let tokens = tokens(p)
             return variants.contains { parts in
-                // surname as a whole word ("Meier" must not match "Obermeier"), or glued ticket style "MUSTERMAXMR"
-                guard let surname = parts.last else { return false }
-                let glued = tokens.count == 1 && tokens[0].hasPrefix(surname) && tokens[0].count > surname.count
-                guard tokens.contains(surname) || glued else { return false }
-                // if the ticket shows a given name, it must be ours (first name or initial) – keeps family members out
-                let firsts = parts.dropLast()
-                let others = glued ? [String(tokens[0].dropFirst(surname.count))] : tokens.filter { $0 != surname && !titles.contains($0) }
-                guard !firsts.isEmpty, !others.isEmpty else { return true }
-                return others.contains { o in firsts.contains { f in o.hasPrefix(f) || f.hasPrefix(o) } }
+                // Any name after the first may be the one on the ticket ("Juan García López" flies as GARCIA/JUAN).
+                // It must appear as a whole word ("Meier" must not match "Obermeier"), or glued ticket style "MUSTERMAXMR".
+                let candidates = parts.count > 1 ? Array(parts.indices.dropFirst()) : Array(parts.indices)
+                return candidates.contains { i in
+                    let surname = parts[i]
+                    let glued = tokens.count == 1 && tokens[0].hasPrefix(surname) && tokens[0].count > surname.count
+                    guard tokens.contains(surname) || glued else { return false }
+                    // if the ticket shows a given name, it must be ours (first name or initial) – keeps family members out
+                    let firsts = parts[..<i]
+                    let others = glued ? [String(tokens[0].dropFirst(surname.count))]
+                        : tokens.filter { $0 != surname && !titles.contains($0) && !parts[i...].contains($0) }
+                    guard !firsts.isEmpty, !others.isEmpty else { return true }
+                    return others.contains { o in firsts.contains { f in o.hasPrefix(f) || f.hasPrefix(o) } }
+                }
             }
         }
     }
@@ -227,7 +232,9 @@ enum MailAI {
     /// Mails worth sending to the AI (cheap pre-filter).
     static func relevant(_ mails: [OutlookMail.MailItem]) -> [OutlookMail.MailItem] {
         let keywords = ["boarding", "bordkarte", "e-ticket", "eticket", "itinerary", "reiseplan", "buchung", "booking", "flug", "flight",
-                        "vol ", "vuelo", "check-in", "pnr", "reservation", "reservierung", "ticket"]
+                        "vol ", "vuelo", "check-in", "pnr", "reservation", "reservierung", "ticket", "volo", "voo", "réservation",
+                        "reserva", "prenotazione", "itinerario", "itinéraire", "embarque", "imbarco", "embarquement", "hôtel",
+                        "albergo", "alojamiento", "hospedagem"]
         let nameParts = Set(nameVariants(passengerName).flatMap { $0 }.filter { $0.count >= 3 })
         return mails.filter { m in
             let full = m.subject + " " + m.text
@@ -245,7 +252,7 @@ enum MailAI {
         }
     }
 
-    /// Rough cost in CHF for the selected model.
+    /// Rough cost in US dollars (what the AI providers bill in) for the selected model.
     static func estimatedCost(_ mails: [OutlookMail.MailItem]) -> Double {
         let (inPrice, outPrice): (Double, Double) = switch AIClient.provider {
         case .claudeBest: (4, 20)
@@ -256,7 +263,7 @@ enum MailAI {
         let requests = Double((mails.count + mailsPerRequest - 1) / mailsPerRequest)
         let input = Double(chars) / 3.5 + requests * 900
         let output = requests * 1200
-        return (input * inPrice + output * outPrice) / 1_000_000 * 0.9
+        return (input * inPrice + output * outPrice) / 1_000_000
     }
 
     private static func request(_ batch: [(Int, OutlookMail.MailItem)]) async throws -> ([(Extracted, OutlookMail.MailItem)], [(ExtractedBooking, OutlookMail.MailItem)]) {
@@ -386,7 +393,9 @@ enum MailAI {
         let day = DateFormatter()
         day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
-        let surname = passengerName.lowercased().folding(options: .diacriticInsensitive, locale: nil).split(separator: " ").last.map(String.init)
+        // every name after the first may be the family name on the booking (Spanish and Latin American names have two)
+        let nameParts = passengerName.lowercased().folding(options: .diacriticInsensitive, locale: nil).split(separator: " ").map(String.init)
+        let surnames = nameParts.count > 1 ? Array(nameParts.dropFirst()) : nameParts
         var latest: [String: (ExtractedBooking, OutlookMail.MailItem)] = [:]
         for item in items {
             let b = item.0
@@ -396,8 +405,8 @@ enum MailAI {
         }
         return latest.values.compactMap { item -> TravelBooking? in
             let (b, mail) = item
-            if let surname, !b.guests.isEmpty,
-               !b.guests.contains(where: { $0.lowercased().folding(options: .diacriticInsensitive, locale: nil).contains(surname) }) { return nil }
+            if !surnames.isEmpty, !b.guests.isEmpty,
+               !b.guests.contains(where: { g in surnames.contains { g.lowercased().folding(options: .diacriticInsensitive, locale: nil).contains($0) } }) { return nil }
             if b.guests.isEmpty && b.forwarded { return nil }
             guard let start = day.date(from: b.startDate) else { return nil }
             let end = day.date(from: b.endDate) ?? start

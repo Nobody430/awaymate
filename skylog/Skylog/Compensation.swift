@@ -14,6 +14,7 @@ enum Compensation {
         "W4", "W9", "VY", "IB", "I2", "UX", "V7", "AF", "KL", "HV", "TO", "EI", "AZ", "TP", "SK", "AY", "DY", "D8",
         "LO", "OK", "A3", "OA", "BT", "FB", "RO", "LG", "XR", "OU", "JP", "SM", "NT", "BJ", "TB", "OR", "6B", "HF",
         "FI", "OG", "WF", "DX", "N0", "H4", "YW", "PM", "NI", "S4", "HG", "3O",
+        "SS", "BF", "TX", "NO", "4Y", "DI", "E9", "PU", "LV", "UX", "2W", "HY",
     ]
 
     struct Result {
@@ -119,7 +120,12 @@ enum Compensation {
     }
 
     static func letter(_ f: Flight, _ c: Claimant, result: Result, english: Bool) -> String {
-        let date = Fmt.day(f.departure.scheduled ?? f.sortDate, f.departure.tz)
+        // the date in the letter's own language, not the phone's
+        let df = DateFormatter()
+        df.locale = Locale(identifier: english ? "en_GB" : "de_CH")
+        df.timeZone = f.departure.tz
+        df.setLocalizedDateFormatFromTemplate("EEEdMMMyyyy")
+        let date = df.string(from: f.departure.scheduled ?? f.sortDate)
         let delay = arrivalDelayMinutes(f).map(Fmt.duration) ?? "–"
         let total = result.amountEUR * max(c.passengers, 1)
         let route = "\(f.departure.displayCity) (\(f.departure.code)) – \(f.arrival.displayCity) (\(f.arrival.code))"

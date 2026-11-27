@@ -147,7 +147,8 @@ const MAP_JS = String.raw`function mapScript(D) {
 }`;
 
 function t(lang, key, ...args) {
-  const text = (TEXTS[lang] || TEXTS.de)[key] ?? TEXTS.de[key] ?? key;
+  // a language the server does not have gets English, not German
+  const text = (TEXTS[lang] || TEXTS.en)[key] ?? TEXTS.en[key] ?? TEXTS.de[key] ?? key;
   return text.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? ""));
 }
 
@@ -271,9 +272,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  function fmtTime(iso, tz, lang) {
+  // h12: the phone shows 12-hour times (true), 24-hour (false) or it did not say (the language's custom)
+  function fmtTime(iso, tz, lang, h12) {
     if (!iso) return "–";
-    try { return new Date(iso).toLocaleTimeString(LOCALES[lang] || "de-CH", { hour: "2-digit", minute: "2-digit", timeZone: tz || "Europe/Zurich" }); }
+    const opts = { hour: "2-digit", minute: "2-digit", timeZone: tz || "UTC" };
+    if (typeof h12 === "boolean") { opts.hour12 = h12; if (h12) opts.hour = "numeric"; }
+    try { return new Date(iso).toLocaleTimeString(LOCALES[lang] || "en-GB", opts); }
     catch { return new Date(iso).toISOString().slice(11, 16); }
   }
 
@@ -355,7 +359,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         if (x.cancelled) { snap.statusKey = "cancelled"; snap.final = true; }
         if (x.diverted) snap.statusKey = "diverted";
         if (x.actual_out && !prev.leftGate) { snap.leftGate = true; snap.statusKey = "leftGate"; msgs.push([L("leftGateTitle"), L("leftGateBody", shown(f.number))]); }
-        if (x.actual_off && !prev.inAir && !prev.landed) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push([L("departedTitle", shown(f.number)), L("departedEta", fmtTime(snap.arr, f.arrTz, lang))]); }
+        if (x.actual_off && !prev.inAir && !prev.landed) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push([L("departedTitle", shown(f.number)), L("departedEta", fmtTime(snap.arr, f.arrTz, lang, dev.h12))]); }
         if ((x.actual_on || x.actual_in) && !prev.landed) { snap.landed = true; snap.inAir = false; snap.statusKey = "landed"; msgs.push([L("landedTitle", shown(f.number)), L("landedBody", f.toCity || f.to)]); }
         if (x.actual_in && !prev.atGate) { snap.atGate = true; snap.statusKey = "atGate"; }
       }
@@ -418,7 +422,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const told = Date.parse(prev.toldDep || prev.dep || snap.dep);
     if (!snap.inAir && !snap.landed && Math.abs(Date.parse(snap.dep) - told) >= 5 * MIN) {
       snap.toldDep = snap.dep;
-      const when = fmtTime(snap.dep, f.depTz, lang);
+      const when = fmtTime(snap.dep, f.depTz, lang, dev.h12);
       msgs.push([L("newDepTitle", shown(f.number)), snap.delay > 0 ? L("newDepBodyDelay", when, snap.delay) : L("newDepBody", when)]);
     }
     // the belt only matters once the plane is on its way down
@@ -457,7 +461,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (!adbKey && !prev.boardingNotified && now >= boardingAt && now < Date.parse(snap.dep) && !snap.inAir) {
       snap.boardingNotified = true;
       if (!snap.leftGate) snap.statusKey = "boarding";
-      const when = fmtTime(snap.dep, f.depTz, lang);
+      const when = fmtTime(snap.dep, f.depTz, lang, dev.h12);
       msgs.push([L("boardingTitle", shown(f.number)), snap.gate ? L("boardingBodyGate", snap.gate, when) : L("boardingBody", when)]);
     }
 
@@ -861,6 +865,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
       }
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
+      if (typeof body.clock12 === "boolean") dev.h12 = body.clock12;
       if (!guestCode) await setConnector(body.mcp);
       // what is set up on the phone, as yes/no (for the connector's setup help) – only known flags are kept
       if (!guestCode && body.setup && typeof body.setup === "object") {

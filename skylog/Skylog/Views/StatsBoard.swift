@@ -496,7 +496,7 @@ struct StatsView: View {
         Text(verbatim: text).font(Board.mono(13)).foregroundStyle(Board.dim).padding(.vertical, 40).frame(maxWidth: .infinity)
     }
 
-    private func average(_ sum: Int, _ count: Int) -> String { String(format: "%.1f", Double(sum) / Double(max(count, 1))) }
+    private func average(_ sum: Int, _ count: Int) -> String { (Double(sum) / Double(max(count, 1))).formatted(.number.precision(.fractionLength(1))) }
     private func percent(_ part: Int, of whole: Int) -> String { whole > 0 ? "\(part * 100 / whole) %" : "–" }
     private func airport(_ e: FlightEndpoint) -> String { "\(e.code) · \(e.displayCity)" }
 
@@ -531,7 +531,7 @@ struct StatsView: View {
         BoardSection(String(localized: "Strecke")) {
             BoardRow(label: String(localized: "Distanz"), value: Fmt.km(s.distance))
             BoardRow(label: String(localized: "In der Luft"), value: Fmt.countdown(Double(s.minutes) * 60))
-            BoardRow(label: String(localized: "Um die Erde"), value: String(format: "%.1f ×", s.distance / 40_075))
+            BoardRow(label: String(localized: "Um die Erde"), value: (s.distance / 40_075).formatted(.number.precision(.fractionLength(1))) + " ×")
             BoardRow(label: String(localized: "Weg zum Mond"), value: String(format: "%.0f %%", s.distance / 384_400 * 100))
         }
     }

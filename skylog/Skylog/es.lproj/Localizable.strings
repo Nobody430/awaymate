@@ -167,6 +167,7 @@
 "Abmeldung bei der Gemeinde und Steuerfragen klären" = "Aclarar la baja en el municipio y las cuestiones fiscales";
 "Abos und Verträge pausieren oder kündigen (Fitness, Handy, ÖV)" = "Pausar o cancelar suscripciones y contratos (gimnasio, móvil, transporte)";
 "Abwesenheitsnotiz für E-Mails einrichten" = "Configurar la respuesta automática del correo";
+"Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht." = "Atención: %lld V en lugar de %lld V en casa – los cargadores suelen funcionar, secadores y planchas de pelo a menudo no.";
 "Achtung: %lld V – Ladegeräte sind meist ok, Föhn/Glätteisen aus der Schweiz oft nicht." = "Atención: %lld V – los cargadores suelen funcionar; los secadores y planchas de pelo de Suiza, a menudo no.";
 "Achtung: Ein ChatGPT-Abo (Plus/Pro) gilt NICHT für die API. Die API wird separat über Guthaben abgerechnet." = "Atención: una suscripción a ChatGPT (Plus/Pro) NO sirve para la API. La API se factura aparte mediante saldo.";
 "Adresse" = "Dirección";
@@ -364,7 +365,7 @@
 "Connector-Passwort (mind. 10 Zeichen)" = "Contraseña del conector (mín. 10 caracteres)";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Necesitas tu propio servidor y la sincronización de dispositivos activada (ambos en los ajustes, en «Push en tiempo real»). El asistente lee los datos de tu servidor, no del iPhone.";
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "Hace falta una clave de IA (Ajustes → Reconocimiento IA). Tus respuestas están guardadas y se usan para la lista de equipaje personal incluso sin esta lista.";
-"Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "Para que Awaymate detecte de forma fiable los vuelos en tus correos. Solo pagas lo que usas: con el modelo económico (Haiku), importar un buzón completo suele costar solo unos céntimos. Puedes usar la misma clave que en Vital.";
+"Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur ein paar Cent." = "Para que Awaymate detecte de forma fiable los vuelos en tus correos. Solo pagas lo que usas: con el modelo económico (Haiku), importar un buzón completo suele costar solo unos céntimos.";
 "Damit Awaymate dein ganzes Outlook/Hotmail/MSN-Postfach nach Flügen durchsuchen darf (auch alte Flüge). Private Microsoft-Konten brauchen dafür einmalig ein kostenloses Azure-Konto. Ca. 10 Minuten." = "Para que Awaymate pueda buscar vuelos en todo tu buzón de Outlook/Hotmail/MSN (también vuelos antiguos). Las cuentas personales de Microsoft necesitan para ello, una sola vez, una cuenta gratuita de Azure. Unos 10 minutos.";
 "Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise." = "Para que cuente la primera etapa. La app recuerda el lugar para el próximo viaje.";
 "Damit erinnert dich die App an Check-in, Abflug und offene Dinge vor einer Reise." = "Así la app te recuerda el check-in, la salida y lo pendiente antes de un viaje.";
@@ -488,7 +489,7 @@
 "Eigene Währung" = "Tu moneda";
 "Eigener Push-Server (gratis)" = "Servidor push propio (gratis)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un asistente ha guardado una nota de acceso para %@. Abre el alojamiento para verla y aceptarla.";
-"Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "Importar un buzón con un modelo mini suele costar solo unos céntimos.";
+"Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "Importar un buzón con un modelo mini suele costar solo unos céntimos.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Una sugerencia de tu asistente: comprueba horarios, precios y seguridad en el lugar. Antes de pedir, mira el destino que muestra la app de transporte.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Una sugerencia de tu asistente – comprueba horarios, precios y seguridad sobre el terreno. Pídele cambios en el chat.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Otra fuente indica la puerta %@. Compruébalo en las pantallas del aeropuerto.";
@@ -647,10 +648,10 @@
 "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten" = "Crédito gratis, quizá tarjeta de crédito · unos 5 minutos";
 "Grössere Verspätungen gemeldet" = "Retrasos importantes notificados";
 "Grösste Verspätung" = "Mayor retraso";
-"Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten" = "Crédito desde 5 $, normalmente céntimos por uso · unos 5 minutos";
+"Guthaben ab 5 $, meist ein paar Cent pro Nutzung · ca. 5 Minuten" = "Crédito desde 5 $, normalmente céntimos por uso · unos 5 minutos";
 "Gültig bis" = "Válido hasta";
 "Günstig" = "Económico";
-"Haiku kostet für einen kompletten Postfach-Import meist nur Rappen. Opus ist genauer, aber etwa 40× teurer." = "Con Haiku, importar un buzón completo suele costar solo unos céntimos. Opus es más preciso, pero unas 40× más caro.";
+"Haiku kostet für einen kompletten Postfach-Import meist nur ein paar Cent. Opus ist genauer, aber etwa 40× teurer." = "Con Haiku, importar un buzón completo suele costar solo unos céntimos. Opus es más preciso, pero unas 40× más caro.";
 "Haltestelle ändern" = "Cambiar parada";
 "Handy-Ladekabel" = "Cable de carga del móvil";
 "Handy-Modell, Uhr, Laptop, Kamera, Kopfhörer …" = "Modelo de móvil, reloj, portátil, cámara, auriculares …";
@@ -704,7 +705,7 @@
 "Jetzt anzeigen" = "Mostrar ahora";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "La IA lee los correos… %lld/%lld · %lld tramos de vuelo";
-"KI-Analyse starten (ca. CHF %@)" = "Iniciar análisis con IA (aprox. CHF %@)";
+"KI-Analyse starten (ca. %@)" = "Iniciar análisis con IA (aprox. %@)";
 "KI-Dienst überlastet – bitte später nochmal." = "Servicio de IA saturado: inténtalo más tarde.";
 "KI-Erkennung" = "Detección con IA";
 "KI-Fehler" = "Error de IA";

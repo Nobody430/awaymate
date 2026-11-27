@@ -2,9 +2,9 @@ import Foundation
 /// "18:59" in the airport's local time zone (falls back to the phone's zone).
 func airportTime(_ date: Date, _ tz: String?) -> String {
     let f = DateFormatter()
-    f.locale = Locale(identifier: "de_CH")
+    f.locale = .current          // 24-hour or 12-hour, as the iPhone is set
     f.timeZone = tz.flatMap(TimeZone.init(identifier:)) ?? .current
-    f.dateFormat = "HH:mm"
+    f.setLocalizedDateFormatFromTemplate("jmm")
     return f.string(from: date)
 }
 

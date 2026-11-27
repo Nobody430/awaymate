@@ -639,6 +639,14 @@ Flughafen-Datenbank: [mwgg/Airports](https://github.com/mwgg/Airports) (MIT, sie
 
 ## Grenzen
 
+**Ausserhalb der Schweiz.** Uhrzeiten folgen der 12- oder 24-Stunden-Einstellung des iPhones (auch in den Mitteilungen
+deines Servers), Distanzen und Temperaturen seinen Einheiten (Meilen und °F, wo es diese nutzt), der Wechselkurs seiner
+Währung (in den Einstellungen änderbar). Steckdosen und Spannung werden mit deinem eigenen Land verglichen (dem deines
+Heimat-Flughafens, sonst der iPhone-Region). Sprachen, die die App nicht hat, fallen auf Englisch zurück. Die Zug- und
+Bus-Karte nutzt den Schweizer Fahrplan und erscheint nur für Leute, die in der Schweiz wohnen. Der Entschädigungsbrief
+ist englisch, ausser die App ist auf Deutsch. Mails werden auch auf Französisch, Italienisch, Spanisch und Portugiesisch
+gelesen, und US-Daten (Monat/Tag) werden erkannt.
+
 - **Landesinfo:** Notrufnummern und Trinkgeld-Gewohnheiten sind eine grobe Orientierung und nicht mit einer amtlichen Quelle abgeglichen.
 - **Hinweise pro Reise:** Die App kennt keine Rezeptionszeiten; sie weist auf Ankünfte nach 22:00 und vor 10:00 Uhr hin.
 - **Connector für KI-Assistenten:** Die Schritte, um einen eigenen Connector hinzuzufügen, sind je nach Assistent verschieden und ändern sich

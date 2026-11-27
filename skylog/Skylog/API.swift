@@ -237,6 +237,8 @@ enum Settings {
 enum Usage {
     static var key: String {
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
         f.dateFormat = "yyyy-MM"
         return "usage-" + f.string(from: Date())
     }

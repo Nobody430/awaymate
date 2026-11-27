@@ -57,7 +57,7 @@ struct ImportView: View {
                         Button {
                             Task { await runAI() }
                         } label: {
-                            Label("KI-Analyse starten (ca. CHF \(String(format: "%.2f", max(0.05, MailAI.estimatedCost(pendingMails)))))", systemImage: "sparkles")
+                            Label("KI-Analyse starten (ca. \(max(0.05, MailAI.estimatedCost(pendingMails)).formatted(.currency(code: "USD").precision(.fractionLength(2)))))", systemImage: "sparkles")
                                 .fontWeight(.semibold)
                         }
                         .disabled(busy)

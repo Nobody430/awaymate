@@ -29,7 +29,8 @@ enum FlightTextParser {
         "UL", "PK", "SU", "AR", "JA", "H2", "FO", "JJ", "4M", "XL", "VB", "WM", "Z8", "OB", "5Z", "SY", "WN", "G4", "MX", "S7", "HY", "KC", "J2", "A9", "ZF", "4Y", "DX", "N0", "H4", "8Q", "XY", "J9", "OV", "IZ", "NO",
     ]
 
-    static let keywords = ["flug", "flight", "vol ", "flt", "abflug", "departure", "boarding", "carrier"]
+    static let keywords = ["flug", "flight", "vol ", "flt", "abflug", "departure", "boarding", "carrier", "vuelo", "volo", "voo",
+                           "embarque", "imbarco", "embarquement", "partenza", "salida", "partida", "départ"]
 
     static let notAirports: Set<String> = [
         "THE", "AND", "FOR", "EUR", "CHF", "USD", "GBP", "GMT", "UTC", "CET", "CEST", "PNR", "MON", "TUE", "WED", "THU",
@@ -40,7 +41,7 @@ enum FlightTextParser {
         "QR", "ECO", "BUS", "FIR", "OPS", "INFO", "NET", "ORG", "API", "SMS", "IBAN",
     ]
 
-    private static let monthPattern = "(jan|feb|f[eé]v|m[aä]r|apr|avr|ma[iy]|jun|jul|aug|ao[uû]|sep|o[ck]t|nov|d[eé][cz])"
+    private static let monthPattern = "(jan|feb|f[eé]v|m[aä]r|apr|avr|ma[iy]|jun|jul|aug|ao[uû]|sep|o[ck]t|nov|d[eé][cz]|ene|gen|abr|mag|giu|lug|ago|set|ott|out|dic)"
 
     private static func month(_ s: String) -> Int? {
         let p = String(s.lowercased().prefix(3))
@@ -48,6 +49,7 @@ enum FlightTextParser {
             "jan": 1, "feb": 2, "fév": 2, "fev": 2, "mar": 3, "mär": 3, "apr": 4, "avr": 4, "mai": 5, "may": 5,
             "jun": 6, "jul": 7, "aug": 8, "aoû": 8, "aou": 8, "sep": 9, "okt": 10, "oct": 10, "nov": 11,
             "dez": 12, "dec": 12, "déc": 12,
+            "ene": 1, "gen": 1, "abr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "ott": 10, "out": 10, "dic": 12,
         ]
         return map[p]
     }
@@ -56,11 +58,16 @@ enum FlightTextParser {
         "january", "januar", "janvier", "february", "februar", "février", "fevrier", "march", "märz", "maerz", "mars",
         "april", "avril", "may", "mai", "june", "juni", "july", "juli", "august", "août", "aout", "september", "septembre",
         "october", "oktober", "octobre", "november", "novembre", "december", "dezember", "décembre", "decembre",
+        "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "setiembre", "octubre",
+        "noviembre", "diciembre", "gennaio", "febbraio", "aprile", "maggio", "giugno", "luglio", "settembre", "ottobre",
+        "dicembre", "janeiro", "fevereiro", "março", "marco", "maio", "junho", "julho", "setembro", "outubro", "novembro",
+        "dezembro",
     ]
 
     private static func isMonthWord(_ word: String) -> Bool {
         let w = word.lowercased()
-        return w.count >= 3 && monthNames.contains { $0.hasPrefix(w) }
+        // "out" and "set" are also ordinary English words: only taken as months when written out further
+        return w.count >= 3 && !["out", "set"].contains(w) && monthNames.contains { $0.hasPrefix(w) }
     }
 
     static func parse(_ raw: String, source: String, reference: Date = Date()) -> [FlightCandidate] {
@@ -136,15 +143,22 @@ enum FlightTextParser {
         }
 
         // 12.11.2026, 12/11/26
+        // with slashes, US mails write month/day: 11/25/2026. Taken that way when the day cannot be the first number,
+        // or when the iPhone is set to the US and both readings are possible.
+        let usFirst = Locale.current.region?.identifier == "US"
         each("(?<![0-9])([0-9]{1,2})[./]([0-9]{1,2})[./]([0-9]{4}|[0-9]{2})(?![0-9])") { m in
-            make((group(m, 1).flatMap { Int($0) } ?? 0), (group(m, 2).flatMap { Int($0) } ?? 0), group(m, 3).flatMap { Int($0) }, at: m.range.location)
+            let a = group(m, 1).flatMap { Int($0) } ?? 0, b = group(m, 2).flatMap { Int($0) } ?? 0
+            let slash = ns.substring(with: m.range).contains("/")
+            let monthFirst = slash && a <= 12 && (b > 12 || usFirst)
+            make(monthFirst ? b : a, monthFirst ? a : b, group(m, 3).flatMap { Int($0) }, at: m.range.location)
         }
         // 2026-11-12
         each("(?<![0-9])([0-9]{4})-([0-9]{2})-([0-9]{2})(?![0-9])") { m in
             make((group(m, 3).flatMap { Int($0) } ?? 0), (group(m, 2).flatMap { Int($0) } ?? 0), group(m, 1).flatMap { Int($0) }, at: m.range.location)
         }
         // 12. November 2026, 12 Nov 26, 12NOV
-        each("(?<![0-9.])([0-9]{1,2})\\.?\\s?(\(monthPattern)[a-zäéû]*)\\.?,?\\s?([0-9]{4}|[0-9]{2})?(?![0-9:])") { m in
+        // also "12 de noviembre de 2026"
+        each("(?<![0-9.])([0-9]{1,2})\\.?\\s?(?:de\\s+)?(\(monthPattern)[a-zäéûç]*)\\.?,?\\s?(?:de\\s+)?([0-9]{4}|[0-9]{2})?(?![0-9:])") { m in
             guard let word = group(m, 2), isMonthWord(word), let mo = month(word) else { return }
             make((group(m, 1).flatMap { Int($0) } ?? 0), mo, group(m, 4).flatMap { Int($0) }, at: m.range.location)
         }

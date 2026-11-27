@@ -33,7 +33,7 @@ enum AIClient {
         case "fr": "Französisch (français)"
         case "it": "Italienisch (italiano)"
         case "es": "Spanisch (español)"
-        default: "Deutsch (Schweizer Schreibweise, kein ß)"
+        default: Locale.current.region?.identifier == "CH" ? "Deutsch (Schweizer Schreibweise, kein ß)" : "Deutsch"
         }
     }
 

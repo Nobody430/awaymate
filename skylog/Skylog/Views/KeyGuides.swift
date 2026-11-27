@@ -56,7 +56,7 @@ struct KeyGuide: Identifiable {
 
     static let claude = KeyGuide(
         id: "claude", title: String(localized: "Claude-Key (KI-Erkennung)"), icon: "sparkles",
-        intro: String(localized: "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden."),
+        intro: String(localized: "Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur ein paar Cent."),
         steps: [
             (String(localized: "Anthropic Console öffnen und ein Konto erstellen (E-Mail oder Google)."), URL(string: "https://console.anthropic.com/")),
             (String(localized: "Unter „Billing“ Guthaben aufladen, z.B. 5 $. Optional ein Ausgabenlimit setzen."), URL(string: "https://console.anthropic.com/settings/billing")),
@@ -76,7 +76,7 @@ struct KeyGuide: Identifiable {
             (String(localized: "Zurück in Awaymate: Einstellungen → KI-Erkennung → „OpenAI“ wählen → Key einfügen."), nil),
             (String(localized: "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models."), URL(string: "https://platform.openai.com/docs/models")),
         ],
-        note: String(localized: "Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen."))
+        note: String(localized: "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent."))
 
     static let outlook = KeyGuide(
         id: "ms", title: String(localized: "Outlook-Zugang (Postfach durchsuchen)"), icon: "envelope",
@@ -136,7 +136,7 @@ struct SetupOverviewView: View {
          Step(guide: .flightaware, gain: String(localized: "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1."),
               cost: String(localized: "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten")),
          Step(guide: .claude, gain: String(localized: "Hotels, Mietwagen und Züge in neuen Mails und PDFs von selbst erkennen."),
-              cost: String(localized: "Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten")),
+              cost: String(localized: "Guthaben ab 5 $, meist ein paar Cent pro Nutzung · ca. 5 Minuten")),
          Step(guide: .outlook, gain: String(localized: "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen."),
               cost: String(localized: "Gratis · ca. 10 Minuten, der umständlichste Schritt")),
          Step(guide: .pushServer, gain: String(localized: "Mitteilungen sofort, Live-Links für die Familie, Abgleich zwischen Geräten, Einladungen."),

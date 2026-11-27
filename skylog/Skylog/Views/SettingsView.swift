@@ -115,7 +115,10 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    TextField("Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)", text: $homeStation)
+                    // train connections to the airport come from the Swiss timetable: only asked where they can help
+                    if DestinationCard.homeCountry == "CH" {
+                        TextField("Heimat-Bahnhof / Haltestelle (z.B. Frauenfeld)", text: $homeStation)
+                    }
                     HStack {
                         TextField("Heimat-Flughafen (Code, z.B. ZRH)", text: $homeAirport)
                             .textInputAutocapitalization(.characters).autocorrectionDisabled()
@@ -173,7 +176,7 @@ struct SettingsView: View {
                         if aiProvider == AIClient.Provider.openai.rawValue {
                             Text("Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing.")
                         } else {
-                            Text("Haiku kostet für einen kompletten Postfach-Import meist nur Rappen. Opus ist genauer, aber etwa 40× teurer.")
+                            Text("Haiku kostet für einen kompletten Postfach-Import meist nur ein paar Cent. Opus ist genauer, aber etwa 40× teurer.")
                         }
                     }
                 }

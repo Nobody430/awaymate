@@ -48,9 +48,9 @@ enum Fmt {
     static func time(_ date: Date?, _ tz: TimeZone) -> String {
         guard let date else { return "–" }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "de_CH")
+        f.locale = .current          // 24-hour or 12-hour, as the iPhone is set
         f.timeZone = tz
-        f.dateFormat = "HH:mm"
+        f.setLocalizedDateFormatFromTemplate("jmm")
         return f.string(from: date)
     }
 
@@ -93,8 +93,25 @@ enum Fmt {
         return .green
     }
 
+    /// A distance in the user's units (km, or miles where the iPhone uses them).
     static func km(_ km: Double) -> String {
-        km.formatted(.number.precision(.fractionLength(0))) + " km"
+        guard Locale.current.measurementSystem == .us || Locale.current.region?.identifier == "GB" else {
+            return km.formatted(.number.precision(.fractionLength(0))) + " km"
+        }
+        return (km / 1.609344).formatted(.number.precision(.fractionLength(0))) + " mi"
+    }
+
+    /// A speed in km/h or mph.
+    static func speed(_ kmh: Double) -> String {
+        guard Locale.current.measurementSystem == .us || Locale.current.region?.identifier == "GB" else { return "\(Safe.int(kmh)) km/h" }
+        return "\(Safe.int(kmh / 1.609344)) mph"
+    }
+
+    /// A temperature from °C as the user reads it (°F where the iPhone uses Fahrenheit).
+    static func degrees(_ celsius: Double) -> Int {
+        let fahrenheit = Locale.current.measurementSystem == .us
+            || UserDefaults.standard.string(forKey: "AppleTemperatureUnit") == "Fahrenheit"
+        return Safe.int((fahrenheit ? celsius * 9 / 5 + 32 : celsius).rounded())
     }
 
     static func summary(_ f: Flight) -> String {

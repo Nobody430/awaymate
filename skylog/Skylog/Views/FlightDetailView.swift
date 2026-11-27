@@ -40,7 +40,8 @@ struct FlightDetailView: View {
         case .transit: TransitCard(flight: f)
         case .hotelRoute: if !f.isPast { HotelRouteCard(flight: f) }
         case .destination:
-            if !f.isPast && f.normalizedStatus != .canceled && f.arrival.code != HotelRoute.homeAirport { DestinationCard(flight: f) }
+            if !f.isPast && f.normalizedStatus != .canceled && f.arrival.code != HotelRoute.homeAirport
+                && f.arrival.countryCode?.uppercased() != DestinationCard.homeCountry { DestinationCard(flight: f) }
         case .family: if !f.isPast { FamilyCard(flight: f) }
         case .seat: AircraftSeatCard(flight: f)
         case .airportDeparture: if !f.isPast { AirportCard(endpoint: f.departure, title: String(localized: "Abflug")) }
@@ -304,7 +305,7 @@ struct FlightDetailView: View {
             }
             LazyVGrid(columns: columns, spacing: 8) {
                 InfoTile(title: String(localized: "Höhe"), value: p.altitudeM.map { "\(Safe.int($0 * 3.28084).formatted()) ft" }, icon: "arrow.up.to.line")
-                InfoTile(title: String(localized: "Geschwindigkeit"), value: p.speedKmh.map { "\(Safe.int($0)) km/h" }, icon: "speedometer")
+                InfoTile(title: String(localized: "Geschwindigkeit"), value: p.speedKmh.map { Fmt.speed($0) }, icon: "speedometer")
                 InfoTile(title: String(localized: "Kurs"), value: p.heading.map { "\(Safe.int($0))°" }, icon: "location.north.line")
                 InfoTile(title: String(localized: "Steigrate"), value: p.verticalRate.map { "\(Safe.int($0 * 196.85)) ft/min" }, icon: "arrow.up.right")
             }

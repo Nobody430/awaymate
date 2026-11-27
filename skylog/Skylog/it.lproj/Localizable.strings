@@ -167,6 +167,7 @@
 "Abmeldung bei der Gemeinde und Steuerfragen klären" = "Chiarire la notifica di partenza al comune e le questioni fiscali";
 "Abos und Verträge pausieren oder kündigen (Fitness, Handy, ÖV)" = "Sospendere o disdire abbonamenti e contratti (palestra, telefono, trasporti)";
 "Abwesenheitsnotiz für E-Mails einrichten" = "Impostare la risposta automatica per le e-mail";
+"Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht." = "Attenzione: %lld V invece di %lld V di casa – i caricabatterie di solito vanno bene, asciugacapelli e piastre spesso no.";
 "Achtung: %lld V – Ladegeräte sind meist ok, Föhn/Glätteisen aus der Schweiz oft nicht." = "Attenzione: %lld V – i caricabatterie di solito vanno bene, phon e piastre per capelli dalla Svizzera spesso no.";
 "Achtung: Ein ChatGPT-Abo (Plus/Pro) gilt NICHT für die API. Die API wird separat über Guthaben abgerechnet." = "Attenzione: un abbonamento ChatGPT (Plus/Pro) NON vale per l’API. L’API viene fatturata a parte tramite credito.";
 "Adresse" = "Indirizzo";
@@ -364,7 +365,7 @@
 "Connector-Passwort (mind. 10 Zeichen)" = "Password del connettore (almeno 10 caratteri)";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Servono il tuo server e la sincronizzazione dei dispositivi attiva (entrambi nelle impostazioni sotto «Notifiche push in tempo reale»). L’assistente legge i dati dal tuo server, non dall’iPhone.";
 "Dafür braucht es einen KI-Key (Einstellungen → KI-Erkennung). Deine Antworten sind gespeichert und werden auch ohne diese Liste für die persönliche Packliste genutzt." = "Serve una chiave IA (Impostazioni → Riconoscimento IA). Le tue risposte sono salvate e vengono usate per la lista bagagli personale anche senza questo elenco.";
-"Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur Rappen. Du kannst denselben Key wie in Vital verwenden." = "Per far sì che Awaymate riconosca in modo affidabile i voli nelle tue e-mail. Paghi solo ciò che usi: con il modello economico (Haiku) l’importazione di un’intera casella di posta costa di solito pochi centesimi. Puoi usare la stessa chiave di Vital.";
+"Damit Awaymate Flüge in deinen Mails zuverlässig erkennt. Du zahlst nur, was du nutzt – mit dem günstigen Modell (Haiku) kostet ein kompletter Postfach-Import meist nur ein paar Cent." = "Per far sì che Awaymate riconosca in modo affidabile i voli nelle tue e-mail. Paghi solo ciò che usi: con il modello economico (Haiku) l’importazione di un’intera casella di posta costa di solito pochi centesimi.";
 "Damit Awaymate dein ganzes Outlook/Hotmail/MSN-Postfach nach Flügen durchsuchen darf (auch alte Flüge). Private Microsoft-Konten brauchen dafür einmalig ein kostenloses Azure-Konto. Ca. 10 Minuten." = "Per consentire a Awaymate di cercare voli in tutta la tua casella Outlook/Hotmail/MSN (anche quelli vecchi). Per gli account Microsoft personali serve, una tantum, un account Azure gratuito. Circa 10 minuti.";
 "Damit die erste Etappe mitzählt. Die App merkt sich den Ort für die nächste Reise." = "Così conta anche la prima tappa. L'app ricorda il luogo per il prossimo viaggio.";
 "Damit erinnert dich die App an Check-in, Abflug und offene Dinge vor einer Reise." = "Così l’app ti ricorda check-in, partenza e cose da fare prima di un viaggio.";
@@ -488,7 +489,7 @@
 "Eigene Währung" = "La tua valuta";
 "Eigener Push-Server (gratis)" = "Server push proprio (gratis)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un assistente ha salvato una nota di accesso per %@. Apri l’alloggio per vederla e accettarla.";
-"Ein Postfach-Import mit einem Mini-Modell kostet meist nur Rappen." = "L’importazione di una casella di posta con un modello mini costa di solito pochi centesimi.";
+"Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "L’importazione di una casella di posta con un modello mini costa di solito pochi centesimi.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Un suggerimento del tuo assistente – verifica sul posto orari, prezzi e sicurezza. Prima di ordinare, guarda la destinazione mostrata dall'app di trasporto.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Un suggerimento del tuo assistente – verifica sul posto orari, prezzi e sicurezza. Fallo modificare in chat.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Un’altra fonte indica il gate %@. Controlla sui tabelloni in aeroporto.";
@@ -647,10 +648,10 @@
 "Gratis-Guthaben, evtl. Kreditkarte · ca. 5 Minuten" = "Credito gratuito, eventualmente carta di credito · circa 5 minuti";
 "Grössere Verspätungen gemeldet" = "Segnalati forti ritardi";
 "Grösste Verspätung" = "Ritardo maggiore";
-"Guthaben ab 5 $, meist Rappen pro Nutzung · ca. 5 Minuten" = "Credito da 5 $, di solito centesimi per uso · circa 5 minuti";
+"Guthaben ab 5 $, meist ein paar Cent pro Nutzung · ca. 5 Minuten" = "Credito da 5 $, di solito centesimi per uso · circa 5 minuti";
 "Gültig bis" = "Valido fino al";
 "Günstig" = "Economico";
-"Haiku kostet für einen kompletten Postfach-Import meist nur Rappen. Opus ist genauer, aber etwa 40× teurer." = "Con Haiku l’importazione di un’intera casella di posta costa di solito pochi centesimi. Opus è più preciso, ma circa 40 volte più caro.";
+"Haiku kostet für einen kompletten Postfach-Import meist nur ein paar Cent. Opus ist genauer, aber etwa 40× teurer." = "Con Haiku l’importazione di un’intera casella di posta costa di solito pochi centesimi. Opus è più preciso, ma circa 40 volte più caro.";
 "Haltestelle ändern" = "Cambia fermata";
 "Handy-Ladekabel" = "Cavo di ricarica del telefono";
 "Handy-Modell, Uhr, Laptop, Kamera, Kopfhörer …" = "Modello di telefono, orologio, portatile, fotocamera, cuffie …";
@@ -704,7 +705,7 @@
 "Jetzt anzeigen" = "Mostra adesso";
 "KI" = "IA";
 "KI liest Mails … %lld/%lld · %lld Flugabschnitte" = "L’IA legge le e-mail … %lld/%lld · %lld tratte di volo";
-"KI-Analyse starten (ca. CHF %@)" = "Avvia analisi IA (ca. CHF %@)";
+"KI-Analyse starten (ca. %@)" = "Avvia analisi IA (ca. %@)";
 "KI-Dienst überlastet – bitte später nochmal." = "Servizio IA sovraccarico – riprova più tardi.";
 "KI-Erkennung" = "Riconoscimento IA";
 "KI-Fehler" = "Errore IA";

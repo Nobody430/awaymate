@@ -43,7 +43,7 @@ struct ReviewPoster: View {
             Text(verbatim: String(localized: "Flüge")).font(Board.mono(10)).tracking(3).textCase(.uppercase).foregroundStyle(Board.dim)
             VStack(spacing: 0) {
                 BoardRow(label: String(localized: "Distanz"), value: Fmt.km(stats.distance))
-                BoardRow(label: String(localized: "Um die Erde"), value: String(format: "%.1f ×", stats.distance / 40_075))
+                BoardRow(label: String(localized: "Um die Erde"), value: (stats.distance / 40_075).formatted(.number.precision(.fractionLength(1))) + " ×")
                 BoardRow(label: String(localized: "In der Luft"), value: Fmt.countdown(Double(stats.minutes) * 60))
                 BoardRow(label: String(localized: "Länder"), value: String(stats.countries.count))
                 BoardRow(label: String(localized: "Flughäfen"), value: String(stats.airports.count))

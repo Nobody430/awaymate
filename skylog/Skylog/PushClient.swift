@@ -157,6 +157,7 @@ enum PushClient {
             .filter { !$0.normalizedStatus.isFinal && ($0.departure.best ?? .distantFuture) < horizon }
             .compactMap(payload(for:))
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
+                                   "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
         // Your own server uses your own FlightAware key (sent only to the server you entered, over HTTPS)
         if !isGuest, !FlightAware.apiKey.isEmpty, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }

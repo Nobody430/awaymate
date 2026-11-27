@@ -159,7 +159,7 @@ struct StayCard: View {
                                 VStack(spacing: 2) {
                                     Text(day.date.formatted(.dateTime.weekday(.narrow))).font(.caption2).foregroundStyle(.tertiary)
                                     Image(systemName: day.symbol).font(.caption).foregroundStyle(day.rain >= 50 ? Theme.accent : Color.secondary)
-                                    Text(verbatim: "\(Int(day.high.rounded()))°").font(.caption2.weight(.medium))
+                                    Text(verbatim: "\(Fmt.degrees(day.high))°").font(.caption2.weight(.medium))
                                 }
                                 .frame(maxWidth: .infinity)
                             }
@@ -376,6 +376,7 @@ struct RideApp: Identifiable {
         RideApp(name: "DiDi", scheme: "didiglobal://", web: "https://web.didiglobal.com"),
         RideApp(name: "inDrive", scheme: "indriver://", web: "https://indrive.com"),
         RideApp(name: "FREE NOW", scheme: "mytaxi://", web: "https://www.free-now.com"),
+        RideApp(name: "Lyft", scheme: "lyft://", web: "https://www.lyft.com"),
     ]
 
     @MainActor

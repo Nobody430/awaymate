@@ -20,6 +20,8 @@ enum LiveADSB {
         "WY": "OMA", "GF": "GFA", "KU": "KAC", "FZ": "FDB", "RJ": "RJA", "KQ": "KQA", "SA": "SAA", "AT": "RAM",
         "PG": "BKP", "SL": "TLM", "UL": "ALK", "UK": "VTI", "JQ": "JST", "LS": "EXS", "BT": "BTI", "FB": "LZB",
         "RO": "ROT", "HU": "CHH", "ZF": "AZV",
+        "NK": "NKS", "F9": "FFT", "G4": "AAY", "HA": "HAL", "Y4": "VOI", "VB": "VIV", "V7": "VOE", "4Y": "OCN",
+        "NO": "NOS", "SS": "CRL", "BY": "TOM", "BF": "FBU", "TX": "FWI", "PU": "PUE", "DI": "MBU", "WS": "WJA",
     ]
 
     /// The real ATC callsign if the data source gave us one (many airlines use alphanumeric ones), else derived.

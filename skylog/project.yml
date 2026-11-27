@@ -1,7 +1,7 @@
 name: Skylog
 options:
   bundleIdPrefix: com.nobody430
-  developmentLanguage: de
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
 targets:
@@ -34,7 +34,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDisplayName: Awaymate
         CFBundleName: Awaymate
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en, fr, it, es]
         UILaunchScreen: {}
         LSApplicationQueriesSchemes: [comgooglemaps]

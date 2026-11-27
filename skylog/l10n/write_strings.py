@@ -17,7 +17,9 @@ for lang in sys.argv[2:]:
     write(f"{repo}/SkylogWidgets/{lang}.lproj/Localizable.strings", tr["SkylogWidgets"], f"Awaymate widgets – {lang}")
     write(f"{repo}/Skylog/{lang}.lproj/InfoPlist.strings", tr["InfoPlist"], f"Permission texts – {lang}")
     print(lang, len(tr["Skylog"]), len(tr["SkylogWidgets"]))
-# German: keys are the texts themselves; the folder makes German a supported language
+# German: the keys are the texts themselves. Every key is written out anyway, so that German stays German even
+# though English is the development language (the fallback for languages the app does not have).
+def identity(v): return {k: k for k in v} if isinstance(v, list) else {k: k for k in v.keys()}
 for target in ("Skylog", "SkylogWidgets"):
-    write(f"{repo}/{target}/de.lproj/Localizable.strings", {"Awaymate": "Awaymate"}, "German is the source language – the keys are the texts.")
+    write(f"{repo}/{target}/de.lproj/Localizable.strings", identity(src.get(target, ["Awaymate"])), "German is the source language – the keys are the texts.")
 write(f"{repo}/Skylog/de.lproj/InfoPlist.strings", src["InfoPlist"], "Permission texts – de")
