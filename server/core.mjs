@@ -773,8 +773,10 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (!Object.hasOwn(state.devices, k) && v && typeof v === "object") { state.devices[k] = v; devices++; }
       }
       state.guests ||= {};
+      // an invitation taken back here is not brought back by a repeated hand-over
+      state.revokedGuests ||= {};
       for (const [k, v] of Object.entries(s.guests && typeof s.guests === "object" ? s.guests : {})) {
-        if (!Object.hasOwn(state.guests, k) && v && typeof v === "object") { state.guests[k] = v; guests++; }
+        if (!Object.hasOwn(state.guests, k) && !Object.hasOwn(state.revokedGuests, k) && v && typeof v === "object") { state.guests[k] = v; guests++; }
       }
       // the connector moves with its password; every assistant signs in again at the new address
       if (!state.mcp?.hash && s.mcp && typeof s.mcp === "object") state.mcp = s.mcp;
@@ -783,6 +785,10 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       let sync = false;
       if (store && !(cur?.rev > 0) && m.sync && typeof m.sync.data === "string" && m.sync.data.length <= 4_000_000) {
         await store.put({ rev: Math.max(1, Number(m.sync.rev) || 1), data: withoutAccess(m.sync.data) });
+        sync = true;
+      } else if (store && !(cur?.rev > 0) && m.sync && m.sync.data === null && Number(m.sync.rev) > 0) {
+        // the copy had been deleted on purpose: it stays deleted at the new address too
+        await store.put({ rev: Number(m.sync.rev), data: null });
         sync = true;
       }
       await save();
@@ -905,6 +911,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (!g) return { status: 404, json: { error: "not found" } };
       if (body.remove === true) {
         delete state.guests[code];
+        (state.revokedGuests ||= {})[code] = Date.now();
         // their devices are no longer watched
         for (const [token, d] of Object.entries(state.devices)) if (d.guest === code) delete state.devices[token];
         await save();

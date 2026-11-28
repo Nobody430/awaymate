@@ -15,25 +15,32 @@ enum PushClient {
     static var isOwner: Bool { isConfigured && !isGuest }
 
     /// The server has moved: it answers its own phones and guests with the new address (410, {"moved": "https://…"}).
-    /// The app takes it over and carries on there. Returns true when it did.
+    /// Nothing is sent to the new address yet: the owner is asked first (the password and keys would go there).
+    /// Returns true when a move was announced.
     @discardableResult
     static func followMove(_ data: Data, _ response: URLResponse?) -> Bool {
         guard (response as? HTTPURLResponse)?.statusCode == 410,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let to = json["moved"] as? String, let url = URL(string: to), url.scheme == "https",
               let host = url.host, host.range(of: "^[a-z0-9.-]+$", options: .regularExpression) != nil else { return false }
-        let d = UserDefaults.standard
-        if isGuest {
-            guard Invite.server != host else { return false }
-            d.set(host, forKey: "inviteServer")
-        } else {
-            guard ownURL != host else { return false }
-            d.set(host, forKey: "pushServerURL")
+        guard host != (isGuest ? Invite.server : ownURL) else { return false }
+        if UserDefaults.standard.string(forKey: "pendingServerMove") != host {
+            UserDefaults.standard.set(host, forKey: "pendingServerMove")
+            DiagLog.add("server", "Server meldet eine neue Adresse – wartet auf Bestätigung")
         }
-        DiagLog.add("server", "Server ist umgezogen – neue Adresse übernommen")
+        NotificationCenter.default.post(name: .serverMoved, object: host)
+        return true
+    }
+
+    /// The owner said yes: from now on the app talks to the new address.
+    static func acceptMove() {
+        let d = UserDefaults.standard
+        guard let host = d.string(forKey: "pendingServerMove") else { return }
+        d.removeObject(forKey: "pendingServerMove")
+        d.set(host, forKey: isGuest ? "inviteServer" : "pushServerURL")
+        DiagLog.add("server", "Neue Server-Adresse übernommen")
         scheduleSync()
         Task { await DeviceSync.sync() }
-        return true
     }
 
     /// Language the app is shown in ("de", "en" …) – the server writes its notifications in it.
@@ -222,4 +229,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         Task { @MainActor in PushClient.lastStatus = String(localized: "Push-Registrierung fehlgeschlagen: \(error.localizedDescription)") }
     }
+}
+
+extension Notification.Name {
+    /// The server announced a new address (object: the host)
+    static let serverMoved = Notification.Name("serverMoved")
 }

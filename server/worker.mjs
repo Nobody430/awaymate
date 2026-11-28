@@ -54,7 +54,8 @@ export class SkylogState extends DurableObject {
       return Response.json({ error: "https only" }, { status: 400 });
     }
     // only the upload of the sync document may be large; everything else is small by nature
-    const most = url.pathname === "/data" && request.method === "PUT" ? 4_500_000 : 300_000;
+    // only the sync document and the hand-over to a new server (which carries it) may be large
+    const most = (url.pathname === "/data" && request.method === "PUT") || url.pathname === "/move/import" ? 4_600_000 : 300_000;
     if (Number(request.headers.get("content-length") || 0) > most * 4) return Response.json({ error: "too large" }, { status: 413 });
     let body = "";
     if (request.body) {

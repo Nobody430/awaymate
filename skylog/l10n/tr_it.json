@@ -1319,7 +1319,15 @@
   "Guthaben ab 5 $, meist ein paar Cent pro Nutzung · ca. 5 Minuten": "Credito da 5 $, di solito centesimi per uso · circa 5 minuti",
   "Haiku kostet für einen kompletten Postfach-Import meist nur ein paar Cent. Opus ist genauer, aber etwa 40× teurer.": "Con Haiku l’importazione di un’intera casella di posta costa di solito pochi centesimi. Opus è più preciso, ma circa 40 volte più caro.",
   "KI-Analyse starten (ca. %@)": "Avvia analisi IA (ca. %@)",
-  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.": "Attenzione: %lld V invece di %lld V di casa – i caricabatterie di solito vanno bene, asciugacapelli e piastre spesso no."
+  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.": "Attenzione: %lld V invece di %lld V di casa – i caricabatterie di solito vanno bene, asciugacapelli e piastre spesso no.",
+  "Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.": "Con una chiave IA, le mail di viaggio vanno con oggetto e testo al fornitore di IA che hai scelto (Anthropic o OpenAI) – compresi i codici della porta e di prenotazione che contengono.",
+  "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.": "Vengono eliminati solo i voli, e solo quando importi quelli nuovi. Alloggi e altre prenotazioni restano.",
+  "Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes.": "Con una chiave IA, il testo del file va al fornitore di IA che hai scelto – compresi i codici della porta e di prenotazione che contiene.",
+  "Server umgezogen?": "Server trasferito?",
+  "Neue Adresse übernehmen": "Usa il nuovo indirizzo",
+  "Später": "Più tardi",
+  "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin.": "Il tuo server indica che ora è raggiungibile a %@. Accetta solo se l’hai trasferito tu: la password del server e i tuoi voli andranno lì.",
+  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.": "Il server dell’invito si è trasferito. Conferma il nuovo indirizzo nell’app."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

@@ -504,8 +504,8 @@ In breve: fai un fork del progetto → account Cloudflare → quattro secret nel
 **Un nome tuo per il server (facoltativo):** inserisci un nome qualsiasi nel segreto `SERVER_NAME` (lettere minuscole, cifre e
 trattini). Il workflow gestisce allora il tuo server con quel nome; l'indirizzo non compare da nessuna parte nel progetto
 pubblico ed è oscurato nel registro di build. Se un server gira già con il nome predefinito, consegna tutto (dispositivi,
-inviti, connettore, dati sincronizzati) e da quel momento indica solo il nuovo indirizzo ai tuoi telefoni e ospiti; l'app lo
-riprende da sola. Poi aggiungi di nuovo il connettore nel tuo assistente con il nuovo indirizzo (si trova nell'app). I link
+inviti, connettore, dati sincronizzati) e da quel momento indica solo il nuovo indirizzo ai tuoi telefoni e ospiti; l'app chiede
+prima di riprenderlo (accetta solo se hai trasferito il server tu). Poi aggiungi di nuovo il connettore nel tuo assistente con il nuovo indirizzo (si trova nell'app). I link
 condivisi prima continuano a funzionare finché esiste il vecchio server.
 
 Passo per passo: nell'app in *Impostazioni → Notifiche push in tempo reale → Come configurare il server*.

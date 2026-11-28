@@ -403,6 +403,7 @@
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Your seat is on the sunny side – pack sunglasses 😎";
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Your server does not know the connector yet. It has to be updated first.";
 "Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Your server does not know an access key for flight data yet. Open the app once with your keys entered so they are passed on.";
+"Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin." = "Your server says it can now be reached at %@. Only accept this if you moved it yourself: your server password and your flights will then go there.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Your status link always shows current times, gate and delay – no app needed, in the recipient's language.";
 "Dein normales Passwort – oder ein „App-Passwort“, falls dein Anbieter eines verlangt." = "Your normal password – or an “app password” if your provider asks for one.";
 "Deine Angaben" = "Your details";
@@ -424,6 +425,7 @@
 "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt." = "The place goes into your trip and the statistics. The drive from the last place is estimated with the map.";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "The key stays on your iPhone. You do not have to change anything else afterwards.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "The server of the invitation does not answer as expected (error %lld).";
+"Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "The invitation's server has moved. Confirm the new address in the app.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "The server did not accept the setting (error %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "The server did not answer (%@). It has to be up to date.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Location is not available. Allow it in iPhone Settings under Awaymate → Location.";
@@ -615,6 +617,7 @@
 "Gelandet" = "Landed";
 "Gelandet %@" = "Landed %@";
 "Gelandet (Live-Position)" = "Landed (live position)";
+"Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben." = "Only flights are deleted, and only once you import the new ones. Stays and other bookings remain.";
 "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1." = "More exact times, baggage belt, inbound aircraft. Complements step 1.";
 "Geplant" = "Scheduled";
 "Geplant %@ %@" = "Scheduled %@ %@";
@@ -834,6 +837,8 @@
 "Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "With address and password (Gmail, iCloud, GMX, Bluewin, Yahoo …). The app then finds new flights in your mails by itself.";
 "Mit Claude oder ChatGPT verbinden" = "Connect to Claude or ChatGPT";
 "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos)." = "With AI recognition: the AI reads the emails found and only takes real bookings (incl. rebookings and cancellations).";
+"Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes." = "With an AI key, travel mails go with subject and text to the AI provider you chose (Anthropic or OpenAI) – including any door codes and booking codes in them.";
+"Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes." = "With an AI key, the file's text goes to the AI provider you chose – including any door codes and booking codes in it.";
 "Mit Outlook anmelden" = "Sign in with Outlook";
 "Mit Outlook anmelden & durchsuchen" = "Sign in with Outlook & search";
 "Mit Outlook verbunden" = "Connected to Outlook";
@@ -870,6 +875,7 @@
 "Neu: %@" = "New: %@";
 "Neue Adresse erzeugen" = "Create new address";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "Create a new address? The old one stops working; you have to enter the new one in Claude or ChatGPT.";
+"Neue Adresse übernehmen" = "Use the new address";
 "Neue Buchung: %@" = "New booking: %@";
 "Neue Mails automatisch prüfen" = "Check new emails automatically";
 "Neue Reise" = "New trip";
@@ -1037,6 +1043,7 @@
 "Server erreicht, aber Apple lehnt den Push ab (APNs-Schlüssel prüfen)." = "Server reached, but Apple rejects the push (check the APNs key).";
 "Server nicht erreichbar" = "Server unreachable";
 "Server nicht erreichbar." = "Server unreachable.";
+"Server umgezogen?" = "Server moved?";
 "Server-Adresse (z.B. skylog-push-n430.fly.dev)" = "Server address (e.g. skylog-push-n430.fly.dev)";
 "Server-Adresse (z.B. skylog-push.name.workers.dev)" = "Server address (e.g. skylog-push.name.workers.dev)";
 "Server-Adresse und Token eintragen." = "Enter server address and token.";
@@ -1067,6 +1074,7 @@
 "Speichern und verwenden" = "Save and use";
 "Sport, Wandern, Schwimmen, Fotografieren, Arbeiten …" = "Sports, hiking, swimming, photography, working …";
 "Sprache" = "Language";
+"Später" = "Later";
 "Spätestens um %@ bei %@ aufbrechen (%@ bis %@)." = "Leave %2$@ by %1$@ at the latest (%3$@ to %4$@).";
 "Stadt oder Flughafen, z.B. Bangkok" = "City or airport, e.g. Bangkok";
 "Stadt oder Flughafen, z.B. Zürich" = "City or airport, e.g. Zurich";

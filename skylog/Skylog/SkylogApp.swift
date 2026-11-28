@@ -88,6 +88,8 @@ struct RootView: View {
     @State private var inviteMessage: String?
     /// An invitation that came in by link and waits for a yes
     @State private var inviteAsk: String?
+    /// The server announced a new address and waits for a yes
+    @State private var moveAsk: String? = UserDefaults.standard.string(forKey: "pendingServerMove")
     @State private var now: NowCard?
 
     private func showRequested() {
@@ -134,6 +136,13 @@ struct RootView: View {
             Button(String(localized: "Abbrechen"), role: .cancel) {}
         } message: { link in
             Text(String(localized: "Deine Flüge werden dann an den Server \(Invite.parse(link)?.server ?? "") geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst."))
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .serverMoved)) { moveAsk = $0.object as? String }
+        .alert(String(localized: "Server umgezogen?"), isPresented: Binding(get: { moveAsk != nil }, set: { if !$0 { moveAsk = nil } }), presenting: moveAsk) { _ in
+            Button(String(localized: "Neue Adresse übernehmen")) { PushClient.acceptMove() }
+            Button(String(localized: "Später"), role: .cancel) {}
+        } message: { host in
+            Text(String(localized: "Dein Server meldet, dass er jetzt unter \(host) erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin."))
         }
         .onOpenURL { url in
             // an invitation link: awaymate://invite?s=server&c=code

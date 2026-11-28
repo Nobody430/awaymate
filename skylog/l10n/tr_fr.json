@@ -1319,7 +1319,15 @@
   "Guthaben ab 5 $, meist ein paar Cent pro Nutzung · ca. 5 Minuten": "Crédit dès 5 $, en général quelques centimes par usage · env. 5 minutes",
   "Haiku kostet für einen kompletten Postfach-Import meist nur ein paar Cent. Opus ist genauer, aber etwa 40× teurer.": "Avec Haiku, l'import complet d'une boîte mail ne coûte en général que quelques centimes. Opus est plus précis, mais environ 40× plus cher.",
   "KI-Analyse starten (ca. %@)": "Lancer l'analyse IA (env. %@)",
-  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.": "Attention : %lld V au lieu de %lld V chez toi – les chargeurs passent en général, sèche-cheveux et lisseurs souvent pas."
+  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.": "Attention : %lld V au lieu de %lld V chez toi – les chargeurs passent en général, sèche-cheveux et lisseurs souvent pas.",
+  "Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.": "Avec une clé d’IA, les mails de voyage partent avec objet et texte chez le fournisseur d’IA que tu as choisi (Anthropic ou OpenAI) – y compris les codes de porte et de réservation qu’ils contiennent.",
+  "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.": "Seuls les vols sont supprimés, et seulement quand tu importes les nouveaux. Hébergements et autres réservations restent.",
+  "Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes.": "Avec une clé d’IA, le texte du fichier part chez le fournisseur d’IA que tu as choisi – y compris les codes de porte et de réservation qu’il contient.",
+  "Server umgezogen?": "Serveur déménagé ?",
+  "Neue Adresse übernehmen": "Utiliser la nouvelle adresse",
+  "Später": "Plus tard",
+  "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin.": "Ton serveur indique qu’il est maintenant joignable à %@. N’accepte que si tu l’as déménagé toi-même : ton mot de passe serveur et tes vols iront alors là-bas.",
+  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.": "Le serveur de l’invitation a déménagé. Confirme la nouvelle adresse dans l’app."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

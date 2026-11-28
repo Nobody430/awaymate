@@ -509,7 +509,7 @@ Kurz gesagt: Projekt forken → Cloudflare-Konto → vier Secrets in deinem Fork
 Ziffern und Bindestriche). Der Ablauf betreibt deinen Server dann unter diesem Namen; die Adresse steht nirgends im
 öffentlichen Projekt und wird im Build-Protokoll geschwärzt. Läuft schon ein Server unter dem Standardnamen, übergibt er
 alles (Geräte, Einladungen, Connector, abgeglichene Daten) und zeigt deinen Telefonen und Gästen danach nur noch den Weg zur
-neuen Adresse; die App übernimmt sie von selbst. Danach den Connector im Assistenten mit der neuen Adresse neu eintragen (sie
+neuen Adresse; die App fragt, bevor sie sie übernimmt (nur bestätigen, wenn du den Server selbst umgezogen hast). Danach den Connector im Assistenten mit der neuen Adresse neu eintragen (sie
 steht in der App). Früher geteilte Links funktionieren weiter, solange der alte Server besteht.
 
 Schritt für Schritt: in der App unter *Einstellungen → Echtzeit-Pushs → So richtest du den Server ein*.

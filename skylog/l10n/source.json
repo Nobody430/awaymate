@@ -1319,7 +1319,15 @@
   "Taxi",
   "Taxi von meinem Standort",
   "Eigene Währung",
-  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht."
+  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.",
+  "Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.",
+  "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.",
+  "Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes.",
+  "Server umgezogen?",
+  "Neue Adresse übernehmen",
+  "Später",
+  "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin.",
+  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

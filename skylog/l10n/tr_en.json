@@ -1319,7 +1319,15 @@
   "Guthaben ab 5 $, meist ein paar Cent pro Nutzung · ca. 5 Minuten": "Credit from $5, usually cents per use · about 5 minutes",
   "Haiku kostet für einen kompletten Postfach-Import meist nur ein paar Cent. Opus ist genauer, aber etwa 40× teurer.": "Haiku usually costs just a few cents for a complete mailbox import. Opus is more accurate but about 40× more expensive.",
   "KI-Analyse starten (ca. %@)": "Start AI analysis (approx. %@)",
-  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.": "Note: %lld V instead of %lld V at home – chargers are usually fine, hairdryers and straighteners often not."
+  "Achtung: %lld V statt %lld V wie zu Hause – Ladegeräte sind meist ok, Föhn und Glätteisen oft nicht.": "Note: %lld V instead of %lld V at home – chargers are usually fine, hairdryers and straighteners often not.",
+  "Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.": "With an AI key, travel mails go with subject and text to the AI provider you chose (Anthropic or OpenAI) – including any door codes and booking codes in them.",
+  "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.": "Only flights are deleted, and only once you import the new ones. Stays and other bookings remain.",
+  "Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes.": "With an AI key, the file's text goes to the AI provider you chose – including any door codes and booking codes in it.",
+  "Server umgezogen?": "Server moved?",
+  "Neue Adresse übernehmen": "Use the new address",
+  "Später": "Later",
+  "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin.": "Your server says it can now be reached at %@. Only accept this if you moved it yourself: your server password and your flights will then go there.",
+  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.": "The invitation's server has moved. Confirm the new address in the app."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

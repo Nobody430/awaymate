@@ -75,7 +75,7 @@ http.createServer(async (req, res) => {
   req.setEncoding("utf8");   // decode across chunk borders: a split umlaut must not turn into a replacement character
   // only the upload of the sync document may be large; everything else is small by nature
   const pathOnly = (req.url || "/").split("?")[0];
-  const most = pathOnly === "/data" && req.method === "PUT" ? 4_500_000 : 300_000;
+  const most = (pathOnly === "/data" && req.method === "PUT") || pathOnly === "/move/import" ? 4_600_000 : 300_000;
   if (Number(req.headers["content-length"] || 0) > most * 4) { res.writeHead(413, { connection: "close" }); res.end(); return; }
   let tooMuch = false;
   for await (const chunk of req) { body += chunk; if (body.length > most) { tooMuch = true; break; } }

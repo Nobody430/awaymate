@@ -57,7 +57,9 @@ enum Invite {
         request.setValue("Bearer \(code)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await URLSession.shared.data(for: request)
         // the inviting server has moved: an accepted invitation follows it
-        if active, server == Invite.server, await PushClient.followMove(data, response) { return try await check(server: Invite.server, code: code) }
+        if active, server == Invite.server, await PushClient.followMove(data, response) {
+            throw AIClient.Failure(message: String(localized: "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App."))
+        }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw AIClient.Failure(message: status == 401 ? String(localized: "Dieser Einladungscode ist nicht (mehr) gültig.")

@@ -403,6 +403,7 @@
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Tu asiento está en el lado del sol: lleva gafas de sol 😎";
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Tu servidor aún no conoce el conector. Primero hay que actualizarlo.";
 "Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Tu servidor aún no conoce ninguna clave de acceso para datos de vuelo. Abre la app una vez con tus claves introducidas para que se transmitan.";
+"Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin." = "Tu servidor indica que ahora está en %@. Acéptalo solo si lo trasladaste tú: tu contraseña del servidor y tus vuelos irán allí.";
 "Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers." = "Tu enlace de estado muestra siempre horarios, puerta y retraso actualizados – sin app, en el idioma del destinatario.";
 "Dein normales Passwort – oder ein „App-Passwort“, falls dein Anbieter eines verlangt." = "Tu contraseña normal – o una «contraseña de aplicación» si tu proveedor la pide.";
 "Deine Angaben" = "Tus datos";
@@ -424,6 +425,7 @@
 "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt." = "El sitio se añade a tu viaje y a las estadísticas. El trayecto desde el último sitio se estima con el mapa.";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "La clave se queda en tu iPhone. Después no tienes que cambiar nada más.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "El servidor de la invitación no responde como se esperaba (error %lld).";
+"Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "El servidor de la invitación se ha trasladado. Confirma la nueva dirección en la app.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "El servidor no aceptó el ajuste (error %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "El servidor no respondió (%@). Debe estar actualizado.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La ubicación no está disponible. Permítela en los ajustes del iPhone en Awaymate → Ubicación.";
@@ -615,6 +617,7 @@
 "Gelandet" = "Aterrizado";
 "Gelandet %@" = "Aterrizó %@";
 "Gelandet (Live-Position)" = "Aterrizado (posición en directo)";
+"Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben." = "Solo se borran los vuelos, y solo cuando importas los nuevos. Alojamientos y otras reservas se quedan.";
 "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1." = "Horarios más exactos, cinta de equipaje, avión entrante. Complementa el paso 1.";
 "Geplant" = "Programado";
 "Geplant %@ %@" = "Programado %@ %@";
@@ -834,6 +837,8 @@
 "Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "Con dirección y contraseña (Gmail, iCloud, GMX, Bluewin, Yahoo …). La app encuentra entonces sola los vuelos nuevos en tus correos.";
 "Mit Claude oder ChatGPT verbinden" = "Conectar con Claude o ChatGPT";
 "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos)." = "Con detección con IA: la IA lee los correos encontrados y solo incluye reservas reales (incl. cambios y cancelaciones).";
+"Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes." = "Con una clave de IA, los correos de viaje van con asunto y texto al proveedor de IA que elegiste (Anthropic u OpenAI), incluidos los códigos de puerta y de reserva que contengan.";
+"Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes." = "Con una clave de IA, el texto del archivo va al proveedor de IA que elegiste, incluidos los códigos de puerta y de reserva que contenga.";
 "Mit Outlook anmelden" = "Iniciar sesión con Outlook";
 "Mit Outlook anmelden & durchsuchen" = "Iniciar sesión en Outlook y buscar";
 "Mit Outlook verbunden" = "Conectado a Outlook";
@@ -870,6 +875,7 @@
 "Neu: %@" = "Nuevos: %@";
 "Neue Adresse erzeugen" = "Crear nueva dirección";
 "Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr; du musst die neue bei Claude oder ChatGPT eintragen." = "¿Crear una nueva dirección? La antigua dejará de funcionar; tendrás que introducir la nueva en Claude o ChatGPT.";
+"Neue Adresse übernehmen" = "Usar la nueva dirección";
 "Neue Buchung: %@" = "Nueva reserva: %@";
 "Neue Mails automatisch prüfen" = "Revisar correos nuevos automáticamente";
 "Neue Reise" = "Nuevo viaje";
@@ -1037,6 +1043,7 @@
 "Server erreicht, aber Apple lehnt den Push ab (APNs-Schlüssel prüfen)." = "Servidor accesible, pero Apple rechaza la notificación push (revisa la clave de APNs).";
 "Server nicht erreichbar" = "Servidor no accesible";
 "Server nicht erreichbar." = "Servidor no accesible.";
+"Server umgezogen?" = "¿Servidor trasladado?";
 "Server-Adresse (z.B. skylog-push-n430.fly.dev)" = "Dirección del servidor (p. ej. skylog-push-n430.fly.dev)";
 "Server-Adresse (z.B. skylog-push.name.workers.dev)" = "Dirección del servidor (p. ej. skylog-push.name.workers.dev)";
 "Server-Adresse und Token eintragen." = "Introduce la dirección del servidor y el token.";
@@ -1067,6 +1074,7 @@
 "Speichern und verwenden" = "Guardar y usar";
 "Sport, Wandern, Schwimmen, Fotografieren, Arbeiten …" = "Deporte, senderismo, natación, fotografía, trabajo …";
 "Sprache" = "Idioma";
+"Später" = "Más tarde";
 "Spätestens um %@ bei %@ aufbrechen (%@ bis %@)." = "Sal de %2$@ como muy tarde a las %1$@ (%3$@ hasta %4$@).";
 "Stadt oder Flughafen, z.B. Bangkok" = "Ciudad o aeropuerto, p. ej. Bangkok";
 "Stadt oder Flughafen, z.B. Zürich" = "Ciudad o aeropuerto, p. ej. Zúrich";

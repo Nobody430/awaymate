@@ -507,7 +507,7 @@ En resumen: haz un fork del proyecto → cuenta de Cloudflare → cuatro secreto
 guiones). El flujo de trabajo ejecuta entonces tu servidor con ese nombre; la dirección no aparece en ninguna parte del
 proyecto público y se oculta en el registro de compilación. Si ya hay un servidor con el nombre predeterminado, entrega todo
 (dispositivos, invitaciones, conector, datos sincronizados) y desde entonces solo indica la nueva dirección a tus teléfonos e
-invitados; la app la toma por sí sola. Después, vuelve a añadir el conector en tu asistente con la nueva dirección (está en la
+invitados; la app pregunta antes de tomarla (acéptalo solo si trasladaste el servidor tú). Después, vuelve a añadir el conector en tu asistente con la nueva dirección (está en la
 app). Los enlaces compartidos antes siguen funcionando mientras exista el servidor antiguo.
 
 Paso a paso: en la app, en *Ajustes → Push en tiempo real → Cómo configurar el servidor*.

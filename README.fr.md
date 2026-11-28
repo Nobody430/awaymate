@@ -510,7 +510,7 @@ En bref : fais un fork du projet → compte Cloudflare → quatre secrets dans t
 traits d'union). Le workflow fait alors tourner ton serveur sous ce nom ; l'adresse n'apparaît nulle part dans le projet
 public et est masquée dans le journal de build. Si un serveur tourne déjà sous le nom par défaut, il transmet tout
 (appareils, invitations, connecteur, données synchronisées) puis ne fait plus qu'indiquer la nouvelle adresse à tes
-téléphones et à tes invités ; l'app la reprend d'elle-même. Ensuite : ajoute à nouveau le connecteur dans ton assistant avec
+téléphones et à tes invités ; l'app demande avant de la reprendre (n'accepte que si tu as déménagé le serveur toi-même). Ensuite : ajoute à nouveau le connecteur dans ton assistant avec
 la nouvelle adresse (elle figure dans l'app). Les liens partagés auparavant fonctionnent tant que l'ancien serveur existe.
 
 Pas à pas : dans l'app sous *Réglages → Push en temps réel → Comment configurer le serveur*.

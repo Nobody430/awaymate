@@ -46,7 +46,7 @@ struct ImportView: View {
                     Text("Outlook / Hotmail / MSN")
                 } footer: {
                     Text(AIClient.hasKey
-                         ? String(localized: "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos).")
+                         ? String(localized: "Mit KI-Erkennung: Die KI liest die gefundenen Mails und übernimmt nur echte Buchungen (inkl. Umbuchungen und Stornos).") + " " + String(localized: "Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.")
                          : String(localized: "Tipp: Mit einem KI-Key (Einstellungen → KI-Erkennung) werden Flüge viel genauer erkannt."))
                 }
 
@@ -54,6 +54,10 @@ struct ImportView: View {
                     Section {
                         Text("\(pendingMails.count) Reise-Mails gefunden.")
                         Toggle("Bisherige Flüge vorher löschen (sauberer Neuimport)", isOn: $replaceExisting)
+                        if replaceExisting {
+                            Text("Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                         Button {
                             Task { await runAI() }
                         } label: {
@@ -104,6 +108,9 @@ struct ImportView: View {
                     }
                 } footer: {
                     Text("Tipp: In Outlook ein PDF-Ticket oder eine Bordkarte teilen → „Awaymate“ wählen.")
+                    if AIClient.hasKey {
+                        Text("Mit KI-Key geht der Text der Datei an deinen gewählten KI-Anbieter – auch darin stehende Türcodes und Buchungscodes.")
+                    }
                 }
 
                 if let status {
@@ -273,7 +280,7 @@ struct ImportView: View {
             candidates = []
             selected = []
             merge(result.flights, ignoreStored: wipeOnImport)
-            if replaceExisting && !result.bookings.isEmpty { BookingStore.shared.deleteAll() }
+            // "start over" is about flights only: stays (with their door codes) are merged, never wiped by an import
             var stays = 0
             for b in result.bookings where BookingStore.shared.upsert(b) && !b.cancelled { stays += 1 }
             status = String(localized: "\(result.flights.count) Flüge erkannt – prüfen und importieren.")
