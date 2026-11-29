@@ -163,6 +163,7 @@ struct BookingEditor: View {
                     Section {
                         if codeCovered && !lock.isOpen {
                             Button { Task { await lock.unlock() } } label: { Label("Code anzeigen", systemImage: CodeLock.symbol) }
+                            if let p = lock.problem { Text(p).font(.footnote).foregroundStyle(.secondary) }
                         } else {
                         if let sealed = booking.accessSealed, let proposal = AccessSeal.open(sealed) {
                             // an assistant stored this through the connector; it only counts after a yes here
@@ -237,7 +238,11 @@ struct BookingEditor: View {
                     Button("Sichern") {
                         if booking.end < booking.start { booking.end = booking.start }
                         BookingStore.shared.store(booking)
-                        decided.forEach(AccessSeal.handled)
+                        // an assistant's proposal only counts as dealt with once what was decided is really kept;
+                        // otherwise it shows up again instead of getting lost
+                        let text = booking.access ?? ""
+                        let (inVault, sure) = AccessVault.read(booking.id)
+                        if sure && (text.isEmpty ? inVault == nil : inVault == text) { decided.forEach(AccessSeal.handled) }
                         dismiss()
                     }
                     .disabled(booking.name.trimmingCharacters(in: .whitespaces).isEmpty)

@@ -270,6 +270,7 @@
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben.";
 "Auf dem Server gelöscht. Der Abgleich ist aus." = "Auf dem Server gelöscht. Der Abgleich ist aus.";
 "Auf der Karte" = "Auf der Karte";
+"Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus." = "Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus.";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.";
 "Auf welchen Tag?" = "Auf welchen Tag?";
 "Aufgabe hinzufügen" = "Aufgabe hinzufügen";
@@ -458,6 +459,7 @@
 "Die Mails konnten nicht geprüft werden: %@" = "Die Mails konnten nicht geprüft werden: %@";
 "Die Mails werden gerade schon geprüft." = "Die Mails werden gerade schon geprüft.";
 "Die Prüfung liest nur neue Mails. Mit KI-Key erkennt sie Flüge, Hotels, Mietwagen und Züge und verbraucht dafür KI-Guthaben; ohne Key erkennt sie nur Flüge und kostet nichts. Sofort prüfen: Briefumschlag-Symbol in der Flug- oder Reiseliste." = "Die Prüfung liest nur neue Mails. Mit KI-Key erkennt sie Flüge, Hotels, Mietwagen und Züge und verbraucht dafür KI-Guthaben; ohne Key erkennt sie nur Flüge und kostet nichts. Sofort prüfen: Briefumschlag-Symbol in der Flug- oder Reiseliste.";
+"Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals." = "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.";
 "Die Reise hat keine Tage – bitte Start und Ende prüfen." = "Die Reise hat keine Tage – bitte Start und Ende prüfen.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen." = "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender.";

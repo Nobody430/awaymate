@@ -1338,7 +1338,9 @@
   "Wieder anzeigen": "Afficher à nouveau",
   "Gelesen": "Lu",
   "Vergangenes einklappen": "Replier ce qui est passé",
-  "%lld vergangene Einträge zeigen": "Afficher %lld entrées passées"
+  "%lld vergangene Einträge zeigen": "Afficher %lld entrées passées",
+  "Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus.": "Aucun code n'est configuré sur cet iPhone. Configures-en un (Réglages → Face ID et code) ou désactive la protection dans les réglages d'Awaymate.",
+  "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.": "La vérification par Face ID ou code n'est pas possible pour le moment. Réessaie dans un instant."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

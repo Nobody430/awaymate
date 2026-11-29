@@ -185,8 +185,9 @@ final class BookingStore {
             if text.isEmpty {
                 if known.remove(key) != nil { AccessVault.set(nil, for: b.id) }
             } else {
-                if AccessVault.get(b.id) != text { AccessVault.set(text, for: b.id) }
-                known.insert(key)
+                // only an entry the keychain really holds is "known": a later missing entry then means it was removed
+                // on another device; one that never got in must not count as removed and wipe the code here
+                if AccessVault.get(b.id) == text || AccessVault.set(text, for: b.id) { known.insert(key) }
             }
         }
         for key in known.subtracting(bookings.map { $0.id.uuidString }) {
@@ -256,7 +257,9 @@ final class BookingStore {
             guard let text = booking.access, !text.isEmpty else { return booking }
             let kept = AccessVault.get(booking.id) == text
             if !kept { allKept = false }
-            if !kept && legacyCodesInFile { return booking }
+            // the keychain did not take it: the code stays in the file rather than getting lost, and goes out again
+            // at the next save that the keychain confirms
+            if !kept { return booking }
             var b = booking
             b.access = nil
             return b

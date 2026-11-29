@@ -170,7 +170,7 @@ von Hand zugeordnet werden.
   Trinkgeld. Alles ausser dem Kurs geht auch ohne Internet.
 - **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen.
 - **Plan für den Reisetag:** am Flughafen sein, Gepäckaufgabe, Boarding, Abflug, Landung, Gepäck, mit automatischem Puffer.
-- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
+- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt) und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
 
 ### Reiseprofil
 
@@ -193,7 +193,7 @@ aus einem geteilten PDF, von deinem Assistenten oder werden in einer Reise von H
 - **Zugangshinweis:** wie du hineinkommst – Türcode, Schlüsselbox, der Hinweis des Gastgebers. Er steht in grosser Schrift auf der Buchungsseite
   und auf der [„Jetzt“-Karte](#die-jetzt-karte). Er ist nie Teil der geteilten Reiseseite. Er liegt im Schlüsselbund des
   iPhones, nicht in der Buchungsdatei der App und nicht auf dem Push-Server. Der Text lässt sich nicht markieren;
-  «Zugang kopieren» kopiert ihn so, dass er auf diesem Telefon bleibt und nach zehn Minuten weg ist. Den Code selbst zeigt die App erst nach Face ID (oder dem Code des iPhones); danach bleibt er fünf Minuten sichtbar oder bis du die App verlässt. Das lässt sich in den Einstellungen ausschalten.
+  «Zugang kopieren» kopiert ihn so, dass er auf diesem Telefon bleibt und nach zehn Minuten weg ist. Den Code selbst zeigt die App erst nach Face ID (oder dem Code des iPhones); danach bleibt er fünf Minuten sichtbar oder bis du die App verlässt. Das lässt sich in den Einstellungen ausschalten. Auf einem iPhone ohne Code bleibt er verdeckt, und die App sagt, warum.
 - **Adresskarte:** Name und Adresse in grosser Schrift, um sie einem Fahrer hinzuhalten; geht auch ohne Verbindung.
 - **Wetter:** für jede Unterkunft die Vorhersage für ihre Tage in Worten („16 bis 29 Grad, kaum Regen“) und Tag für Tag.
 - **Kalender:** Unterkünfte und Flüge können in den iPhone-Kalender eingetragen werden und bleiben dort aktuell.

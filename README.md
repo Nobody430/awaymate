@@ -166,7 +166,7 @@ assigned by hand.
   tipping. Everything except the rate works offline.
 - **Trip length** in days and nights, for counting medication and clothes.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
-- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 
 ### Travel profile
 
@@ -189,7 +189,7 @@ from a shared PDF, from your assistant, or are entered by hand in a trip ("Add s
 - **Access note:** how to get in – door code, key box, the host's note. It is shown in large letters on the booking
   page and on the ["Now" card](#the-now-card). It is never part of the shared trip page. It is kept in the iPhone's
   keychain, not in the app's bookings file and not on the push server. The text cannot be selected; "Copy access"
-  copies it so that it stays on this phone and is gone after ten minutes. The code itself appears only after Face ID (or the iPhone's passcode) and stays visible for five minutes or until you leave the app; this can be switched off in Settings.
+  copies it so that it stays on this phone and is gone after ten minutes. The code itself appears only after Face ID (or the iPhone's passcode) and stays visible for five minutes or until you leave the app; this can be switched off in Settings. On an iPhone without a passcode the code stays covered and the app says why.
 - **Address card:** name and address in large letters to hold up to a driver; works without a connection.
 - **Weather:** for each stay the forecast of its days in words ("16 to 29 degrees, hardly any rain") and day by day.
 - **Calendar:** stays and flights can be written into the iPhone calendar and are kept up to date there.

@@ -270,6 +270,7 @@
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Sur claude.ai : Réglages → Connecteurs → « Ajouter un connecteur personnalisé ». Nom « Awaymate », puis colle l’adresse copiée. Choisis ensuite « Connecter » et saisis le mot de passe du connecteur sur la page de connexion.";
 "Auf dem Server gelöscht. Der Abgleich ist aus." = "Supprimé sur le serveur. La synchronisation est désactivée.";
 "Auf der Karte" = "Sur la carte";
+"Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus." = "Aucun code n'est configuré sur cet iPhone. Configures-en un (Réglages → Face ID et code) ou désactive la protection dans les réglages d'Awaymate.";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Le connecteur a été modifié plus tard sur un autre appareil. Bascule-le encore une fois ici pour que ce réglage s’applique.";
 "Auf welchen Tag?" = "Quel jour ?";
 "Aufgabe hinzufügen" = "Ajouter une tâche";
@@ -458,6 +459,7 @@
 "Die Mails konnten nicht geprüft werden: %@" = "Impossible de vérifier tes e-mails : %@";
 "Die Mails werden gerade schon geprüft." = "Tes e-mails sont déjà en cours de vérification.";
 "Die Prüfung liest nur neue Mails. Mit KI-Key erkennt sie Flüge, Hotels, Mietwagen und Züge und verbraucht dafür KI-Guthaben; ohne Key erkennt sie nur Flüge und kostet nichts. Sofort prüfen: Briefumschlag-Symbol in der Flug- oder Reiseliste." = "La vérification ne lit que les nouveaux e-mails. Avec une clé d’IA, elle reconnaît vols, hôtels, voitures de location et trains et consomme pour cela du crédit d’IA ; sans clé, elle ne reconnaît que les vols et ne coûte rien. Vérifier tout de suite : symbole d’enveloppe dans la liste des vols ou des voyages.";
+"Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals." = "La vérification par Face ID ou code n'est pas possible pour le moment. Réessaie dans un instant.";
 "Die Reise hat keine Tage – bitte Start und Ende prüfen." = "Le voyage ne compte aucun jour – vérifie le début et la fin.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen." = "La page montre tous les vols et hébergements de ce voyage, où tu te trouves en ce moment, et chaque vol en direct. Toute personne ayant le lien peut la voir.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "La page montre tous les vols et hébergements de ce voyage, où tu te trouves et chaque vol en direct. Toute personne ayant le lien peut la voir. Le fichier calendrier contient les vols et hébergements à ajouter à n’importe quel calendrier.";

@@ -270,6 +270,7 @@
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "On claude.ai: Settings → Connectors → “Add custom connector”. Name it “Awaymate” and paste the copied address. Then choose “Connect” and enter the connector password on the sign-in page.";
 "Auf dem Server gelöscht. Der Abgleich ist aus." = "Deleted on the server. The sync is off.";
 "Auf der Karte" = "On the map";
+"Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus." = "This iPhone has no passcode. Set one up (Settings → Face ID & Passcode) or switch the protection off in Awaymate's settings.";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "The connector was changed later on another device. Switch it once more here to make this setting count.";
 "Auf welchen Tag?" = "To which day?";
 "Aufgabe hinzufügen" = "Add task";
@@ -458,6 +459,7 @@
 "Die Mails konnten nicht geprüft werden: %@" = "Your emails could not be checked: %@";
 "Die Mails werden gerade schon geprüft." = "Your emails are already being checked.";
 "Die Prüfung liest nur neue Mails. Mit KI-Key erkennt sie Flüge, Hotels, Mietwagen und Züge und verbraucht dafür KI-Guthaben; ohne Key erkennt sie nur Flüge und kostet nichts. Sofort prüfen: Briefumschlag-Symbol in der Flug- oder Reiseliste." = "The check only reads new emails. With an AI key it recognises flights, hotels, rental cars and trains and uses AI credit for that; without a key it only recognises flights and costs nothing. Check right away: envelope symbol in the flight or trips list.";
+"Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals." = "Checking with Face ID or passcode is not possible right now. Try again in a moment.";
 "Die Reise hat keine Tage – bitte Start und Ende prüfen." = "The trip has no days – please check start and end.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen." = "The page shows all flights and stays of this trip, where you are right now, and every flight live. Anyone with the link can see it.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "The page shows all flights and stays of this trip, where you are right now, and every flight live. Anyone with the link can see it. The calendar file contains flights and stays to add to any calendar.";

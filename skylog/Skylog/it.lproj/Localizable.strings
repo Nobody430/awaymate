@@ -270,6 +270,7 @@
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach „Verbinden“ wählen und auf der Anmeldeseite das Connector-Passwort eingeben." = "Su claude.ai: Impostazioni → Connettori → «Aggiungi connettore personalizzato». Nome «Awaymate», poi incolla l’indirizzo copiato. Quindi scegli «Connetti» e inserisci la password del connettore nella pagina di accesso.";
 "Auf dem Server gelöscht. Der Abgleich ist aus." = "Eliminato sul server. La sincronizzazione è disattivata.";
 "Auf der Karte" = "Sulla mappa";
+"Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus." = "Su questo iPhone non è impostato alcun codice. Impostane uno (Impostazioni → Face ID e codice) o disattiva la protezione nelle impostazioni di Awaymate.";
 "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt." = "Il connettore è stato modificato più tardi su un altro dispositivo. Cambialo di nuovo qui perché valga questa impostazione.";
 "Auf welchen Tag?" = "A quale giorno?";
 "Aufgabe hinzufügen" = "Aggiungi attività";
@@ -458,6 +459,7 @@
 "Die Mails konnten nicht geprüft werden: %@" = "Impossibile controllare le e-mail: %@";
 "Die Mails werden gerade schon geprüft." = "Le tue e-mail sono già in fase di controllo.";
 "Die Prüfung liest nur neue Mails. Mit KI-Key erkennt sie Flüge, Hotels, Mietwagen und Züge und verbraucht dafür KI-Guthaben; ohne Key erkennt sie nur Flüge und kostet nichts. Sofort prüfen: Briefumschlag-Symbol in der Flug- oder Reiseliste." = "Il controllo legge solo le nuove e-mail. Con una chiave IA riconosce voli, hotel, auto a noleggio e treni e per questo consuma credito IA; senza chiave riconosce solo i voli e non costa nulla. Controlla subito: simbolo della busta nell’elenco dei voli o dei viaggi.";
+"Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals." = "La verifica con Face ID o codice non è possibile in questo momento. Riprova tra poco.";
 "Die Reise hat keine Tage – bitte Start und Ende prüfen." = "Il viaggio non ha giorni – controlla inizio e fine.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen." = "La pagina mostra tutti i voli e gli alloggi di questo viaggio, dove ti trovi adesso e ogni volo in tempo reale. Chiunque abbia il link può vederla.";
 "Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender." = "La pagina mostra tutti i voli e gli alloggi di questo viaggio, dove ti trovi ora e ogni volo in diretta. Chi ha il link può vederla. Il file calendario contiene voli e alloggi da inserire in qualsiasi calendario.";

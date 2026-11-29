@@ -169,7 +169,7 @@ attribuer à la main.
   pourboire. Tout fonctionne hors ligne, sauf le taux.
 - **Durée du voyage** en jours et en nuits, pour compter les médicaments et les vêtements.
 - **Plan du jour du voyage :** être à l'aéroport, dépose des bagages, embarquement, départ, atterrissage, bagages, avec une marge automatique.
-- **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app. La page du voyage montre où tu es et où en est le voyage, les chiffres en un coup d'œil, tous les vols sur une carte et le voyage jour par jour ; les jours passés sont repliés. D'un hébergement elle montre le nom et la ville, jamais l'adresse ni le code de porte. Elle s'affiche dans la langue du navigateur (en anglais si ce n'est aucune des cinq) ; en bas, on peut changer de langue.
+- **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app. La page du voyage montre où tu es et où en est le voyage, les chiffres en un coup d'œil, tous les vols sur une carte (chargée seulement quand on la touche, car elle vient d'autres fournisseurs) et le voyage jour par jour ; les jours passés sont repliés. D'un hébergement elle montre le nom et la ville, jamais l'adresse ni le code de porte. Elle s'affiche dans la langue du navigateur (en anglais si ce n'est aucune des cinq) ; en bas, on peut changer de langue.
 
 ### Profil de voyage
 
@@ -193,7 +193,7 @@ d'un PDF partagé, de ton assistant, ou sont saisies à la main dans un voyage (
   réservation et sur la [carte « Maintenant »](#la-carte-maintenant). Elle ne fait jamais partie de la page de voyage partagée.
   Elle est conservée dans le trousseau de l'iPhone, pas dans le fichier des réservations de l'app ni sur le serveur push.
   Le texte ne peut pas être sélectionné ; « Copier l'accès » le copie de façon qu'il reste sur ce téléphone et
-  disparaisse après dix minutes. Le code lui-même n'apparaît qu'après Face ID (ou le code de l'iPhone) et reste visible cinq minutes ou jusqu'à ce que tu quittes l'app ; cela se désactive dans les Réglages.
+  disparaisse après dix minutes. Le code lui-même n'apparaît qu'après Face ID (ou le code de l'iPhone) et reste visible cinq minutes ou jusqu'à ce que tu quittes l'app ; cela se désactive dans les Réglages. Sur un iPhone sans code, il reste masqué et l'app explique pourquoi.
 - **Carte d'adresse :** nom et adresse en grand, à montrer à un chauffeur ; fonctionne sans connexion.
 - **Météo :** pour chaque hébergement, la prévision de ses jours en mots (« 16 à 29 degrés, presque pas de pluie ») et jour par jour.
 - **Calendrier :** les hébergements et les vols peuvent être inscrits dans le calendrier de l'iPhone et y sont tenus à jour.

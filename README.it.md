@@ -168,7 +168,7 @@ bisogna assegnare nulla a mano.
   mancia. Tutto tranne il cambio funziona offline.
 - **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
-- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 
 ### Profilo di viaggio
 
@@ -191,7 +191,7 @@ Le prenotazioni arrivano dalle e-mail, da un PDF condiviso, dal tuo assistente, 
 - **Nota di accesso:** come si entra – codice della porta, cassetta delle chiavi, il messaggio dell'host. Viene mostrata
   in grande nella pagina della prenotazione e nella [scheda "Adesso"](#la-scheda-adesso). Non fa mai parte della pagina del viaggio condivisa.
   È conservata nel portachiavi dell'iPhone, non nel file delle prenotazioni dell'app e non sul server push. Il testo non
-  si può selezionare; «Copia l'accesso» lo copia in modo che resti su questo telefono e sparisca dopo dieci minuti. Il codice stesso compare solo dopo Face ID (o il codice dell'iPhone) e resta visibile cinque minuti o finché lasci l'app; si può disattivare nelle Impostazioni.
+  si può selezionare; «Copia l'accesso» lo copia in modo che resti su questo telefono e sparisca dopo dieci minuti. Il codice stesso compare solo dopo Face ID (o il codice dell'iPhone) e resta visibile cinque minuti o finché lasci l'app; si può disattivare nelle Impostazioni. Su un iPhone senza codice resta coperto e l'app spiega perché.
 - **Scheda dell'indirizzo:** nome e indirizzo in grande da mostrare a un autista; funziona senza connessione.
 - **Meteo:** per ogni alloggio la previsione dei suoi giorni a parole ("da 16 a 29 gradi, quasi niente pioggia") e giorno per giorno.
 - **Calendario:** alloggi e voli possono essere scritti nel calendario dell'iPhone e lì vengono tenuti aggiornati.

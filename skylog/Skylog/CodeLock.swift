@@ -11,6 +11,8 @@ final class CodeLock {
 
     private var openUntil: Date = .distantPast
     private var asking = false
+    /// Why the codes cannot be opened on this phone right now (no passcode set, Face ID locked …)
+    private(set) var problem: String?
 
     var isOpen: Bool { !Self.enabled || Date() < openUntil }
 
@@ -32,11 +34,15 @@ final class CodeLock {
         asking = true
         defer { asking = false }
         let ctx = LAContext()
-        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
-            // a phone without any code: there is nothing to check against, anyone holding it could read the code anyway
-            open()
-            return true
+        var error: NSError?
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            // the check is not available: the codes stay covered, and the reason is said
+            problem = (error as? LAError)?.code == .passcodeNotSet
+                ? String(localized: "Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus.")
+                : String(localized: "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.")
+            return false
         }
+        problem = nil
         let ok = (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication,
                                                 localizedReason: String(localized: "Zugang zur Unterkunft anzeigen"))) ?? false
         if ok { open() }
@@ -82,10 +88,13 @@ struct LockedCode: View {
                     .buttonStyle(.bordered)
             }
         } else {
-            Button { Task { await lock.unlock() } } label: {
-                Label("Code anzeigen", systemImage: CodeLock.symbol)
+            VStack(alignment: .leading, spacing: 8) {
+                Button { Task { await lock.unlock() } } label: {
+                    Label("Code anzeigen", systemImage: CodeLock.symbol)
+                }
+                .buttonStyle(.borderedProminent)
+                if let p = lock.problem { Text(p).font(.footnote).foregroundStyle(.secondary) }
             }
-            .buttonStyle(.borderedProminent)
             .task { if askAtOnce { await lock.unlock() } }
         }
     }

@@ -168,7 +168,7 @@ asignar nada a mano.
   propinas. Todo menos el tipo de cambio funciona sin conexión.
 - **Duración del viaje** en días y noches, para calcular medicación y ropa.
 - **Plan del día de viaje:** estar en el aeropuerto, entrega de equipaje, embarque, salida, aterrizaje, equipaje, con un margen automático.
-- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
+- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa (se carga solo al tocarlo, porque viene de otros proveedores) y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
 
 ### Perfil de viaje
 
@@ -191,7 +191,7 @@ de un PDF compartido, de tu asistente, o se introducen a mano en un viaje ("Aña
 - **Nota de acceso:** cómo entrar: código de la puerta, caja de llaves, la nota del anfitrión. Se muestra en letras grandes en la página de la
   reserva y en la [tarjeta "Ahora"](#la-tarjeta-ahora). Nunca forma parte de la página compartida del viaje. Se guarda en
   el llavero del iPhone, no en el archivo de reservas de la app ni en el servidor push. El texto no se puede
-  seleccionar; «Copiar el acceso» lo copia de modo que se queda en este teléfono y desaparece a los diez minutos. El código en sí solo aparece tras Face ID (o el código del iPhone) y sigue visible cinco minutos o hasta que sales de la app; se puede desactivar en Ajustes.
+  seleccionar; «Copiar el acceso» lo copia de modo que se queda en este teléfono y desaparece a los diez minutos. El código en sí solo aparece tras Face ID (o el código del iPhone) y sigue visible cinco minutos o hasta que sales de la app; se puede desactivar en Ajustes. En un iPhone sin código sigue oculto y la app explica por qué.
 - **Tarjeta de dirección:** nombre y dirección en letras grandes para enseñársela a un conductor; funciona sin conexión.
 - **Tiempo:** para cada alojamiento, la previsión de sus días en palabras ("de 16 a 29 grados, apenas lluvia") y día a día.
 - **Calendario:** los alojamientos y los vuelos se pueden escribir en el calendario del iPhone y allí se mantienen actualizados.

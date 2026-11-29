@@ -27,14 +27,24 @@ enum AccessVault {
         return (nil, status == errSecItemNotFound)
     }
 
-    /// nil or an empty text removes the entry.
-    static func set(_ text: String?, for id: UUID) {
-        SecItemDelete(base(id) as CFDictionary)
-        guard let text, !text.isEmpty, let data = text.data(using: .utf8) else { return }
-        var item = base(id)
-        item[kSecValueData as String] = data
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(item as CFDictionary, nil)
+    /// nil or an empty text removes the entry. Returns true when the keychain holds exactly this afterwards.
+    /// A new text replaces the old one in place, so a failed write never leaves the stay without its code.
+    @discardableResult
+    static func set(_ text: String?, for id: UUID) -> Bool {
+        guard let text, !text.isEmpty, let data = text.data(using: .utf8) else {
+            let status = SecItemDelete(base(id) as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
+        let update: [String: Any] = [kSecValueData as String: data,
+                                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+        var status = SecItemUpdate(base(id) as CFDictionary, update as CFDictionary)
+        if status == errSecItemNotFound {
+            var item = base(id)
+            item[kSecValueData as String] = data
+            item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            status = SecItemAdd(item as CFDictionary, nil)
+        }
+        return status == errSecSuccess && get(id) == text
     }
 
     /// Stays this device has seen an entry for: an entry that is gone later was removed on another device.

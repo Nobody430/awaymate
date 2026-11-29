@@ -98,19 +98,19 @@ const PAGE = {
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // texts of the trip page for friends and family
 const TRIP_TEXT = {
-  de: { tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
+  de: { tripMap: "Route auf der Karte zeigen", tripMapNote: "Lädt Kartendaten von unpkg, OpenStreetMap und CARTO.", tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
         tripFlights: "Flüge", tripKm: "km", tripNights: "Nächte", tripPlaces: "Orte", tripPast: "Bisherige Reise zeigen ({0} – {1})",
         tripHere: "Jetzt hier", tripNightsN: "{0} Nächte", tripNight1: "1 Nacht", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  en: { tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
+  en: { tripMap: "Show the route on a map", tripMapNote: "Loads map data from unpkg, OpenStreetMap and CARTO.", tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
         tripFlights: "flights", tripKm: "km", tripNights: "nights", tripPlaces: "places", tripPast: "Show the trip so far ({0} – {1})",
         tripHere: "Here now", tripNightsN: "{0} nights", tripNight1: "1 night", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  fr: { tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
+  fr: { tripMap: "Afficher l'itinéraire sur une carte", tripMapNote: "Charge les données de carte depuis unpkg, OpenStreetMap et CARTO.", tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
         tripFlights: "vols", tripKm: "km", tripNights: "nuits", tripPlaces: "lieux", tripPast: "Afficher le voyage jusqu'ici ({0} – {1})",
         tripHere: "Ici maintenant", tripNightsN: "{0} nuits", tripNight1: "1 nuit", tripIn: "dans {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  it: { tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
+  it: { tripMap: "Mostra il percorso sulla mappa", tripMapNote: "Carica i dati della mappa da unpkg, OpenStreetMap e CARTO.", tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
         tripFlights: "voli", tripKm: "km", tripNights: "notti", tripPlaces: "luoghi", tripPast: "Mostra il viaggio finora ({0} – {1})",
         tripHere: "Qui adesso", tripNightsN: "{0} notti", tripNight1: "1 notte", tripIn: "tra {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  es: { tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
+  es: { tripMap: "Mostrar la ruta en un mapa", tripMapNote: "Carga datos del mapa desde unpkg, OpenStreetMap y CARTO.", tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
         tripFlights: "vuelos", tripKm: "km", tripNights: "noches", tripPlaces: "lugares", tripPast: "Mostrar el viaje hasta ahora ({0} – {1})",
         tripHere: "Aquí ahora", tripNightsN: "{0} noches", tripNight1: "1 noche", tripIn: "en {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
 };
@@ -837,15 +837,24 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       try { m = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "json" } }; }
       const s = m && typeof m.state === "object" && m.state ? m.state : {};
       let devices = 0, guests = 0;
-      for (const [k, v] of Object.entries(s.devices && typeof s.devices === "object" ? s.devices : {})) {
-        if (!Object.hasOwn(state.devices, k) && v && typeof v === "object") { state.devices[k] = v; devices++; }
-      }
       state.guests ||= {};
-      // an invitation taken back here is not brought back by a repeated hand-over
+      // an invitation taken back here or on the old server is not brought back by a (repeated) hand-over
       state.revokedGuests ||= {};
+      for (const [k, v] of Object.entries(s.revokedGuests && typeof s.revokedGuests === "object" ? s.revokedGuests : {})) {
+        if (typeof k === "string" && k.length <= 80 && !Object.hasOwn(state.revokedGuests, k)) state.revokedGuests[k] = Number(v) || Date.now();
+      }
+      for (const k of Object.keys(state.revokedGuests)) delete state.guests[k];
       for (const [k, v] of Object.entries(s.guests && typeof s.guests === "object" ? s.guests : {})) {
         if (!Object.hasOwn(state.guests, k) && !Object.hasOwn(state.revokedGuests, k) && v && typeof v === "object") { state.guests[k] = v; guests++; }
       }
+      // devices after the guests: a guest's phone only comes along while its invitation is valid here
+      for (const [k, v] of Object.entries(s.devices && typeof s.devices === "object" ? s.devices : {})) {
+        if (Object.hasOwn(state.devices, k) || !v || typeof v !== "object") continue;
+        if (v.guest && (Object.hasOwn(state.revokedGuests, v.guest) || !Object.hasOwn(state.guests, v.guest))) continue;
+        state.devices[k] = v; devices++;
+      }
+      // and a phone of an invitation taken back that is already here goes as well
+      for (const [k, d] of Object.entries(state.devices)) if (d?.guest && Object.hasOwn(state.revokedGuests, d.guest)) delete state.devices[k];
       // the connector moves with its password; every assistant signs in again at the new address
       if (!state.mcp?.hash && s.mcp && typeof s.mcp === "object") state.mcp = s.mcp;
       if (!state.setup && s.setup && typeof s.setup === "object") state.setup = s.setup;
@@ -1222,10 +1231,14 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const focus = [];
     for (const g of legs) { if (!homeCodes.has(g.ac)) focus.push(g.a); if (!homeCodes.has(g.bc)) focus.push(g.b); }
     const mapData = { legs, here, focus };
-    const map = legs.length ? `<div id="tmap"></div>` +
-      `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">` +
-      `<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>` +
-      `<script>(${TRIP_MAP_JS})(${JSON.stringify(mapData).replace(/</g, "\\u003c")});</script>` : "";
+    // the map comes from other hosts (map library and tiles): only when the visitor asks for it
+    const map = legs.length ? `<div id="tmap" hidden></div><button id="mapbtn" class="mapbtn" type="button">🗺 ${esc(P("tripMap"))}</button>` +
+      `<p class="muted" id="mapnote">${esc(P("tripMapNote"))}</p>` +
+      `<script>document.getElementById("mapbtn").onclick=function(){var b=this;b.disabled=true;` +
+      `var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";c.crossOrigin="anonymous";document.head.appendChild(c);` +
+      `var j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";j.crossOrigin="anonymous";` +
+      `j.onload=function(){b.remove();document.getElementById("mapnote").remove();var m=document.getElementById("tmap");m.hidden=false;(${TRIP_MAP_JS})(${JSON.stringify(mapData).replace(/</g, "\\u003c")});};` +
+      `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);};</script>` : "";
     // the timeline, day by day
     const card = (i) => {
       if (i.kind === "stay") {
@@ -1277,7 +1290,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       `.bar{height:6px;border-radius:6px;background:#ffffff1a;margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7fb0ff,#ffcf6e)}` +
       `.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:6px 0 14px}.stat{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:10px 12px}` +
       `.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}#tmap .leaflet-control-attribution{font-size:9px;background:#0b1220aa;color:#93a0b8}#tmap .leaflet-control-attribution a{color:#93a0b8}.stat span{font-size:12px;color:#93a0b8}` +
-      `#tmap{height:280px;border-radius:20px;margin-bottom:18px;background:#172033;border:1px solid #ffffff12}.pulse{width:14px;height:14px;border-radius:50%;background:#4ade80;border:2px solid #0b1220;animation:b 2s infinite}` +
+      `.mapbtn{width:100%;font:600 15px -apple-system,system-ui,sans-serif;color:#cfe0ff;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:14px;cursor:pointer}#mapnote{margin:6px 0 16px;font-size:12px}#tmap{height:280px;border-radius:20px;margin-bottom:18px;background:#172033;border:1px solid #ffffff12}.pulse{width:14px;height:14px;border-radius:50%;background:#4ade80;border:2px solid #0b1220;animation:b 2s infinite}` +
       `.day h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#93a0b8;margin:18px 0 8px;display:flex;gap:8px;align-items:center}.day.today h3{color:#f2f4f8}` +
       `.ev{display:flex;gap:12px;position:relative}.ev:before{content:"";position:absolute;left:17px;top:38px;bottom:-8px;width:2px;background:#ffffff14}` +
       `.dot{flex:none;width:36px;height:36px;border-radius:50%;background:#1d2a45;display:flex;align-items:center;justify-content:center;font-size:16px}` +
@@ -1305,7 +1318,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
    *  are); a valid shared link is sent on; anyone else learns nothing, not even that there is a new address. */
   async function moveExport() {
     const doc = store ? await store.get() : null;
-    return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, mcp: state.mcp, setup: state.setup },
+    return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, revokedGuests: state.revokedGuests || {}, mcp: state.mcp, setup: state.setup },
                                   sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? withoutAccess(doc.data) : null } : null } };
   }
 
