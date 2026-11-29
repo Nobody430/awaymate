@@ -170,7 +170,7 @@ von Hand zugeordnet werden.
   Trinkgeld. Alles ausser dem Kurs geht auch ohne Internet.
 - **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen.
 - **Plan für den Reisetag:** am Flughafen sein, Gepäckaufgabe, Boarding, Abflug, Landung, Gepäck, mit automatischem Puffer.
-- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode.
+- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
 
 ### Reiseprofil
 

@@ -743,11 +743,12 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       return { status: 200, json: { ok: true } };
     }
     // Public status page: the unguessable id in the link is the key
-    if (req.method === "GET" && req.path.startsWith("/s/")) return statusPage(req.path.slice(3), req.language);
+    if (req.method === "GET" && req.path.startsWith("/s/")) return statusPage(req.path.slice(3), chosenLang(req) || req.language);
     // Public trip page: all flights and stays of a trip, with a live page per flight
     if (req.method === "GET" && req.path.startsWith("/t/")) {
       const [token, flightId] = req.path.slice(3).split("/");
-      return tripPage(token, flightId, req.language);
+      const chosen = chosenLang(req);
+      return tripPage(token, flightId, chosen || req.language, chosen);
     }
     // Connector for AI assistants (MCP). Off until the owner switches it on in the app and sets a password there.
     // An assistant signs in with that password (OAuth); without a valid sign-in the address answers nothing.
@@ -1005,7 +1006,19 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     return { status: 404, json: { error: "not found" } };
   }
 
-  const pageLang = (language) => (PAGE[(language || "").slice(0, 2).toLowerCase()] ? language.slice(0, 2).toLowerCase() : "en");
+  /** The first language of the browser's list that the page has (a chosen ?lang= comes as a single code); else English. */
+  const pageLang = (language) => {
+    const wanted = String(language || "").split(",")
+      .map((part, i) => { const [tag, ...rest] = part.trim().split(";"); const q = rest.map((x) => x.trim()).find((x) => x.startsWith("q="));
+                          return { code: tag.slice(0, 2).toLowerCase(), q: q ? Number(q.slice(2)) || 0 : 1, i }; })
+      .filter((x) => x.q > 0).sort((a, b) => b.q - a.q || a.i - b.i);
+    return (wanted.find((x) => PAGE[x.code]) || { code: "en" }).code;
+  };
+  // the row of languages at the foot of the public pages; the choice stays in the link (?lang=)
+  const LANG_NAMES = { de: "Deutsch", en: "English", fr: "Français", it: "Italiano", es: "Español" };
+  const langBar = (lang) => `<p class="langs">${Object.entries(LANG_NAMES).map(([c, n]) =>
+    c === lang ? `<b>${n}</b>` : `<a href="?lang=${c}" hreflang="${c}" lang="${c}">${n}</a>`).join(" · ")}</p>`;
+  const chosenLang = (req) => { const c = new URLSearchParams(String(req.query || "").replace(/^\?/, "")).get("lang"); return c && PAGE[c] ? c : null; };
   const pageText = (lang) => (k, ...a) => (PAGE[lang][k] || k).replace(/\{(\d)\}/g, (_, i) => String(a[Number(i)] ?? ""));
 
   /** `preset` = a flight reached through a trip link ({ f, snap, dev, back }) instead of its own share id. */
@@ -1036,7 +1049,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         `.time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.muted{color:#93a0b8;font-size:13px}.right{text-align:right}` +
         `.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:#172033;border-radius:14px;padding:12px}` +
         `.tile b{display:block;font-size:19px;white-space:nowrap}.tile .muted{font-size:12px}#map{height:260px;border-radius:18px;margin-bottom:8px;background:#172033}` +
-        `.plane{font-size:26px;line-height:26px;text-align:center;color:#ffb454;text-shadow:0 0 3px #000}.apt{font:700 12px system-ui;color:#fff;text-shadow:0 0 3px #000}a{color:#7fb0ff;text-decoration:none}.it{display:flex;gap:12px;align-items:center;background:#172033;border-radius:14px;padding:12px 14px;margin-bottom:8px}.it b{display:block}.it .grow{flex:1;min-width:0}.it.past{opacity:.55}.now{font-size:20px;font-weight:700;margin:4px 0 0}h1{font-size:24px;margin:0 0 14px}</style></head><body><main>${body}<p class="muted">${esc(P("by"))}</p></main></body></html>`,
+        `.plane{font-size:26px;line-height:26px;text-align:center;color:#ffb454;text-shadow:0 0 3px #000}.apt{font:700 12px system-ui;color:#fff;text-shadow:0 0 3px #000}a{color:#7fb0ff;text-decoration:none}.it{display:flex;gap:12px;align-items:center;background:#172033;border-radius:14px;padding:12px 14px;margin-bottom:8px}.it b{display:block}.it .grow{flex:1;min-width:0}.it.past{opacity:.55}.now{font-size:20px;font-weight:700;margin:4px 0 0}h1{font-size:24px;margin:0 0 14px}.langs{font-size:13px;color:#93a0b8;margin-top:18px}.langs b{color:#f2f4f8;font-weight:600}</style></head><body><main>${body}<p class="muted">${esc(P("by"))}</p>${langBar(lang)}</main></body></html>`,
     });
     if (!found) return page(`<div class="card">${esc(P("ended"))}</div>`, false);
     const { f, snap, dev } = found;
@@ -1130,7 +1143,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   }
 
   /** Everything of one trip in the order it happens; flights the server is watching link to their live page. */
-  function tripPage(token, flightId, language) {
+  function tripPage(token, flightId, language, chosen) {
     const lang = pageLang(language);
     const P = pageText(lang);
     let dev = null, trip = null;
@@ -1153,7 +1166,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (flightId) {
       const f = flights.some((i) => i.id === flightId) ? watched(flightId) : null;
       if (!f) return statusPage("", language);
-      return statusPage(null, language, { f, snap: snapOf(f.id), dev, back: `<p><a href="/t/${esc(token)}">‹ ${esc(trip.name)}</a></p>` });
+      return statusPage(null, language, { f, snap: snapOf(f.id), dev, back: `<p><a href="/t/${esc(token)}${chosen ? "?lang=" + chosen : ""}">‹ ${esc(trip.name)}</a></p>` });
     }
     const now = Date.now();
     // times: the server's own view of a watched flight is newer than what the app sent with the trip
@@ -1226,7 +1239,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
       const status = x.landed ? t(lang, "landed") : i === flying ? t(lang, "inAir") : x.key ? t(lang, x.key) : "";
       const soon = !x.landed && i !== flying && d0 > now && d0 - now < 36 * 3600e3 ? P("tripIn", dur(Math.round((d0 - now) / 6e4))) : "";
-      const link = watched(i.id) && !x.landed ? `<a class="btn" href="/t/${esc(token)}/${esc(i.id)}">${esc(P("tripLive"))} ›</a>` : "";
+      const link = watched(i.id) && !x.landed ? `<a class="btn" href="/t/${esc(token)}/${esc(i.id)}${chosen ? "?lang=" + chosen : ""}">${esc(P("tripLive"))} ›</a>` : "";
       const mins = d1 > d0 ? Math.round((d1 - d0) / 6e4) : 0;
       return `<div class="ev${x.landed ? " past" : ""}${i === flying ? " here" : ""}"><div class="dot">✈</div><div class="box">` +
         `<div class="row"><span class="fn">${esc(shown(i.number))}</span>${status || soon ? `<span class="pill${i === flying ? " live" : ""}">${esc(status || soon)}</span>` : ""}</div>` +
@@ -1278,7 +1291,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       `.pastdays summary{cursor:pointer;color:#7fb0ff;font-weight:600;margin:10px 0;list-style:none}.pastdays summary::-webkit-details-marker{display:none}` +
       `.pastdays summary:before{content:"▸ "}.pastdays[open] summary:before{content:"▾ "}</style>`;
     const shell = statusPage("", language).html;        // same frame and styles as the flight page
-    const html = shell.replace(/<main>[\s\S]*<\/main>/, () => `<main>${body}<p class="muted">${esc(P("by"))}</p></main>`)
+    const html = shell.replace(/<main>[\s\S]*<\/main>/, () => `<main>${body}<p class="muted">${esc(P("by"))}</p>${langBar(lang)}</main>`)
       .replace(/<title>[^<]*<\/title>/, () => `<meta http-equiv="refresh" content="60"><title>${esc(trip.name)}</title>${css}`);
     return { status: 200, html };
   }

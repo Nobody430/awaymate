@@ -166,7 +166,7 @@ assigned by hand.
   tipping. Everything except the rate works offline.
 - **Trip length** in days and nights, for counting medication and clothes.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
-- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 
 ### Travel profile
 

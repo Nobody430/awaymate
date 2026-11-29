@@ -168,7 +168,7 @@ bisogna assegnare nulla a mano.
   mancia. Tutto tranne il cambio funziona offline.
 - **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
-- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 
 ### Profilo di viaggio
 
