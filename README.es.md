@@ -140,9 +140,9 @@ asignar nada a mano.
   sale de donde aterrizó el último. Otras sugerencias aparecen en la parte superior de la pestaña Viajes; el **+** crea un viaje
   a mano.
 - **La cronología** ("Itinerario") muestra vuelo, alojamiento, vuelo, alojamiento … en orden. Entre dos paradas muestra el camino desde la
-  anterior (aeropuerto → alojamiento, alojamiento → alojamiento, alojamiento → aeropuerto) con los tiempos en transporte público, en taxi y a pie.
+  anterior (aeropuerto → alojamiento, alojamiento → alojamiento, alojamiento → aeropuerto) con los tiempos en transporte público, en taxi y a pie. Durante el viaje, lo ya pasado queda plegado («Mostrar entradas pasadas» lo recupera) y la página baja hasta lo siguiente.
 - **Avisos:** noches sin alojamiento, alojamientos que se solapan, otro aeropuerto para el siguiente vuelo, llegadas muy tardías o muy
-  tempranas, un pasaporte que caduca en menos de seis meses. Los trenes, autobuses y ferris cuentan como cobertura de una noche.
+  tempranas, un pasaporte que caduca en menos de seis meses. Los trenes, autobuses y ferris cuentan como cobertura de una noche. Marca un aviso leído y desaparece; «Mostrar los avisos leídos» lo recupera.
 - **Notas:** texto libre por viaje, plegado por defecto, con negrita, cursiva y enlaces.
 - **Plan de viaje y lugares:** un plan día a día de visitas, comidas y actividades. Tu asistente lo escribe a través
   del conector, con el nombre y la dirección de cada lugar; también puedes añadir lugares tú mismo buscándolos.

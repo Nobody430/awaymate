@@ -4,19 +4,55 @@ import AppIntents
 
 /// What does not add up in a trip: nights without a stay, overlapping stays, another airport, passport.
 struct TripHintsSection: View {
+    let tripID: UUID
     let issues: [TripCheck.Issue]
+    /// Hints the traveller ticked off as read, per trip ("trip:hint"); kept on this phone
+    @AppStorage("hintsDone") private var doneRaw = ""
+    @State private var showDone = false
+
+    private var done: Set<String> { Set(doneRaw.split(separator: "\n").map(String.init)) }
+    private func key(_ issue: TripCheck.Issue) -> String { "\(tripID.uuidString):\(issue.id)" }
+
+    private func toggle(_ issue: TripCheck.Issue) {
+        var d = done
+        if d.contains(key(issue)) { d.remove(key(issue)) } else { d.insert(key(issue)) }
+        withAnimation { doneRaw = d.sorted().joined(separator: "\n") }
+    }
 
     var body: some View {
+        let open = issues.filter { !done.contains(key($0)) }
+        let read = issues.filter { done.contains(key($0)) }
         if !issues.isEmpty {
-            Section("Hinweise") {
-                ForEach(issues) { issue in
-                    Label {
-                        Text(issue.text).font(.subheadline)
-                    } icon: {
-                        Image(systemName: issue.icon).foregroundStyle(issue.serious ? Color.red : Color.orange)
+            Section {
+                ForEach(open) { row($0, isRead: false) }
+                if showDone { ForEach(read) { row($0, isRead: true) } }
+                if !read.isEmpty {
+                    Button { withAnimation { showDone.toggle() } } label: {
+                        Label(showDone ? String(localized: "Gelesene ausblenden") : String(localized: "Gelesene einblenden (\(read.count))"),
+                              systemImage: showDone ? "eye.slash" : "eye")
+                            .font(.subheadline)
                     }
                 }
+            } header: {
+                Text("Hinweise")
+            } footer: {
+                if !open.isEmpty { Text("Gelesen? Haken setzen, dann verschwindet der Hinweis.") }
             }
+        }
+    }
+
+    private func row(_ issue: TripCheck.Issue, isRead: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: issue.icon)
+                .foregroundStyle(isRead ? Color.secondary : (issue.serious ? Color.red : Color.orange))
+            Text(issue.text).font(.subheadline).foregroundStyle(isRead ? .secondary : .primary)
+            Spacer(minLength: 8)
+            Button { toggle(issue) } label: {
+                Image(systemName: isRead ? "checkmark.circle.fill" : "circle").font(.title3)
+                    .foregroundStyle(isRead ? Theme.accent : Color.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text(isRead ? "Wieder anzeigen" : "Gelesen"))
         }
     }
 }

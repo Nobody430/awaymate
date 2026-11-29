@@ -1331,7 +1331,14 @@
   "Zugang zur Unterkunft anzeigen": "Mostrar el acceso a tu alojamiento",
   "Code anzeigen": "Mostrar código",
   "Türcodes mit Face ID schützen": "Proteger los códigos con Face ID",
-  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.": "Activado: los códigos de acceso de tus alojamientos solo aparecen tras Face ID o el código del iPhone y luego siguen visibles cinco minutos."
+  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.": "Activado: los códigos de acceso de tus alojamientos solo aparecen tras Face ID o el código del iPhone y luego siguen visibles cinco minutos.",
+  "Gelesene ausblenden": "Ocultar los avisos leídos",
+  "Gelesene einblenden (%lld)": "Mostrar los avisos leídos (%lld)",
+  "Gelesen? Haken setzen, dann verschwindet der Hinweis.": "¿Leído? Márcalo y el aviso desaparece.",
+  "Wieder anzeigen": "Volver a mostrar",
+  "Gelesen": "Leído",
+  "Vergangenes einklappen": "Plegar lo pasado",
+  "%lld vergangene Einträge zeigen": "Mostrar %lld entradas pasadas"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

@@ -420,6 +420,9 @@ struct TripDetailView: View {
     @State private var showingAddress: TravelBooking?
     @AppStorage(AppMode.key) private var nerd = false
     @State private var notesOpen = false
+    /// What is already behind us on the timeline stays folded until asked for
+    @State private var showPast = false
+    @State private var jumped = false
 
     /// Bold, italics and links as written (Markdown), line breaks kept.
     private static func formatted(_ text: String) -> AttributedString {
@@ -465,8 +468,37 @@ struct TripDetailView: View {
         }
     }
 
+    @ViewBuilder private func timelineRow(_ row: TripRow) -> some View {
+        Group {
+            switch row {
+            case .leg(let leg):
+                TripLegRow(leg: leg)
+            case .step(.flight(let f)):
+                // invisible link: the card keeps its full width, without the list's arrow next to it
+                FlightCard(flight: f)
+                    .background(NavigationLink("", value: f.id).opacity(0))
+            case .step(.booking(let b)):
+                Button { editingBooking = b } label: { StayCard(booking: b) }
+                    .buttonStyle(.plain)
+                    .swipeActions {
+                        Button(role: .destructive) { bookingStore.delete([b.id]) } label: {
+                            Label("Löschen", systemImage: "trash")
+                        }
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button { showingAddress = b } label: { Label("Adresse zeigen", systemImage: "textformat.size") }
+                            .tint(Theme.accent)
+                    }
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+
     var body: some View {
         if let trip = store.trips.first(where: { $0.id == tripID }) {
+            ScrollViewReader { proxy in
             List {
                 Section {
                     HStack(spacing: 14) {
@@ -498,7 +530,7 @@ struct TripDetailView: View {
                 }
                 let tripFlights = store.flights(for: trip, in: flights)
                 let tripBookings = bookingStore.bookings(for: trip)
-                TripHintsSection(issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
+                TripHintsSection(tripID: trip.id, issues: TripCheck.issues(trip: trip, flights: tripFlights, bookings: tripBookings))
                 campSection(trip, tripBookings.filter { $0.camp != nil })
                 Section("Reiseplan") {
                     NavigationLink { TripPlanView(tripID: trip.id) } label: {
@@ -513,32 +545,16 @@ struct TripDetailView: View {
                 Section("Ablauf") {
                     let rows = TripRow.rows(TripStep.timeline(flights: tripFlights, bookings: tripBookings))
                     if rows.isEmpty { Text("Keine Flüge in diesem Zeitraum.").foregroundStyle(.secondary) }
-                    ForEach(rows) { row in
-                        Group {
-                            switch row {
-                            case .leg(let leg):
-                                TripLegRow(leg: leg)
-                            case .step(.flight(let f)):
-                                // invisible link: the card keeps its full width, without the list's arrow next to it
-                                FlightCard(flight: f)
-                                    .background(NavigationLink("", value: f.id).opacity(0))
-                            case .step(.booking(let b)):
-                                Button { editingBooking = b } label: { StayCard(booking: b) }
-                                    .buttonStyle(.plain)
-                                    .swipeActions {
-                                        Button(role: .destructive) { bookingStore.delete([b.id]) } label: {
-                                            Label("Löschen", systemImage: "trash")
-                                        }
-                                    }
-                                    .swipeActions(edge: .leading) {
-                                        Button { showingAddress = b } label: { Label("Adresse zeigen", systemImage: "textformat.size") }
-                                            .tint(Theme.accent)
-                                    }
-                            }
+                    let past = TripRow.pastCount(rows)
+                    if past > 0 {
+                        Button { withAnimation { showPast.toggle() } } label: {
+                            Label(showPast ? String(localized: "Vergangenes einklappen") : String(localized: "\(past) vergangene Einträge zeigen"),
+                                  systemImage: showPast ? "chevron.up" : "chevron.down")
+                                .font(.subheadline)
                         }
-                        .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                    }
+                    ForEach(showPast ? rows : Array(rows.dropFirst(past))) { row in
+                        timelineRow(row)
                     }
                     Button { addingBooking = true } label: {
                         Label("Unterkunft oder Buchung hinzufügen", systemImage: "plus")
@@ -584,6 +600,19 @@ struct TripDetailView: View {
                         }
                     }
                 }
+            }
+            .task {
+                // while the trip is on, go straight to what comes next on the timeline
+                guard !jumped else { return }
+                jumped = true
+                let cal = Calendar.current
+                let today = cal.startOfDay(for: Date())
+                guard cal.startOfDay(for: trip.start) <= today, today <= cal.startOfDay(for: trip.end) else { return }
+                let rows = TripRow.rows(TripStep.timeline(flights: store.flights(for: trip, in: flights), bookings: bookingStore.bookings(for: trip)))
+                guard let next = rows.dropFirst(TripRow.pastCount(rows)).first else { return }
+                try? await Task.sleep(for: .milliseconds(350))
+                withAnimation { proxy.scrollTo(next.id, anchor: .top) }
+            }
             }
             .navigationTitle(trip.name)
             .onAppear {

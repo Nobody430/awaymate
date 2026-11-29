@@ -140,9 +140,9 @@ bisogna assegnare nulla a mano.
   se parte da dove è atterrato l'ultimo. Altre proposte sono elencate in cima alla scheda Viaggi; il **+** crea un
   viaggio a mano.
 - **La sequenza** ("Programma") mostra volo, alloggio, volo, alloggio … in ordine. Tra due tappe mostra il tragitto
-  dall'ultima (aeroporto → alloggio, alloggio → alloggio, alloggio → aeroporto) con i tempi di mezzi pubblici, taxi e a piedi.
+  dall'ultima (aeroporto → alloggio, alloggio → alloggio, alloggio → aeroporto) con i tempi di mezzi pubblici, taxi e a piedi. Durante il viaggio ciò che è già passato è ripiegato («Mostra voci passate» lo riporta), e la pagina scorre fino a ciò che viene dopo.
 - **Avvisi:** notti senza alloggio, alloggi che si sovrappongono, un altro aeroporto per il volo successivo, arrivi
-  molto tardi o molto presto, un passaporto che scade entro sei mesi. Treni, autobus e traghetti contano come copertura di una notte.
+  molto tardi o molto presto, un passaporto che scade entro sei mesi. Treni, autobus e traghetti contano come copertura di una notte. Spunta un avviso letto e sparisce; «Mostra gli avvisi letti» lo riporta.
 - **Note:** testo libero per ogni viaggio, chiuso per impostazione predefinita, con grassetto, corsivo e link.
 - **Piano di viaggio e luoghi:** un piano giorno per giorno di visite, pasti e attività. Il tuo assistente lo scrive
   tramite il connettore, con nome e indirizzo di ogni luogo; puoi anche aggiungere luoghi tu stesso cercandoli.

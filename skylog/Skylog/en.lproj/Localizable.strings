@@ -106,6 +106,7 @@
 "%lld persönliche Punkte hinzugefügt" = "%lld personal items added";
 "%lld unvollständige Flüge entfernt." = "%lld incomplete flights removed.";
 "%lld unvollständige Flüge löschen?" = "Delete %lld incomplete flights?";
+"%lld vergangene Einträge zeigen" = "Show %lld past entries";
 "%lld von %lld Abfragen" = "%lld of %lld lookups";
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld of %lld lookups this month · %lld devices";
 "%lld von %lld eingepackt" = "%lld of %lld packed";
@@ -619,6 +620,10 @@
 "Gelandet" = "Landed";
 "Gelandet %@" = "Landed %@";
 "Gelandet (Live-Position)" = "Landed (live position)";
+"Gelesen" = "Read";
+"Gelesen? Haken setzen, dann verschwindet der Hinweis." = "Read it? Tick it off and the hint goes away.";
+"Gelesene ausblenden" = "Hide read hints";
+"Gelesene einblenden (%lld)" = "Show read hints (%lld)";
 "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben." = "Only flights are deleted, and only once you import the new ones. Stays and other bookings remain.";
 "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1." = "More exact times, baggage belt, inbound aircraft. Complements step 1.";
 "Geplant" = "Scheduled";
@@ -1178,6 +1183,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Connected. %lld mails in the inbox.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Use up perishables from the fridge";
 "Vergangen" = "Past";
+"Vergangenes einklappen" = "Fold away what is past";
 "Verschieben" = "Move";
 "Verschiedene Typen" = "Different types";
 "Version" = "Version";
@@ -1228,6 +1234,7 @@
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Important: a ChatGPT subscription (Plus/Pro) does not cover the API. You need API credit at platform.openai.com → Billing.";
 "Wie heisst du?" = "What is your name?";
 "Wie reist du meistens?" = "How do you usually travel?";
+"Wieder anzeigen" = "Show again";
 "Wieder offen" = "Open again";
 "Willkommen bei Awaymate" = "Welcome to Awaymate";
 "Willkommen in %@!" = "Welcome to %@!";

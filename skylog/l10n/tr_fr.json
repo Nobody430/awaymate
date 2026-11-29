@@ -1331,7 +1331,14 @@
   "Zugang zur Unterkunft anzeigen": "Afficher l’accès à ton hébergement",
   "Code anzeigen": "Afficher le code",
   "Türcodes mit Face ID schützen": "Protéger les codes d’accès avec Face ID",
-  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.": "Activé : les codes d’accès de tes hébergements n’apparaissent qu’après Face ID ou le code de l’iPhone et restent ensuite visibles cinq minutes."
+  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.": "Activé : les codes d’accès de tes hébergements n’apparaissent qu’après Face ID ou le code de l’iPhone et restent ensuite visibles cinq minutes.",
+  "Gelesene ausblenden": "Masquer les alertes lues",
+  "Gelesene einblenden (%lld)": "Afficher les alertes lues (%lld)",
+  "Gelesen? Haken setzen, dann verschwindet der Hinweis.": "Lue ? Coche-la et l’alerte disparaît.",
+  "Wieder anzeigen": "Afficher à nouveau",
+  "Gelesen": "Lu",
+  "Vergangenes einklappen": "Replier ce qui est passé",
+  "%lld vergangene Einträge zeigen": "Afficher %lld entrées passées"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

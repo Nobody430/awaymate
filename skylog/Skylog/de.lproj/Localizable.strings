@@ -106,6 +106,7 @@
 "%lld persönliche Punkte hinzugefügt" = "%lld persönliche Punkte hinzugefügt";
 "%lld unvollständige Flüge entfernt." = "%lld unvollständige Flüge entfernt.";
 "%lld unvollständige Flüge löschen?" = "%lld unvollständige Flüge löschen?";
+"%lld vergangene Einträge zeigen" = "%lld vergangene Einträge zeigen";
 "%lld von %lld Abfragen" = "%lld von %lld Abfragen";
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld von %lld Abfragen diesen Monat · %lld Geräte";
 "%lld von %lld eingepackt" = "%lld von %lld eingepackt";
@@ -619,6 +620,10 @@
 "Gelandet" = "Gelandet";
 "Gelandet %@" = "Gelandet %@";
 "Gelandet (Live-Position)" = "Gelandet (Live-Position)";
+"Gelesen" = "Gelesen";
+"Gelesen? Haken setzen, dann verschwindet der Hinweis." = "Gelesen? Haken setzen, dann verschwindet der Hinweis.";
+"Gelesene ausblenden" = "Gelesene ausblenden";
+"Gelesene einblenden (%lld)" = "Gelesene einblenden (%lld)";
 "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben." = "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.";
 "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1." = "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1.";
 "Geplant" = "Geplant";
@@ -1178,6 +1183,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Verbunden. %lld Mails im Posteingang.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Verderbliches aus dem Kühlschrank aufbrauchen";
 "Vergangen" = "Vergangen";
+"Vergangenes einklappen" = "Vergangenes einklappen";
 "Verschieben" = "Verschieben";
 "Verschiedene Typen" = "Verschiedene Typen";
 "Version" = "Version";
@@ -1228,6 +1234,7 @@
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing.";
 "Wie heisst du?" = "Wie heisst du?";
 "Wie reist du meistens?" = "Wie reist du meistens?";
+"Wieder anzeigen" = "Wieder anzeigen";
 "Wieder offen" = "Wieder offen";
 "Willkommen bei Awaymate" = "Willkommen bei Awaymate";
 "Willkommen in %@!" = "Willkommen in %@!";

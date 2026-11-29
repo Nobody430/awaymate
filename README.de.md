@@ -141,9 +141,9 @@ von Hand zugeordnet werden.
   dort abfliegt, wo der letzte gelandet ist. Weitere Vorschläge stehen oben im Tab Reisen; mit dem **+** legst du eine Reise
   von Hand an.
 - **Der Ablauf** zeigt Flug, Unterkunft, Flug, Unterkunft … in der richtigen Reihenfolge. Zwischen zwei Stationen zeigt er den Weg von der
-  letzten (Flughafen → Unterkunft, Unterkunft → Unterkunft, Unterkunft → Flughafen) mit den Zeiten für ÖV, Taxi und zu Fuss.
+  letzten (Flughafen → Unterkunft, Unterkunft → Unterkunft, Unterkunft → Flughafen) mit den Zeiten für ÖV, Taxi und zu Fuss. Während der Reise ist Vergangenes eingeklappt («vergangene Einträge zeigen» holt es zurück), und die Seite springt zu dem, was als Nächstes kommt.
 - **Hinweise:** Nächte ohne Unterkunft, sich überschneidende Unterkünfte, ein anderer Flughafen für den nächsten Flug, sehr späte oder frühe
-  Ankünfte, ein Pass, der innerhalb von sechs Monaten abläuft. Züge, Busse und Fähren gelten als Abdeckung für eine Nacht.
+  Ankünfte, ein Pass, der innerhalb von sechs Monaten abläuft. Züge, Busse und Fähren gelten als Abdeckung für eine Nacht. Einen gelesenen Hinweis hakst du ab, dann verschwindet er; «Gelesene einblenden» zeigt ihn wieder.
 - **Notizen:** freier Text pro Reise, standardmässig eingeklappt, mit Fett, Kursiv und Links.
 - **Reiseplan und Orte:** ein Tag-für-Tag-Plan mit Sehenswürdigkeiten, Essen und Aktivitäten. Dein Assistent schreibt
   ihn über den Connector, mit Name und Adresse jedes Ortes; eigene Orte fügst du per Suche selbst hinzu.

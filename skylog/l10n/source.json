@@ -1331,7 +1331,14 @@
   "Zugang zur Unterkunft anzeigen",
   "Code anzeigen",
   "Türcodes mit Face ID schützen",
-  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar."
+  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.",
+  "Gelesene ausblenden",
+  "Gelesene einblenden (%lld)",
+  "Gelesen? Haken setzen, dann verschwindet der Hinweis.",
+  "Wieder anzeigen",
+  "Gelesen",
+  "Vergangenes einklappen",
+  "%lld vergangene Einträge zeigen"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

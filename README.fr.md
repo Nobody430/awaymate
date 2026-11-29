@@ -140,9 +140,9 @@ attribuer à la main.
   part de là où le dernier a atterri. D'autres suggestions sont listées en haut de l'onglet Voyages ; le **+** crée un voyage
   à la main.
 - **La chronologie** (« Déroulement ») montre vol, hébergement, vol, hébergement … dans l'ordre. Entre deux étapes, elle montre le chemin depuis la
-  précédente (aéroport → hébergement, hébergement → hébergement, hébergement → aéroport) avec les temps en transports publics, en taxi et à pied.
+  précédente (aéroport → hébergement, hébergement → hébergement, hébergement → aéroport) avec les temps en transports publics, en taxi et à pied. Pendant le voyage, ce qui est passé est replié (« Afficher les entrées passées » le fait revenir), et la page défile jusqu'à ce qui vient ensuite.
 - **Remarques :** nuits sans hébergement, hébergements qui se chevauchent, autre aéroport pour le vol suivant, arrivées très tardives ou très
-  matinales, passeport qui expire dans les six mois. Les trains, bus et ferries comptent comme couverture pour une nuit.
+  matinales, passeport qui expire dans les six mois. Les trains, bus et ferries comptent comme couverture pour une nuit. Coche une remarque lue et elle disparaît ; « Afficher les alertes lues » la fait revenir.
 - **Notes :** texte libre par voyage, replié par défaut, avec gras, italique et liens.
 - **Plan de voyage et lieux :** un plan jour par jour de visites, repas et activités. Ton assistant l'écrit via le
   connecteur, avec le nom et l'adresse de chaque lieu ; tu peux aussi ajouter des lieux toi-même en les cherchant.

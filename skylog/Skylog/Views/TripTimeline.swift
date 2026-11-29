@@ -82,6 +82,16 @@ struct TripLeg: Identifiable {
     }
 }
 
+extension TripStep {
+    /// Behind us: a flight that has landed, a stay checked out before today.
+    var isOver: Bool {
+        switch self {
+        case .flight(let f): (f.arrival.best ?? f.departure.best).map { $0 < Date() } ?? false
+        case .booking(let b): b.endDay < Calendar.current.startOfDay(for: Date())
+        }
+    }
+}
+
 enum TripRow: Identifiable {
     case step(TripStep)
     case leg(TripLeg)
@@ -91,6 +101,24 @@ enum TripRow: Identifiable {
         case .step(let s): s.id.uuidString
         case .leg(let l): l.id
         }
+    }
+
+    /// How many rows from the top are already behind us; a way belongs to the stop it leads to.
+    static func pastCount(_ rows: [TripRow]) -> Int {
+        var count = 0
+        for (i, row) in rows.enumerated() {
+            var over = false
+            switch row {
+            case .step(let s): over = s.isOver
+            case .leg:
+                for later in rows[(i + 1)...] {
+                    if case .step(let s) = later { over = s.isOver; break }
+                }
+            }
+            if !over { break }
+            count += 1
+        }
+        return count
     }
 
     /// Puts the way from the last stop in front of every hotel and of every flight that starts from a hotel.

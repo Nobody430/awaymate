@@ -139,9 +139,9 @@ assigned by hand.
   departs where the last one landed. Further suggestions are listed on top of the Trips tab; the **+** creates a trip
   by hand.
 - **The timeline** ("Ablauf") shows flight, stay, flight, stay … in order. Between two stops it shows the way from the
-  last one (airport → stay, stay → stay, stay → airport) with public transport, taxi and walking times.
+  last one (airport → stay, stay → stay, stay → airport) with public transport, taxi and walking times. During a trip, what is already behind you is folded away ("Show past entries" brings it back), and the page scrolls to what comes next.
 - **Hints:** nights without a stay, overlapping stays, another airport for the next flight, very late or early
-  arrivals, a passport that runs out within six months. Trains, buses and ferries count as cover for a night.
+  arrivals, a passport that runs out within six months. Trains, buses and ferries count as cover for a night. Tick a hint once you have read it and it disappears; "Show read hints" brings them back.
 - **Notes:** free text per trip, folded by default, with bold, italics and links.
 - **Trip plan and places:** a day-by-day plan of sights, food and activities. Your assistant writes it through the
   connector with the name and address of every place; you can also add places yourself by searching for them.

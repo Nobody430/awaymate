@@ -106,6 +106,7 @@
 "%lld persönliche Punkte hinzugefügt" = "%lld voci personali aggiunte";
 "%lld unvollständige Flüge entfernt." = "%lld voli incompleti rimossi.";
 "%lld unvollständige Flüge löschen?" = "Eliminare %lld voli incompleti?";
+"%lld vergangene Einträge zeigen" = "Mostra %lld voci passate";
 "%lld von %lld Abfragen" = "%lld di %lld richieste";
 "%lld von %lld Abfragen diesen Monat · %lld Geräte" = "%lld di %lld richieste questo mese · %lld dispositivi";
 "%lld von %lld eingepackt" = "%lld di %lld in valigia";
@@ -619,6 +620,10 @@
 "Gelandet" = "Atterrato";
 "Gelandet %@" = "Atterrato %@";
 "Gelandet (Live-Position)" = "Atterrato (posizione live)";
+"Gelesen" = "Letto";
+"Gelesen? Haken setzen, dann verschwindet der Hinweis." = "Letto? Spunta e l’avviso sparisce.";
+"Gelesene ausblenden" = "Nascondi gli avvisi letti";
+"Gelesene einblenden (%lld)" = "Mostra gli avvisi letti (%lld)";
 "Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben." = "Vengono eliminati solo i voli, e solo quando importi quelli nuovi. Alloggi e altre prenotazioni restano.";
 "Genauere Zeiten, Gepäckband, Zubringerflugzeug. Ergänzt Schritt 1." = "Orari più precisi, nastro bagagli, aereo in arrivo. Completa il passo 1.";
 "Geplant" = "Programmato";
@@ -1178,6 +1183,7 @@
 "Verbunden. %lld Mails im Posteingang." = "Collegato. %lld e-mail nella posta in arrivo.";
 "Verderbliches aus dem Kühlschrank aufbrauchen" = "Consumare i cibi deperibili del frigo";
 "Vergangen" = "Passati";
+"Vergangenes einklappen" = "Ripiega il passato";
 "Verschieben" = "Sposta";
 "Verschiedene Typen" = "Tipi diversi";
 "Version" = "Versione";
@@ -1228,6 +1234,7 @@
 "Wichtig: Ein ChatGPT-Abo (Plus/Pro) gilt nicht für die API. Es braucht API-Guthaben auf platform.openai.com → Billing." = "Importante: un abbonamento ChatGPT (Plus/Pro) non vale per l’API. Serve credito API su platform.openai.com → Billing.";
 "Wie heisst du?" = "Come ti chiami?";
 "Wie reist du meistens?" = "Come viaggi di solito?";
+"Wieder anzeigen" = "Mostra di nuovo";
 "Wieder offen" = "Di nuovo aperto";
 "Willkommen bei Awaymate" = "Benvenuto in Awaymate";
 "Willkommen in %@!" = "Ti diamo il benvenuto a %@!";

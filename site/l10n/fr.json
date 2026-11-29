@@ -55,7 +55,6 @@
  "Flug, Unterkunft, Zug, wieder Flug, mit dem Weg dazwischen. Packliste, Checkliste für zu Hause, Wetter und Landesinfos sind schon da, wenn du sie brauchst.": "Vol, hébergement, train, vol à nouveau, avec le trajet entre les deux. Liste de bagages, check-list pour la maison, météo et infos pays sont déjà là quand tu en as besoin.",
  "Am Ziel": "À l’arrivée",
  "Schütteln, und du weisst weiter": "Secoue, et tu sais quoi faire",
- "Gepäckband, Adresse der Unterkunft, Türcode, und ein Knopf für Uber oder die Route von dort, wo du gerade stehst.": "Tapis à bagages, adresse de l’hébergement, code de porte, et un bouton pour Uber ou l’itinéraire depuis l’endroit où tu te trouves.",
  "Plan": "Plan",
  "Heute dies, morgen das": "Aujourd’hui ceci, demain cela",
  "Sehenswürdigkeiten pro Tag, nach Entfernung sortiert. Hol auf heute, was dir passt, hak ab, was erledigt ist. Dein KI-Assistent kann den Plan für dich schreiben.": "Des lieux à voir pour chaque jour, triés par distance. Ramène à aujourd’hui ce qui te convient, coche ce qui est fait. Ton assistant IA peut écrire le plan pour toi.",
@@ -80,7 +79,6 @@
  "Checkliste für zu Hause vor der Abreise": "Check-list pour la maison avant le départ",
  "Wetter am Ziel, Tag für Tag": "Météo à destination, jour après jour",
  "Landesinfos: Notruf, Steckdose, Währung, Trinkgeld": "Infos pays : numéro d’urgence, prise électrique, monnaie, pourboire",
- "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft": "Alertes quand une nuit est sans hébergement ou que le passeport expire",
  "Adresse in grosser Schrift zum Zeigen im Taxi, auch offline": "Adresse en grands caractères à montrer au taxi, même hors ligne",
  "Anschlussflug mit Warnung, wenn es knapp wird": "Vol de correspondance avec alerte quand ça devient serré",
  "Entschädigung nach EU 261: Einschätzung und Brieftext": "Indemnisation selon le règlement UE 261 : estimation et lettre type",
@@ -141,5 +139,8 @@
  "Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md": "Aide-moi à configurer l’app Awaymate sur mon iPhone. Lis d’abord ce guide : https://awaymate.ranobody.workers.dev/setup.md",
  "Satz kopieren": "Copier la phrase",
  "Deine Unterkunft (Beispiel)": "Ton hébergement (exemple)",
- "Zugang (Beispiel)": "Accès (exemple)"
+ "Zugang (Beispiel)": "Accès (exemple)",
+ "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft, zum Abhaken": "Alertes quand une nuit est sans hébergement ou que le passeport expire, à cocher une fois lues",
+ "Gepäckband, Adresse der Unterkunft, Türcode hinter Face ID, und ein Knopf für ein Taxi oder die Route von dort, wo du gerade stehst.": "Tapis à bagages, adresse de l’hébergement, code de porte protégé par Face ID, et un bouton pour un taxi ou l’itinéraire depuis l’endroit où tu te trouves.",
+ "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "Le voyage en cours s’ouvre sur aujourd’hui, ce qui est passé est replié"
 }
