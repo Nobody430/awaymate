@@ -152,7 +152,7 @@ enum PushClient {
                     if let c = f.arrival.coordinate { item["toLat"] = c.latitude; item["toLon"] = c.longitude }
                     return item
                 case .booking(let b):
-                    return ["kind": "stay", "name": b.name, "city": b.city,
+                    return ["kind": "stay", "type": b.kind.rawValue, "name": b.name, "city": b.city,
                             "start": Fmt.apiDate.string(from: b.startDay), "end": Fmt.apiDate.string(from: b.endDay)]
                 }
             }

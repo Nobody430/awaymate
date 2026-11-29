@@ -98,20 +98,20 @@ const PAGE = {
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // texts of the trip page for friends and family
 const TRIP_TEXT = {
-  de: { tripPast1: "1 vergangenen Tag zeigen", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
-        tripFlights: "Flüge", tripKm: "km", tripNights: "Nächte", tripPlaces: "Orte", tripPast: "{0} vergangene Tage zeigen",
+  de: { tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
+        tripFlights: "Flüge", tripKm: "km", tripNights: "Nächte", tripPlaces: "Orte", tripPast: "Bisherige Reise zeigen ({0} – {1})",
         tripHere: "Jetzt hier", tripNightsN: "{0} Nächte", tripNight1: "1 Nacht", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  en: { tripPast1: "Show 1 past day", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
-        tripFlights: "flights", tripKm: "km", tripNights: "nights", tripPlaces: "places", tripPast: "Show {0} past days",
+  en: { tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
+        tripFlights: "flights", tripKm: "km", tripNights: "nights", tripPlaces: "places", tripPast: "Show the trip so far ({0} – {1})",
         tripHere: "Here now", tripNightsN: "{0} nights", tripNight1: "1 night", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  fr: { tripPast1: "Afficher 1 jour passé", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
-        tripFlights: "vols", tripKm: "km", tripNights: "nuits", tripPlaces: "lieux", tripPast: "Afficher {0} jours passés",
+  fr: { tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
+        tripFlights: "vols", tripKm: "km", tripNights: "nuits", tripPlaces: "lieux", tripPast: "Afficher le voyage jusqu'ici ({0} – {1})",
         tripHere: "Ici maintenant", tripNightsN: "{0} nuits", tripNight1: "1 nuit", tripIn: "dans {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  it: { tripPast1: "Mostra 1 giorno passato", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
-        tripFlights: "voli", tripKm: "km", tripNights: "notti", tripPlaces: "luoghi", tripPast: "Mostra {0} giorni passati",
+  it: { tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
+        tripFlights: "voli", tripKm: "km", tripNights: "notti", tripPlaces: "luoghi", tripPast: "Mostra il viaggio finora ({0} – {1})",
         tripHere: "Qui adesso", tripNightsN: "{0} notti", tripNight1: "1 notte", tripIn: "tra {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  es: { tripPast1: "Mostrar 1 día pasado", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
-        tripFlights: "vuelos", tripKm: "km", tripNights: "noches", tripPlaces: "lugares", tripPast: "Mostrar {0} días pasados",
+  es: { tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
+        tripFlights: "vuelos", tripKm: "km", tripNights: "noches", tripPlaces: "lugares", tripPast: "Mostrar el viaje hasta ahora ({0} – {1})",
         tripHere: "Aquí ahora", tripNightsN: "{0} noches", tripNight1: "1 noche", tripIn: "en {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
 };
 for (const [l, x] of Object.entries(TRIP_TEXT)) Object.assign(PAGE[l], x);
@@ -1170,7 +1170,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // "today" where the traveller is: at the last landing, else at the first departure
     const hereTz = validTz((flying && flying.depTz) || (lastLanded && lastLanded.arrTz) || (flights[0] && flights[0].depTz) || "UTC");
     const today = dayOf(new Date(now).toISOString(), hereTz);
-    const stay = trip.items.find((i) => i && i.kind === "stay" && i.start <= today && today <= i.end);
+    const stay = trip.items.find((i) => i && i.kind === "stay" && (!i.type || i.type === "hotel") && i.start <= today && today <= i.end);
     const next = flights.find((i) => Date.parse(timesOf(i).dep) > now);
     // the trip's span
     const days = trip.items.flatMap((i) => (!i ? [] : i.kind === "flight" ? [dayOf(i.dep, i.depTz), dayOf(i.arr, i.arrTz)] : [i.start, i.end]))
@@ -1197,7 +1197,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
       legs.push({ a, b, ac: i.from, bc: i.to, done: x.landed || d1 < now, frac: i === flying && d1 > d0 ? Math.min(.98, Math.max(.02, (now - d0) / (d1 - d0))) : 0 });
     }
-    const stays = trip.items.filter((i) => i && i.kind === "stay");
+    const stays = trip.items.filter((i) => i && i.kind === "stay" && (!i.type || i.type === "hotel"));
     const nights = stays.reduce((n, i) => n + Math.max(0, dn(i.end) - dn(i.start)), 0);
     const places = new Set([...stays.map((i) => i.city || i.name), ...flights.map((i) => i.toCity || i.to)].filter(Boolean)).size;
     const stat = (n, l) => `<div class="stat"><b>${esc(String(n))}</b><span>${esc(l)}</span></div>`;
@@ -1216,10 +1216,12 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // the timeline, day by day
     const card = (i) => {
       if (i.kind === "stay") {
-        const n = Math.max(0, dn(i.end) - dn(i.start)), isHere = i === stay;
-        return `<div class="ev${i.end < today ? " past" : ""}${isHere ? " here" : ""}"><div class="dot">🛏</div><div class="box">` +
+        const hotel = !i.type || i.type === "hotel";
+        const n = hotel ? Math.max(0, dn(i.end) - dn(i.start)) : 0, isHere = hotel && i === stay;
+        const icon = { car: "🚗", train: "🚆", bus: "🚌", ferry: "⛴", activity: "🎟", other: "📌" }[i.type] || "🛏";
+        return `<div class="ev${i.end < today ? " past" : ""}${isHere ? " here" : ""}"><div class="dot">${icon}</div><div class="box">` +
           `${isHere ? `<span class="pill live">● ${esc(P("tripHere"))}</span>` : ""}<b>${esc(i.name)}</b>` +
-          `<span class="muted">${esc([i.city, `${day(i.start)} – ${day(i.end)}`, n ? (n === 1 ? P("tripNight1") : P("tripNightsN", n)) : ""].filter(Boolean).join(" · "))}</span></div></div>`;
+          `<span class="muted">${esc([i.city, i.start === i.end ? day(i.start) : `${day(i.start)} – ${day(i.end)}`, n ? (n === 1 ? P("tripNight1") : P("tripNightsN", n)) : ""].filter(Boolean).join(" · "))}</span></div></div>`;
       }
       const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
       const status = x.landed ? t(lang, "landed") : i === flying ? t(lang, "inAir") : x.key ? t(lang, x.key) : "";
@@ -1246,7 +1248,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // what is over folds away; the day of the current stay stays open
     const pastDays = sorted.filter((d) => d < today && !(stay && d === stay.start));
     const rest = sorted.filter((d) => !pastDays.includes(d));
-    const timeline = (pastDays.length ? `<details class="pastdays"><summary>${esc(pastDays.length === 1 ? P("tripPast1") : P("tripPast", pastDays.length))}</summary>${pastDays.map(block).join("")}</details>` : "") +
+    // the folded part as calendar days: from the first day up to the day before what is still shown
+    const short = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(LOCALES[lang] || "de-CH", { day: "numeric", month: "short", timeZone: "UTC" });
+    const dayBefore = (d) => new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
+    const pastTo = pastDays.length ? (rest.length ? [dayBefore(rest[0]), pastDays[pastDays.length - 1]].sort()[1] : pastDays[pastDays.length - 1]) : null;
+    const timeline = (pastDays.length ? `<details class="pastdays"><summary>${esc(pastTo === pastDays[0] ? P("tripPast1", short(pastDays[0])) : P("tripPast", short(pastDays[0]), short(pastTo)))}</summary>${pastDays.map(block).join("")}</details>` : "") +
       rest.map(block).join("");
     const body = `<header class="hero"><div class="eyebrow">${esc(P("tripTitle"))} · ${esc(day(first))} – ${esc(day(last))}</div>` +
       `<h1>${esc(trip.name)}</h1><div class="nowline">${flying ? "✈" : `<span class="beat"></span>`} ${esc(nowLine)}</div>${progress}</header>` +
