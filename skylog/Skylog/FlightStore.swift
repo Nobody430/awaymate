@@ -163,7 +163,23 @@ final class FlightStore {
     private static func tidied(_ flight: Flight) -> Flight {
         var f = flight
         f.number = displayNumber(f.number)
+        // flights an assistant or a mail brought in often carry only the airport code: fill in place, city and time zone
+        // from the bundled list, so the ways to and from the airport (and the rides) can be worked out
+        f.departure = filled(f.departure)
+        f.arrival = filled(f.arrival)
         return f
+    }
+
+    private static func filled(_ e: FlightEndpoint) -> FlightEndpoint {
+        guard e.lat == nil || e.lon == nil || (e.city ?? "").isEmpty || e.timeZone == nil,
+              let code = e.iata ?? e.icao, let info = AirportLookup.bundledInfo(code) else { return e }
+        var e = e
+        if e.lat == nil || e.lon == nil, let lat = info.lat, let lon = info.lon { e.lat = lat; e.lon = lon }
+        if (e.city ?? "").isEmpty { e.city = info.city }
+        if (e.name ?? "").isEmpty { e.name = info.name }
+        if (e.countryCode ?? "").isEmpty { e.countryCode = info.countryCode }
+        if e.timeZone == nil { e.timeZone = info.timeZone }
+        return e
     }
 
     // MARK: Mutations

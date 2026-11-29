@@ -254,32 +254,42 @@ struct TripLegRow: View {
     let leg: TripLeg
     @Environment(FlightStore.self) private var flights
     @State private var entry: TripLegCache.Entry?
+    /// Both ends as found on the map, also when no travel times could be worked out
+    @State private var ends: (from: MKMapItem, to: MKMapItem)?
     @State private var done = false
+
+    /// Where a ride goes: a stay by its address, an airport by its place on the map.
+    private var canRide: Bool {
+        switch leg.to {
+        case .stay(let b): return !leg.guessed && b.hasPlace
+        case .airport(let e): return e.coordinate != nil || ends != nil
+        }
+    }
 
     var body: some View {
         Menu {
-            if let entry {
-                Button { Maps.route(from: entry.from, to: entry.to, mode: .transit) } label: {
+            if let a = entry?.from ?? ends?.from, let b = entry?.to ?? ends?.to {
+                Button { Maps.route(from: a, to: b, mode: .transit) } label: {
                     Label("ÖV-Route öffnen", systemImage: "tram.fill")
                 }
-                Button { Maps.route(from: entry.from, to: entry.to, mode: .driving) } label: {
+                Button { Maps.route(from: a, to: b, mode: .driving) } label: {
                     Label("Auto-Route öffnen", systemImage: "car.fill")
                 }
                 Divider()
-                if leg.guessed {
-                    // never hand a guessed place to a driver
-                    Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
-                } else {
-                    Button {
-                        if case .stay(let b) = leg.to { Task { await Ride.uber(to: b) } } else { Ride.uber(to: entry.to) }
-                    } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
-                    ForEach(RideApp.others) { app in
-                        Button {
-                            if case .stay(let b) = leg.to { app.open(destination: HotelRoute.streetAddress(b)) }
-                            else { app.open(destination: Self.address(entry.to)) }
-                        } label: {
-                            Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
-                        }
+            }
+            if leg.guessed {
+                // never hand a guessed place to a driver
+                Button {} label: { Label("Uber: Adresse der Unterkunft fehlt", systemImage: "exclamationmark.triangle") }.disabled(true)
+            } else if canRide {
+                Button {
+                    switch leg.to {
+                    case .stay(let b): Task { await Ride.uber(to: b) }
+                    case .airport(let e): if let item = entry?.to ?? ends?.to ?? HotelRoute.airportItem(e) { Ride.uber(to: item) }
+                    }
+                } label: { Label("Uber von meinem Standort", systemImage: "car.side.fill") }
+                ForEach(RideApp.others) { app in
+                    Button { app.open(destination: rideAddress) } label: {
+                        Label("\(app.name) öffnen (Zieladresse kopiert)", systemImage: "car.side")
                     }
                 }
             }
@@ -309,14 +319,27 @@ struct TripLegRow: View {
                     }
                 }
                 Spacer(minLength: 0)
-                if entry != nil { Image(systemName: "map").font(.caption).foregroundStyle(Theme.accent) }
+                if entry != nil || ends != nil || canRide {
+                    Image(systemName: canRide ? "car.side" : "map").font(.caption).foregroundStyle(Theme.accent)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 2)
         }
         .buttonStyle(.plain)
-        .disabled(entry == nil)
+        .disabled(entry == nil && ends == nil && !canRide)
         .task(id: leg.id) { await load() }
+    }
+
+    /// The destination as text for the ride apps that cannot take a place directly.
+    private var rideAddress: String {
+        switch leg.to {
+        case .stay(let b): return HotelRoute.streetAddress(b)
+        case .airport(let e):
+            if let item = entry?.to ?? ends?.to, !Self.address(item).isEmpty { return Self.address(item) }
+            let text = [e.name, e.city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+            return text.isEmpty ? String(localized: "\(e.code) Flughafen") : text
+        }
     }
 
 
@@ -353,7 +376,12 @@ struct TripLegRow: View {
 
     private func load() async {
         if let cached = TripLegCache.entries[leg.id] { entry = cached; done = true; return }
-        if TripLegCache.failed.contains(leg.id) { done = true; return }
+        if TripLegCache.failed.contains(leg.id) {
+            // no travel times, but the two ends still make a route and a ride
+            if let a = await item(leg.from), let b = await item(leg.to) { ends = (a, b) }
+            done = true
+            return
+        }
         // travel times change little from week to week: what was worked out in the last two weeks is shown at once
         if let k: KeptLeg = Kept.get("legs", keptKey, maxAge: 14 * 86400), k.from.count == 2, k.to.count == 2 {
             let a = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: k.from[0], longitude: k.from[1])))
@@ -371,6 +399,7 @@ struct TripLegRow: View {
             done = true
             return
         }
+        ends = (a, b)
         let times = await HotelRoute.times(from: a, to: b, departAt: leg.departAt, arriveBy: leg.arriveBy)
         guard !Task.isCancelled else { return }
         if times.car != nil || times.transit != nil || times.walk != nil {

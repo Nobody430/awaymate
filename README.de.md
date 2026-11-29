@@ -209,7 +209,7 @@ Jede Route und jede Fahrt beginnt **dort, wo das Handy gerade ist**, nicht dort,
   Strasse und Hausnummer zurückgibt. Sonst öffnet sich Uber ohne Ziel, die Adresse liegt in der Zwischenablage, und eine
   Mitteilung sagt, dass du sie einfügen sollst. Eine Unterkunft ohne Adresse bietet gar keine Fahrt an. Was an Uber übergeben wurde, steht
   im Diagnose-Protokoll.
-- **Bolt, Cabify, DiDi, inDrive, FREE NOW:** werden mit der Zieladresse in der Zwischenablage geöffnet.
+- **Bolt, Cabify, DiDi, inDrive, FREE NOW:** werden mit der Zieladresse in der Zwischenablage geöffnet. Ein Tipp auf einen Weg im Ablauf (zum Flughafen, zur Unterkunft) bietet ebenfalls Route und alle Fahrdienste; ein Flug, der nur Flughafen-Codes hat, bekommt den Ort des Flughafens aus der mitgelieferten Liste.
 - **Der Taxi-Knopf** im Reiseplan, auf der „Jetzt“-Karte und im Menü einer Unterkunft bietet alle an; Uber bekommt das Ziel
   eingetragen, die anderen die Adresse zum Einfügen.
 - **Wann du los musst** zum Flughafen: Abflug minus die von dir gewählte Zeit am Flughafen, minus der Weg von der Unterkunft,
