@@ -729,8 +729,7 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   Adresse sperren diese Adresse für 15 Minuten. Ändern und Löschen braucht den genauen Namen der Reise oder ihre ID.
   Ohne «Persönliches mitgeben» kann ein Assistent Buchungscodes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
 - **Gäste** erreichen nur die Flugabfragen, die die App selbst macht; deine Schlüssel verlassen den Server nie.
-- **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter. Sie prüft
-  noch nicht, wer der Absender ist – eine bekannte Grenze.
+- **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter, und nur von einem Absender mit dem Ausweis des Handys. Diesen Ausweis schickt das Relay dem Handy selbst als stille Mitteilung (niemand sonst bekommt ihn); die App gibt ihn ihrem eigenen Server. Ein falscher Ausweis wird immer abgewiesen, ein fehlender, sobald `REQUIRE_TICKET` in `relay/wrangler.toml` auf `1` steht.
 - **Nur verschlüsselte Verbindungen:** Der Push-Server und das Relay lehnen unverschlüsseltes http ab (der Push-Server
   leitet Seitenaufrufe auf https um), und die Webseite leitet auf https um. `/health` antwortet bei beiden nur mit `{"ok":true}`.
 - **Schlüssel liegen im Schlüsselbund.** API-Schlüssel, das Server-Passwort, ein Einladungscode, das persönliche Profil

@@ -731,8 +731,7 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
   identifiant. Sans « partager les codes », un assistant ne peut ni lire ni écraser les codes de réservation, les notes,
   le programme ou le profil.
 - **Les invités** n'atteignent que les recherches de vols que l'app fait elle-même ; tes clés ne quittent jamais le serveur.
-- **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct. Il ne
-  vérifie pas encore qui est l'expéditeur – une limite connue.
+- **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct, et seulement d'un expéditeur qui possède le laissez-passer du téléphone. Le relais envoie ce laissez-passer au téléphone lui-même par une notification silencieuse (personne d'autre ne le reçoit) ; l'app le remet à son propre serveur. Un laissez-passer faux est toujours refusé, un manquant dès que `REQUIRE_TICKET` vaut `1` dans `relay/wrangler.toml`.
 - **Connexions chiffrées uniquement :** le serveur push et le relais refusent le http non chiffré (le serveur push
   renvoie les pages vers https), et le site web redirige vers https. `/health` ne répond sur les deux que `{"ok":true}`.
 - **Les clés sont dans le trousseau.** Les clés API, le mot de passe du serveur, un code d'invitation, le profil

@@ -58,6 +58,24 @@ enum PushClient {
 
     static var lastStatus: String?
 
+    /// The phone's pass for the push relay, for the push address it was made for. The relay sends it to this phone
+    /// as a silent push; the app hands it to its own server, which shows it with every notification for this phone.
+    private static var relayTicket: String? {
+        let d = UserDefaults.standard
+        guard let token = deviceToken, d.string(forKey: "relayTicketFor") == token else { return nil }
+        return d.string(forKey: "relayTicket")
+    }
+
+    static func receivedRelayTicket(_ ticket: String) {
+        guard ticket.range(of: "^[A-Za-z0-9_-]{20,64}$", options: .regularExpression) != nil, let token = deviceToken else { return }
+        let d = UserDefaults.standard
+        guard d.string(forKey: "relayTicket") != ticket || d.string(forKey: "relayTicketFor") != token else { return }
+        d.set(ticket, forKey: "relayTicket")
+        d.set(token, forKey: "relayTicketFor")
+        DiagLog.add("push", "Ausweis für das Push-Relay erhalten")
+        scheduleSync()
+    }
+
     static func register() {
         UIApplication.shared.registerForRemoteNotifications()
     }
@@ -170,6 +188,7 @@ enum PushClient {
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
+        if let ticket = relayTicket { body["relayTicket"] = ticket }
         // Your own server uses your own FlightAware key (sent only to the server you entered, over HTTPS)
         if !isGuest, !FlightAware.apiKey.isEmpty, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }
         // … and your AeroDataBox key for the real boarding status in the last hour before departure
@@ -228,6 +247,17 @@ enum PushClient {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Task { @MainActor in PushClient.didRegister(deviceToken) }
+    }
+
+    /// The relay's silent push with this phone's pass (nothing is shown)
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        guard let ticket = userInfo["relayTicket"] as? String else { completionHandler(.noData); return }
+        Task { @MainActor in
+            PushClient.receivedRelayTicket(ticket)
+            await PushClient.sync()
+            completionHandler(.newData)
+        }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {

@@ -227,8 +227,26 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     for (const d of Object.values(state.devices)) for (const [k, v] of Object.entries(d.live || {})) if (v === t) delete d.live[k];
   }
 
+  /** The relay only sends to a phone with its pass: the device's own pass, or for a Live Activity the pass of the
+   *  phone it belongs to. The pass came to the phone itself from the relay, so only the phone and its servers have it. */
+  function relayPass(token) {
+    const own = state.devices[token];
+    if (own) return own.relayTicket ? { ticket: own.relayTicket } : {};
+    for (const [dt, d] of Object.entries(state.devices)) {
+      if (Object.values(d.live || {}).includes(token)) return d.relayTicket ? { ticket: d.relayTicket, owner: dt } : {};
+    }
+    return {};
+  }
+  const sendWithPass = async (token, payload, opts = {}) => {
+    const pass = cfg.pushMode === "relay" ? relayPass(token) : {};
+    const r = await sendPush(token, payload, { ...opts, ...pass });
+    // a pass the relay no longer accepts (its key changed): ask for a new one at the next sync
+    if (!r.ok && r.reason === "ticket") { const dt = pass.owner || token; if (state.devices[dt]) { delete state.devices[dt].relayTicket; delete state.devices[dt].ticketAsked; } }
+    return r;
+  };
+
   async function push(token, payload, opts) {
-    const r = await sendPush(token, payload, opts);
+    const r = await sendWithPass(token, payload, opts);
     if (!r.ok) log("push", r.status, r.reason);
     if (r.status === 410 || /BadDeviceToken|Unregistered/.test(r.reason || "")) forgetToken(token);
     return r.ok;
@@ -820,7 +838,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (req.path === "/g/sync") return syncDevice(gb, code);
         if (!gb.deviceToken || state.devices[gb.deviceToken]?.guest !== code) return { status: 400, json: { error: "deviceToken" } };
         const lang = String(gb.lang || state.devices[gb.deviceToken].lang || "de").slice(0, 2).toLowerCase();
-        const r = await sendPush(gb.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
+        const r = await sendWithPass(gb.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
         return { status: r.ok ? 200 : 502, json: { ok: r.ok, status: r.status, reason: r.reason || undefined } };
       }
       return { status: 404, json: { error: "not found" } };
@@ -949,6 +967,13 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       }
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
       if (typeof body.clock12 === "boolean") dev.h12 = body.clock12;
+      // the phone's pass for the push relay (it got it from the relay as a silent push); without one, ask the relay
+      // to send it – at most every ten minutes per phone
+      if (typeof body.relayTicket === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(body.relayTicket)) dev.relayTicket = body.relayTicket;
+      if (cfg.pushMode === "relay" && !dev.relayTicket && Date.now() - (dev.ticketAsked || 0) > 10 * MIN) {
+        dev.ticketAsked = Date.now();
+        sendPush(body.deviceToken, null, { type: "ticket" }).catch(() => {});
+      }
       if (!guestCode) await setConnector(body.mcp);
       // what is set up on the phone, as yes/no (for the connector's setup help) – only known flags are kept
       if (!guestCode && body.setup && typeof body.setup === "object") {
@@ -1009,7 +1034,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.method === "POST" && req.path === "/test") {
       if (!body.deviceToken) return { status: 400, json: { error: "deviceToken" } };
       const lang = (typeof body.lang === "string" ? body.lang : state.devices[body.deviceToken]?.lang || "de").slice(0, 2).toLowerCase();
-      const r = await sendPush(body.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
+      const r = await sendWithPass(body.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
       return { status: r.ok ? 200 : 502, json: { ok: r.ok, status: r.status, reason: r.reason || undefined } };
     }
     return { status: 404, json: { error: "not found" } };

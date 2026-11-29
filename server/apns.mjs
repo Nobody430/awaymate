@@ -49,9 +49,12 @@ export async function pushViaFetch(creds, deviceToken, payload, opts = {}) {
 /** Through the relay of whoever published the app (no Apple key needed on this server). */
 export async function pushViaRelay(relayUrl, deviceToken, payload, opts = {}) {
   try {
-    const r = await fetch(relayUrl.replace(/\/+$/, "") + "/push", {
+    // type "ticket": ask the relay to send this phone its pass (a silent push only the phone itself receives)
+    const ticket = opts.type === "ticket";
+    const r = await fetch(relayUrl.replace(/\/+$/, "") + (ticket ? "/ticket" : "/push"), {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deviceToken, payload, type: opts.type || "alert", priority: opts.priority || 10 }),
+      body: JSON.stringify(ticket ? { deviceToken } : { deviceToken, payload, type: opts.type || "alert", priority: opts.priority || 10,
+                                                        ticket: opts.ticket, owner: opts.owner }),
     });
     const j = await r.json().catch(() => ({}));
     return { ok: r.ok && j.ok !== false, status: j.status || r.status, reason: j.reason || "" };

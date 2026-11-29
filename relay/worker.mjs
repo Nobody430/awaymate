@@ -20,6 +20,28 @@ function limited(token, perMinute) {
   return false;
 }
 
+/** A phone's pass: a keyed hash of its push address. The key is the relay's own secret (RELAY_SECRET), or derived
+ *  from its Apple key; the pass only ever reaches the phone itself, inside a silent push to that very address. */
+const passKeys = new Map();
+async function passFor(env, token) {
+  const secret = env.RELAY_SECRET || "awaymate-relay-pass-v1|" + (env.APNS_KEY_P8 || "");
+  let key = passKeys.get(secret);
+  if (!key) {
+    const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+    key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    passKeys.clear(); passKeys.set(secret, key);
+  }
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("v1|" + token.toLowerCase())));
+  return btoa(String.fromCharCode(...mac.slice(0, 24))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function sameText(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const asked = new Map();   // deviceToken -> last pass sent (per isolate)
+
 const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : undefined);
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
@@ -57,7 +79,7 @@ export default {
     const creds = { keyId: env.APNS_KEY_ID || "", teamId: env.APPLE_TEAM_ID || "", p8: env.APNS_KEY_P8 || "",
                     topic: env.APNS_TOPIC || "com.nobody430.skylog" };
     if (url.pathname === "/health") return Response.json({ ok: true }, { headers: { "cache-control": "no-store", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
-    if (request.method !== "POST" || url.pathname !== "/push") return Response.json({ error: "not found" }, { status: 404 });
+    if (request.method !== "POST" || (url.pathname !== "/push" && url.pathname !== "/ticket")) return Response.json({ error: "not found" }, { status: 404 });
 
     const text = await request.text();
     if (text.length > 6000) return Response.json({ ok: false, reason: "too large" }, { status: 413 });
@@ -65,7 +87,24 @@ export default {
     try { body = JSON.parse(text); } catch { return Response.json({ ok: false, reason: "json" }, { status: 400 }); }
     if (!body || typeof body !== "object") return Response.json({ ok: false, reason: "json" }, { status: 400 });
     const { deviceToken, type = "alert", priority = 10 } = body;
-    if (typeof deviceToken !== "string" || !/^[0-9a-f]{32,200}$/i.test(deviceToken)) return Response.json({ ok: false, reason: "deviceToken" }, { status: 400 });
+    const hex = (v) => typeof v === "string" && /^[0-9a-f]{32,200}$/i.test(v);
+    if (!hex(deviceToken)) return Response.json({ ok: false, reason: "deviceToken" }, { status: 400 });
+    if (url.pathname === "/ticket") {
+      // the pass goes to the phone itself, never back to whoever asked; once per ten minutes per phone
+      const last = asked.get(deviceToken) || 0;
+      if (Date.now() - last < 10 * 60_000 || limited("ticket", 600)) return Response.json({ ok: false, reason: "rate limit" }, { status: 429 });
+      asked.set(deviceToken, Date.now());
+      if (asked.size > 5000) for (const k of asked.keys()) { asked.delete(k); if (asked.size <= 4000) break; }
+      const r = await pushViaFetch(creds, deviceToken, { aps: { "content-available": 1 }, relayTicket: await passFor(env, deviceToken) },
+                                   { type: "background", priority: 5 });
+      return Response.json({ ok: r.ok, status: r.status, reason: r.ok ? undefined : r.reason }, { status: r.ok ? 200 : 502 });
+    }
+    // Only a sender with the phone's pass may write to it (a Live Activity: with the pass of the phone it belongs to).
+    // REQUIRE_TICKET=1 turns away senders without one; until then a missing pass is let through, a wrong one never.
+    const owner = type === "liveactivity" ? body.owner : deviceToken;
+    if (body.ticket !== undefined || env.REQUIRE_TICKET === "1") {
+      if (!hex(owner) || !sameText(body.ticket, await passFor(env, owner))) return Response.json({ ok: false, reason: "ticket" }, { status: 403 });
+    }
     if (type !== "alert" && type !== "liveactivity") return Response.json({ ok: false, reason: "type" }, { status: 400 });
     const payload = clean(body.payload, type);
     if (!payload) return Response.json({ ok: false, reason: "payload" }, { status: 400 });

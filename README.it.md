@@ -725,8 +725,7 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   Senza "Includi i codici di prenotazione" un assistente non può né leggere né sovrascrivere codici di prenotazione,
   note, programma o profilo.
 - **Gli ospiti** raggiungono solo le ricerche di voli che fa l'app stessa; le tue chiavi non lasciano mai il server.
-- **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale. Non verifica ancora
-  chi è il mittente: è un limite noto.
+- **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale, e solo da un mittente che ha il lasciapassare del telefono. Il relay invia questo lasciapassare al telefono stesso con una notifica silenziosa (nessun altro lo riceve); l'app lo passa al proprio server. Un lasciapassare sbagliato è sempre rifiutato, uno mancante non appena `REQUIRE_TICKET` vale `1` in `relay/wrangler.toml`.
 - **Solo connessioni cifrate:** il server push e il relay rifiutano l'http non cifrato (il server push manda le pagine
   su https), e il sito web reindirizza a https. `/health` risponde su entrambi solo `{"ok":true}`.
 - **Le chiavi sono nel portachiavi.** Le chiavi API, la password del server, un codice d'invito, il profilo personale
