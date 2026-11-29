@@ -37,6 +37,8 @@ struct SkylogApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
+            case .inactive:
+                CodeLock.shared.lockOnLeave()
             case .background:
                 DiagLog.front(false)
                 CodeLock.shared.lock()

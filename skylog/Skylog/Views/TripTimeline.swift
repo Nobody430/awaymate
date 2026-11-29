@@ -167,7 +167,7 @@ struct StayCard: View {
                 Text(booking.name).font(.headline).lineLimit(2)
                 Text(line).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 if !booking.bookingReference.isEmpty {
-                    Text("Code \(booking.bookingReference)").font(.caption).foregroundStyle(.secondary)
+                    Text("Buchungscode: \(booking.bookingReference)").font(.caption).foregroundStyle(.secondary)
                 }
                 if booking.accessSealed != nil {
                     Label("Neuer Zugangshinweis – antippen und prüfen", systemImage: "key.fill").font(.caption.weight(.semibold)).foregroundStyle(.orange)

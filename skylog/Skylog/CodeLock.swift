@@ -34,16 +34,30 @@ final class CodeLock {
         let ctx = LAContext()
         guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
             // a phone without any code: there is nothing to check against, anyone holding it could read the code anyway
-            openUntil = Date().addingTimeInterval(300)
+            open()
             return true
         }
         let ok = (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication,
                                                 localizedReason: String(localized: "Zugang zur Unterkunft anzeigen"))) ?? false
-        if ok { openUntil = Date().addingTimeInterval(300) }
+        if ok { open() }
         return ok
     }
 
+    /// Open for five minutes; then the codes cover themselves again, also on a screen that stays open.
+    @MainActor private func open() {
+        let until = Date().addingTimeInterval(300)
+        openUntil = until
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(301))
+            if let self, self.openUntil == until { self.openUntil = .distantPast }
+        }
+    }
+
     @MainActor func lock() { openUntil = .distantPast }
+
+    /// Leaving the app (app switcher, control centre): cover the codes before iOS takes its picture of the screen,
+    /// but not while the Face ID question itself is up.
+    @MainActor func lockOnLeave() { if !asking { lock() } }
 }
 
 /// The code in large letters with a copy button, or a button to open it.
