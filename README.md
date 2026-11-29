@@ -718,7 +718,7 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   for 15 minutes. Changing or deleting needs the trip's exact name or id. Without "share codes" an assistant can
   neither read nor overwrite booking codes, notes, the day plan or the profile.
 - **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
-- **The push relay** passes on plain notifications and Live Activity updates, nothing else, and only from a sender that holds the phone's pass. The relay sends that pass to the phone itself as a silent push (nobody else receives it); the app hands it to its own server. A wrong pass is always refused; a missing one is refused once `REQUIRE_TICKET` is set to `1` in `relay/wrangler.toml`.
+- **The push relay** passes on plain notifications and Live Activity updates, nothing else, and only from a sender that holds the phone's pass. The relay sends that pass to the phone itself as a silent push (nobody else receives it); the app hands it to its own server. A wrong pass is always refused; a missing one too (`REQUIRE_TICKET` in `relay/wrangler.toml`). A server with its own Apple push key sends directly to Apple and needs no pass.
 - **Encrypted connections only:** the push server and the relay refuse unencrypted http (the push server sends page
   requests on to https), and the website redirects to https. `/health` on both answers only `{"ok":true}`.
 - **Keys are in the keychain.** API keys, the server password, an invitation code, the personal profile (free text and

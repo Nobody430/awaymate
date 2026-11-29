@@ -8,4 +8,4 @@ enabled = true
 
 # 1 = only senders with the phone's pass get through (switch on once the servers and apps send it)
 [vars]
-REQUIRE_TICKET = "0"
+REQUIRE_TICKET = "1"

@@ -726,7 +726,7 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   bloquean esa dirección durante 15 minutos. Cambiar o borrar exige el nombre exacto del viaje o su id. Sin «compartir
   códigos», un asistente no puede leer ni sobrescribir códigos de reserva, notas, el plan diario ni el perfil.
 - **Los invitados** solo llegan a las búsquedas de vuelos que hace la propia app; tus claves nunca salen del servidor.
-- **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo, y solo de un remitente que tenga el pase del teléfono. El relay envía ese pase al propio teléfono con una notificación silenciosa (nadie más la recibe); la app se lo da a su propio servidor. Un pase incorrecto se rechaza siempre; uno que falta, en cuanto `REQUIRE_TICKET` vale `1` en `relay/wrangler.toml`.
+- **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo, y solo de un remitente que tenga el pase del teléfono. El relay envía ese pase al propio teléfono con una notificación silenciosa (nadie más la recibe); la app se lo da a su propio servidor. Un pase incorrecto se rechaza siempre; uno que falta, también (`REQUIRE_TICKET` en `relay/wrangler.toml`). Un servidor con su propia clave push de Apple envía directamente a Apple y no necesita pase.
 - **Solo conexiones cifradas:** el servidor push y el relay rechazan el http sin cifrar (el servidor push envía las
   páginas a https), y la web redirige a https. `/health` responde en ambos solo `{"ok":true}`.
 - **Las claves están en el llavero.** Las claves de API, la contraseña del servidor, un código de invitación, el perfil

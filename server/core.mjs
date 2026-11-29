@@ -972,7 +972,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (typeof body.relayTicket === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(body.relayTicket)) dev.relayTicket = body.relayTicket;
       if (cfg.pushMode === "relay" && !dev.relayTicket && Date.now() - (dev.ticketAsked || 0) > 10 * MIN) {
         dev.ticketAsked = Date.now();
-        sendPush(body.deviceToken, null, { type: "ticket" }).catch(() => {});
+        // awaited: a request still running after the answer may be cut off (Cloudflare)
+        await sendPush(body.deviceToken, null, { type: "ticket" }).catch(() => {});
       }
       if (!guestCode) await setConnector(body.mcp);
       // what is set up on the phone, as yes/no (for the connector's setup help) – only known flags are kept
