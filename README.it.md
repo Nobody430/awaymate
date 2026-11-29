@@ -207,7 +207,7 @@ Ogni percorso e ogni corsa parte da **dove si trova il telefono in questo moment
   proprio quella via e quel numero civico. Altrimenti Uber si apre senza destinazione, l'indirizzo è negli appunti e una
   notifica ti dice di incollarlo. Un alloggio senza indirizzo non offre alcuna corsa. Ciò che è stato passato a Uber viene
   scritto nel registro diagnostico.
-- **Bolt, Cabify, DiDi, inDrive, FREE NOW:** si aprono con l'indirizzo di destinazione negli appunti. Toccando un tragitto nella sequenza (verso l'aeroporto, verso l'alloggio) si hanno anche il percorso e tutte le app di trasporto; un volo che ha solo i codici degli aeroporti riceve la posizione dell'aeroporto dalla lista integrata.
+- **Bolt, Cabify, DiDi, inDrive, FREE NOW:** si aprono con l'indirizzo di destinazione negli appunti. Toccando un tragitto nella sequenza (verso l'aeroporto, verso l'alloggio) si hanno anche il percorso e tutte le app di trasporto; un volo che ha solo i codici degli aeroporti riceve la posizione dell'aeroporto dalla lista integrata o, se manca, dai dati di volo in tempo reale (FlightAware o AeroDataBox, una volta per aeroporto).
 - **Il pulsante Taxi** nel programma, sulla scheda "Adesso" e nel menu di un alloggio li offre tutti; Uber riceve la
   destinazione, gli altri l'indirizzo da incollare.
 - **Quando partire** per l'aeroporto: partenza meno il tempo che hai scelto di passare in aeroporto, meno il tragitto

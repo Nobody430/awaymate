@@ -116,6 +116,7 @@ final class FlightStore {
 
     init() {
         load()
+        fillAirports()
         if let data = try? Data(contentsOf: pendingURL), let p = try? Self.decoder.decode([Flight].self, from: data) { pending = p }
     }
 
@@ -164,15 +165,40 @@ final class FlightStore {
         var f = flight
         f.number = displayNumber(f.number)
         // flights an assistant or a mail brought in often carry only the airport code: fill in place, city and time zone
-        // from the bundled list, so the ways to and from the airport (and the rides) can be worked out
+        // from what is known (bundled list, earlier live lookups); fillAirports() asks the live sources for the rest
         f.departure = filled(f.departure)
         f.arrival = filled(f.arrival)
         return f
     }
 
+    /// Codes asked about in this run of the app, so a code no source knows is not asked again and again
+    @ObservationIgnored private var askedAirports: Set<String> = []
+
+    /// Airports without a place on the map are looked up live (FlightAware or AeroDataBox) and filled in.
+    func fillAirports() {
+        let codes = Set(flights.flatMap { [$0.departure, $0.arrival] }
+            .filter { $0.coordinate == nil }
+            .compactMap { $0.iata ?? $0.icao }
+            .filter { !askedAirports.contains($0.uppercased()) })
+        guard !codes.isEmpty else { return }
+        askedAirports.formUnion(codes.map { $0.uppercased() })
+        Task {
+            var found = false
+            for code in codes {
+                if let info = await AirportLookup.info(code), info.lat != nil {
+                    found = true
+                    DiagLog.add("airport", "\(code) live gefunden: \(info.city ?? "–")")
+                }
+            }
+            guard found else { return }
+            let refreshed = flights.map(Self.tidied)
+            if refreshed != flights { flights = refreshed; save() }
+        }
+    }
+
     private static func filled(_ e: FlightEndpoint) -> FlightEndpoint {
         guard e.lat == nil || e.lon == nil || (e.city ?? "").isEmpty || e.timeZone == nil,
-              let code = e.iata ?? e.icao, let info = AirportLookup.bundledInfo(code) else { return e }
+              let code = e.iata ?? e.icao, let info = AirportLookup.knownInfo(code) else { return e }
         var e = e
         if e.lat == nil || e.lon == nil, let lat = info.lat, let lon = info.lon { e.lat = lat; e.lon = lon }
         if (e.city ?? "").isEmpty { e.city = info.city }
@@ -226,6 +252,7 @@ final class FlightStore {
         save()
         Notifier.scheduleReminders(for: f)
         DeviceSync.scheduleSync()
+        fillAirports()
     }
 
     func update(_ flight: Flight) {
@@ -246,6 +273,7 @@ final class FlightStore {
         flights = merged
         save()
         for f in merged where before[f.id] != f { Notifier.scheduleReminders(for: f) }
+        fillAirports()
     }
 
     func delete(_ ids: [UUID]) {

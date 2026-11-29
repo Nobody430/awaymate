@@ -42,18 +42,24 @@ enum AirportLookup {
                     timeZone: (a[5] as? String).flatMap { $0.isEmpty ? nil : $0 })
     }
 
+    /// What is known without asking anyone: the bundled list, then an airport looked up live before.
+    static func knownInfo(_ code: String) -> Info? {
+        if let local = bundledInfo(code), local.lat != nil { return local }
+        if let data = UserDefaults.standard.data(forKey: cacheKey(code)), let i = try? JSONDecoder().decode(Info.self, from: data) { return i }
+        return bundledInfo(code)
+    }
+
     static func info(_ code: String) async -> Info? {
-        if let local = bundledInfo(code) { return local }
-        let key = cacheKey(code)
-        if let data = UserDefaults.standard.data(forKey: key), let i = try? JSONDecoder().decode(Info.self, from: data) { return i }
+        if let known = knownInfo(code), known.lat != nil { return known }
         var result: Info?
         if FlightAware.hasKey, let a = await FlightAware.airport(code.uppercased()) {
             result = Info(name: a.name, city: a.city, countryCode: a.country_code?.uppercased(), lat: a.latitude, lon: a.longitude, timeZone: a.timezone)
         } else if Settings.hasKey {
             result = try? await aeroDataBox(code)
         }
-        if let result, let data = try? JSONEncoder().encode(result) { UserDefaults.standard.set(data, forKey: key) }
-        return result
+        // only a found place is kept, so an airport the live sources do not know yet is asked again another day
+        if let result, result.lat != nil, let data = try? JSONEncoder().encode(result) { UserDefaults.standard.set(data, forKey: cacheKey(code)) }
+        return result ?? bundledInfo(code)
     }
 
     private struct ADBAirportFull: Decodable {

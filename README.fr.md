@@ -209,7 +209,7 @@ Chaque itinéraire et chaque course part de **là où le téléphone se trouve �
   rue et ce numéro. Sinon, Uber s'ouvre sans destination, l'adresse est dans le presse-papiers et une
   notification te dit de la coller. Un hébergement sans adresse ne propose aucune course. Ce qui a été transmis à Uber est écrit
   dans le journal de diagnostic.
-- **Bolt, Cabify, DiDi, inDrive, FREE NOW :** ouverts avec l'adresse de destination dans le presse-papiers. Toucher un trajet dans la chronologie (vers l'aéroport, vers l'hébergement) propose aussi l'itinéraire et toutes les applis de VTC ; un vol qui ne porte que les codes d'aéroport reçoit l'emplacement de l'aéroport depuis la liste intégrée.
+- **Bolt, Cabify, DiDi, inDrive, FREE NOW :** ouverts avec l'adresse de destination dans le presse-papiers. Toucher un trajet dans la chronologie (vers l'aéroport, vers l'hébergement) propose aussi l'itinéraire et toutes les applis de VTC ; un vol qui ne porte que les codes d'aéroport reçoit l'emplacement de l'aéroport depuis la liste intégrée ou, s'il n'y figure pas, depuis les données de vol en direct (FlightAware ou AeroDataBox, une fois par aéroport).
 - **Le bouton Taxi** du programme, de la carte « Maintenant » et du menu d'un hébergement les propose tous ; Uber reçoit la
   destination, les autres l'adresse à coller.
 - **Quand partir** pour l'aéroport : l'heure de départ moins le temps que tu as choisi de passer à l'aéroport, moins le trajet depuis l'hébergement,
