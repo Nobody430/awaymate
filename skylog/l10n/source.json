@@ -1327,7 +1327,11 @@
   "Neue Adresse übernehmen",
   "Später",
   "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin.",
-  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App."
+  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.",
+  "Zugang zur Unterkunft anzeigen",
+  "Code anzeigen",
+  "Türcodes mit Face ID schützen",
+  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",
@@ -1364,6 +1368,7 @@
   "NSLocationWhenInUseUsageDescription": "Awaymate nutzt deinen ungefähren Standort am Reisetag, um Flugdaten aktuell zu halten, und deinen Standort, wenn du einen Übernachtungsplatz einträgst oder die Entfernung zu den Orten deines Reiseplans siehst.",
   "NSLocationAlwaysAndWhenInUseUsageDescription": "Am Reisetag hält Awaymate die App über deinen ungefähren Standort wach und aktualisiert Gate, Verspätungen und Landung – auch wenn die App geschlossen ist. Am Flughafen wird automatisch aktualisiert.",
   "NSMicrophoneUsageDescription": "Awaymate nutzt das Mikrofon, damit du die Fragen im Reiseprofil sprechen statt tippen kannst.",
-  "NSSpeechRecognitionUsageDescription": "Awaymate wandelt deine gesprochenen Antworten im Reiseprofil in Text um."
+  "NSSpeechRecognitionUsageDescription": "Awaymate wandelt deine gesprochenen Antworten im Reiseprofil in Text um.",
+  "NSFaceIDUsageDescription": "Awaymate fragt nach Face ID, bevor es die Zugangscodes deiner Unterkünfte zeigt."
  }
 }

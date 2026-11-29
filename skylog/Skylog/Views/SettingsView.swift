@@ -37,6 +37,7 @@ struct SettingsView: View {
     @AppStorage("diagLevel") private var diagLevel = 1
     @State private var confirmClearLog = false
     @AppStorage(AppMode.key) private var nerd = false
+    @AppStorage(CodeLock.key) private var accessLock = true
     @State private var syncStatus: String?
     @State private var askClearServer = false
     @State private var diagFile: SharedFile?
@@ -355,6 +356,11 @@ struct SettingsView: View {
                     Text("E-Mail")
                 } footer: {
                     Text("Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst.")
+                }
+                Section {
+                    Toggle("Türcodes mit Face ID schützen", isOn: $accessLock)
+                } footer: {
+                    Text("Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.")
                 }
                 if !nerd || Invite.active { InviteSection() }
 

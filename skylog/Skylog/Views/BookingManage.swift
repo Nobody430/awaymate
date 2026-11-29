@@ -86,6 +86,9 @@ struct BookingEditor: View {
     @State private var decided: [String] = []
     @State private var notFound = false
     @State private var noAddress = false
+    /// A stay that already had a code when the sheet opened keeps it covered until Face ID; one typed in here stays visible
+    @State private var codeCovered = false
+    private var lock = CodeLock.shared
 
     private func go(_ action: @escaping @MainActor (MKMapItem) -> Void) {
         Task { notFound = !(await Ride.to(booking, action)) }
@@ -103,6 +106,7 @@ struct BookingEditor: View {
                                   end: end ?? Calendar.current.date(byAdding: .day, value: 1, to: begin) ?? begin)
         if camp { fresh.camp = CampKind.site.rawValue }
         _booking = State(initialValue: existing ?? fresh)
+        _codeCovered = State(initialValue: !(existing?.access ?? "").isEmpty || existing?.accessSealed != nil)
     }
 
     var body: some View {
@@ -157,6 +161,9 @@ struct BookingEditor: View {
                 }
                 if booking.kind == .hotel {
                     Section {
+                        if codeCovered && !lock.isOpen {
+                            Button { Task { await lock.unlock() } } label: { Label("Code anzeigen", systemImage: CodeLock.symbol) }
+                        } else {
                         if let sealed = booking.accessSealed, let proposal = AccessSeal.open(sealed) {
                             // an assistant stored this through the connector; it only counts after a yes here
                             VStack(alignment: .leading, spacing: 8) {
@@ -189,6 +196,7 @@ struct BookingEditor: View {
                             .autocorrectionDisabled()
                         if !isNew, !(booking.access ?? "").isEmpty {
                             Button { showingAccess = true } label: { Label("Zugang gross anzeigen", systemImage: "key") }
+                        }
                         }
                     } header: {
                         Text("Zugang")

@@ -48,8 +48,8 @@ Awaymate tiene cuatro pestañas en la parte inferior:
 
 | Pestaña | Para qué sirve |
 |---|---|
+| **Viajes** | vuelos, alojamientos y trayectos que van juntos, en una sola cronología por viaje, con lista de equipaje, lista de tareas para casa e info del país. Si hoy hay un viaje en curso, se abre directamente. |
 | **Vuelos** | todos los vuelos, primero los próximos, con el estado en directo. Toca uno para abrir su página. El **+** añade un vuelo. |
-| **Viajes** | vuelos, alojamientos y trayectos que van juntos, en una sola cronología por viaje, con lista de equipaje, lista de tareas para casa e info del país. |
 | **Estadísticas** | lo que suma todo eso, con el aspecto de un panel de salidas, y con el mapa para rascar de los países en los que has estado. |
 | **Ajustes** | fuentes de datos y claves, buzón, notificaciones, compartir, conector, perfil, exportación de datos. |
 
@@ -191,7 +191,7 @@ de un PDF compartido, de tu asistente, o se introducen a mano en un viaje ("Aña
 - **Nota de acceso:** cómo entrar: código de la puerta, caja de llaves, la nota del anfitrión. Se muestra en letras grandes en la página de la
   reserva y en la [tarjeta "Ahora"](#la-tarjeta-ahora). Nunca forma parte de la página compartida del viaje. Se guarda en
   el llavero del iPhone, no en el archivo de reservas de la app ni en el servidor push. El texto no se puede
-  seleccionar; «Copiar el acceso» lo copia de modo que se queda en este teléfono y desaparece a los diez minutos.
+  seleccionar; «Copiar el acceso» lo copia de modo que se queda en este teléfono y desaparece a los diez minutos. El código en sí solo aparece tras Face ID (o el código del iPhone) y sigue visible cinco minutos o hasta que sales de la app; se puede desactivar en Ajustes.
 - **Tarjeta de dirección:** nombre y dirección en letras grandes para enseñársela a un conductor; funciona sin conexión.
 - **Tiempo:** para cada alojamiento, la previsión de sus días en palabras ("de 16 a 29 grados, apenas lluvia") y día a día.
 - **Calendario:** los alojamientos y los vuelos se pueden escribir en el calendario del iPhone y allí se mantienen actualizados.
@@ -614,6 +614,7 @@ alemán; los demás idiomas se generan a partir de `l10n/`.
 | `Skylog/CalendarSync.swift` | escribir vuelos y hoteles en el calendario; importar vuelos desde el calendario |
 | `Skylog/DiagLog.swift` | registro de diagnóstico en el dispositivo |
 | `Skylog/AccessVault.swift` | códigos de puerta (notas de acceso) en el llavero |
+| `Skylog/CodeLock.swift` | Face ID antes de mostrar un código de puerta |
 | `Skylog/AccessSeal.swift` | par de claves y apertura de las notas de acceso guardadas por un asistente |
 | `Skylog/Secrets.swift` | claves y datos personales en el llavero |
 | `Skylog/Safe.swift` | pequeñas protecciones para los valores que llegan de fuera |

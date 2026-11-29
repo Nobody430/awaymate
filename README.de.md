@@ -48,8 +48,8 @@ Awaymate hat unten vier Tabs:
 
 | Tab | Wofür er da ist |
 |---|---|
+| **Reisen** | Flüge, Unterkünfte und Fahrten, die zusammengehören, als ein Ablauf pro Reise, mit Packliste, Checkliste für zu Hause und Landesinfo. Läuft gerade eine Reise, öffnet sie sich direkt. |
 | **Flüge** | alle Flüge, die kommenden zuerst, mit Live-Status. Tippe einen an, um seine Seite zu öffnen. Mit dem **+** fügst du einen Flug hinzu. |
-| **Reisen** | Flüge, Unterkünfte und Fahrten, die zusammengehören, als ein Ablauf pro Reise, mit Packliste, Checkliste für zu Hause und Landesinfo. |
 | **Statistik** | was das alles zusammen ergibt, im Stil einer Abflugtafel, mit der Rubbelkarte der Länder, in denen du schon warst. |
 | **Einstellungen** | Datenquellen und Keys, Postfach, Mitteilungen, Teilen, Connector, Profil, Datenexport. |
 
@@ -193,7 +193,7 @@ aus einem geteilten PDF, von deinem Assistenten oder werden in einer Reise von H
 - **Zugangshinweis:** wie du hineinkommst – Türcode, Schlüsselbox, der Hinweis des Gastgebers. Er steht in grosser Schrift auf der Buchungsseite
   und auf der [„Jetzt“-Karte](#die-jetzt-karte). Er ist nie Teil der geteilten Reiseseite. Er liegt im Schlüsselbund des
   iPhones, nicht in der Buchungsdatei der App und nicht auf dem Push-Server. Der Text lässt sich nicht markieren;
-  «Zugang kopieren» kopiert ihn so, dass er auf diesem Telefon bleibt und nach zehn Minuten weg ist.
+  «Zugang kopieren» kopiert ihn so, dass er auf diesem Telefon bleibt und nach zehn Minuten weg ist. Den Code selbst zeigt die App erst nach Face ID (oder dem Code des iPhones); danach bleibt er fünf Minuten sichtbar oder bis du die App verlässt. Das lässt sich in den Einstellungen ausschalten.
 - **Adresskarte:** Name und Adresse in grosser Schrift, um sie einem Fahrer hinzuhalten; geht auch ohne Verbindung.
 - **Wetter:** für jede Unterkunft die Vorhersage für ihre Tage in Worten („16 bis 29 Grad, kaum Regen“) und Tag für Tag.
 - **Kalender:** Unterkünfte und Flüge können in den iPhone-Kalender eingetragen werden und bleiben dort aktuell.
@@ -616,6 +616,7 @@ deutsch; die anderen Sprachen werden aus `l10n/` erzeugt.
 | `Skylog/CalendarSync.swift` | Flüge und Hotels in den Kalender eintragen; Flüge aus dem Kalender importieren |
 | `Skylog/DiagLog.swift` | Diagnose-Protokoll auf dem Gerät |
 | `Skylog/AccessVault.swift` | Türcodes (Zugangshinweise) im Schlüsselbund |
+| `Skylog/CodeLock.swift` | Face ID, bevor ein Türcode erscheint |
 | `Skylog/AccessSeal.swift` | Schlüsselpaar und das Öffnen der Zugangshinweise, die ein Assistent hinterlegt hat |
 | `Skylog/Secrets.swift` | Keys und persönliche Daten im Schlüsselbund |
 | `Skylog/Safe.swift` | kleine Schutzfunktionen für Werte, die von aussen kommen |

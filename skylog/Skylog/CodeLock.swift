@@ -1,0 +1,78 @@
+import LocalAuthentication
+import SwiftUI
+
+/// Door codes and key-box notes stay covered until the owner shows their face (or types the phone's code).
+/// Once opened they stay visible for five minutes or until the app goes to the background.
+@Observable
+final class CodeLock {
+    static let shared = CodeLock()
+    static let key = "accessLock"
+    static var enabled: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+
+    private var openUntil: Date = .distantPast
+    private var asking = false
+
+    var isOpen: Bool { !Self.enabled || Date() < openUntil }
+
+    /// The symbol that fits this phone: Face ID, Touch ID or the code.
+    static var symbol: String {
+        let ctx = LAContext()
+        _ = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        switch ctx.biometryType {
+        case .faceID: return "faceid"
+        case .touchID: return "touchid"
+        default: return "lock.fill"
+        }
+    }
+
+    @MainActor @discardableResult
+    func unlock() async -> Bool {
+        if isOpen { return true }
+        guard !asking else { return false }
+        asking = true
+        defer { asking = false }
+        let ctx = LAContext()
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+            // a phone without any code: there is nothing to check against, anyone holding it could read the code anyway
+            openUntil = Date().addingTimeInterval(300)
+            return true
+        }
+        let ok = (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication,
+                                                localizedReason: String(localized: "Zugang zur Unterkunft anzeigen"))) ?? false
+        if ok { openUntil = Date().addingTimeInterval(300) }
+        return ok
+    }
+
+    @MainActor func lock() { openUntil = .distantPast }
+}
+
+/// The code in large letters with a copy button, or a button to open it.
+struct LockedCode: View {
+    let code: String
+    var askAtOnce = false
+    private var lock = CodeLock.shared
+
+    init(code: String, askAtOnce: Bool = false) {
+        self.code = code
+        self.askAtOnce = askAtOnce
+    }
+
+    var body: some View {
+        if lock.isOpen {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(code)
+                    .font(.system(size: 40, weight: .bold))
+                    .minimumScaleFactor(0.5)
+                // copied this way it stays on this phone and leaves the clipboard after ten minutes
+                Button { Safe.copyPrivate(code) } label: { Label("Zugang kopieren", systemImage: "doc.on.doc") }
+                    .buttonStyle(.bordered)
+            }
+        } else {
+            Button { Task { await lock.unlock() } } label: {
+                Label("Code anzeigen", systemImage: CodeLock.symbol)
+            }
+            .buttonStyle(.borderedProminent)
+            .task { if askAtOnce { await lock.unlock() } }
+        }
+    }
+}

@@ -39,6 +39,7 @@ struct SkylogApp: App {
             switch phase {
             case .background:
                 DiagLog.front(false)
+                CodeLock.shared.lock()
                 BackgroundRefresh.schedule()
                 SettingsBackup.save()
                 Task { await DeviceSync.sync() }
@@ -100,10 +101,10 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            FlightListView()
-                .tabItem { Label("Flüge", systemImage: "airplane") }
             TripsView()
                 .tabItem { Label("Reisen", systemImage: "suitcase") }
+            FlightListView()
+                .tabItem { Label("Flüge", systemImage: "airplane") }
             StatsView()
                 .tabItem { Label("Statistik", systemImage: "chart.bar.xaxis") }
             SettingsView()

@@ -1,5 +1,6 @@
 /* Permission texts – fr */
 "NSCalendarsFullAccessUsageDescription" = "Awaymate ajoute tes vols et hôtels au calendrier, y tient les horaires et les portes à jour et peut importer des vols depuis ton calendrier.";
+"NSFaceIDUsageDescription" = "Awaymate demande Face ID avant d’afficher les codes d’accès de tes hébergements.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Le jour du voyage, Awaymate maintient l'app active grâce à ta position approximative et met à jour la porte, les retards et l'atterrissage – même quand l'app est fermée. À l'aéroport, l'actualisation est automatique.";
 "NSLocationWhenInUseUsageDescription" = "Awaymate utilise ta position approximative le jour du voyage pour tenir les données de vol à jour, et ta position lorsque tu enregistres un emplacement pour la nuit ou regardes la distance jusqu'aux lieux de ton plan de voyage.";
 "NSMicrophoneUsageDescription" = "Awaymate utilise le micro pour que tu puisses dicter tes réponses dans le profil de voyage au lieu de les saisir.";

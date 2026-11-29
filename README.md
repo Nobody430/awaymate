@@ -48,8 +48,8 @@ Awaymate has four tabs at the bottom:
 
 | Tab | What it is for |
 |---|---|
+| **Trips** | flights, stays and rides that belong together, as one timeline per trip, with packing list, checklist for home and country info. If a trip is going on today, it opens straight away. |
 | **Flights** | every flight, upcoming first, with live status. Tap one for its page. The **+** adds a flight. |
-| **Trips** | flights, stays and rides that belong together, as one timeline per trip, with packing list, checklist for home and country info. |
 | **Statistics** | what all of it adds up to, in the look of a departure board, with the scratch map of the countries you have been to. |
 | **Settings** | data sources and keys, mailbox, notifications, sharing, connector, profile, data export. |
 
@@ -189,7 +189,7 @@ from a shared PDF, from your assistant, or are entered by hand in a trip ("Add s
 - **Access note:** how to get in – door code, key box, the host's note. It is shown in large letters on the booking
   page and on the ["Now" card](#the-now-card). It is never part of the shared trip page. It is kept in the iPhone's
   keychain, not in the app's bookings file and not on the push server. The text cannot be selected; "Copy access"
-  copies it so that it stays on this phone and is gone after ten minutes.
+  copies it so that it stays on this phone and is gone after ten minutes. The code itself appears only after Face ID (or the iPhone's passcode) and stays visible for five minutes or until you leave the app; this can be switched off in Settings.
 - **Address card:** name and address in large letters to hold up to a driver; works without a connection.
 - **Weather:** for each stay the forecast of its days in words ("16 to 29 degrees, hardly any rain") and day by day.
 - **Calendar:** stays and flights can be written into the iPhone calendar and are kept up to date there.
@@ -605,6 +605,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/CalendarSync.swift` | write flights and hotels to the calendar; import flights from the calendar |
 | `Skylog/DiagLog.swift` | diagnostic log on the device |
 | `Skylog/AccessVault.swift` | door codes (access notes) in the keychain |
+| `Skylog/CodeLock.swift` | Face ID before a door code is shown |
 | `Skylog/AccessSeal.swift` | key pair, and opening the access notes an assistant stored |
 | `Skylog/Secrets.swift` | keys and personal data in the keychain |
 | `Skylog/Safe.swift` | small guards for values that come from outside |

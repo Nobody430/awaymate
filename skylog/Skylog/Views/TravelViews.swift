@@ -274,9 +274,20 @@ struct TripsView: View {
     @State private var endingCamp = false
     @State private var campRunning = CampLog.running
     @AppStorage(AppMode.key) private var nerd = false
+    @State private var path = NavigationPath()
+    @State private var openedCurrent = false
+
+    /// The trip going on today, if any: opened straight away when the app starts.
+    private var currentTrip: Trip? {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        return trips.trips
+            .filter { cal.startOfDay(for: $0.start) <= today && today <= cal.startOfDay(for: $0.end) }
+            .min { $0.end < $1.end }
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 // once someone travels by camper, logging tonight's place is the first thing on the page
                 if BookingStore.shared.bookings.contains(where: { $0.camp != nil }) {
@@ -327,6 +338,11 @@ struct TripsView: View {
             .navigationDestination(for: TripLink.self) { TripDetailView(tripID: $0.id) }
             .navigationDestination(for: UUID.self) { FlightDetailView(flightID: $0) }
             .task(id: flights.flights.count) { trips.createFromFlights(flights) }
+            .task {
+                guard !openedCurrent else { return }
+                openedCurrent = true
+                if path.isEmpty, let t = currentTrip { path.append(TripLink(id: t.id)) }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { if nerd || MailBox.isConnected { MailSyncButton() } }
                 ToolbarItem(placement: .topBarTrailing) {

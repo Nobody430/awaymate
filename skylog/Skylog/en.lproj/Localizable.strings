@@ -361,6 +361,7 @@
 "Claude-Key (KI-Erkennung)" = "Claude key (AI recognition)";
 "Code %@" = "Code %@";
 "Code %@ kopiert" = "Code %@ copied";
+"Code anzeigen" = "Show code";
 "Connector einschalten" = "Switch connector on";
 "Connector-Passwort (mind. 10 Zeichen)" = "Connector password (at least 10 characters)";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "This needs your own server and device sync switched on (both in Settings under “Real-time push”). The assistant reads the data from your server, not from the iPhone.";
@@ -494,6 +495,7 @@
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "A mailbox import with a mini model usually costs just a few cents.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "A suggestion from your assistant – check opening hours, prices and safety on site. Before ordering, look at the destination the ride app shows.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "A suggestion by your assistant – check opening hours, prices and the safety situation on site. Have it changed in the chat.";
+"Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar." = "On: the access codes of your stays only appear after Face ID or your iPhone passcode and then stay visible for five minutes.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Another source reports gate %@. Please check the displays at the airport.";
 "Eingefügter Text" = "Pasted text";
 "Eingeladen" = "Invited";
@@ -1138,6 +1140,7 @@
 "Typ %@ · %lld V" = "Type %@ · %lld V";
 "Typen" = "Types";
 "Türcode, Schlüsselbox, Hinweis" = "Door code, key box, note";
+"Türcodes mit Face ID schützen" = "Protect door codes with Face ID";
 "Uber" = "Uber";
 "Uber bestellen" = "Order an Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber and the route start where you are right now. The large address is for showing in a taxi and also works without internet.";
@@ -1262,6 +1265,7 @@
 "Zugang" = "Access";
 "Zugang gross anzeigen" = "Show access in large type";
 "Zugang kopieren" = "Copy access";
+"Zugang zur Unterkunft anzeigen" = "Show how to get into your stay";
 "Zugangshinweis prüfen" = "Check the access note";
 "Zugfahrten" = "Train rides";
 "Zuhause" = "Home";

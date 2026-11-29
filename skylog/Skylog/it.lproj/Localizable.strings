@@ -361,6 +361,7 @@
 "Claude-Key (KI-Erkennung)" = "Chiave Claude (riconoscimento IA)";
 "Code %@" = "Codice %@";
 "Code %@ kopiert" = "Codice %@ copiato";
+"Code anzeigen" = "Mostra il codice";
 "Connector einschalten" = "Attiva il connettore";
 "Connector-Passwort (mind. 10 Zeichen)" = "Password del connettore (almeno 10 caratteri)";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Servono il tuo server e la sincronizzazione dei dispositivi attiva (entrambi nelle impostazioni sotto «Notifiche push in tempo reale»). L’assistente legge i dati dal tuo server, non dall’iPhone.";
@@ -494,6 +495,7 @@
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "L’importazione di una casella di posta con un modello mini costa di solito pochi centesimi.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Un suggerimento del tuo assistente – verifica sul posto orari, prezzi e sicurezza. Prima di ordinare, guarda la destinazione mostrata dall'app di trasporto.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Un suggerimento del tuo assistente – verifica sul posto orari, prezzi e sicurezza. Fallo modificare in chat.";
+"Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar." = "Attivo: i codici di accesso dei tuoi alloggi compaiono solo dopo Face ID o il codice dell’iPhone e restano poi visibili per cinque minuti.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Un’altra fonte indica il gate %@. Controlla sui tabelloni in aeroporto.";
 "Eingefügter Text" = "Testo incollato";
 "Eingeladen" = "Invitati";
@@ -1138,6 +1140,7 @@
 "Typ %@ · %lld V" = "Tipo %@ · %lld V";
 "Typen" = "Tipi";
 "Türcode, Schlüsselbox, Hinweis" = "Codice porta, cassetta chiavi, nota";
+"Türcodes mit Face ID schützen" = "Proteggi i codici con Face ID";
 "Uber" = "Uber";
 "Uber bestellen" = "Ordina un Uber";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber e il percorso partono da dove ti trovi ora. L’indirizzo in grande è da mostrare in taxi e funziona anche senza internet.";
@@ -1262,6 +1265,7 @@
 "Zugang" = "Accesso";
 "Zugang gross anzeigen" = "Mostra l'accesso in grande";
 "Zugang kopieren" = "Copia l’accesso";
+"Zugang zur Unterkunft anzeigen" = "Mostra l’accesso al tuo alloggio";
 "Zugangshinweis prüfen" = "Controlla la nota di accesso";
 "Zugfahrten" = "Viaggi in treno";
 "Zuhause" = "Casa";

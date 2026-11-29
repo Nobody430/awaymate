@@ -48,8 +48,8 @@ Awaymate a quatre onglets en bas :
 
 | Onglet | À quoi il sert |
 |---|---|
+| **Voyages** | les vols, hébergements et trajets qui vont ensemble, sous forme d'une chronologie par voyage, avec liste de bagages, checklist pour la maison et infos pays. Si un voyage est en cours aujourd'hui, il s'ouvre directement. |
 | **Vols** | tous les vols, les prochains en premier, avec le statut en direct. Touche un vol pour ouvrir sa page. Le **+** ajoute un vol. |
-| **Voyages** | les vols, hébergements et trajets qui vont ensemble, sous forme d'une chronologie par voyage, avec liste de bagages, checklist pour la maison et infos pays. |
 | **Statistiques** | ce que tout cela donne au total, dans le style d'un tableau des départs, avec la carte à gratter des pays où tu es allé. |
 | **Réglages** | sources de données et clés, boîte mail, notifications, partage, connecteur, profil, export des données. |
 
@@ -193,7 +193,7 @@ d'un PDF partagé, de ton assistant, ou sont saisies à la main dans un voyage (
   réservation et sur la [carte « Maintenant »](#la-carte-maintenant). Elle ne fait jamais partie de la page de voyage partagée.
   Elle est conservée dans le trousseau de l'iPhone, pas dans le fichier des réservations de l'app ni sur le serveur push.
   Le texte ne peut pas être sélectionné ; « Copier l'accès » le copie de façon qu'il reste sur ce téléphone et
-  disparaisse après dix minutes.
+  disparaisse après dix minutes. Le code lui-même n'apparaît qu'après Face ID (ou le code de l'iPhone) et reste visible cinq minutes ou jusqu'à ce que tu quittes l'app ; cela se désactive dans les Réglages.
 - **Carte d'adresse :** nom et adresse en grand, à montrer à un chauffeur ; fonctionne sans connexion.
 - **Météo :** pour chaque hébergement, la prévision de ses jours en mots (« 16 à 29 degrés, presque pas de pluie ») et jour par jour.
 - **Calendrier :** les hébergements et les vols peuvent être inscrits dans le calendrier de l'iPhone et y sont tenus à jour.
@@ -617,6 +617,7 @@ allemand ; les autres langues sont générées à partir de `l10n/`.
 | `Skylog/CalendarSync.swift` | inscrire les vols et les hôtels dans le calendrier ; importer des vols depuis le calendrier |
 | `Skylog/DiagLog.swift` | journal de diagnostic sur l'appareil |
 | `Skylog/AccessVault.swift` | codes de porte (notes d'accès) dans le trousseau |
+| `Skylog/CodeLock.swift` | Face ID avant d'afficher un code de porte |
 | `Skylog/AccessSeal.swift` | paire de clés et ouverture des notes d'accès enregistrées par un assistant |
 | `Skylog/Secrets.swift` | clés et données personnelles dans le trousseau |
 | `Skylog/Safe.swift` | petites protections pour les valeurs venues de l'extérieur |

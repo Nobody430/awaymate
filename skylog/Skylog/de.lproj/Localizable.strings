@@ -361,6 +361,7 @@
 "Claude-Key (KI-Erkennung)" = "Claude-Key (KI-Erkennung)";
 "Code %@" = "Code %@";
 "Code %@ kopiert" = "Code %@ kopiert";
+"Code anzeigen" = "Code anzeigen";
 "Connector einschalten" = "Connector einschalten";
 "Connector-Passwort (mind. 10 Zeichen)" = "Connector-Passwort (mind. 10 Zeichen)";
 "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone." = "Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone.";
@@ -494,6 +495,7 @@
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat.";
+"Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar." = "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen.";
 "Eingefügter Text" = "Eingefügter Text";
 "Eingeladen" = "Eingeladen";
@@ -1138,6 +1140,7 @@
 "Typ %@ · %lld V" = "Typ %@ · %lld V";
 "Typen" = "Typen";
 "Türcode, Schlüsselbox, Hinweis" = "Türcode, Schlüsselbox, Hinweis";
+"Türcodes mit Face ID schützen" = "Türcodes mit Face ID schützen";
 "Uber" = "Uber";
 "Uber bestellen" = "Uber bestellen";
 "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet." = "Uber und Route starten dort, wo du gerade bist. Die grosse Adresse ist zum Zeigen im Taxi und funktioniert auch ohne Internet.";
@@ -1262,6 +1265,7 @@
 "Zugang" = "Zugang";
 "Zugang gross anzeigen" = "Zugang gross anzeigen";
 "Zugang kopieren" = "Zugang kopieren";
+"Zugang zur Unterkunft anzeigen" = "Zugang zur Unterkunft anzeigen";
 "Zugangshinweis prüfen" = "Zugangshinweis prüfen";
 "Zugfahrten" = "Zugfahrten";
 "Zuhause" = "Zuhause";

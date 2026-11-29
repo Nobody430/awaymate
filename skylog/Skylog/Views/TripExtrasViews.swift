@@ -156,12 +156,8 @@ struct AccessCardView: View {
                     ForEach(bookings) { b in
                         VStack(alignment: .leading, spacing: 10) {
                             Label(b.name, systemImage: "key.fill").font(.headline).foregroundStyle(.secondary)
-                            Text(b.access ?? "")
-                                .font(.system(size: 40, weight: .bold))
-                                .minimumScaleFactor(0.5)
-                            // copied this way it stays on this phone and leaves the clipboard after ten minutes
-                            Button { Safe.copyPrivate(b.access ?? "") } label: { Label("Zugang kopieren", systemImage: "doc.on.doc") }
-                                .buttonStyle(.bordered)
+                            // opened on purpose, so ask for Face ID right away
+                            LockedCode(code: b.access ?? "", askAtOnce: true)
                         }
                     }
                 }
@@ -323,8 +319,7 @@ struct NowCardView: View {
             Label(b.name, systemImage: "bed.double").font(.headline).foregroundStyle(.secondary)
             if let access = b.access, !access.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Label("Zugang", systemImage: "key.fill").font(.subheadline).foregroundStyle(.secondary)
-                Text(access).font(.system(size: 40, weight: .bold)).minimumScaleFactor(0.5)
-                Button { Safe.copyPrivate(access) } label: { Label("Zugang kopieren", systemImage: "doc.on.doc") }.buttonStyle(.bordered)
+                LockedCode(code: access)
             }
             if !b.address.isEmpty {
                 Text(b.address).font(.title3)

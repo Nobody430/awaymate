@@ -1327,7 +1327,11 @@
   "Neue Adresse übernehmen": "Use the new address",
   "Später": "Later",
   "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin.": "Your server says it can now be reached at %@. Only accept this if you moved it yourself: your server password and your flights will then go there.",
-  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.": "The invitation's server has moved. Confirm the new address in the app."
+  "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.": "The invitation's server has moved. Confirm the new address in the app.",
+  "Zugang zur Unterkunft anzeigen": "Show how to get into your stay",
+  "Code anzeigen": "Show code",
+  "Türcodes mit Face ID schützen": "Protect door codes with Face ID",
+  "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.": "On: the access codes of your stays only appear after Face ID or your iPhone passcode and then stay visible for five minutes."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",
@@ -1364,6 +1368,7 @@
   "NSLocationWhenInUseUsageDescription": "Awaymate uses your approximate location on the travel day to keep flight data up to date, and your location when you log a place for the night or look at the distance to the places of your trip plan.",
   "NSLocationAlwaysAndWhenInUseUsageDescription": "On the travel day, Awaymate uses your approximate location to keep the app awake and updates gate, delays and landing – even when the app is closed. At the airport it updates automatically.",
   "NSMicrophoneUsageDescription": "Awaymate uses the microphone so you can speak your answers in the travel profile instead of typing.",
-  "NSSpeechRecognitionUsageDescription": "Awaymate turns your spoken answers in the travel profile into text."
+  "NSSpeechRecognitionUsageDescription": "Awaymate turns your spoken answers in the travel profile into text.",
+  "NSFaceIDUsageDescription": "Awaymate asks for Face ID before it shows the access codes of your stays."
  }
 }

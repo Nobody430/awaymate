@@ -48,8 +48,8 @@ Awaymate ha quattro schede in basso:
 
 | Scheda | A cosa serve |
 |---|---|
+| **Viaggi** | voli, alloggi e spostamenti che vanno insieme, in un'unica sequenza per viaggio, con lista bagagli, checklist per la casa e info sul paese. Se oggi è in corso un viaggio, si apre subito. |
 | **Voli** | tutti i voli, prima quelli in arrivo, con lo stato in tempo reale. Toccane uno per aprire la sua pagina. Il **+** aggiunge un volo. |
-| **Viaggi** | voli, alloggi e spostamenti che vanno insieme, in un'unica sequenza per viaggio, con lista bagagli, checklist per la casa e info sul paese. |
 | **Statistiche** | la somma di tutto quanto, nello stile di un tabellone delle partenze, con la mappa da grattare dei paesi in cui sei stato. |
 | **Impostazioni** | fonti di dati e chiavi, casella di posta, notifiche, condivisione, connettore, profilo, esportazione dei dati. |
 
@@ -191,7 +191,7 @@ Le prenotazioni arrivano dalle e-mail, da un PDF condiviso, dal tuo assistente, 
 - **Nota di accesso:** come si entra – codice della porta, cassetta delle chiavi, il messaggio dell'host. Viene mostrata
   in grande nella pagina della prenotazione e nella [scheda "Adesso"](#la-scheda-adesso). Non fa mai parte della pagina del viaggio condivisa.
   È conservata nel portachiavi dell'iPhone, non nel file delle prenotazioni dell'app e non sul server push. Il testo non
-  si può selezionare; «Copia l'accesso» lo copia in modo che resti su questo telefono e sparisca dopo dieci minuti.
+  si può selezionare; «Copia l'accesso» lo copia in modo che resti su questo telefono e sparisca dopo dieci minuti. Il codice stesso compare solo dopo Face ID (o il codice dell'iPhone) e resta visibile cinque minuti o finché lasci l'app; si può disattivare nelle Impostazioni.
 - **Scheda dell'indirizzo:** nome e indirizzo in grande da mostrare a un autista; funziona senza connessione.
 - **Meteo:** per ogni alloggio la previsione dei suoi giorni a parole ("da 16 a 29 gradi, quasi niente pioggia") e giorno per giorno.
 - **Calendario:** alloggi e voli possono essere scritti nel calendario dell'iPhone e lì vengono tenuti aggiornati.
@@ -612,6 +612,7 @@ tedesco; le altre lingue vengono generate da `l10n/`.
 | `Skylog/CalendarSync.swift` | scrivere voli e hotel nel calendario; importare voli dal calendario |
 | `Skylog/DiagLog.swift` | registro diagnostico sul dispositivo |
 | `Skylog/AccessVault.swift` | codici della porta (note di accesso) nel portachiavi |
+| `Skylog/CodeLock.swift` | Face ID prima di mostrare un codice della porta |
 | `Skylog/AccessSeal.swift` | coppia di chiavi e apertura delle note di accesso salvate da un assistente |
 | `Skylog/Secrets.swift` | chiavi e dati personali nel portachiavi |
 | `Skylog/Safe.swift` | piccole protezioni per i valori che arrivano da fuori |
