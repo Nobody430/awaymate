@@ -98,19 +98,19 @@ const PAGE = {
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // texts of the trip page for friends and family
 const TRIP_TEXT = {
-  de: { tripMap: "Route auf der Karte zeigen", tripMapNote: "Lädt Kartendaten von unpkg, OpenStreetMap und CARTO.", tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
+  de: { tripMap: "Route auf der Karte zeigen", tripMapNote: "Lädt Kartendaten von unpkg und OpenStreetMap.", tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
         tripFlights: "Flüge", tripKm: "km", tripNights: "Nächte", tripPlaces: "Orte", tripPast: "Bisherige Reise zeigen ({0} – {1})",
         tripHere: "Jetzt hier", tripNightsN: "{0} Nächte", tripNight1: "1 Nacht", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  en: { tripMap: "Show the route on a map", tripMapNote: "Loads map data from unpkg, OpenStreetMap and CARTO.", tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
+  en: { tripMap: "Show the route on a map", tripMapNote: "Loads map data from unpkg and OpenStreetMap.", tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
         tripFlights: "flights", tripKm: "km", tripNights: "nights", tripPlaces: "places", tripPast: "Show the trip so far ({0} – {1})",
         tripHere: "Here now", tripNightsN: "{0} nights", tripNight1: "1 night", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  fr: { tripMap: "Afficher l'itinéraire sur une carte", tripMapNote: "Charge les données de carte depuis unpkg, OpenStreetMap et CARTO.", tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
+  fr: { tripMap: "Afficher l'itinéraire sur une carte", tripMapNote: "Charge les données de carte depuis unpkg et OpenStreetMap.", tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
         tripFlights: "vols", tripKm: "km", tripNights: "nuits", tripPlaces: "lieux", tripPast: "Afficher le voyage jusqu'ici ({0} – {1})",
         tripHere: "Ici maintenant", tripNightsN: "{0} nuits", tripNight1: "1 nuit", tripIn: "dans {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  it: { tripMap: "Mostra il percorso sulla mappa", tripMapNote: "Carica i dati della mappa da unpkg, OpenStreetMap e CARTO.", tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
+  it: { tripMap: "Mostra il percorso sulla mappa", tripMapNote: "Carica i dati della mappa da unpkg e OpenStreetMap.", tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
         tripFlights: "voli", tripKm: "km", tripNights: "notti", tripPlaces: "luoghi", tripPast: "Mostra il viaggio finora ({0} – {1})",
         tripHere: "Qui adesso", tripNightsN: "{0} notti", tripNight1: "1 notte", tripIn: "tra {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  es: { tripMap: "Mostrar la ruta en un mapa", tripMapNote: "Carga datos del mapa desde unpkg, OpenStreetMap y CARTO.", tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
+  es: { tripMap: "Mostrar la ruta en un mapa", tripMapNote: "Carga datos del mapa desde unpkg y OpenStreetMap.", tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
         tripFlights: "vuelos", tripKm: "km", tripNights: "noches", tripPlaces: "lugares", tripPast: "Mostrar el viaje hasta ahora ({0} – {1})",
         tripHere: "Aquí ahora", tripNightsN: "{0} noches", tripNight1: "1 noche", tripIn: "en {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
 };
@@ -134,7 +134,8 @@ const TRIP_MAP_JS = String.raw`function tripMap(D) {
   }
   var map = L.map("tmap", { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
   map.attributionControl.setPrefix(false);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 10, subdomains: "abcd", attribution: "© OpenStreetMap © CARTO" }).addTo(map);
+  // OpenStreetMap's own tiles (CARTO now wants a key), made dark by the page's style
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 10, attribution: "© OpenStreetMap" }).addTo(map);
   var all = [], seen = {};
   D.legs.forEach(function (g) {
     var pts = [], prev = null;
@@ -159,7 +160,10 @@ const TRIP_MAP_JS = String.raw`function tripMap(D) {
   if (D.here) L.marker(D.here, { icon: L.divIcon({ className: "", html: '<div class="pulse"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false }).addTo(map);
   // frame the places of the trip itself; the long way from and back home may run off the edge
   var focus = D.focus && D.focus.length > 1 ? D.focus : all;
-  map.fitBounds(L.latLngBounds(focus).pad(0.25));
+  var frame = function () { map.invalidateSize(); map.fitBounds(L.latLngBounds(focus).pad(0.25)); };
+  frame();
+  // once the box has its final size (a phone may lay the page out again), frame the trip once more
+  setTimeout(frame, 300);
   } catch (e) { box.style.display = "none"; }
 }`;
 
@@ -1316,7 +1320,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       `.bar{height:6px;border-radius:6px;background:#ffffff1a;margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7fb0ff,#ffcf6e)}` +
       `.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:6px 0 14px}.stat{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:10px 12px}` +
       `.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}#tmap .leaflet-control-attribution{font-size:9px;background:#0b1220aa;color:#93a0b8}#tmap .leaflet-control-attribution a{color:#93a0b8}.stat span{font-size:12px;color:#93a0b8}` +
-      `.mapbtn{width:100%;font:600 15px -apple-system,system-ui,sans-serif;color:#cfe0ff;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:14px;cursor:pointer}#mapnote{margin:6px 0 16px;font-size:12px}#tmap{height:280px;border-radius:20px;margin-bottom:18px;background:#172033;border:1px solid #ffffff12}.pulse{width:14px;height:14px;border-radius:50%;background:#4ade80;border:2px solid #0b1220;animation:b 2s infinite}` +
+      `.mapbtn{width:100%;font:600 15px -apple-system,system-ui,sans-serif;color:#cfe0ff;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:14px;cursor:pointer}#mapnote{margin:6px 0 16px;font-size:12px}#tmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.9)}#tmap{height:280px;border-radius:20px;margin-bottom:18px;background:#172033;border:1px solid #ffffff12}.pulse{width:14px;height:14px;border-radius:50%;background:#4ade80;border:2px solid #0b1220;animation:b 2s infinite}` +
       `.day h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#93a0b8;margin:18px 0 8px;display:flex;gap:8px;align-items:center}.day.today h3{color:#f2f4f8}` +
       `.ev{display:flex;gap:12px;position:relative}.ev:before{content:"";position:absolute;left:17px;top:38px;bottom:-8px;width:2px;background:#ffffff14}` +
       `.dot{flex:none;width:36px;height:36px;border-radius:50%;background:#1d2a45;display:flex;align-items:center;justify-content:center;font-size:16px}` +
