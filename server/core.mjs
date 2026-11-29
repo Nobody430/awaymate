@@ -237,15 +237,23 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const own = state.devices[token];
     if (own) return own.relayTicket ? { ticket: own.relayTicket } : {};
     for (const [dt, d] of Object.entries(state.devices)) {
-      if (Object.values(d.live || {}).includes(token)) return d.relayTicket ? { ticket: d.relayTicket, owner: dt } : {};
+      if (Object.values(d.live || {}).includes(token)) { const tk = (d.liveTickets || {})[token]; return tk ? { ticket: tk, owner: dt } : {}; }
     }
     return {};
   }
   const sendWithPass = async (token, payload, opts = {}) => {
     const pass = cfg.pushMode === "relay" ? relayPass(token) : {};
     const r = await sendPush(token, payload, { ...opts, ...pass });
-    // a pass the relay no longer accepts (its key changed): ask for a new one at the next sync
-    if (!r.ok && r.reason === "ticket") { const dt = pass.owner || token; if (state.devices[dt]) { delete state.devices[dt].relayTicket; delete state.devices[dt].ticketAsked; } }
+    // a pass the relay no longer accepts (its key changed): it is marked as spent, so the copy the phone still holds
+    // is not taken back at the next sync, and a new one is asked for
+    if (!r.ok && r.reason === "ticket" && pass.ticket) {
+      const d = state.devices[pass.owner || token];
+      if (d) {
+        d.spentTickets = [...(d.spentTickets || []), pass.ticket].slice(-20);
+        if (pass.owner) { delete (d.liveTickets || {})[token]; delete (d.liveAsked || {})[token]; }
+        else { delete d.relayTicket; delete d.ticketAsked; }
+      }
+    }
     return r;
   };
 
@@ -973,11 +981,24 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (typeof body.clock12 === "boolean") dev.h12 = body.clock12;
       // the phone's pass for the push relay (it got it from the relay as a silent push); without one, ask the relay
       // to send it – at most every ten minutes per phone
-      if (typeof body.relayTicket === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(body.relayTicket)) dev.relayTicket = body.relayTicket;
-      if (cfg.pushMode === "relay" && !dev.relayTicket && Date.now() - (dev.ticketAsked || 0) > 10 * MIN) {
-        dev.ticketAsked = Date.now();
+      const passOk = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x) && !(dev.spentTickets || []).includes(x);
+      if (passOk(body.relayTicket)) dev.relayTicket = body.relayTicket;
+      // passes for the phone's Live Activities, each one only for a Live Activity the phone has right now
+      const liveNow = new Set(Object.values(dev.live || {}));
+      dev.liveTickets = Object.fromEntries(Object.entries({ ...(dev.liveTickets || {}), ...(body.liveTickets && typeof body.liveTickets === "object" ? body.liveTickets : {}) })
+        .filter(([k, v]) => liveNow.has(k) && passOk(v)));
+      if (cfg.pushMode === "relay") {
         // awaited: a request still running after the answer may be cut off (Cloudflare)
-        await sendPush(body.deviceToken, null, { type: "ticket" }).catch(() => {});
+        if (!dev.relayTicket && Date.now() - (dev.ticketAsked || 0) > 10 * MIN) {
+          dev.ticketAsked = Date.now();
+          await sendPush(body.deviceToken, null, { type: "ticket" }).catch(() => {});
+        }
+        dev.liveAsked = Object.fromEntries(Object.entries(dev.liveAsked || {}).filter(([k]) => liveNow.has(k)));
+        for (const lt of liveNow) {
+          if (dev.liveTickets[lt] || Date.now() - (dev.liveAsked[lt] || 0) <= 10 * MIN) continue;
+          dev.liveAsked[lt] = Date.now();
+          await sendPush(body.deviceToken, null, { type: "ticket", liveToken: lt }).catch(() => {});
+        }
       }
       if (!guestCode) await setConnector(body.mcp);
       // what is set up on the phone, as yes/no (for the connector's setup help) – only known flags are kept
@@ -995,7 +1016,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       dev.updated = new Date().toISOString();
       state.devices[body.deviceToken] = dev;
       await save();
-      return { status: 200, json: { ok: true, tracking: dev.flights.length }, after: loop };
+      // how the phone's notifications travel: straight to Apple, or through the relay with or without its pass yet.
+      // `renew`: the pass the phone sent was taken back – it should forget it.
+      const relay = cfg.pushMode !== "relay" ? cfg.pushMode : dev.relayTicket ? "ready" : "waiting";
+      const renew = typeof body.relayTicket === "string" && (dev.spentTickets || []).includes(body.relayTicket);
+      return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, ...(renew ? { renewRelayTicket: true } : {}) }, after: loop };
     }
     if (req.method === "POST" && req.path === "/sync") return syncDevice(body, null);
 
@@ -1088,7 +1113,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         `.time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.muted{color:#93a0b8;font-size:13px}.right{text-align:right}` +
         `.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:#172033;border-radius:14px;padding:12px}` +
         `.tile b{display:block;font-size:19px;white-space:nowrap}.tile .muted{font-size:12px}#map{height:260px;border-radius:18px;margin-bottom:8px;background:#172033}` +
-        `.plane{font-size:26px;line-height:26px;text-align:center;color:#ffb454;text-shadow:0 0 3px #000}.apt{font:700 12px system-ui;color:#fff;text-shadow:0 0 3px #000}a{color:#7fb0ff;text-decoration:none}.it{display:flex;gap:12px;align-items:center;background:#172033;border-radius:14px;padding:12px 14px;margin-bottom:8px}.it b{display:block}.it .grow{flex:1;min-width:0}.it.past{opacity:.55}.now{font-size:20px;font-weight:700;margin:4px 0 0}h1{font-size:24px;margin:0 0 14px}.langs{font-size:13px;color:#93a0b8;margin-top:18px}.langs b{color:#f2f4f8;font-weight:600}</style></head><body><main>${body}<p class="muted">${esc(P("by"))}</p>${langBar(lang)}</main></body></html>`,
+        `.mapbtn{width:100%;font:600 15px -apple-system,system-ui,sans-serif;color:#cfe0ff;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:16px;padding:14px;cursor:pointer;margin-bottom:6px}#mapnote{font-size:12px}.plane{font-size:26px;line-height:26px;text-align:center;color:#ffb454;text-shadow:0 0 3px #000}.apt{font:700 12px system-ui;color:#fff;text-shadow:0 0 3px #000}a{color:#7fb0ff;text-decoration:none}.it{display:flex;gap:12px;align-items:center;background:#172033;border-radius:14px;padding:12px 14px;margin-bottom:8px}.it b{display:block}.it .grow{flex:1;min-width:0}.it.past{opacity:.55}.now{font-size:20px;font-weight:700;margin:4px 0 0}h1{font-size:24px;margin:0 0 14px}.langs{font-size:13px;color:#93a0b8;margin-top:18px}.langs b{color:#f2f4f8;font-weight:600}</style></head><body><main>${body}<p class="muted">${esc(P("by"))}</p>${langBar(lang)}</main></body></html>`,
     });
     if (!found) return page(`<div class="card">${esc(P("ended"))}</div>`, false);
     const { f, snap, dev } = found;
@@ -1133,10 +1158,15 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
                      track: livePos?.track ?? null, frac, fromCode: f.from, toCode: f.to };
       if (livePos) mapNote = P("live", fmtTime(new Date(livePos.t).toISOString(), f.depTz, lang));
       else if (airborne && !snap.landed) mapNote = P("est");
-      map = `<div id="map"></div>${mapNote ? `<p class="muted">${esc(mapNote)}</p>` : ""}` +
-        `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">` +
-        `<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>` +
-        `<script>var D=${JSON.stringify(data).replace(/</g, "\\u003c")};(${MAP_JS})(D);</script>`;
+      // the map comes from other hosts (map library and tiles): only when the visitor asks for it. The choice is
+      // remembered on this browser, so the page that refreshes every minute keeps showing it.
+      map = `<div id="map" hidden></div>${mapNote ? `<p class="muted">${esc(mapNote)}</p>` : ""}` +
+        `<button id="mapbtn" class="mapbtn" type="button">🗺 ${esc(P("tripMap"))}</button><p class="muted" id="mapnote">${esc(P("tripMapNote"))}</p>` +
+        `<script>(function(){var b=document.getElementById("mapbtn");function go(){b.disabled=true;try{sessionStorage.setItem("awmap","1")}catch(e){}` +
+        `var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";c.crossOrigin="anonymous";document.head.appendChild(c);` +
+        `var j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";j.crossOrigin="anonymous";` +
+        `j.onload=function(){b.remove();document.getElementById("mapnote").remove();document.getElementById("map").hidden=false;var D=${JSON.stringify(data).replace(/</g, "\\u003c")};(${MAP_JS})(D);};` +
+        `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);}b.onclick=go;try{if(sessionStorage.getItem("awmap")==="1")go()}catch(e){}})();</script>`;
     }
     // Flight data while airborne (from the live position)
     let flightTiles = "";
@@ -1264,11 +1294,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // the map comes from other hosts (map library and tiles): only when the visitor asks for it
     const map = legs.length ? `<div id="tmap" hidden></div><button id="mapbtn" class="mapbtn" type="button">🗺 ${esc(P("tripMap"))}</button>` +
       `<p class="muted" id="mapnote">${esc(P("tripMapNote"))}</p>` +
-      `<script>document.getElementById("mapbtn").onclick=function(){var b=this;b.disabled=true;` +
+      `<script>(function(){var b=document.getElementById("mapbtn");function go(){b.disabled=true;try{sessionStorage.setItem("awmap","1")}catch(e){}` +
       `var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";c.crossOrigin="anonymous";document.head.appendChild(c);` +
       `var j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";j.crossOrigin="anonymous";` +
       `j.onload=function(){b.remove();document.getElementById("mapnote").remove();var m=document.getElementById("tmap");m.hidden=false;(${TRIP_MAP_JS})(${JSON.stringify(mapData).replace(/</g, "\\u003c")});};` +
-      `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);};</script>` : "";
+      `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);}b.onclick=go;try{if(sessionStorage.getItem("awmap")==="1")go()}catch(e){}})();</script>` : "";
     // the timeline, day by day
     const card = (i) => {
       if (i.kind === "stay") {

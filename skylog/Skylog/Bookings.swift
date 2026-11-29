@@ -199,7 +199,9 @@ final class BookingStore {
 
     /// Before a sync and when the app comes to the front: look what the keychain brought from other devices.
     func refreshAccess() {
-        if takeAccessFromVault() { save() }
+        // a code the keychain did not take yet is tried again each time the app comes to the front
+        let waiting = bookings.contains { !($0.access ?? "").isEmpty && AccessVault.get($0.id) != $0.access }
+        if takeAccessFromVault() || waiting { save() }
     }
 
     /// Folds entries of the same booking into one (older versions imported a stay twice when two mails
@@ -265,7 +267,9 @@ final class BookingStore {
             return b
         }
         if allKept { legacyCodesInFile = false }
-        try? e.encode(plain).write(to: file, options: .atomic)
+        // the file is kept locked while the phone is locked; it only holds a door code when the keychain refused one
+        try? e.encode(plain).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        if !allKept { DiagLog.add("schluesselbund", "Ein Zugangshinweis wartet auf den Schlüsselbund – wird wiederholt") }
         HotelRoute.replan()
     }
 

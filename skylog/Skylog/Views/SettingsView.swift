@@ -217,6 +217,13 @@ struct SettingsView: View {
                     }
                     .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
                     if let s = pushStatus ?? PushClient.lastStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                    // how notifications reach this phone: straight to Apple, or through the relay once its pass has come
+                    switch PushClient.relayState {
+                    case "direct": Text("Mitteilungen gehen direkt an Apple.").font(.caption).foregroundStyle(.secondary)
+                    case "ready": Text("Mitteilungen über das Relay: Ausweis vorhanden, bereit.").font(.caption).foregroundStyle(.secondary)
+                    case "waiting": Text("Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.").font(.caption).foregroundStyle(.orange)
+                    default: EmptyView()
+                    }
                     Toggle("Geräte abgleichen (iPhone, iPad)", isOn: $deviceSync)
                         .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
                         .onChange(of: deviceSync) { _, on in

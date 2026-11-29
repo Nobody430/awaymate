@@ -58,25 +58,51 @@ enum PushClient {
 
     static var lastStatus: String?
 
-    /// The phone's pass for the push relay, for the push address it was made for. The relay sends it to this phone
-    /// as a silent push; the app hands it to its own server, which shows it with every notification for this phone.
-    private static var relayTicket: String? {
-        let d = UserDefaults.standard
-        guard let token = deviceToken, d.string(forKey: "relayTicketFor") == token else { return nil }
-        return d.string(forKey: "relayTicket")
+    /// The phone's passes for the push relay, kept in the keychain: one for the phone and one per Live Activity,
+    /// each for the push address it was made for. The relay sends them to this phone as silent pushes; the app hands
+    /// them to its own server, which shows them with every notification for this phone.
+    private struct RelayPasses: Codable { var token = ""; var pass: String?; var live: [String: String] = [:] }
+    private static var passes: RelayPasses {
+        get {
+            let kept = (try? JSONDecoder().decode(RelayPasses.self, from: Data(Secrets.get("relayPass").utf8))) ?? RelayPasses()
+            // a new push address makes the old passes worthless
+            return kept.token == (deviceToken ?? "") ? kept : RelayPasses(token: deviceToken ?? "")
+        }
+        set { Secrets.set(String(data: (try? JSONEncoder().encode(newValue)) ?? Data(), encoding: .utf8) ?? "", for: "relayPass") }
+    }
+    private static func validPass(_ t: String) -> Bool { t.range(of: "^[A-Za-z0-9_-]{20,64}$", options: .regularExpression) != nil }
+
+    /// How notifications reach this phone, as the server last said: "direct", "ready", "waiting" or nil (unknown)
+    static var relayState: String? {
+        get { UserDefaults.standard.string(forKey: "relayState") }
+        set { UserDefaults.standard.set(newValue, forKey: "relayState") }
     }
 
     static func receivedRelayTicket(_ ticket: String) {
-        guard ticket.range(of: "^[A-Za-z0-9_-]{20,64}$", options: .regularExpression) != nil, let token = deviceToken else { return }
-        let d = UserDefaults.standard
-        guard d.string(forKey: "relayTicket") != ticket || d.string(forKey: "relayTicketFor") != token else { return }
-        d.set(ticket, forKey: "relayTicket")
-        d.set(token, forKey: "relayTicketFor")
+        guard validPass(ticket), deviceToken != nil else { return }
+        var p = passes
+        guard p.pass != ticket else { return }
+        p.pass = ticket
+        passes = p
         DiagLog.add("push", "Ausweis für das Push-Relay erhalten")
         scheduleSync()
     }
 
+    static func receivedRelayLiveTicket(_ info: [String: Any]) {
+        guard let token = info["token"] as? String, let ticket = info["ticket"] as? String, validPass(ticket),
+              liveTokens.values.contains(token) else { return }
+        var p = passes
+        guard p.live[token] != ticket else { return }
+        p.live[token] = ticket
+        passes = p
+        DiagLog.add("push", "Ausweis für eine Live-Aktivität erhalten")
+        scheduleSync()
+    }
+
     static func register() {
+        // an earlier build kept the relay pass in the ordinary settings; it lives in the keychain now
+        UserDefaults.standard.removeObject(forKey: "relayTicket")
+        UserDefaults.standard.removeObject(forKey: "relayTicketFor")
         UIApplication.shared.registerForRemoteNotifications()
     }
 
@@ -188,7 +214,10 @@ enum PushClient {
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
-        if let ticket = relayTicket { body["relayTicket"] = ticket }
+        let p = passes
+        if let ticket = p.pass { body["relayTicket"] = ticket }
+        let live = p.live.filter { liveTokens.values.contains($0.key) }
+        if !live.isEmpty { body["liveTickets"] = live }
         // Your own server uses your own FlightAware key (sent only to the server you entered, over HTTPS)
         if !isGuest, !FlightAware.apiKey.isEmpty, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }
         // … and your AeroDataBox key for the real boarding status in the last hour before departure
@@ -218,6 +247,14 @@ enum PushClient {
             let (data, response) = try await URLSession.shared.data(for: request)
             if followMove(data, response) { return }
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                if let state = json["relay"] as? String { relayState = state }
+                // the relay took the pass back (its key changed): forget it, a new one is on its way
+                if json["renewRelayTicket"] as? Bool == true {
+                    var p = passes; p.pass = nil; p.live = [:]; passes = p
+                    DiagLog.add("push", "Ausweis für das Push-Relay ist abgelaufen – ein neuer wird angefordert")
+                }
+            }
             lastStatus = code == 200 ? String(localized: "Verbunden · \(flights.count) Flüge beobachtet") : String(localized: "Fehler \(code): \(String(data: data, encoding: .utf8) ?? "")")
         } catch {
             lastStatus = String(localized: "Server nicht erreichbar")
@@ -252,9 +289,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// The relay's silent push with this phone's pass (nothing is shown)
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
                      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-        guard let ticket = userInfo["relayTicket"] as? String else { completionHandler(.noData); return }
+        let ticket = userInfo["relayTicket"] as? String
+        let live = userInfo["relayLiveTicket"] as? [String: Any]
+        guard ticket != nil || live != nil else { completionHandler(.noData); return }
         Task { @MainActor in
-            PushClient.receivedRelayTicket(ticket)
+            if let ticket { PushClient.receivedRelayTicket(ticket) }
+            if let live { PushClient.receivedRelayLiveTicket(live) }
             await PushClient.sync()
             completionHandler(.newData)
         }

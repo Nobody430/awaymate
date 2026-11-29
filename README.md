@@ -166,7 +166,7 @@ assigned by hand.
   tipping. Everything except the rate works offline.
 - **Trip length** in days and nights, for counting medication and clothes.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
-- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 
 ### Travel profile
 
@@ -718,7 +718,7 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   for 15 minutes. Changing or deleting needs the trip's exact name or id. Without "share codes" an assistant can
   neither read nor overwrite booking codes, notes, the day plan or the profile.
 - **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
-- **The push relay** passes on plain notifications and Live Activity updates, nothing else, and only from a sender that holds the phone's pass. The relay sends that pass to the phone itself as a silent push (nobody else receives it); the app hands it to its own server. A wrong pass is always refused; a missing one too (`REQUIRE_TICKET` in `relay/wrangler.toml`). A server with its own Apple push key sends directly to Apple and needs no pass.
+- **The push relay** passes on plain notifications and Live Activity updates, nothing else, and only from a sender that holds the phone's pass. The relay sends that pass to the phone itself as a silent push (nobody else receives it); the app hands it to its own server. A wrong pass is always refused; a missing one too (`REQUIRE_TICKET` in `relay/wrangler.toml`). A server with its own Apple push key sends directly to Apple and needs no pass. A Live Activity has a pass of its own that the relay sends only to the phone it belongs to. A pass the relay no longer accepts (raising `RELAY_EPOCH` takes all back) is replaced by itself. Passes are kept in the phone's keychain, and Settings shows whether the pass has arrived.
 - **Encrypted connections only:** the push server and the relay refuse unencrypted http (the push server sends page
   requests on to https), and the website redirects to https. `/health` on both answers only `{"ok":true}`.
 - **Keys are in the keychain.** API keys, the server password, an invitation code, the personal profile (free text and

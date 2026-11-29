@@ -23,15 +23,18 @@ function limited(token, perMinute) {
 /** A phone's pass: a keyed hash of its push address. The key is the relay's own secret (RELAY_SECRET), or derived
  *  from its Apple key; the pass only ever reaches the phone itself, inside a silent push to that very address. */
 const passKeys = new Map();
-async function passFor(env, token) {
-  const secret = env.RELAY_SECRET || "awaymate-relay-pass-v1|" + (env.APNS_KEY_P8 || "");
+async function passFor(env, token, live) {
+  // RELAY_EPOCH: raise it to take back every pass at once (phones get a new one by themselves)
+  const secret = (env.RELAY_SECRET || "awaymate-relay-pass-v1|" + (env.APNS_KEY_P8 || "")) + "|" + (env.RELAY_EPOCH || "1");
   let key = passKeys.get(secret);
   if (!key) {
     const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
     key = await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     passKeys.clear(); passKeys.set(secret, key);
   }
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("v1|" + token.toLowerCase())));
+  // a Live Activity's pass belongs to the one phone it was sent to
+  const what = live ? "live|" + live.toLowerCase() + "|" + token.toLowerCase() : "v1|" + token.toLowerCase();
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(what)));
   return btoa(String.fromCharCode(...mac.slice(0, 24))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function sameText(a, b) {
@@ -90,20 +93,28 @@ export default {
     const hex = (v) => typeof v === "string" && /^[0-9a-f]{32,200}$/i.test(v);
     if (!hex(deviceToken)) return Response.json({ ok: false, reason: "deviceToken" }, { status: 400 });
     if (url.pathname === "/ticket") {
-      // the pass goes to the phone itself, never back to whoever asked; once per ten minutes per phone
-      const last = asked.get(deviceToken) || 0;
+      // the pass goes to the phone itself, never back to whoever asked; once per ten minutes per phone and thing.
+      // With `liveToken`: the pass for one Live Activity of this phone – it too only reaches this phone.
+      const liveToken = body.liveToken === undefined ? null : body.liveToken;
+      if (liveToken !== null && !hex(liveToken)) return Response.json({ ok: false, reason: "liveToken" }, { status: 400 });
+      const slot = deviceToken + (liveToken ? ">" + liveToken : "");
+      const last = asked.get(slot) || 0;
       if (Date.now() - last < 10 * 60_000 || limited("ticket", 600)) return Response.json({ ok: false, reason: "rate limit" }, { status: 429 });
-      asked.set(deviceToken, Date.now());
+      asked.set(slot, Date.now());
       if (asked.size > 5000) for (const k of asked.keys()) { asked.delete(k); if (asked.size <= 4000) break; }
-      const r = await pushViaFetch(creds, deviceToken, { aps: { "content-available": 1 }, relayTicket: await passFor(env, deviceToken) },
-                                   { type: "background", priority: 5 });
+      const content = liveToken ? { relayLiveTicket: { token: liveToken, ticket: await passFor(env, deviceToken, liveToken) } }
+                                : { relayTicket: await passFor(env, deviceToken) };
+      const r = await pushViaFetch(creds, deviceToken, { aps: { "content-available": 1 }, ...content }, { type: "background", priority: 5 });
       return Response.json({ ok: r.ok, status: r.status, reason: r.ok ? undefined : r.reason }, { status: r.ok ? 200 : 502 });
     }
-    // Only a sender with the phone's pass may write to it (a Live Activity: with the pass of the phone it belongs to).
+    // Only a sender with the phone's pass may write to it. A Live Activity needs the pass made for exactly this
+    // Live Activity on exactly the phone it belongs to (`owner`), which only that phone received.
     // REQUIRE_TICKET=1 turns away senders without one; until then a missing pass is let through, a wrong one never.
-    const owner = type === "liveactivity" ? body.owner : deviceToken;
     if (body.ticket !== undefined || env.REQUIRE_TICKET === "1") {
-      if (!hex(owner) || !sameText(body.ticket, await passFor(env, owner))) return Response.json({ ok: false, reason: "ticket" }, { status: 403 });
+      const good = type === "liveactivity"
+        ? hex(body.owner) && sameText(body.ticket, await passFor(env, body.owner, deviceToken))
+        : sameText(body.ticket, await passFor(env, deviceToken));
+      if (!good) return Response.json({ ok: false, reason: "ticket" }, { status: 403 });
     }
     if (type !== "alert" && type !== "liveactivity") return Response.json({ ok: false, reason: "type" }, { status: 400 });
     const payload = clean(body.payload, type);

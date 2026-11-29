@@ -168,7 +168,7 @@ bisogna assegnare nulla a mano.
   mancia. Tutto tranne il cambio funziona offline.
 - **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
-- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 
 ### Profilo di viaggio
 
@@ -725,7 +725,7 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   Senza "Includi i codici di prenotazione" un assistente non può né leggere né sovrascrivere codici di prenotazione,
   note, programma o profilo.
 - **Gli ospiti** raggiungono solo le ricerche di voli che fa l'app stessa; le tue chiavi non lasciano mai il server.
-- **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale, e solo da un mittente che ha il lasciapassare del telefono. Il relay invia questo lasciapassare al telefono stesso con una notifica silenziosa (nessun altro lo riceve); l'app lo passa al proprio server. Un lasciapassare sbagliato è sempre rifiutato, anche uno mancante (`REQUIRE_TICKET` in `relay/wrangler.toml`). Un server con la propria chiave push Apple invia direttamente ad Apple e non ha bisogno del lasciapassare.
+- **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale, e solo da un mittente che ha il lasciapassare del telefono. Il relay invia questo lasciapassare al telefono stesso con una notifica silenziosa (nessun altro lo riceve); l'app lo passa al proprio server. Un lasciapassare sbagliato è sempre rifiutato, anche uno mancante (`REQUIRE_TICKET` in `relay/wrangler.toml`). Un server con la propria chiave push Apple invia direttamente ad Apple e non ha bisogno del lasciapassare. Un'attività in tempo reale ha un proprio lasciapassare, che il relay invia solo al telefono a cui appartiene. Un lasciapassare che il relay non accetta più (aumentare `RELAY_EPOCH` li ritira tutti) viene sostituito da solo. I lasciapassare stanno nel portachiavi del telefono, e le impostazioni mostrano se è arrivato.
 - **Solo connessioni cifrate:** il server push e il relay rifiutano l'http non cifrato (il server push manda le pagine
   su https), e il sito web reindirizza a https. `/health` risponde su entrambi solo `{"ok":true}`.
 - **Le chiavi sono nel portachiavi.** Le chiavi API, la password del server, un codice d'invito, il profilo personale

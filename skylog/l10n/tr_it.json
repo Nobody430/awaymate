@@ -1340,7 +1340,10 @@
   "Vergangenes einklappen": "Ripiega il passato",
   "%lld vergangene Einträge zeigen": "Mostra %lld voci passate",
   "Auf diesem iPhone ist kein Code eingerichtet. Richte einen ein (Einstellungen → Face ID & Code) oder schalte den Schutz in den Einstellungen von Awaymate aus.": "Su questo iPhone non è impostato alcun codice. Impostane uno (Impostazioni → Face ID e codice) o disattiva la protezione nelle impostazioni di Awaymate.",
-  "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.": "La verifica con Face ID o codice non è possibile in questo momento. Riprova tra poco."
+  "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.": "La verifica con Face ID o codice non è possibile in questo momento. Riprova tra poco.",
+  "Mitteilungen gehen direkt an Apple.": "Le notifiche vanno direttamente ad Apple.",
+  "Mitteilungen über das Relay: Ausweis vorhanden, bereit.": "Notifiche tramite il relay: lasciapassare ricevuto, pronto.",
+  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.": "Notifiche tramite il relay: il lasciapassare per questo iPhone è in arrivo. Lascia l'app aperta un momento; senza di esso non arriva nessuna notifica."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

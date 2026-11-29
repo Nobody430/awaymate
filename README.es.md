@@ -168,7 +168,7 @@ asignar nada a mano.
   propinas. Todo menos el tipo de cambio funciona sin conexión.
 - **Duración del viaje** en días y noches, para calcular medicación y ropa.
 - **Plan del día de viaje:** estar en el aeropuerto, entrega de equipaje, embarque, salida, aterrizaje, equipaje, con un margen automático.
-- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa (se carga solo al tocarlo, porque viene de otros proveedores) y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
+- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa (se carga solo al tocarlo, porque viene de otros proveedores; igual en la página de un vuelo) y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
 
 ### Perfil de viaje
 
@@ -726,7 +726,7 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   bloquean esa dirección durante 15 minutos. Cambiar o borrar exige el nombre exacto del viaje o su id. Sin «compartir
   códigos», un asistente no puede leer ni sobrescribir códigos de reserva, notas, el plan diario ni el perfil.
 - **Los invitados** solo llegan a las búsquedas de vuelos que hace la propia app; tus claves nunca salen del servidor.
-- **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo, y solo de un remitente que tenga el pase del teléfono. El relay envía ese pase al propio teléfono con una notificación silenciosa (nadie más la recibe); la app se lo da a su propio servidor. Un pase incorrecto se rechaza siempre; uno que falta, también (`REQUIRE_TICKET` en `relay/wrangler.toml`). Un servidor con su propia clave push de Apple envía directamente a Apple y no necesita pase.
+- **El relay de push** solo reenvía notificaciones simples y actualizaciones de la actividad en vivo, y solo de un remitente que tenga el pase del teléfono. El relay envía ese pase al propio teléfono con una notificación silenciosa (nadie más la recibe); la app se lo da a su propio servidor. Un pase incorrecto se rechaza siempre; uno que falta, también (`REQUIRE_TICKET` en `relay/wrangler.toml`). Un servidor con su propia clave push de Apple envía directamente a Apple y no necesita pase. Una actividad en vivo tiene su propio pase, que el relay solo envía al teléfono al que pertenece. Un pase que el relay ya no acepta (subir `RELAY_EPOCH` los retira todos) se sustituye solo. Los pases se guardan en el llavero del teléfono, y los ajustes muestran si ha llegado.
 - **Solo conexiones cifradas:** el servidor push y el relay rechazan el http sin cifrar (el servidor push envía las
   páginas a https), y la web redirige a https. `/health` responde en ambos solo `{"ok":true}`.
 - **Las claves están en el llavero.** Las claves de API, la contraseña del servidor, un código de invitación, el perfil

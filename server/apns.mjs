@@ -53,7 +53,7 @@ export async function pushViaRelay(relayUrl, deviceToken, payload, opts = {}) {
     const ticket = opts.type === "ticket";
     const r = await fetch(relayUrl.replace(/\/+$/, "") + (ticket ? "/ticket" : "/push"), {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify(ticket ? { deviceToken } : { deviceToken, payload, type: opts.type || "alert", priority: opts.priority || 10,
+      body: JSON.stringify(ticket ? { deviceToken, liveToken: opts.liveToken } : { deviceToken, payload, type: opts.type || "alert", priority: opts.priority || 10,
                                                         ticket: opts.ticket, owner: opts.owner }),
     });
     const j = await r.json().catch(() => ({}));

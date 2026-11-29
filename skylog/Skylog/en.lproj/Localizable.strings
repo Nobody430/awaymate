@@ -858,7 +858,10 @@
 "Mitteilung bei Gate-/Zeitänderung" = "Notification on gate/time change";
 "Mitteilungen eingerichtet" = "Notifications set up";
 "Mitteilungen erlauben" = "Allow notifications";
+"Mitteilungen gehen direkt an Apple." = "Notifications go straight to Apple.";
 "Mitteilungen sofort, Live-Links für die Familie, Abgleich zwischen Geräten, Einladungen." = "Instant notifications, live links for the family, sync between devices, invitations.";
+"Mitteilungen über das Relay: Ausweis vorhanden, bereit." = "Notifications through the relay: pass received, ready.";
+"Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an." = "Notifications through the relay: the pass for this iPhone is on its way. Keep the app open for a moment; without it no notifications arrive.";
 "Mittel" = "Mid-range";
 "Modell" = "Model";
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Model: the default is “gpt-5-mini” (low-cost). Current model names at platform.openai.com/docs/models.";
