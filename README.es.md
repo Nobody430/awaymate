@@ -126,7 +126,7 @@ Detalles de la página:
   los recordatorios cuyo vuelo ya no existe, ha pasado o fue cancelado; cuántos eran figura en el registro de diagnóstico.
 - **Live Activity** en la pantalla de bloqueo y en la Dynamic Island: cuenta atrás, puerta, retraso por aeropuerto, avión anterior.
   Puede empezar sola cuatro horas antes de la salida.
-- **Widgets:** pantalla de inicio (pequeño, mediano) y pantalla de bloqueo (una línea encima del reloj, un bloque debajo).
+- **Widgets:** pantalla de inicio (pequeño, mediano) y pantalla de bloqueo (una línea encima del reloj, un bloque debajo). Hay dos: **Próximo vuelo** (cuenta atrás, puerta, estado) y **Cuenta atrás del viaje**: cuántos días faltan para el próximo viaje y, durante un viaje, en qué día estás («Día 17 de 42») con una barra de progreso; en la pantalla de bloqueo también como un pequeño anillo.
 
 Sin tu propio servidor, las actualizaciones llegan mientras la app está abierta o cuando iOS la deja funcionar en segundo plano ("modo
 viaje"). Con [tu propio servidor push](#tu-propio-servidor-push-opcional) llegan al instante.

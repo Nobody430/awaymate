@@ -126,7 +126,7 @@ Dettagli della pagina:
   non esiste più, è passato o è stato cancellato; quanti erano è scritto nel registro di diagnosi.
 - **Attività in tempo reale** sulla schermata di blocco e nella Dynamic Island: conto alla rovescia, gate, ritardo per
   aeroporto, aereo in arrivo. Può avviarsi da sola quattro ore prima della partenza.
-- **Widget:** schermata Home (piccolo, medio) e schermata di blocco (una riga sopra l'orologio, un blocco sotto).
+- **Widget:** schermata Home (piccolo, medio) e schermata di blocco (una riga sopra l'orologio, un blocco sotto). Sono due: **Prossimo volo** (conto alla rovescia, gate, stato) e **Conto alla rovescia del viaggio** – quanti giorni mancano al prossimo viaggio e, durante un viaggio, a che giorno sei («Giorno 17 di 42») con una barra di avanzamento; sulla schermata di blocco anche come piccolo anello.
 
 Senza un tuo server, gli aggiornamenti arrivano mentre l'app è aperta o quando iOS la lascia lavorare in background
 ("modalità viaggio"). Con [il tuo server push](#il-tuo-server-push-facoltativo) arrivano subito.

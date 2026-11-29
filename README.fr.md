@@ -126,7 +126,7 @@ Détails de la page :
   le vol n'existe plus, est terminé ou a été annulé ; leur nombre figure dans le journal de diagnostic.
 - **Activité en direct** sur l'écran verrouillé et dans la Dynamic Island : compte à rebours, porte, retard par aéroport, avion à l'arrivée.
   Elle peut démarrer toute seule quatre heures avant le départ.
-- **Widgets :** écran d'accueil (petit, moyen) et écran verrouillé (une ligne au-dessus de l'horloge, un bloc en dessous).
+- **Widgets :** écran d'accueil (petit, moyen) et écran verrouillé (une ligne au-dessus de l'horloge, un bloc en dessous). Il y en a deux : **Prochain vol** (compte à rebours, porte, statut) et **Compte à rebours du voyage** – combien de jours avant le prochain voyage et, pendant un voyage, à quel jour tu en es (« Jour 17 sur 42 ») avec une barre de progression ; sur l'écran verrouillé aussi sous forme de petit anneau.
 
 Sans ton propre serveur, les mises à jour arrivent quand l'app est ouverte ou quand iOS la laisse tourner en arrière-plan (« mode
 voyage »). Avec [ton propre serveur push](#ton-propre-serveur-push-facultatif), elles arrivent tout de suite.

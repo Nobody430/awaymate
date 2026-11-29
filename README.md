@@ -125,7 +125,7 @@ Details on the page:
   how many it removed is in the diagnostic log.
 - **Live Activity** on the lock screen and in the Dynamic Island: countdown, gate, delay per airport, inbound aircraft.
   It can start by itself four hours before departure.
-- **Widgets:** home screen (small, medium) and lock screen (a line above the clock, a block below it).
+- **Widgets:** home screen (small, medium) and lock screen (a line above the clock, a block below it). Two of them: **Next flight** (countdown, gate, status) and **Trip countdown** – how many days until the next trip, and while one is under way, which day of it ("Day 17 of 42") with a progress bar; on the lock screen also as a small round gauge.
 
 Without your own server, updates arrive while the app is open or when iOS lets it run in the background ("travel
 mode"). With [your own push server](#your-own-push-server-optional) they arrive at once.

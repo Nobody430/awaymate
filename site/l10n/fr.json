@@ -73,7 +73,6 @@
  "Die App rechnet vom Abflug zurück: Zeit am Flughafen, Weg von der Unterkunft, etwas Reserve. Zwanzig Minuten vorher erinnert sie dich, und die Bordkarte liegt am Reisetag zuoberst.": "L’app calcule à rebours depuis le décollage : temps à l’aéroport, trajet depuis l’hébergement, un peu de marge. Elle te prévient vingt minutes avant, et le jour du voyage, la carte d’embarquement est tout en haut.",
  "Und ausserdem": "Et aussi",
  "Live-Aktivität auf Sperrbildschirm und Dynamic Island": "Activité en direct sur l’écran verrouillé et la Dynamic Island",
- "Widgets für Home- und Sperrbildschirm": "Widgets pour l’écran d’accueil et l’écran verrouillé",
  "Packliste, die die Reisedauer kennt, auch als PDF": "Liste de bagages qui connaît la durée du voyage, aussi en PDF",
  "Checkliste für zu Hause vor der Abreise": "Check-list pour la maison avant le départ",
  "Wetter am Ziel, Tag für Tag": "Météo à destination, jour après jour",
@@ -142,5 +141,6 @@
  "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft, zum Abhaken": "Alertes quand une nuit est sans hébergement ou que le passeport expire, à cocher une fois lues",
  "Gepäckband, Adresse der Unterkunft, Türcode hinter Face ID, und ein Knopf für ein Taxi oder die Route von dort, wo du gerade stehst.": "Tapis à bagages, adresse de l’hébergement, code de porte protégé par Face ID, et un bouton pour un taxi ou l’itinéraire depuis l’endroit où tu te trouves.",
  "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "Le voyage en cours s’ouvre sur aujourd’hui, ce qui est passé est replié",
- "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un lien montre tout ton voyage ou un vol en direct dans le navigateur, sans app : où tu es en ce moment, l’itinéraire sur une carte et jour par jour, dans leur langue. Avec une invitation, la famille et les amis utilisent l’app sans rien configurer."
+ "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un lien montre tout ton voyage ou un vol en direct dans le navigateur, sans app : où tu es en ce moment, l’itinéraire sur une carte et jour par jour, dans leur langue. Avec une invitation, la famille et les amis utilisent l’app sans rien configurer.",
+ "Widgets für Home- und Sperrbildschirm, auch als Countdown zur nächsten Reise": "Widgets pour l’écran d’accueil et l’écran verrouillé, aussi en compte à rebours jusqu’au prochain voyage"
 }

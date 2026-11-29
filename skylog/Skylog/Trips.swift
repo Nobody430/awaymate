@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 import CoreLocation
 import Observation
 import CryptoKit
@@ -190,6 +191,19 @@ final class TripStore {
         e.dateEncodingStrategy = .iso8601
         try? e.encode(trips).write(to: file, options: .atomic)
         TripReminders.schedule(trips)
+        shareWithWidget()
+    }
+
+    /// The trips still ahead (or under way) for the countdown widget: only name, days and the number of flights.
+    func shareWithWidget() {
+        let today = Calendar.current.startOfDay(for: Date())
+        let list = trips.filter { Calendar.current.startOfDay(for: $0.end) >= today }
+            .sorted { $0.start < $1.start }.prefix(5)
+            .map { WidgetTrip(name: $0.name, start: $0.start, end: $0.end, flights: flights(for: $0, in: FlightStore.shared).count) }
+        let next = Array(list)
+        guard next != SharedStore.readTrips() else { return }
+        SharedStore.writeTrips(next)
+        WidgetCenter.shared.reloadTimelines(ofKind: "TripCountdown")
     }
 
     /// Turns flights that belong together into trips by themselves. A trip the user deleted is not created again;

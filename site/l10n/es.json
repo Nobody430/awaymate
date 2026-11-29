@@ -73,7 +73,6 @@
  "Die App rechnet vom Abflug zurück: Zeit am Flughafen, Weg von der Unterkunft, etwas Reserve. Zwanzig Minuten vorher erinnert sie dich, und die Bordkarte liegt am Reisetag zuoberst.": "La app calcula hacia atrás desde la salida del vuelo: tiempo en el aeropuerto, trayecto desde el alojamiento y algo de margen. Te avisa veinte minutos antes, y el día del viaje la tarjeta de embarque aparece arriba del todo.",
  "Und ausserdem": "Y además",
  "Live-Aktivität auf Sperrbildschirm und Dynamic Island": "Actividad en directo en la pantalla de bloqueo y la Dynamic Island",
- "Widgets für Home- und Sperrbildschirm": "Widgets para la pantalla de inicio y la de bloqueo",
  "Packliste, die die Reisedauer kennt, auch als PDF": "Lista de equipaje que conoce la duración del viaje, también en PDF",
  "Checkliste für zu Hause vor der Abreise": "Lista de tareas para casa antes de salir",
  "Wetter am Ziel, Tag für Tag": "El tiempo en destino, día a día",
@@ -142,5 +141,6 @@
  "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft, zum Abhaken": "Avisos si una noche queda sin alojamiento o el pasaporte está por caducar, para marcar una vez leídos",
  "Gepäckband, Adresse der Unterkunft, Türcode hinter Face ID, und ein Knopf für ein Taxi oder die Route von dort, wo du gerade stehst.": "Cinta de equipaje, dirección del alojamiento, código de la puerta protegido con Face ID y un botón para un taxi o la ruta desde donde estés.",
  "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "El viaje en curso se abre en el día de hoy, lo ya pasado queda plegado",
- "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un enlace muestra todo tu viaje o un vuelo en directo en el navegador, sin app: dónde estás ahora, la ruta en un mapa y día a día, en su idioma. Con una invitación, familia y amigos usan la app sin configurar nada."
+ "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un enlace muestra todo tu viaje o un vuelo en directo en el navegador, sin app: dónde estás ahora, la ruta en un mapa y día a día, en su idioma. Con una invitación, familia y amigos usan la app sin configurar nada.",
+ "Widgets für Home- und Sperrbildschirm, auch als Countdown zur nächsten Reise": "Widgets para la pantalla de inicio y la de bloqueo, también como cuenta atrás hasta tu próximo viaje"
 }

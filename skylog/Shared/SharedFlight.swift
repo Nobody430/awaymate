@@ -50,6 +50,31 @@ enum SharedStore {
     }
 }
 
+/// A trip as the countdown widget needs it: name, first and last day (calendar days in the phone's time zone).
+struct WidgetTrip: Codable, Hashable {
+    var name: String
+    var start: Date
+    var end: Date
+    var flights: Int
+}
+
+extension SharedStore {
+    private static let tripsKey = "upcomingTrips"
+
+    static func writeTrips(_ trips: [WidgetTrip]) {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        defaults.set(try? e.encode(trips), forKey: tripsKey)
+    }
+
+    static func readTrips() -> [WidgetTrip] {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        guard let data = defaults.data(forKey: tripsKey), let list = try? d.decode([WidgetTrip].self, from: data) else { return [] }
+        return list
+    }
+}
+
 #if canImport(ActivityKit)
 struct FlightActivityAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {

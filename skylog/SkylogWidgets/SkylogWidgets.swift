@@ -6,6 +6,7 @@ import ActivityKit
 struct SkylogWidgetBundle: WidgetBundle {
     var body: some Widget {
         NextFlightWidget()
+        TripCountdownWidget()
         FlightLiveActivity()
     }
 }
@@ -133,6 +134,165 @@ struct NextFlightWidget: Widget {
         .configurationDisplayName("Nächster Flug")
         .description("Countdown, Gate und Status deines nächsten Flugs.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+// MARK: - Trip countdown
+
+struct TripCountdownEntry: TimelineEntry {
+    let date: Date
+    /// the trip under way, else the next one
+    let trip: WidgetTrip?
+    let running: Bool
+    /// days until it starts, or (under way) the day of the trip and how many there are
+    let days: Int
+    let dayOfTrip: Int
+    let totalDays: Int
+}
+
+struct TripCountdownProvider: TimelineProvider {
+    func placeholder(in context: Context) -> TripCountdownEntry {
+        TripCountdownEntry(date: .now, trip: WidgetTrip(name: "Lissabon", start: .now.addingTimeInterval(23 * 86400),
+                                                          end: .now.addingTimeInterval(30 * 86400), flights: 2),
+                           running: false, days: 23, dayOfTrip: 0, totalDays: 8)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (TripCountdownEntry) -> Void) {
+        completion(entry(at: .now))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<TripCountdownEntry>) -> Void) {
+        // the numbers change at midnight: one entry for each of the next days
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: .now)
+        let entries = [entry(at: .now)] + (1...7).compactMap { cal.date(byAdding: .day, value: $0, to: today) }.map { entry(at: $0) }
+        completion(Timeline(entries: entries, policy: .after(cal.date(byAdding: .day, value: 1, to: today) ?? .now.addingTimeInterval(86400))))
+    }
+
+    private func entry(at date: Date) -> TripCountdownEntry {
+        let cal = Calendar.current
+        let day = cal.startOfDay(for: date)
+        let days = { (a: Date, b: Date) in cal.dateComponents([.day], from: cal.startOfDay(for: a), to: cal.startOfDay(for: b)).day ?? 0 }
+        let trips = SharedStore.readTrips().filter { cal.startOfDay(for: $0.end) >= day }.sorted { $0.start < $1.start }
+        if let now = trips.first(where: { cal.startOfDay(for: $0.start) <= day }) {
+            return TripCountdownEntry(date: date, trip: now, running: true, days: 0,
+                                      dayOfTrip: days(now.start, day) + 1, totalDays: days(now.start, now.end) + 1)
+        }
+        if let next = trips.first {
+            return TripCountdownEntry(date: date, trip: next, running: false, days: days(day, next.start),
+                                      dayOfTrip: 0, totalDays: days(next.start, next.end) + 1)
+        }
+        return TripCountdownEntry(date: date, trip: nil, running: false, days: 0, dayOfTrip: 0, totalDays: 0)
+    }
+}
+
+struct TripCountdownView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TripCountdownEntry
+
+    private var dates: String {
+        guard let t = entry.trip else { return "" }
+        return "\(t.start.formatted(.dateTime.day().month(.abbreviated))) – \(t.end.formatted(.dateTime.day().month(.abbreviated)))"
+    }
+    private var bigNumber: String { entry.running ? "\(entry.dayOfTrip)" : "\(entry.days)" }
+    private var caption: String {
+        if entry.running { return String(localized: "Tag \(entry.dayOfTrip) von \(entry.totalDays)") }
+        switch entry.days {
+        case 0: return String(localized: "Heute geht es los")
+        case 1: return String(localized: "Morgen geht es los")
+        default: return String(localized: "Noch \(entry.days) Tage")
+        }
+    }
+    private var progress: Double { entry.totalDays > 0 ? min(1, Double(entry.dayOfTrip) / Double(entry.totalDays)) : 0 }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            if let t = entry.trip {
+                Text(Image(systemName: entry.running ? "suitcase.rolling.fill" : "calendar")) + Text(" \(t.name): \(caption)")
+            } else {
+                Text(Image(systemName: "suitcase")) + Text(" Keine Reise geplant")
+            }
+        case .accessoryCircular:
+            if entry.trip != nil {
+                if entry.running {
+                    Gauge(value: progress) { Image(systemName: "suitcase.rolling.fill") } currentValueLabel: { Text(bigNumber) }
+                        .gaugeStyle(.accessoryCircularCapacity)
+                        .containerBackground(for: .widget) { Color.clear }
+                } else {
+                    VStack(spacing: 0) {
+                        Text(bigNumber).font(.title2.bold().monospacedDigit()).minimumScaleFactor(0.5)
+                        Text(entry.days == 1 ? String(localized: "Tag") : String(localized: "Tage")).font(.caption2)
+                    }
+                    .containerBackground(for: .widget) { Color.clear }
+                }
+            } else {
+                Image(systemName: "suitcase").font(.title2).containerBackground(for: .widget) { Color.clear }
+            }
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 1) {
+                if let t = entry.trip {
+                    Text(t.name).font(.headline).lineLimit(1)
+                    Text(caption).font(.caption).lineLimit(1)
+                    if entry.running { ProgressView(value: progress).tint(.primary) } else { Text(dates).font(.caption2).lineLimit(1) }
+                } else {
+                    Text("Keine Reise geplant").font(.caption)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .containerBackground(for: .widget) { Color.clear }
+        default:
+            Group {
+                if let t = entry.trip {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(entry.running ? String(localized: "Unterwegs") : String(localized: "Nächste Reise"),
+                              systemImage: entry.running ? "suitcase.rolling.fill" : "calendar")
+                            .font(.caption2.weight(.semibold)).foregroundStyle(accent)
+                        Text(t.name).font(.headline).lineLimit(2).minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                        if !entry.running && entry.days > 1 {
+                            Text(bigNumber).font(.system(size: family == .systemSmall ? 44 : 52, weight: .bold, design: .rounded).monospacedDigit())
+                                .minimumScaleFactor(0.5).lineLimit(1)
+                            Text("Tage bis zur Abreise").font(.caption2).foregroundStyle(.secondary)
+                        } else {
+                            Text(caption).font(.title3.bold()).minimumScaleFactor(0.6).lineLimit(2)
+                            if entry.running {
+                                ProgressView(value: progress).tint(accent)
+                            }
+                        }
+                        if family != .systemSmall {
+                            HStack {
+                                Text(dates)
+                                Spacer()
+                                if t.flights > 0 { Text(t.flights == 1 ? String(localized: "1 Flug") : String(localized: "\(t.flights) Flüge")) }
+                            }
+                            .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else {
+                    VStack(spacing: 6) {
+                        Image(systemName: "suitcase").font(.title)
+                        Text("Keine Reise geplant").font(.caption).multilineTextAlignment(.center)
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            }
+            .containerBackground(for: .widget) {
+                LinearGradient(colors: [Color(red: 0.14, green: 0.21, blue: 0.37), .black], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
+    }
+}
+
+struct TripCountdownWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "TripCountdown", provider: TripCountdownProvider()) { entry in
+            TripCountdownView(entry: entry)
+        }
+        .configurationDisplayName("Countdown zur Reise")
+        .description("Wie viele Tage es noch bis zur nächsten Reise sind – und unterwegs, der wievielte Tag es ist.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 

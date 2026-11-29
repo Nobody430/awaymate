@@ -127,7 +127,7 @@ Details auf der Seite:
   Diagnoseprotokoll.
 - **Live-Aktivität** auf dem Sperrbildschirm und in der Dynamic Island: Countdown, Gate, Verspätung pro Flughafen, Zubringer.
   Sie kann vier Stunden vor dem Abflug von selbst starten.
-- **Widgets:** Home-Bildschirm (klein, mittel) und Sperrbildschirm (eine Zeile über der Uhr, ein Block darunter).
+- **Widgets:** Home-Bildschirm (klein, mittel) und Sperrbildschirm (eine Zeile über der Uhr, ein Block darunter). Es gibt zwei: **Nächster Flug** (Countdown, Gate, Status) und **Countdown zur Reise** – wie viele Tage es noch bis zur nächsten Reise sind, und während einer Reise, der wievielte Tag es ist («Tag 17 von 42») mit Fortschrittsbalken; auf dem Sperrbildschirm auch als kleiner runder Ring.
 
 Ohne eigenen Server kommen Aktualisierungen, solange die App offen ist oder wenn iOS sie im Hintergrund laufen lässt
 („Reisemodus“). Mit [deinem eigenen Push-Server](#dein-eigener-push-server-optional) kommen sie sofort.
