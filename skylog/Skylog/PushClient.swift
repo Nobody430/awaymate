@@ -143,10 +143,14 @@ enum PushClient {
                 switch step {
                 case .flight(let f):
                     guard let dep = f.departure.best ?? f.departure.scheduled else { return nil }
-                    return ["kind": "flight", "id": f.id.uuidString, "number": FlightStore.normalizedNumber(f.number),
-                            "from": f.departure.code, "to": f.arrival.code, "toCity": f.arrival.displayCity,
+                    var item: [String: Any] = ["kind": "flight", "id": f.id.uuidString, "number": FlightStore.normalizedNumber(f.number),
+                            "from": f.departure.code, "to": f.arrival.code, "fromCity": f.departure.displayCity, "toCity": f.arrival.displayCity,
                             "dep": iso.string(from: dep), "arr": iso.string(from: f.arrival.best ?? f.arrival.scheduled ?? dep),
                             "depTz": f.departure.tz.identifier, "arrTz": f.arrival.tz.identifier, "state": f.normalizedStatus.rawValue]
+                    // the airports' places (public), so the trip page can draw the route on a map
+                    if let c = f.departure.coordinate { item["fromLat"] = c.latitude; item["fromLon"] = c.longitude }
+                    if let c = f.arrival.coordinate { item["toLat"] = c.latitude; item["toLon"] = c.longitude }
+                    return item
                 case .booking(let b):
                     return ["kind": "stay", "name": b.name, "city": b.city,
                             "start": Fmt.apiDate.string(from: b.startDay), "end": Fmt.apiDate.string(from: b.endDay)]

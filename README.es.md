@@ -168,7 +168,7 @@ asignar nada a mano.
   propinas. Todo menos el tipo de cambio funciona sin conexión.
 - **Duración del viaje** en días y noches, para calcular medicación y ropa.
 - **Plan del día de viaje:** estar en el aeropuerto, entrega de equipaje, embarque, salida, aterrizaje, equipaje, con un margen automático.
-- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app.
+- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta.
 
 ### Perfil de viaje
 

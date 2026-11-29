@@ -169,7 +169,7 @@ attribuer à la main.
   pourboire. Tout fonctionne hors ligne, sauf le taux.
 - **Durée du voyage** en jours et en nuits, pour compter les médicaments et les vêtements.
 - **Plan du jour du voyage :** être à l'aéroport, dépose des bagages, embarquement, départ, atterrissage, bagages, avec une marge automatique.
-- **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app.
+- **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app. La page du voyage montre où tu es et où en est le voyage, les chiffres en un coup d'œil, tous les vols sur une carte et le voyage jour par jour ; les jours passés sont repliés. D'un hébergement elle montre le nom et la ville, jamais l'adresse ni le code de porte.
 
 ### Profil de voyage
 

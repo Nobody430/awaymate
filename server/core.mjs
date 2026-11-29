@@ -96,6 +96,73 @@ const PAGE = {
         onTime: "a tiempo", updated: "Actualizado a las {0}", local: "hora local", ended: "Este enlace ha caducado o no es válido.", by: "Compartido con Awaymate", reload: "La página se actualiza cada minuto." },
 };
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// texts of the trip page for friends and family
+const TRIP_TEXT = {
+  de: { tripPast1: "1 vergangenen Tag zeigen", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
+        tripFlights: "Flüge", tripKm: "km", tripNights: "Nächte", tripPlaces: "Orte", tripPast: "{0} vergangene Tage zeigen",
+        tripHere: "Jetzt hier", tripNightsN: "{0} Nächte", tripNight1: "1 Nacht", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
+  en: { tripPast1: "Show 1 past day", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
+        tripFlights: "flights", tripKm: "km", tripNights: "nights", tripPlaces: "places", tripPast: "Show {0} past days",
+        tripHere: "Here now", tripNightsN: "{0} nights", tripNight1: "1 night", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
+  fr: { tripPast1: "Afficher 1 jour passé", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
+        tripFlights: "vols", tripKm: "km", tripNights: "nuits", tripPlaces: "lieux", tripPast: "Afficher {0} jours passés",
+        tripHere: "Ici maintenant", tripNightsN: "{0} nuits", tripNight1: "1 nuit", tripIn: "dans {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
+  it: { tripPast1: "Mostra 1 giorno passato", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
+        tripFlights: "voli", tripKm: "km", tripNights: "notti", tripPlaces: "luoghi", tripPast: "Mostra {0} giorni passati",
+        tripHere: "Qui adesso", tripNightsN: "{0} notti", tripNight1: "1 notte", tripIn: "tra {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
+  es: { tripPast1: "Mostrar 1 día pasado", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
+        tripFlights: "vuelos", tripKm: "km", tripNights: "noches", tripPlaces: "lugares", tripPast: "Mostrar {0} días pasados",
+        tripHere: "Aquí ahora", tripNightsN: "{0} noches", tripNight1: "1 noche", tripIn: "en {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
+};
+for (const [l, x] of Object.entries(TRIP_TEXT)) Object.assign(PAGE[l], x);
+
+/** The whole trip on one map: every flight as an arc, done ones solid, coming ones dashed, the plane when in the air. */
+const TRIP_MAP_JS = String.raw`function tripMap(D) {
+  var box = document.getElementById("tmap");
+  if (!window.L || !D.legs.length) { box.style.display = "none"; return; }
+  try {
+  var rad = Math.PI / 180;
+  function gc(a, b, f) {
+    var p1 = a[0] * rad, l1 = a[1] * rad, p2 = b[0] * rad, l2 = b[1] * rad;
+    var d = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin((p2 - p1) / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin((l2 - l1) / 2), 2)));
+    if (d < 1e-9) return a;
+    var A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+    var x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2);
+    var y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2);
+    var z = A * Math.sin(p1) + B * Math.sin(p2);
+    return [Math.atan2(z, Math.sqrt(x * x + y * y)) / rad, Math.atan2(y, x) / rad];
+  }
+  var map = L.map("tmap", { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
+  map.attributionControl.setPrefix(false);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 10, subdomains: "abcd", attribution: "© OpenStreetMap © CARTO" }).addTo(map);
+  var all = [], seen = {};
+  D.legs.forEach(function (g) {
+    var pts = [], prev = null;
+    for (var i = 0; i <= 48; i++) {
+      var p = gc(g.a, g.b, i / 48);
+      if (prev) { while (p[1] - prev[1] > 180) p[1] -= 360; while (p[1] - prev[1] < -180) p[1] += 360; }
+      pts.push(p); prev = p;
+    }
+    all = all.concat(pts);
+    L.polyline(pts, g.done ? { color: "#7fb0ff", weight: 3, opacity: .55 } : { color: "#ffcf6e", weight: 3, dashArray: "6 7", opacity: .95 }).addTo(map);
+    [[g.a, g.ac], [g.b, g.bc]].forEach(function (e) {
+      if (seen[e[1]]) return; seen[e[1]] = 1;
+      L.circleMarker(e[0], { radius: 5, color: "#0b1220", fillColor: "#e8eeff", fillOpacity: 1, weight: 2 }).addTo(map);
+      L.marker(e[0], { icon: L.divIcon({ className: "apt", html: String(e[1] || "").replace(/[^A-Za-z0-9]/g, ""), iconSize: [40, 16], iconAnchor: [20, -9] }), interactive: false }).addTo(map);
+    });
+    if (g.frac > 0 && g.frac < 1) {
+      var q = pts[Math.round(g.frac * 48)], n = pts[Math.min(48, Math.round(g.frac * 48) + 1)];
+      var hd = Math.atan2(n[1] - q[1], n[0] - q[0]) / rad;
+      L.marker(q, { icon: L.divIcon({ className: "plane", html: '<div style="transform:rotate(' + (hd - 90) + 'deg)">✈</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(map);
+    }
+  });
+  if (D.here) L.marker(D.here, { icon: L.divIcon({ className: "", html: '<div class="pulse"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false }).addTo(map);
+  // frame the places of the trip itself; the long way from and back home may run off the edge
+  var focus = D.focus && D.focus.length > 1 ? D.focus : all;
+  map.fitBounds(L.latLngBounds(focus).pad(0.25));
+  } catch (e) { box.style.display = "none"; }
+}`;
+
 const LOCALES = { de: "de-CH", en: "en-GB", fr: "fr-FR", it: "it-IT", es: "es-ES" };
 
 // Runs in the visitor's browser: draws the great-circle route and the plane with Leaflet / OpenStreetMap.
@@ -1089,38 +1156,124 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       return statusPage(null, language, { f, snap: snapOf(f.id), dev, back: `<p><a href="/t/${esc(token)}">‹ ${esc(trip.name)}</a></p>` });
     }
     const now = Date.now();
-    const today = new Date(now).toISOString().slice(0, 10);
     // times: the server's own view of a watched flight is newer than what the app sent with the trip
     const timesOf = (i) => {
       const f = watched(i.id), s = snapOf(i.id);
       return { dep: s.dep || f?.dep || i.dep, arr: s.arr || f?.arr || i.arr, landed: !!s.landed || i.state === "arrived", inAir: !!s.inAir && !s.landed, key: s.statusKey };
     };
+    const num = (v) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 360 ? v : null);
+    const coord = (lat, lon) => (num(lat) != null && num(lon) != null && Math.abs(lat) <= 90 ? [lat, lon] : null);
+    const validTz = (tz) => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return tz; } catch { return "UTC"; } };
+    const dayOf = (iso, tz) => { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: validTz(tz) }); } catch { return String(iso).slice(0, 10); } };
     const flying = flights.find((i) => { const x = timesOf(i); return !x.landed && (x.inAir || (now >= Date.parse(x.dep) && now < Date.parse(x.arr))); });
+    const lastLanded = [...flights].reverse().find((i) => { const x = timesOf(i); return x.landed || Date.parse(x.arr) < now; });
+    // "today" where the traveller is: at the last landing, else at the first departure
+    const hereTz = validTz((flying && flying.depTz) || (lastLanded && lastLanded.arrTz) || (flights[0] && flights[0].depTz) || "UTC");
+    const today = dayOf(new Date(now).toISOString(), hereTz);
     const stay = trip.items.find((i) => i && i.kind === "stay" && i.start <= today && today <= i.end);
     const next = flights.find((i) => Date.parse(timesOf(i).dep) > now);
-    const nowLine = flying ? P("tripFlying", shown(flying.number), flying.toCity || flying.to)
+    // the trip's span
+    const days = trip.items.flatMap((i) => (!i ? [] : i.kind === "flight" ? [dayOf(i.dep, i.depTz), dayOf(i.arr, i.arrTz)] : [i.start, i.end]))
+      .concat(trip.end ? [trip.end] : []).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d || "")).sort();
+    const first = days[0] || today, last = days[days.length - 1] || today;
+    const dn = (d) => Date.parse(d + "T00:00:00Z") / 864e5;
+    const total = Math.max(1, dn(last) - dn(first) + 1), dayNo = dn(today) - dn(first) + 1;
+    const day = (d) => fmtDate(d + "T12:00:00Z", "UTC", lang);
+    let nowLine = flying ? P("tripFlying", shown(flying.number), flying.toCity || flying.to)
       : stay ? P("tripAt", stay.city || stay.name)
       : next ? P("tripNext", shown(next.number), fmtDate(timesOf(next).dep, next.depTz, lang))
       : P("tripOver");
-    const day = (d) => fmtDate(d + "T12:00:00Z", "UTC", lang);
-    const rows = trip.items.map((i) => {
-      if (!i) return "";
+    let progress = "";
+    if (dayNo < 1) nowLine = dayNo === 0 ? P("tripTomorrow") : P("tripSoon", 1 - dayNo);
+    else if (dayNo <= total) progress = `<div class="bar"><i style="width:${Math.round((dayNo / total) * 100)}%"></i></div><div class="muted">${esc(P("tripDay", dayNo, total))}</div>`;
+    const dur = (m) => (m >= 60 ? (m % 60 ? P("tripH", Math.floor(m / 60), m % 60) : `${Math.floor(m / 60)} h`) : P("tripM", m));
+    // numbers at a glance
+    let km = 0;
+    const legs = [];
+    for (const i of flights) {
+      const a = coord(i.fromLat, i.fromLon), b = coord(i.toLat, i.toLon);
+      if (!a || !b) continue;
+      km += distKm({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
+      const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
+      legs.push({ a, b, ac: i.from, bc: i.to, done: x.landed || d1 < now, frac: i === flying && d1 > d0 ? Math.min(.98, Math.max(.02, (now - d0) / (d1 - d0))) : 0 });
+    }
+    const stays = trip.items.filter((i) => i && i.kind === "stay");
+    const nights = stays.reduce((n, i) => n + Math.max(0, dn(i.end) - dn(i.start)), 0);
+    const places = new Set([...stays.map((i) => i.city || i.name), ...flights.map((i) => i.toCity || i.to)].filter(Boolean)).size;
+    const stat = (n, l) => `<div class="stat"><b>${esc(String(n))}</b><span>${esc(l)}</span></div>`;
+    const stats = `<div class="stats">${stat(flights.length, P("tripFlights"))}${km ? stat(Math.round(km).toLocaleString(LOCALES[lang] || "de-CH"), P("tripKm")) : ""}` +
+      `${nights ? stat(nights, P("tripNights")) : ""}${places ? stat(places, P("tripPlaces")) : ""}</div>`;
+    const here = flying ? null : lastLanded ? coord(lastLanded.toLat, lastLanded.toLon) : null;
+    // the airports of the trip without home (where the first flight leaves and the last one lands)
+    const homeCodes = flights.length > 1 ? new Set([flights[0].from, flights[flights.length - 1].to]) : new Set();
+    const focus = [];
+    for (const g of legs) { if (!homeCodes.has(g.ac)) focus.push(g.a); if (!homeCodes.has(g.bc)) focus.push(g.b); }
+    const mapData = { legs, here, focus };
+    const map = legs.length ? `<div id="tmap"></div>` +
+      `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">` +
+      `<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>` +
+      `<script>(${TRIP_MAP_JS})(${JSON.stringify(mapData).replace(/</g, "\\u003c")});</script>` : "";
+    // the timeline, day by day
+    const card = (i) => {
       if (i.kind === "stay") {
-        return `<div class="it${i.end < today ? " past" : ""}"><div>🛏</div><div class="grow"><b>${esc(i.name)}</b>` +
-          `<span class="muted">${esc([i.city, `${day(i.start)} – ${day(i.end)}`].filter(Boolean).join(" · "))}</span></div></div>`;
+        const n = Math.max(0, dn(i.end) - dn(i.start)), isHere = i === stay;
+        return `<div class="ev${i.end < today ? " past" : ""}${isHere ? " here" : ""}"><div class="dot">🛏</div><div class="box">` +
+          `${isHere ? `<span class="pill live">● ${esc(P("tripHere"))}</span>` : ""}<b>${esc(i.name)}</b>` +
+          `<span class="muted">${esc([i.city, `${day(i.start)} – ${day(i.end)}`, n ? (n === 1 ? P("tripNight1") : P("tripNightsN", n)) : ""].filter(Boolean).join(" · "))}</span></div></div>`;
       }
-      if (i.kind !== "flight") return "";
-      const x = timesOf(i);
+      const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
       const status = x.landed ? t(lang, "landed") : i === flying ? t(lang, "inAir") : x.key ? t(lang, x.key) : "";
-      const link = watched(i.id) && !x.landed ? `<a href="/t/${esc(token)}/${esc(i.id)}">${esc(P("tripLive"))} ›</a>` : "";
-      return `<div class="it${x.landed ? " past" : ""}"><div>✈</div><div class="grow"><b>${esc(shown(i.number))} · ${esc(i.from)} → ${esc(i.to)}</b>` +
-        `<span class="muted">${esc([fmtDate(x.dep, i.depTz, lang), `${fmtTime(x.dep, i.depTz, lang)} – ${fmtTime(x.arr, i.arrTz, lang)}`, status].filter(Boolean).join(" · "))}</span></div>${link}</div>`;
-    }).join("");
-    const body = `<h1>${esc(trip.name)}</h1><div class="card"><span class="muted">${esc(P("tripNow"))}</span><div class="now">${esc(nowLine)}</div></div>` +
-      rows + `<p class="muted">${esc(P("local"))} · ${esc(P("reload"))}</p>`;
+      const soon = !x.landed && i !== flying && d0 > now && d0 - now < 36 * 3600e3 ? P("tripIn", dur(Math.round((d0 - now) / 6e4))) : "";
+      const link = watched(i.id) && !x.landed ? `<a class="btn" href="/t/${esc(token)}/${esc(i.id)}">${esc(P("tripLive"))} ›</a>` : "";
+      const mins = d1 > d0 ? Math.round((d1 - d0) / 6e4) : 0;
+      return `<div class="ev${x.landed ? " past" : ""}${i === flying ? " here" : ""}"><div class="dot">✈</div><div class="box">` +
+        `<div class="row"><span class="fn">${esc(shown(i.number))}</span>${status || soon ? `<span class="pill${i === flying ? " live" : ""}">${esc(status || soon)}</span>` : ""}</div>` +
+        `<div class="leg"><div><div class="code">${esc(i.from)}</div><div class="muted">${esc(i.fromCity || "")}</div><div class="tm">${esc(fmtTime(x.dep, i.depTz, lang))}</div></div>` +
+        `<div class="mid"><span>${esc(mins ? dur(mins) : "")}</span><i></i></div>` +
+        `<div class="right"><div class="code">${esc(i.to)}</div><div class="muted">${esc(i.toCity || "")}</div><div class="tm">${esc(fmtTime(x.arr, i.arrTz, lang))}</div></div></div>${link}</div></div>`;
+    };
+    const byDay = new Map();
+    for (const i of trip.items) {
+      if (!i || (i.kind !== "stay" && i.kind !== "flight")) continue;
+      const d = i.kind === "stay" ? i.start : dayOf(i.dep, i.depTz);
+      if (!/^\d{4}-\d\d-\d\d$/.test(d || "")) continue;
+      if (!byDay.has(d)) byDay.set(d, []);
+      byDay.get(d).push(i);
+    }
+    const sorted = [...byDay.keys()].sort();
+    const block = (d) => `<div class="day${d === today ? " today" : ""}"><h3>${esc(day(d))}${d === today ? ` <span class="pill live">${esc(P("tripToday"))}</span>` : ""}</h3>` +
+      byDay.get(d).map(card).join("") + `</div>`;
+    // what is over folds away; the day of the current stay stays open
+    const pastDays = sorted.filter((d) => d < today && !(stay && d === stay.start));
+    const rest = sorted.filter((d) => !pastDays.includes(d));
+    const timeline = (pastDays.length ? `<details class="pastdays"><summary>${esc(pastDays.length === 1 ? P("tripPast1") : P("tripPast", pastDays.length))}</summary>${pastDays.map(block).join("")}</details>` : "") +
+      rest.map(block).join("");
+    const body = `<header class="hero"><div class="eyebrow">${esc(P("tripTitle"))} · ${esc(day(first))} – ${esc(day(last))}</div>` +
+      `<h1>${esc(trip.name)}</h1><div class="nowline">${flying ? "✈" : `<span class="beat"></span>`} ${esc(nowLine)}</div>${progress}</header>` +
+      stats + map + `<div class="tl">${timeline}</div><p class="muted">${esc(P("local"))} · ${esc(P("reload"))}</p>`;
+    const css = `<style>body{background:radial-gradient(1200px 500px at 50% -120px,#24355e 0,#0b1220 60%) no-repeat,#0b1220}` +
+      `.hero{padding:26px 4px 18px}.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#9fb4e0}` +
+      `.hero h1{font-size:34px;line-height:1.1;margin:6px 0 12px;letter-spacing:-.02em}.nowline{font-size:19px;font-weight:650;display:flex;align-items:center;gap:10px}` +
+      `.beat{width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 #4ade8099;animation:b 2s infinite}@keyframes b{70%{box-shadow:0 0 0 10px #4ade8000}100%{box-shadow:0 0 0 0 #4ade8000}}` +
+      `.bar{height:6px;border-radius:6px;background:#ffffff1a;margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7fb0ff,#ffcf6e)}` +
+      `.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:6px 0 14px}.stat{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:10px 12px}` +
+      `.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}#tmap .leaflet-control-attribution{font-size:9px;background:#0b1220aa;color:#93a0b8}#tmap .leaflet-control-attribution a{color:#93a0b8}.stat span{font-size:12px;color:#93a0b8}` +
+      `#tmap{height:280px;border-radius:20px;margin-bottom:18px;background:#172033;border:1px solid #ffffff12}.pulse{width:14px;height:14px;border-radius:50%;background:#4ade80;border:2px solid #0b1220;animation:b 2s infinite}` +
+      `.day h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#93a0b8;margin:18px 0 8px;display:flex;gap:8px;align-items:center}.day.today h3{color:#f2f4f8}` +
+      `.ev{display:flex;gap:12px;position:relative}.ev:before{content:"";position:absolute;left:17px;top:38px;bottom:-8px;width:2px;background:#ffffff14}` +
+      `.dot{flex:none;width:36px;height:36px;border-radius:50%;background:#1d2a45;display:flex;align-items:center;justify-content:center;font-size:16px}` +
+      `.box{flex:1;min-width:0;background:#172033;border:1px solid #ffffff0f;border-radius:16px;padding:12px 14px;margin-bottom:10px}.box b{display:block}` +
+      `.ev.past{opacity:.5}.ev.here .box{border-color:#4ade8066;box-shadow:0 0 0 1px #4ade8033,0 8px 30px #4ade8014}.ev.here .dot{background:#4ade8026}` +
+      `.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.fn{font-weight:700}` +
+      `.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#7fb0ff22;color:#a9c8ff;white-space:nowrap}.pill.live{background:#4ade8022;color:#7ee2a8}` +
+      `.leg{display:flex;align-items:center;gap:10px;margin-top:8px}.leg .code{font-size:26px}.tm{font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}` +
+      `.mid{flex:1;text-align:center;font-size:12px;color:#93a0b8}.mid i{display:block;height:2px;margin-top:4px;background:linear-gradient(90deg,#ffffff10,#7fb0ff,#ffffff10)}` +
+      `.btn{display:inline-block;margin-top:10px;font-weight:600;font-size:14px;padding:7px 12px;border-radius:10px;background:#7fb0ff1f}` +
+      `.pastdays summary{cursor:pointer;color:#7fb0ff;font-weight:600;margin:10px 0;list-style:none}.pastdays summary::-webkit-details-marker{display:none}` +
+      `.pastdays summary:before{content:"▸ "}.pastdays[open] summary:before{content:"▾ "}</style>`;
     const shell = statusPage("", language).html;        // same frame and styles as the flight page
     const html = shell.replace(/<main>[\s\S]*<\/main>/, () => `<main>${body}<p class="muted">${esc(P("by"))}</p></main>`)
-      .replace(/<title>[^<]*<\/title>/, () => `<meta http-equiv="refresh" content="60"><title>${esc(trip.name)}</title>`);
+      .replace(/<title>[^<]*<\/title>/, () => `<meta http-equiv="refresh" content="60"><title>${esc(trip.name)}</title>${css}`);
     return { status: 200, html };
   }
   // time of the device's last sync (shown when the server has not queried anything itself yet)
