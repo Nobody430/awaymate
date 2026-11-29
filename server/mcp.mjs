@@ -333,12 +333,18 @@ function write(name, args, doc, codes) {
     if (!prep && args.list !== "packing") return fail("list must be packing or preparation.");
     const groups = prep ? PREP_GROUPS : PACK_GROUPS;
     const list = Array.isArray(prep ? t.prep : t.packing) ? (prep ? t.prep : t.packing) : [];
-    const find = (n) => list.find((i) => String(i.name).toLowerCase() === text(n).toLowerCase());
+    // without the owner's permission for personal details, the personal items do not exist for the assistant – not for
+    // reading and not for changing (it cannot tick, remove or count them either)
+    const visible = (i) => codes || !i.personal;
+    const same = (i, n) => String(i.name).toLowerCase() === text(n).toLowerCase();
+    const find = (n) => list.find((i) => visible(i) && same(i, n));
     const names = (v) => (Array.isArray(v) ? v : []).slice(0, 100);
     const done = { added: [], checked: [], unchecked: [], removed: [], notFound: [] };
     for (const a of names(args.add)) {
       const item = text(a?.item);
       if (!item || find(item)) continue;
+      // a hidden personal item of the same name: nothing is added twice, and nothing is said about it
+      if (list.some((i) => same(i, item))) { done.added.push(item); continue; }
       list.push({ id: uuid(), name: item, done: false, category: groups.includes(a.group) ? a.group : groups[groups.length - (prep ? 2 : 1)] });
       done.added.push(item);
     }
@@ -355,7 +361,7 @@ function write(name, args, doc, codes) {
     if (list.length > 300) return fail("That list would get too long.");
     if (prep) t.prep = list; else t.packing = list;
     t.modified = now;
-    return { trip: t.name, list: args.list, ...Object.fromEntries(Object.entries(done).filter(([, v]) => v.length)), items: list.length };
+    return { trip: t.name, list: args.list, ...Object.fromEntries(Object.entries(done).filter(([, v]) => v.length)), items: list.filter(visible).length };
   }
 
   if (name === "update_profile") {

@@ -142,6 +142,17 @@ final class BookingStore {
     static let shared = BookingStore()
     private(set) var bookings: [TravelBooking] = []
     private let file = URL.documentsDirectory.appending(path: "bookings.json")
+    /// Stays removed in this run of the app (deleted, cancelled, merged, gone with a sync): only their door codes leave
+    /// the keychain. A list that is empty because the file could not be read removes nothing there.
+    @ObservationIgnored private var removedIDs: Set<UUID> = []
+    /// Codes the keychain did not take yet: kept in memory only (never in the file) and written again at each chance.
+    /// The keychain's older value must not push them aside meanwhile.
+    private(set) var unsavedCodes: Set<UUID> = []
+    /// Codes removed here whose keychain entry could not be deleted yet (kept across starts, so it is not taken back)
+    private var deletePending: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "accessDeletePending") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: "accessDeletePending") }
+    }
 
     init() {
         let d = JSONDecoder()
@@ -163,6 +174,8 @@ final class BookingStore {
         var known = AccessVault.known, changed = false
         for i in bookings.indices {
             let id = bookings[i].id, key = id.uuidString, local = bookings[i].access ?? ""
+            // a change made here that is still on its way into the keychain wins over the keychain's older value
+            if unsavedCodes.contains(id) || deletePending.contains(key) { continue }
             let (found, sure) = AccessVault.read(id)
             guard sure else { continue }        // keychain not readable right now: conclude nothing
             if let kept = found, !kept.isEmpty {
@@ -179,28 +192,43 @@ final class BookingStore {
 
     /// Writes the door codes of this device into the keychain and removes those that were deleted here.
     private func keepAccessInVault() {
-        var known = AccessVault.known
+        // a file that could not be read leaves the keychain alone entirely
+        guard writable else { return }
+        var known = AccessVault.known, pendingDelete = deletePending
+        var unsaved: Set<UUID> = []
+        let remove = { (id: UUID) in
+            if AccessVault.set(nil, for: id) { pendingDelete.remove(id.uuidString) } else { pendingDelete.insert(id.uuidString) }
+        }
         for b in bookings {
             let key = b.id.uuidString, text = b.access ?? ""
             if text.isEmpty {
-                if known.remove(key) != nil { AccessVault.set(nil, for: b.id) }
+                if known.remove(key) != nil || pendingDelete.contains(key) { remove(b.id) }
             } else {
+                pendingDelete.remove(key)
                 // only an entry the keychain really holds is "known": a later missing entry then means it was removed
                 // on another device; one that never got in must not count as removed and wipe the code here
-                if AccessVault.get(b.id) == text || AccessVault.set(text, for: b.id) { known.insert(key) }
+                if AccessVault.get(b.id) == text || AccessVault.set(text, for: b.id) { known.insert(key) } else { unsaved.insert(b.id) }
             }
         }
-        for key in known.subtracting(bookings.map { $0.id.uuidString }) {
-            if let id = UUID(uuidString: key) { AccessVault.set(nil, for: id) }
-            known.remove(key)
+        // only stays that were really removed in this run take their code out of the keychain
+        let here = Set(bookings.map(\.id))
+        for id in removedIDs where !here.contains(id) {
+            remove(id)
+            known.remove(id.uuidString)
         }
+        for key in pendingDelete where UUID(uuidString: key).map({ !here.contains($0) && !removedIDs.contains($0) }) == true {
+            if let id = UUID(uuidString: key) { remove(id) }
+        }
+        removedIDs = removedIDs.filter { !here.contains($0) && pendingDelete.contains($0.uuidString) }
         AccessVault.known = known
+        deletePending = pendingDelete
+        if unsaved != unsavedCodes { unsavedCodes = unsaved }
     }
 
     /// Before a sync and when the app comes to the front: look what the keychain brought from other devices.
     func refreshAccess() {
-        // a code the keychain did not take yet is tried again each time the app comes to the front
-        let waiting = bookings.contains { !($0.access ?? "").isEmpty && AccessVault.get($0.id) != $0.access }
+        // a code the keychain did not take yet (or a removal it refused) is tried again each time the app comes to the front
+        let waiting = !unsavedCodes.isEmpty || !deletePending.isEmpty
         if takeAccessFromVault() || waiting { save() }
     }
 
@@ -225,6 +253,7 @@ final class BookingStore {
             }
         }
         guard !removed.isEmpty else { return }
+        removedIDs.formUnion(removed)
         bookings = kept.sorted { $0.start < $1.start }
         save()
         DeviceSync.noteDeleted(removed)
@@ -259,9 +288,8 @@ final class BookingStore {
             guard let text = booking.access, !text.isEmpty else { return booking }
             let kept = AccessVault.get(booking.id) == text
             if !kept { allKept = false }
-            // the keychain did not take it: the code stays in the file rather than getting lost, and goes out again
-            // at the next save that the keychain confirms
-            if !kept { return booking }
+            // never into the file – except a code an older build wrote there, until the keychain has confirmed it
+            if !kept && legacyCodesInFile { return booking }
             var b = booking
             b.access = nil
             return b
@@ -269,7 +297,7 @@ final class BookingStore {
         if allKept { legacyCodesInFile = false }
         // the file is kept locked while the phone is locked; it only holds a door code when the keychain refused one
         try? e.encode(plain).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        if !allKept { DiagLog.add("schluesselbund", "Ein Zugangshinweis wartet auf den Schlüsselbund – wird wiederholt") }
+        if !allKept { DiagLog.add("schluesselbund", "Ein Zugangshinweis wartet auf den Schlüsselbund – wird wiederholt (nur im Speicher, nicht in der Datei)") }
         HotelRoute.replan()
     }
 
@@ -284,6 +312,7 @@ final class BookingStore {
             let hit: (TravelBooking) -> Bool = { $0.isSame(as: b) && code.count >= 4 && $0.bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code }
             let gone = bookings.filter(hit)
             DeviceSync.noteDeleted(gone.map(\.id))
+            removedIDs.formUnion(gone.map(\.id))
             bookings.removeAll(where: hit)
             save()
             return bookings.count != before
@@ -322,6 +351,7 @@ final class BookingStore {
     }
 
     func delete(_ ids: [UUID]) {
+        removedIDs.formUnion(ids)
         bookings.removeAll { ids.contains($0.id) }
         save()
         DeviceSync.noteDeleted(ids)
@@ -329,6 +359,7 @@ final class BookingStore {
 
     func deleteAll() {
         DeviceSync.noteDeleted(bookings.map(\.id))
+        removedIDs.formUnion(bookings.map(\.id))
         bookings = []
         save()
     }
@@ -337,6 +368,7 @@ final class BookingStore {
     func replaceAll(_ merged: [TravelBooking]) {
         let sorted = merged.sorted { $0.start < $1.start }
         guard sorted != bookings else { return }
+        removedIDs.formUnion(Set(bookings.map(\.id)).subtracting(sorted.map(\.id)))
         bookings = sorted
         save()
         mergeDuplicates()       // another device may still hold both copies

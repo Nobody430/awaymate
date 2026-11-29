@@ -1343,7 +1343,18 @@
   "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.",
   "Mitteilungen gehen direkt an Apple.",
   "Mitteilungen über das Relay: Ausweis vorhanden, bereit.",
-  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an."
+  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.",
+  "Nur die Kopie löschen",
+  "Kopie löschen und alle Links beenden",
+  "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.",
+  "Alle geteilten Links beenden",
+  "Beenden",
+  "%lld Links beendet.",
+  "Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.",
+  "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.",
+  "Schutz der Türcodes ausschalten",
+  "Unlesbare Antwort vom KI-Dienst (HTTP %lld).",
+  "Der KI-Dienst hat die Anfrage abgelehnt (%@)."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

@@ -84,6 +84,7 @@
 "%lld Flüge importiert." = "%lld Flüge importiert.";
 "%lld Flüge mit Live-Daten" = "%lld Flüge mit Live-Daten";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld Flüge · im Schnitt %@%lld Min.";
+"%lld Links beendet." = "%lld Links beendet.";
 "%lld Länder" = "%lld Länder";
 "%lld Länder auf der Karte markieren" = "%lld Länder auf der Karte markieren";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen.";
@@ -195,11 +196,13 @@
 "Alle Flüge löschen" = "Alle Flüge löschen";
 "Alle Häkchen entfernen" = "Alle Häkchen entfernen";
 "Alle Notizen" = "Alle Notizen";
+"Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen." = "Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.";
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate";
 "Alle abmelden" = "Alle abmelden";
 "Alle anzeigen" = "Alle anzeigen";
 "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen." = "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen.";
 "Alle diese Länder leuchten auf deiner Karte schon." = "Alle diese Länder leuchten auf deiner Karte schon.";
+"Alle geteilten Links beenden" = "Alle geteilten Links beenden";
 "Alle löschen" = "Alle löschen";
 "Alle zurücksetzen" = "Alle zurücksetzen";
 "Alles eingepackt" = "Alles eingepackt";
@@ -307,6 +310,7 @@
 "Awaymate – Flug- und Reise-App. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate – Flug- und Reise-App. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Awaymate – eigener Flug-Tracker. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate – eigener Flug-Tracker. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Bearbeiten" = "Bearbeiten";
+"Beenden" = "Beenden";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst.";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig.";
 "Bei bekannten Anbietern trägt die App den Server selbst ein. Sonst steht er in der Hilfe deines Anbieters unter „IMAP“. Der Port ist fast immer 993." = "Bei bekannten Anbietern trägt die App den Server selbst ein. Sonst steht er in der Hilfe deines Anbieters unter „IMAP“. Der Port ist fast immer 993.";
@@ -422,6 +426,7 @@
 "Der Buchungscode wird dabei kopiert." = "Der Buchungscode wird dabei kopiert.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel.";
 "Der Flug wurde umgeleitet." = "Der Flug wurde umgeleitet.";
+"Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Der KI-Dienst hat die Anfrage abgelehnt (%@).";
 "Der Mailserver antwortet nicht." = "Der Mailserver antwortet nicht.";
 "Der Mailserver hat abgelehnt: %@" = "Der Mailserver hat abgelehnt: %@";
 "Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben." = "Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben.";
@@ -453,6 +458,7 @@
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@";
 "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus." = "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.";
+"Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit." = "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.";
 "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet.";
@@ -761,6 +767,7 @@
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren.";
 "Kopfhörer" = "Kopfhörer";
 "Kopie auf dem Server löschen" = "Kopie auf dem Server löschen";
+"Kopie löschen und alle Links beenden" = "Kopie löschen und alle Links beenden";
 "Kopien von Pass und Tickets aufs Handy laden" = "Kopien von Pass und Tickets aufs Handy laden";
 "Kopiert" = "Kopiert";
 "Kosten werden direkt von deinem Claude-Guthaben abgebucht. Die Mail-Texte gehen dafür verschlüsselt an Anthropic." = "Kosten werden direkt von deinem Claude-Guthaben abgebucht. Die Mail-Texte gehen dafür verschlüsselt an Anthropic.";
@@ -900,6 +907,7 @@
 "Noch keine Flüge" = "Noch keine Flüge";
 "Noch keine Reisen." = "Noch keine Reisen.";
 "Noch keine Statistik" = "Noch keine Statistik";
+"Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder." = "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.";
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise.";
 "Nochmals senden" = "Nochmals senden";
 "Nordamerika" = "Nordamerika";
@@ -915,6 +923,7 @@
 "Notizen, Sitzplatz und Dokumente dieses Flugs gehen verloren." = "Notizen, Sitzplatz und Dokumente dieses Flugs gehen verloren.";
 "Notruf" = "Notruf";
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem";
+"Nur die Kopie löschen" = "Nur die Kopie löschen";
 "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Nur noch %lld Min. zum Umsteigen auf %@ in %@";
 "Nächte" = "Nächte";
@@ -1045,6 +1054,7 @@
 "Schlüssel" = "Schlüssel";
 "Schlüssel hier einfügen" = "Schlüssel hier einfügen";
 "Schritte" = "Schritte";
+"Schutz der Türcodes ausschalten" = "Schutz der Türcodes ausschalten";
 "Secret 1 – Name: CLOUDFLARE_API_TOKEN · Inhalt: der Token aus Teil 2." = "Secret 1 – Name: CLOUDFLARE_API_TOKEN · Inhalt: der Token aus Teil 2.";
 "Secret 2 – Name: CLOUDFLARE_ACCOUNT_ID · Inhalt: die Account ID aus Teil 2." = "Secret 2 – Name: CLOUDFLARE_ACCOUNT_ID · Inhalt: die Account ID aus Teil 2.";
 "Secret 3 – Name: SERVER_TOKEN · Inhalt: ein langes, selbst erfundenes Passwort (mind. 24 Zeichen, nur Buchstaben und Zahlen). Du brauchst es gleich nochmal in Awaymate." = "Secret 3 – Name: SERVER_TOKEN · Inhalt: ein langes, selbst erfundenes Passwort (mind. 24 Zeichen, nur Buchstaben und Zahlen). Du brauchst es gleich nochmal in Awaymate.";
@@ -1164,6 +1174,7 @@
 "Unbekannter Flughafen-Code" = "Unbekannter Flughafen-Code";
 "Unerwartete Antwort vom Server." = "Unerwartete Antwort vom Server.";
 "Ungültige Adresse." = "Ungültige Adresse.";
+"Unlesbare Antwort vom KI-Dienst (HTTP %lld)." = "Unlesbare Antwort vom KI-Dienst (HTTP %lld).";
 "Unlesbare Antwort vom KI-Dienst (HTTP %lld): " = "Unlesbare Antwort vom KI-Dienst (HTTP %lld): ";
 "Unter „API Keys“ auf „Create API Key“ tippen, Beschreibung „Awaymate“, und den Key kopieren." = "Unter „API Keys“ auf „Create API Key“ tippen, Beschreibung „Awaymate“, und den Key kopieren.";
 "Unter „API Keys“ → „Create Key“ → Name „Awaymate“ → Key kopieren (beginnt mit sk-ant-, wird nur einmal angezeigt)." = "Unter „API Keys“ → „Create Key“ → Name „Awaymate“ → Key kopieren (beginnt mit sk-ant-, wird nur einmal angezeigt).";

@@ -475,6 +475,8 @@ struct TripShareSection: View {
 
     private func setToken(_ token: String?) {
         var t = trip
+        // a link that is switched off ends for good, also where another device still has it
+        if token == nil { PushClient.revokeShare(t.shareToken) }
         t.shareToken = token
         store.upsert(t)
         PushClient.scheduleSync()

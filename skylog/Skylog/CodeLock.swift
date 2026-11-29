@@ -61,6 +61,17 @@ final class CodeLock {
 
     @MainActor func lock() { openUntil = .distantPast }
 
+    /// Asks for Face ID or the phone's code every time (switching the protection off must not be possible for someone
+    /// who just picked up an unlocked phone). A phone without any code has nothing to ask with.
+    @MainActor func confirmOwner(_ reason: String) async -> Bool {
+        let ctx = LAContext()
+        var error: NSError?
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            return (error as? LAError)?.code == .passcodeNotSet
+        }
+        return (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+    }
+
     /// Leaving the app (app switcher, control centre): cover the codes before iOS takes its picture of the screen,
     /// but not while the Face ID question itself is up.
     @MainActor func lockOnLeave() { if !asking { lock() } }

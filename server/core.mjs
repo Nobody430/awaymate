@@ -249,6 +249,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (!r.ok && r.reason === "ticket" && pass.ticket) {
       const d = state.devices[pass.owner || token];
       if (d) {
+        // what could not go out waits (half an hour at most) and goes out once the new pass is there
+        if (payload && opts.type !== "ticket") d.pendingPushes = [...(d.pendingPushes || []), { token, payload, opts: { type: opts.type, priority: opts.priority }, at: Date.now() }].slice(-10);
         d.spentTickets = [...(d.spentTickets || []), pass.ticket].slice(-20);
         if (pass.owner) { delete (d.liveTickets || {})[token]; delete (d.liveAsked || {})[token]; }
         else { delete d.relayTicket; delete d.ticketAsked; }
@@ -595,6 +597,32 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
 
   // ---------- connector for AI assistants (MCP) with sign-in ----------
   const sha256 = async (text) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  // The connector password is stored as PBKDF2 (slow on purpose, so a copy of the state does not give weak passwords
+  // away quickly). Hashes from before ("plain" SHA-256) still count and are upgraded at the next good sign-in.
+  const PW_ROUNDS = 100_000;
+  async function pwHash(salt, password) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: PW_ROUNDS }, key, 256);
+    return `pbkdf2:${PW_ROUNDS}:${hex(new Uint8Array(bits))}`;
+  }
+  async function pwGood(salt, hash, password) {
+    if (!salt || typeof hash !== "string") return false;
+    if (hash.startsWith("pbkdf2:")) return safeEqual(await pwHash(salt, password), hash);
+    return safeEqual(hex(await sha256(salt + password)), hash);
+  }
+  // Sign-ins are kept under a hash of their token, so a copy of the state holds no usable bearer token.
+  const tokenKey = async (t) => "h:" + hex(await sha256(String(t)));
+  /** The entry for a presented token: by its hash, or (sign-ins from before) under the token itself, moved over. */
+  async function grantFor(map, token) {
+    if (typeof token !== "string" || !token) return null;
+    const k = await tokenKey(token);
+    const hit = own(map, k);
+    if (hit) return { key: k, entry: hit };
+    const old = own(map, token);
+    if (!old) return null;
+    delete map[token]; map[k] = old;
+    return { key: k, entry: old };
+  }
   const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
   const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const randomToken = (n = 32) => base64url(crypto.getRandomValues(new Uint8Array(n)));
@@ -617,9 +645,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const next = { on: m.on, write: m.write === true, codes: m.codes === true, changedAt: at, salt: state.mcp?.salt, hash: state.mcp?.hash };
     // the app sends the password along whenever the connector is on; only a different one counts as a change
     if (typeof m.password === "string" && m.password.length >= 8 && m.password.length <= 200 &&
-        !(next.salt && hex(await sha256(next.salt + m.password)) === next.hash)) {
+        !(await pwGood(next.salt, next.hash, m.password))) {
       next.salt = randomToken(12);
-      next.hash = hex(await sha256(next.salt + m.password));
+      next.hash = await pwHash(next.salt, m.password);
     }
     // off, a new password or "sign everyone out": every assistant has to sign in again
     // … and so does a right that is newly granted: an assistant that signed in for reading does not silently get
@@ -719,16 +747,18 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       mine.n += 1; mine.at = nowMs; all.n += 1; all.at = nowMs;
       if (mine.n >= 10) { mine.n = 0; mine.until = nowMs + 15 * 60_000; }
       if (all.n >= 200) { all.n = 0; all.until = nowMs + 15 * 60_000; }
-      const good = safeEqual(hex(await sha256(state.mcp.salt + String(q.password || ""))), state.mcp.hash);
+      const good = await pwGood(state.mcp.salt, state.mcp.hash, String(q.password || ""));
       if (!good) {
         await save();
         return { status: 401, html: loginPage(q, lang, true) };
       }
+      // a password stored the old way is stored again the slow way (same password, so nobody is signed out)
+      if (!String(state.mcp.hash).startsWith("pbkdf2:")) state.mcp.hash = await pwHash(state.mcp.salt, String(q.password || ""));
       delete book[who];
       all.n = Math.max(0, all.n - 1);
       tidyOAuth();
       const code = randomToken(24);
-      oauth().codes[code] = { client: q.client_id, redirect: q.redirect_uri, challenge: q.code_challenge, exp: Date.now() + 5 * 60_000 };
+      oauth().codes[await tokenKey(code)] = { client: q.client_id, redirect: q.redirect_uri, challenge: q.code_challenge, exp: Date.now() + 5 * 60_000 };
       await save();
       const back = new URL(q.redirect_uri);
       back.searchParams.set("code", code);
@@ -739,15 +769,15 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const q = form(), o = oauth();
       let client = null;
       if (q.grant_type === "authorization_code") {
-        const c = own(o.codes, q.code);
-        if (c) delete o.codes[q.code];
+        const g = await grantFor(o.codes, q.code), c = g?.entry;
+        if (g) delete o.codes[g.key];
         const ok = alive(c) && c.client === q.client_id && c.redirect === q.redirect_uri &&
           base64url(await sha256(String(q.code_verifier || ""))) === c.challenge;
         if (!ok) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
         client = c.client;
       } else if (q.grant_type === "refresh_token") {
-        const r = own(o.refresh, q.refresh_token);
-        if (r) delete o.refresh[q.refresh_token];
+        const g = await grantFor(o.refresh, q.refresh_token), r = g?.entry;
+        if (g) delete o.refresh[g.key];
         // the assistant it was given to must still be registered
         if (!alive(r) || (q.client_id && r.client !== q.client_id) || !own(o.clients, r.client)) { await save(); return { status: 400, json: { error: "invalid_grant" } }; }
         client = r.client;
@@ -756,8 +786,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       }
       tidyOAuth();
       const access = randomToken(32), refresh = randomToken(32);
-      o.access[access] = { client, exp: Date.now() + 3600_000 };
-      o.refresh[refresh] = { client, exp: Date.now() + 60 * 86400_000 };
+      o.access[await tokenKey(access)] = { client, exp: Date.now() + 3600_000 };
+      o.refresh[await tokenKey(refresh)] = { client, exp: Date.now() + 60 * 86400_000 };
       await save();
       return { status: 200, json: { access_token: access, token_type: "Bearer", expires_in: 3600, refresh_token: refresh, scope: "awaymate" },
                headers: { "cache-control": "no-store" } };
@@ -789,7 +819,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.path === "/mcp" || req.path.startsWith("/mcp/")) {
       if (!connectorOn() || req.path !== "/mcp") return { status: 404, json: { error: "not found" } };
       const token = (req.authorization || "").replace(/^Bearer\s+/i, "");
-      const grant = own(oauth().access, token);
+      const grant = (await grantFor(oauth().access, token))?.entry || null;
       if (!alive(grant)) {
         return { status: 401, json: { error: "unauthorized" },
                  headers: { "www-authenticate": `Bearer resource_metadata="${req.origin || ""}/.well-known/oauth-protected-resource"` } };
@@ -959,11 +989,25 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       // a device belongs to whoever synced it last: the owner (server password) or a guest (invitation code)
       dev.guest = guestCode || undefined;
       dev.seen = Date.now();
+      // links the owner took back: kept on the server, taken off every phone's copy, never shown again – even when an
+      // older phone that missed the change sends them once more
+      if (Array.isArray(body.revokedShares)) {
+        state.revokedShares ||= {};
+        // a guest can only take back its own links
+        const mine = (t) => !guestCode || (dev.flights || []).some((f) => f.share === t) || (dev.trips || []).some((x) => x.token === t);
+        for (const t of body.revokedShares.slice(0, 200)) if (typeof t === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(t) && mine(t)) state.revokedShares[t] ||= Date.now();
+        const all = Object.entries(state.revokedShares);
+        if (all.length > 2000) for (const [k] of all.sort((a, b) => a[1] - b[1]).slice(0, all.length - 2000)) delete state.revokedShares[k];
+        for (const d of Object.values(state.devices)) {
+          for (const f of d.flights || []) if (f.share && revoked(f.share)) f.share = undefined;
+          if (Array.isArray(d.trips)) d.trips = d.trips.filter((x) => !revoked(x.token));
+        }
+      }
       dev.flights = (body.flights || []).slice(0, guestCode ? 10 : 50).map((f) =>
-        typeof f.share === "string" && !/^[A-Za-z0-9_-]{20,64}$/.test(f.share) ? { ...f, share: undefined } : f);
+        typeof f.share === "string" && (!/^[A-Za-z0-9_-]{20,64}$/.test(f.share) || revoked(f.share)) ? { ...f, share: undefined } : f);
       if (Array.isArray(body.trips)) {
         dev.trips = body.trips.slice(0, 5)
-          .filter((x) => x && typeof x.token === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x.token))
+          .filter((x) => x && typeof x.token === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x.token) && !revoked(x.token))
           .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), end: /^\d{4}-\d\d-\d\d$/.test(x.end || "") ? x.end : undefined, items: (Array.isArray(x.items) ? x.items : []).slice(0, 60) }));
       }
       // only real push addresses, and not more than the phone has flights
@@ -1016,11 +1060,20 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       dev.updated = new Date().toISOString();
       state.devices[body.deviceToken] = dev;
       await save();
+      // notifications that waited for a new pass go out now, as long as they are still fresh
+      if (cfg.pushMode === "relay" && dev.pendingPushes?.length) {
+        const waiting = dev.pendingPushes.filter((x) => Date.now() - x.at < 30 * MIN);
+        dev.pendingPushes = [];
+        for (const x of waiting) {
+          if (!relayPass(x.token).ticket) { dev.pendingPushes.push(x); continue; }
+          await sendWithPass(x.token, x.payload, x.opts).catch(() => {});
+        }
+      }
       // how the phone's notifications travel: straight to Apple, or through the relay with or without its pass yet.
-      // `renew`: the pass the phone sent was taken back – it should forget it.
+      // `renewRelayTicket`: the pass the phone sent was taken back – the phone forgets exactly that one (not a newer one)
       const relay = cfg.pushMode !== "relay" ? cfg.pushMode : dev.relayTicket ? "ready" : "waiting";
-      const renew = typeof body.relayTicket === "string" && (dev.spentTickets || []).includes(body.relayTicket);
-      return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, ...(renew ? { renewRelayTicket: true } : {}) }, after: loop };
+      const renew = typeof body.relayTicket === "string" && (dev.spentTickets || []).includes(body.relayTicket) ? body.relayTicket : null;
+      return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, ...(renew ? { renewRelayTicket: renew } : {}) }, after: loop };
     }
     if (req.method === "POST" && req.path === "/sync") return syncDevice(body, null);
 
@@ -1085,6 +1138,33 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   const chosenLang = (req) => { const c = new URLSearchParams(String(req.query || "").replace(/^\?/, "")).get("lang"); return c && PAGE[c] ? c : null; };
   const pageText = (lang) => (k, ...a) => (PAGE[lang][k] || k).replace(/\{(\d)\}/g, (_, i) => String(a[Number(i)] ?? ""));
 
+  // Every public link has an end: a flight's a day after its landing (or, without a landing time, a day after its
+  // departure plus a day), a trip's a day after its last day. Without any date to go by, the link shows nothing.
+  // A link the owner took back shows nothing either, whichever phone still sends it.
+  const revoked = (token) => !!(state.revokedShares && Object.hasOwn(state.revokedShares, token));
+  function flightShareAlive({ f, snap }) {
+    if (revoked(f.share)) return false;
+    let end = Date.parse(snap.on || snap.arr || f.arr || f.arrPlanned || "");
+    if (Number.isNaN(end)) end = Date.parse(f.dep || f.depPlanned || "") + DAY_AFTER;
+    return !Number.isNaN(end) && Date.now() <= end + DAY_AFTER;
+  }
+  function tripShareAlive(trip) {
+    if (revoked(trip.token)) return false;
+    const ends = (trip.items || []).map((i) => (i && i.kind === "flight" ? Date.parse(i.arr || i.dep || "") : i && i.end ? Date.parse(i.end + "T23:59:59Z") : NaN))
+      .concat(trip.end ? [Date.parse(trip.end + "T23:59:59Z")] : []).filter((t) => !Number.isNaN(t));
+    return ends.length > 0 && Date.now() <= Math.max(...ends) + DAY_AFTER;
+  }
+  /** A public link that still shows something (used by a server that has moved, before it sends anyone on) */
+  function shareAlive(token) {
+    for (const d of Object.values(state.devices)) {
+      const f = (d.flights || []).find((x) => x.share === token);
+      if (f && flightShareAlive({ f, snap: (d.last || {})[f.id] || {} })) return true;
+      const t = (d.trips || []).find((x) => x.token === token);
+      if (t && tripShareAlive(t)) return true;
+    }
+    return false;
+  }
+
   /** `preset` = a flight reached through a trip link ({ f, snap, dev, back }) instead of its own share id. */
   function statusPage(id, language, preset) {
     const lang = pageLang(language);
@@ -1097,10 +1177,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       }
     }
     // A link is for following a flight, not for good: a day after the landing it shows nothing any more.
-    if (found && !preset) {
-      const landed = Date.parse(found.snap.on || found.snap.arr || found.f.arr || found.f.arrPlanned || "");
-      if (!Number.isNaN(landed) && Date.now() > landed + DAY_AFTER) found = null;
-    }
+    if (found && !preset && !flightShareAlive(found)) found = null;
     const page = (body, refresh) => ({
       status: found ? 200 : 404,
       html: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
@@ -1159,14 +1236,14 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (livePos) mapNote = P("live", fmtTime(new Date(livePos.t).toISOString(), f.depTz, lang));
       else if (airborne && !snap.landed) mapNote = P("est");
       // the map comes from other hosts (map library and tiles): only when the visitor asks for it. The choice is
-      // remembered on this browser, so the page that refreshes every minute keeps showing it.
+      // remembered for this one link in this tab, so the page that refreshes every minute keeps showing it.
       map = `<div id="map" hidden></div>${mapNote ? `<p class="muted">${esc(mapNote)}</p>` : ""}` +
         `<button id="mapbtn" class="mapbtn" type="button">🗺 ${esc(P("tripMap"))}</button><p class="muted" id="mapnote">${esc(P("tripMapNote"))}</p>` +
-        `<script>(function(){var b=document.getElementById("mapbtn");function go(){b.disabled=true;try{sessionStorage.setItem("awmap","1")}catch(e){}` +
+        `<script>(function(){var b=document.getElementById("mapbtn");function go(){b.disabled=true;try{sessionStorage.setItem("awmap:"+location.pathname,"1")}catch(e){}` +
         `var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";c.crossOrigin="anonymous";document.head.appendChild(c);` +
         `var j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";j.crossOrigin="anonymous";` +
         `j.onload=function(){b.remove();document.getElementById("mapnote").remove();document.getElementById("map").hidden=false;var D=${JSON.stringify(data).replace(/</g, "\\u003c")};(${MAP_JS})(D);};` +
-        `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);}b.onclick=go;try{if(sessionStorage.getItem("awmap")==="1")go()}catch(e){}})();</script>`;
+        `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);}b.onclick=go;try{if(sessionStorage.getItem("awmap:"+location.pathname)==="1")go()}catch(e){}})();</script>`;
     }
     // Flight data while airborne (from the live position)
     let flightTiles = "";
@@ -1223,11 +1300,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       }
     }
     // … and a trip's link a day after its last flight has landed or its last stay has ended
-    if (trip) {
-      const ends = (trip.items || []).map((i) => (i && i.kind === "flight" ? Date.parse(i.arr || i.dep || "") : i && i.end ? Date.parse(i.end + "T23:59:59Z") : NaN))
-        .concat(trip.end ? [Date.parse(trip.end + "T23:59:59Z")] : []).filter((t) => !Number.isNaN(t));
-      if (ends.length && Date.now() > Math.max(...ends) + DAY_AFTER) trip = null;
-    }
+    if (trip && !tripShareAlive(trip)) trip = null;
     if (!trip) return statusPage("", language);
     const watched = (id) => (dev.flights || []).find((f) => f.id === id);
     const snapOf = (id) => (dev.last || {})[id] || {};
@@ -1294,11 +1367,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // the map comes from other hosts (map library and tiles): only when the visitor asks for it
     const map = legs.length ? `<div id="tmap" hidden></div><button id="mapbtn" class="mapbtn" type="button">🗺 ${esc(P("tripMap"))}</button>` +
       `<p class="muted" id="mapnote">${esc(P("tripMapNote"))}</p>` +
-      `<script>(function(){var b=document.getElementById("mapbtn");function go(){b.disabled=true;try{sessionStorage.setItem("awmap","1")}catch(e){}` +
+      `<script>(function(){var b=document.getElementById("mapbtn");function go(){b.disabled=true;try{sessionStorage.setItem("awmap:"+location.pathname,"1")}catch(e){}` +
       `var c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";c.integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H";c.crossOrigin="anonymous";document.head.appendChild(c);` +
       `var j=document.createElement("script");j.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";j.integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH";j.crossOrigin="anonymous";` +
       `j.onload=function(){b.remove();document.getElementById("mapnote").remove();var m=document.getElementById("tmap");m.hidden=false;(${TRIP_MAP_JS})(${JSON.stringify(mapData).replace(/</g, "\\u003c")});};` +
-      `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);}b.onclick=go;try{if(sessionStorage.getItem("awmap")==="1")go()}catch(e){}})();</script>` : "";
+      `j.onerror=function(){b.disabled=false;};document.head.appendChild(j);}b.onclick=go;try{if(sessionStorage.getItem("awmap:"+location.pathname)==="1")go()}catch(e){}})();</script>` : "";
     // the timeline, day by day
     const card = (i) => {
       if (i.kind === "stay") {
@@ -1389,8 +1462,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.path === "/move/export" && req.method === "GET" && cfg.token && safeEqual(req.authorization || "", `Bearer ${cfg.token}`)) return moveExport();
     if (req.method === "GET" && (req.path.startsWith("/s/") || req.path.startsWith("/t/"))) {
       const token = req.path.slice(3).split("/")[0];
-      const known = /^[A-Za-z0-9_-]{20,64}$/.test(token) && Object.values(state.devices).some((d) =>
-        (d.flights || []).some((f) => f.share === token) || (d.trips || []).some((t) => t.token === token));
+      // only a link that would still show something is sent on; an expired or taken-back one learns nothing
+      const known = /^[A-Za-z0-9_-]{20,64}$/.test(token) && shareAlive(token);
       return known ? { status: 308, redirect: to + req.path } : { status: 404, json: { error: "not found" } };
     }
     const bearer = (req.authorization || "").replace(/^Bearer\s+/i, "");
@@ -1408,7 +1481,9 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
 function withoutAccess(text) {
   if (typeof text !== "string") return text;
   let doc;
-  try { doc = JSON.parse(text); } catch { return text; }
+  // not readable as a document: every "access" field is cut out of the text itself, so no code survives either way
+  const cut = () => text.replace(/"access"\s*:\s*"(?:[^"\\]|\\.)*"\s*,?/g, "");
+  try { doc = JSON.parse(text); } catch { return cut(); }
   if (!doc || typeof doc !== "object" || !Array.isArray(doc.bookings)) return text;
   let found = false;
   for (const b of doc.bookings) if (b && typeof b === "object" && "access" in b) { delete b.access; found = true; }

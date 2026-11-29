@@ -151,19 +151,25 @@ enum AIClient {
         let status = http?.statusCode ?? 0
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             if (500...599).contains(status) || status == 429 { throw Failure(message: String(localized: "KI-Dienst überlastet – bitte später nochmal."), retryable: true) }
-            throw Failure(message: String(localized: "Unlesbare Antwort vom KI-Dienst (HTTP \(status)): ") + String(decoding: data.prefix(200), as: UTF8.self))
+            // the answer itself is not kept: it could repeat parts of a mail
+            throw Failure(message: String(localized: "Unlesbare Antwort vom KI-Dienst (HTTP \(status))."))
         }
         guard status == 200 else {
-            let msg = (json["error"] as? [String: Any])?["message"] as? String ?? "HTTP \(status)"
+            // the service's own error text is only looked at, never kept or shown: it may quote the mail that was sent.
+            // What is kept is the kind of error and the HTTP status.
+            let err = json["error"] as? [String: Any]
+            let raw = (err?["message"] as? String ?? "").lowercased()
+            let kind = (err?["type"] as? String ?? err?["code"] as? String ?? "").filter { $0.isLetter || $0 == "_" }.prefix(40)
+            let msg = kind.isEmpty ? "HTTP \(status)" : "\(kind), HTTP \(status)"
             let wait = http?.value(forHTTPHeaderField: "retry-after").flatMap(Double.init).map { min($0, 60) }
             switch status {
             case 401: throw Failure(message: String(localized: "API-Key ungültig."), fatal: true)
             case 402: throw Failure(message: String(localized: "Kein Guthaben mehr auf dem KI-Konto."), fatal: true)
-            case 429 where msg.lowercased().contains("quota") || msg.lowercased().contains("credit") || msg.lowercased().contains("billing"):
+            case 429 where raw.contains("quota") || raw.contains("credit") || raw.contains("billing"):
                 throw Failure(message: String(localized: "Kein Guthaben mehr auf dem KI-Konto. (\(msg))"), fatal: true)
             case 429: throw Failure(message: String(localized: "Zu viele Anfragen – kurz warten. (\(msg))"), retryable: true, retryAfter: wait)
             case 408, 529, 500...599: throw Failure(message: String(localized: "KI-Dienst überlastet – bitte später nochmal."), retryable: true, retryAfter: wait)
-            default: throw Failure(message: msg)
+            default: throw Failure(message: String(localized: "Der KI-Dienst hat die Anfrage abgelehnt (\(msg))."))
             }
         }
         return json

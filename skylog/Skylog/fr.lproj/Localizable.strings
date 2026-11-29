@@ -84,6 +84,7 @@
 "%lld Flüge importiert." = "%lld vols importés.";
 "%lld Flüge mit Live-Daten" = "%lld vols avec données en direct";
 "%lld Flüge · im Schnitt %@%lld Min." = "%lld vols · en moyenne %@%lld min";
+"%lld Links beendet." = "%lld liens désactivés.";
 "%lld Länder" = "%lld pays";
 "%lld Länder auf der Karte markieren" = "Marquer %lld pays sur la carte";
 "%lld Länder – eingefärbt auf dem Globus. Zum Drehen ziehen." = "%lld pays – colorés sur le globe. Fais glisser pour le tourner.";
@@ -195,11 +196,13 @@
 "Alle Flüge löschen" = "Supprimer tous les vols";
 "Alle Häkchen entfernen" = "Tout décocher";
 "Alle Notizen" = "Toutes les notes";
+"Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen." = "Tous les liens de voyage et de vol que tu as partagés n'affichent plus rien ensuite – même si un autre appareil les connaît encore. Tu peux partager de nouveaux liens à tout moment.";
 "Alle Zeiten in Ortszeit des jeweiligen Flughafens. Stand: %@ · erstellt mit Awaymate" = "Toutes les heures sont en heure locale de l'aéroport concerné. État : %@ · créé avec Awaymate";
 "Alle abmelden" = "Tout déconnecter";
 "Alle anzeigen" = "Tout afficher";
 "Alle bisherigen Einträge werden gelöscht, auch Hinweise auf frühere Abstürze. Das lässt sich nicht rückgängig machen." = "Toutes les entrées jusqu’ici sont supprimées, y compris les traces de plantages antérieurs. Impossible d’annuler.";
 "Alle diese Länder leuchten auf deiner Karte schon." = "Tous ces pays sont déjà allumés sur ta carte.";
+"Alle geteilten Links beenden" = "Désactiver tous les liens partagés";
 "Alle löschen" = "Tout supprimer";
 "Alle zurücksetzen" = "Tout réinitialiser";
 "Alles eingepackt" = "Tout est emballé";
@@ -307,6 +310,7 @@
 "Awaymate – Flug- und Reise-App. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate – app de vols et de voyages. Données : FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Awaymate – eigener Flug-Tracker. Daten: FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live." = "Awaymate – ton propre suivi de vols. Données : FlightAware, AeroDataBox, OpenSky Network, adsb.lol, airplanes.live.";
 "Bearbeiten" = "Modifier";
+"Beenden" = "Désactiver";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann deine Flüge, Reisen, Buchungen und Listen lesen (nicht ändern). Sie wird ungültig, sobald du das Server-Token änderst." = "Traite cette adresse comme un mot de passe : quiconque la connaît peut lire (pas modifier) tes vols, voyages, réservations et listes. Elle devient invalide dès que tu changes le jeton du serveur.";
 "Behandle diese Adresse wie ein Passwort: Wer sie kennt, kann mitlesen. Mit „Neue Adresse erzeugen“ oder durch Ausschalten wird die alte sofort ungültig." = "Traite cette adresse comme un mot de passe : quiconque la connaît peut lire. « Créer une nouvelle adresse » ou la désactivation rend l’ancienne aussitôt invalide.";
 "Bei bekannten Anbietern trägt die App den Server selbst ein. Sonst steht er in der Hilfe deines Anbieters unter „IMAP“. Der Port ist fast immer 993." = "Pour les fournisseurs connus, l’app renseigne le serveur elle-même. Sinon, il figure dans l’aide de ton fournisseur sous « IMAP ». Le port est presque toujours 993.";
@@ -422,6 +426,7 @@
 "Der Buchungscode wird dabei kopiert." = "Le code de réservation est copié à l’ouverture.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Le vol %@, qui devait amener ton avion, est annulé. Retard ou changement d'avion possible.";
 "Der Flug wurde umgeleitet." = "Le vol a été dérouté.";
+"Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Le service d'IA a refusé la demande (%@).";
 "Der Mailserver antwortet nicht." = "Le serveur de messagerie ne répond pas.";
 "Der Mailserver hat abgelehnt: %@" = "Le serveur de messagerie a refusé : %@";
 "Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben." = "Le plan est vide. Demande à ton assistant dans la conversation de le réécrire.";
@@ -453,6 +458,7 @@
 "Die Karte antwortet gerade nicht. Versuch es in einem Moment noch einmal." = "La carte ne répond pas pour l'instant. Réessaie dans un instant.";
 "Die Karte hat die Adresse nicht sicher gefunden. Füge sie in Uber als Ziel ein: %@" = "La carte n'a pas trouvé l'adresse avec certitude. Colle-la dans Uber comme destination : %@";
 "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus." = "La copie sur le serveur a été supprimée. La synchronisation est maintenant désactivée sur cet appareil.";
+"Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit." = "La copie de tes vols, voyages et réservations sur le serveur est supprimée et la synchronisation est désactivée ici. Tout reste sur cet appareil. Tes autres appareils ne renvoient pas leur copie d'eux-mêmes, seulement si tu y réactives volontairement la synchronisation. Les liens de voyage et de vol partagés restent actifs, sauf si tu les désactives aussi.";
 "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch." = "La copie de tes vols, voyages et réservations sur le serveur est supprimée et la synchronisation est désactivée ici. Tout reste sur cet appareil. Désactive aussi la synchronisation sur tes autres appareils, sinon ils renvoient leur copie.";
 "Die Liste richtet sich nach der Länge der Reise: je länger du weg bist, desto mehr gehört dazu. Eigene Punkte kannst du oben ergänzen; zum Löschen nach links wischen." = "La liste dépend de la durée du voyage : plus tu pars longtemps, plus il y a à faire. Ajoute tes propres points en haut ; balaie vers la gauche pour supprimer.";
 "Die Mail-Überwachung ist in den Einstellungen ausgeschaltet." = "La surveillance des e-mails est désactivée dans les réglages.";
@@ -761,6 +767,7 @@
 "Kontotyp: „Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten“ → Registrieren." = "Type de compte : « Comptes dans un annuaire d'organisation et comptes Microsoft personnels » → Inscrire.";
 "Kopfhörer" = "Écouteurs";
 "Kopie auf dem Server löschen" = "Supprimer la copie sur le serveur";
+"Kopie löschen und alle Links beenden" = "Supprimer la copie et désactiver tous les liens";
 "Kopien von Pass und Tickets aufs Handy laden" = "Mettre des copies du passeport et des billets sur le téléphone";
 "Kopiert" = "Copié";
 "Kosten werden direkt von deinem Claude-Guthaben abgebucht. Die Mail-Texte gehen dafür verschlüsselt an Anthropic." = "Les coûts sont débités directement de ton crédit Claude. Pour cela, le texte des e-mails est envoyé chiffré à Anthropic.";
@@ -900,6 +907,7 @@
 "Noch keine Flüge" = "Pas encore de vols";
 "Noch keine Reisen." = "Pas encore de voyages.";
 "Noch keine Statistik" = "Pas encore de statistiques";
+"Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder." = "Pas encore enregistré en sécurité – le trousseau n'accepte pas le code pour le moment. Laisse l'app ouverte, elle réessaiera.";
 "Noch offen: %lld zum Einpacken, %lld zum Erledigen. Die Listen findest du in der Reise." = "Reste à faire : %lld à emballer, %lld à régler. Les listes se trouvent dans le voyage.";
 "Nochmals senden" = "Renvoyer";
 "Nordamerika" = "Amérique du Nord";
@@ -915,6 +923,7 @@
 "Notizen, Sitzplatz und Dokumente dieses Flugs gehen verloren." = "Les notes, le siège et les documents de ce vol seront perdus.";
 "Notruf" = "Numéro d’urgence";
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Bagage à main seulement, valise, sac à dos ; seul ou accompagné";
+"Nur die Kopie löschen" = "Supprimer seulement la copie";
 "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Rien que pour toi : comment entrer. Pendant le séjour, il suffit de secouer l'iPhone pour que l'accès s'affiche en grand à l'écran.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Plus que %lld min pour la correspondance vers %@ à %@";
 "Nächte" = "Nuits";
@@ -1045,6 +1054,7 @@
 "Schlüssel" = "Clé";
 "Schlüssel hier einfügen" = "Colle la clé ici";
 "Schritte" = "Étapes";
+"Schutz der Türcodes ausschalten" = "Désactiver la protection des codes d'accès";
 "Secret 1 – Name: CLOUDFLARE_API_TOKEN · Inhalt: der Token aus Teil 2." = "Secret 1 – nom : CLOUDFLARE_API_TOKEN · contenu : le jeton de la partie 2.";
 "Secret 2 – Name: CLOUDFLARE_ACCOUNT_ID · Inhalt: die Account ID aus Teil 2." = "Secret 2 – nom : CLOUDFLARE_ACCOUNT_ID · contenu : l'Account ID de la partie 2.";
 "Secret 3 – Name: SERVER_TOKEN · Inhalt: ein langes, selbst erfundenes Passwort (mind. 24 Zeichen, nur Buchstaben und Zahlen). Du brauchst es gleich nochmal in Awaymate." = "Secret 3 – nom : SERVER_TOKEN · contenu : un long mot de passe de ton invention (au moins 24 caractères, uniquement des lettres et des chiffres). Tu en auras de nouveau besoin dans Awaymate juste après.";
@@ -1164,6 +1174,7 @@
 "Unbekannter Flughafen-Code" = "Code d'aéroport inconnu";
 "Unerwartete Antwort vom Server." = "Réponse inattendue du serveur.";
 "Ungültige Adresse." = "Adresse invalide.";
+"Unlesbare Antwort vom KI-Dienst (HTTP %lld)." = "Réponse illisible du service d'IA (HTTP %lld).";
 "Unlesbare Antwort vom KI-Dienst (HTTP %lld): " = "Réponse illisible du service IA (HTTP %lld) : ";
 "Unter „API Keys“ auf „Create API Key“ tippen, Beschreibung „Awaymate“, und den Key kopieren." = "Sous « API Keys », touche « Create API Key », description « Awaymate », puis copie la clé.";
 "Unter „API Keys“ → „Create Key“ → Name „Awaymate“ → Key kopieren (beginnt mit sk-ant-, wird nur einmal angezeigt)." = "Sous « API Keys » → « Create Key » → nom « Awaymate » → copie la clé (elle commence par sk-ant- et n'est affichée qu'une seule fois).";

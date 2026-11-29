@@ -21,6 +21,7 @@ struct SettingsView: View {
     @AppStorage("travelMode") private var travelMode = true
     @Secret("pushServerToken") private var pushServerToken = ""
     @State private var pushStatus: String?
+    @State private var askEndLinks = false
     @AppStorage("mailAutoAdd") private var mailAutoAdd = false
     @AppStorage("homeStation") private var homeStation = ""
     @AppStorage("homeAirport") private var homeAirport = ""
@@ -245,12 +246,26 @@ struct SettingsView: View {
                     if !pushServerURL.isEmpty && !pushServerToken.isEmpty {
                         Button("Kopie auf dem Server löschen", role: .destructive) { askClearServer = true }
                             .confirmationDialog("Kopie auf dem Server löschen", isPresented: $askClearServer, titleVisibility: .visible) {
-                                Button("Löschen", role: .destructive) {
+                                Button("Nur die Kopie löschen", role: .destructive) {
                                     Task { syncStatus = await DeviceSync.clearServer() }
+                                }
+                                Button("Kopie löschen und alle Links beenden", role: .destructive) {
+                                    PushClient.revokeAllShares()
+                                    Task { await PushClient.sync(); syncStatus = await DeviceSync.clearServer() }
                                 }
                                 Button("Abbrechen", role: .cancel) {}
                             } message: {
-                                Text("Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Schalte den Abgleich auch auf deinen anderen Geräten aus, sonst laden sie ihre Kopie wieder hoch.")
+                                Text("Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.")
+                            }
+                        Button("Alle geteilten Links beenden", role: .destructive) { askEndLinks = true }
+                            .confirmationDialog("Alle geteilten Links beenden", isPresented: $askEndLinks, titleVisibility: .visible) {
+                                Button("Beenden", role: .destructive) {
+                                    let n = PushClient.revokeAllShares()
+                                    Task { await PushClient.sync(); syncStatus = String(localized: "\(n) Links beendet.") }
+                                }
+                                Button("Abbrechen", role: .cancel) {}
+                            } message: {
+                                Text("Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.")
                             }
                         if !deviceSync, let s = syncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
                     }
@@ -365,7 +380,13 @@ struct SettingsView: View {
                     Text("Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst.")
                 }
                 Section {
-                    Toggle("Türcodes mit Face ID schützen", isOn: $accessLock)
+                    // switching it off asks for Face ID first; switching it on never needs to
+                    Toggle("Türcodes mit Face ID schützen", isOn: Binding(get: { accessLock }, set: { on in
+                        if on { accessLock = true; return }
+                        Task {
+                            if await CodeLock.shared.confirmOwner(String(localized: "Schutz der Türcodes ausschalten")) { accessLock = false }
+                        }
+                    }))
                 } footer: {
                     Text("Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar.")
                 }

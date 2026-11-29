@@ -99,6 +99,33 @@ enum PushClient {
         scheduleSync()
     }
 
+    /// Links the owner took back: they go to the server with the next sync and are kept there for good, so a phone
+    /// that missed the change cannot publish them again.
+    private static var revokedPending: [String] {
+        get { UserDefaults.standard.stringArray(forKey: "revokedSharesPending") ?? [] }
+        set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: "revokedSharesPending") }
+    }
+
+    static func revokeShare(_ token: String?) {
+        guard let token, !token.isEmpty else { return }
+        revokedPending = revokedPending.filter { $0 != token } + [token]
+        scheduleSync()
+    }
+
+    /// Ends every public link of this owner: trips and flights. Returns how many there were.
+    @discardableResult
+    static func revokeAllShares() -> Int {
+        var count = 0
+        for var t in TripStore.shared.trips where t.shareToken != nil {
+            revokeShare(t.shareToken); t.shareToken = nil; TripStore.shared.upsert(t); count += 1
+        }
+        for var f in FlightStore.shared.flights where f.shareToken != nil {
+            revokeShare(f.shareToken); f.shareToken = nil; FlightStore.shared.update(f); count += 1
+        }
+        scheduleSync()
+        return count
+    }
+
     static func register() {
         // an earlier build kept the relay pass in the ordinary settings; it lives in the keychain now
         UserDefaults.standard.removeObject(forKey: "relayTicket")
@@ -214,6 +241,8 @@ enum PushClient {
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
+        let revoking = revokedPending
+        if !revoking.isEmpty { body["revokedShares"] = revoking }
         let p = passes
         if let ticket = p.pass { body["relayTicket"] = ticket }
         let live = p.live.filter { liveTokens.values.contains($0.key) }
@@ -247,11 +276,19 @@ enum PushClient {
             let (data, response) = try await URLSession.shared.data(for: request)
             if followMove(data, response) { return }
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 200 {
+                // the server keeps the taken-back links now
+                if !revoking.isEmpty { revokedPending = revokedPending.filter { !revoking.contains($0) } }
+            }
             if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 if let state = json["relay"] as? String { relayState = state }
-                // the relay took the pass back (its key changed): forget it, a new one is on its way
-                if json["renewRelayTicket"] as? Bool == true {
-                    var p = passes; p.pass = nil; p.live = [:]; passes = p
+                // the relay took a pass back (its key changed): forget exactly that one – a newer pass that arrived
+                // while this answer was on its way stays
+                if let spent = json["renewRelayTicket"] as? String {
+                    var p = passes
+                    if p.pass == spent { p.pass = nil }
+                    p.live = p.live.filter { $0.value != spent }
+                    passes = p
                     DiagLog.add("push", "Ausweis für das Push-Relay ist abgelaufen – ein neuer wird angefordert")
                 }
             }

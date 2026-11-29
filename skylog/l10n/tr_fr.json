@@ -1343,7 +1343,18 @@
   "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.": "La vérification par Face ID ou code n'est pas possible pour le moment. Réessaie dans un instant.",
   "Mitteilungen gehen direkt an Apple.": "Les notifications vont directement à Apple.",
   "Mitteilungen über das Relay: Ausweis vorhanden, bereit.": "Notifications via le relais : laissez-passer reçu, prêt.",
-  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.": "Notifications via le relais : le laissez-passer de cet iPhone est en route. Laisse l'app ouverte un instant ; sans lui, aucune notification n'arrive."
+  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.": "Notifications via le relais : le laissez-passer de cet iPhone est en route. Laisse l'app ouverte un instant ; sans lui, aucune notification n'arrive.",
+  "Nur die Kopie löschen": "Supprimer seulement la copie",
+  "Kopie löschen und alle Links beenden": "Supprimer la copie et désactiver tous les liens",
+  "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.": "La copie de tes vols, voyages et réservations sur le serveur est supprimée et la synchronisation est désactivée ici. Tout reste sur cet appareil. Tes autres appareils ne renvoient pas leur copie d'eux-mêmes, seulement si tu y réactives volontairement la synchronisation. Les liens de voyage et de vol partagés restent actifs, sauf si tu les désactives aussi.",
+  "Alle geteilten Links beenden": "Désactiver tous les liens partagés",
+  "Beenden": "Désactiver",
+  "%lld Links beendet.": "%lld liens désactivés.",
+  "Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.": "Tous les liens de voyage et de vol que tu as partagés n'affichent plus rien ensuite – même si un autre appareil les connaît encore. Tu peux partager de nouveaux liens à tout moment.",
+  "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.": "Pas encore enregistré en sécurité – le trousseau n'accepte pas le code pour le moment. Laisse l'app ouverte, elle réessaiera.",
+  "Schutz der Türcodes ausschalten": "Désactiver la protection des codes d'accès",
+  "Unlesbare Antwort vom KI-Dienst (HTTP %lld).": "Réponse illisible du service d'IA (HTTP %lld).",
+  "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "Le service d'IA a refusé la demande (%@)."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

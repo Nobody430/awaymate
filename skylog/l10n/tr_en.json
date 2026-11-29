@@ -1343,7 +1343,18 @@
   "Die Prüfung mit Face ID oder Code ist gerade nicht möglich. Versuche es gleich nochmals.": "Checking with Face ID or passcode is not possible right now. Try again in a moment.",
   "Mitteilungen gehen direkt an Apple.": "Notifications go straight to Apple.",
   "Mitteilungen über das Relay: Ausweis vorhanden, bereit.": "Notifications through the relay: pass received, ready.",
-  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.": "Notifications through the relay: the pass for this iPhone is on its way. Keep the app open for a moment; without it no notifications arrive."
+  "Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.": "Notifications through the relay: the pass for this iPhone is on its way. Keep the app open for a moment; without it no notifications arrive.",
+  "Nur die Kopie löschen": "Only delete the copy",
+  "Kopie löschen und alle Links beenden": "Delete the copy and end all links",
+  "Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.": "The copy of your flights, trips and bookings on the server is deleted and syncing is switched off here. Everything stays on this device. Your other devices do not upload their copy again by themselves, only when you deliberately switch syncing back on there. Shared trip and flight links stay active unless you end them too.",
+  "Alle geteilten Links beenden": "End all shared links",
+  "Beenden": "End",
+  "%lld Links beendet.": "%lld links ended.",
+  "Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.": "All trip and flight links you shared show nothing afterwards – even if another device still knows them. You can share new links at any time.",
+  "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.": "Not stored safely yet – the keychain is not taking the code right now. Keep the app open, it will try again.",
+  "Schutz der Türcodes ausschalten": "Switch off the door code protection",
+  "Unlesbare Antwort vom KI-Dienst (HTTP %lld).": "Unreadable answer from the AI service (HTTP %lld).",
+  "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "The AI service refused the request (%@)."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

@@ -100,6 +100,8 @@ struct FamilyCard: View {
 
     private func removeLink() {
         guard var f = store.flight(flight.id) else { return }
+        // ends for good, also where another device still has it
+        PushClient.revokeShare(f.shareToken)
         f.shareToken = nil
         store.update(f)
         PushClient.scheduleSync()

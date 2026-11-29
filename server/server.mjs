@@ -21,8 +21,11 @@ const dataDir = env.DATA_DIR || "/data";
 const stateFile = path.join(dataDir, "state.json");
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
+// A missing file is a fresh start; a file that cannot be read or understood stops the server instead of being
+// overwritten with an empty state (invitations, devices and the connector would be lost).
 let state = { devices: {} };
-try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch {}
+try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); }
+catch (e) { if (e.code !== "ENOENT") { log("state file unreadable, not starting:", e.message); process.exit(1); } }
 async function save() {
   // written next to the file and then swapped in: a crash in the middle never leaves half a file
   try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state), { mode: 0o600 }); fs.renameSync(stateFile + ".tmp", stateFile); } catch (e) { log("save", e.message); }
@@ -58,7 +61,12 @@ const sendPush = (t, p, o) => direct ? sendDirect(t, p, o) : relay ? pushViaRela
 // Device sync document (one file)
 const dataFile = path.join(dataDir, "sync.json");
 const store = {
-  get: async () => { try { return JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { return null; } },
+  // a missing file means "nothing stored yet"; an unreadable one is an error, never taken for "nothing stored"
+  get: async () => {
+    let text;
+    try { text = fs.readFileSync(dataFile, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
+    return JSON.parse(text);
+  },
   put: async (doc) => { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(dataFile + ".tmp", JSON.stringify(doc), { mode: 0o600 }); fs.renameSync(dataFile + ".tmp", dataFile); },
 };
 const engine = createEngine({ cfg, state, save, sendPush, store, log });

@@ -63,13 +63,27 @@ def main(out):
         except Exception as e:
             print(f"Cache unusable: {e}")
 
-    # 2) Otherwise create a new one (and keep below Apple's limit)
+    # 2) Otherwise create a new one (and keep below Apple's limit). Only certificates this workflow made itself
+    #    (remembered in the cache) are ever revoked: a team may sign other apps with its own certificates.
+    ours = []
+    if meta_path and os.path.exists(meta_path):
+        try:
+            meta = json.load(open(meta_path))
+            ours = [i for i in meta.get("ours", []) + [meta.get("id")] if i]
+        except Exception:
+            ours = []
     if cert_id is None:
         certs = call("GET", "/certificates", params={"filter[certificateType]": "DISTRIBUTION", "limit": 200})["data"]
         certs.sort(key=lambda c: c["attributes"].get("expirationDate") or "")
         while len(certs) >= 2:
-            old = certs.pop(0)
-            print(f"Revoking old certificate {old['id']}")
+            mine = [c for c in certs if c["id"] in ours]
+            if not mine:
+                print("::error::Apple allows only two distribution certificates and none of them was made by this "
+                      "workflow. Revoke one yourself in the Apple developer account (Certificates), then run again.")
+                sys.exit(1)
+            old = mine[0]
+            certs.remove(old)
+            print(f"Revoking old certificate {old['id']} (made by this workflow)")
             call("DELETE", f"/certificates/{old['id']}")
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         csr = (x509.CertificateSigningRequestBuilder()
@@ -86,7 +100,7 @@ def main(out):
             blob = (key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
                     + b"\n----SPLIT----\n" + x509_cert.public_bytes(serialization.Encoding.PEM))
             open(os.path.join(cache_dir, "cert.enc"), "wb").write(fernet.encrypt(blob))
-            json.dump({"id": cert_id}, open(meta_path, "w"))
+            json.dump({"id": cert_id, "ours": sorted(set(ours + [cert_id]))[-10:]}, open(meta_path, "w"))
             with open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a") as gh:
                 gh.write(f"new_cert={cert_id}\n")
 

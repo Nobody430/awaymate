@@ -88,6 +88,8 @@ struct BookingEditor: View {
     @State private var noAddress = false
     /// A stay that already had a code when the sheet opened keeps it covered until Face ID; one typed in here stays visible
     @State private var codeCovered = false
+    /// Leaving the app (app switcher, control centre) hides what is typed into the access field before iOS takes its picture
+    @Environment(\.scenePhase) private var scenePhase
     private var lock = CodeLock.shared
 
     private func go(_ action: @escaping @MainActor (MKMapItem) -> Void) {
@@ -172,10 +174,10 @@ struct BookingEditor: View {
                                 if proposal.isEmpty {
                                     Text("Er möchte den bisherigen Zugangshinweis entfernen.").font(.subheadline)
                                 } else {
-                                    Text(proposal).font(.body.monospaced())
+                                    Text(proposal).font(.body.monospaced()).opacity(scenePhase == .active ? 1 : 0)
                                 }
                                 if !(booking.access ?? "").isEmpty, !proposal.isEmpty {
-                                    Text("Bisher: \(booking.access ?? "")").font(.caption).foregroundStyle(.secondary)
+                                    Text("Bisher: \(booking.access ?? "")").font(.caption).foregroundStyle(.secondary).opacity(scenePhase == .active ? 1 : 0)
                                 }
                                 HStack {
                                     Button("Übernehmen") {
@@ -195,9 +197,14 @@ struct BookingEditor: View {
                         TextField("Türcode, Schlüsselbox, Hinweis", text: Binding(get: { booking.access ?? "" },
                                                                                set: { booking.access = $0.isEmpty ? nil : $0 }), axis: .vertical)
                             .autocorrectionDisabled()
+                            .opacity(scenePhase == .active ? 1 : 0)
                         if !isNew, !(booking.access ?? "").isEmpty {
                             Button { showingAccess = true } label: { Label("Zugang gross anzeigen", systemImage: "key") }
                         }
+                        }
+                        if !isNew, BookingStore.shared.unsavedCodes.contains(booking.id) {
+                            Label("Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.", systemImage: "exclamationmark.triangle")
+                                .font(.footnote).foregroundStyle(.orange)
                         }
                     } header: {
                         Text("Zugang")
