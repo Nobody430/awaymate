@@ -63,7 +63,6 @@
  "Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder.": "Un appui sur « Cette nuit ici » enregistre l’emplacement. L’app calcule les kilomètres parcourus et compte les nuits, les emplacements et les pays.",
  "Familie": "Famille",
  "Zu Hause wissen sie Bescheid": "À la maison, ils sont au courant",
- "Ein Link zeigt deinen Flug live im Browser, ganz ohne App. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un lien montre ton vol en direct dans le navigateur, sans aucune app. Avec une invitation, famille et amis utilisent l’app sans rien configurer eux-mêmes.",
  "Deine Welt zum Freirubbeln": "Ton monde à gratter",
  "Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen.": "Chaque pays où tu es allé s’allume sur la carte. Avec en plus les vols, les kilomètres, les records, la ponctualité et les nuits en voyage, comme sur un tableau des départs. Tu peux reprendre tes pays depuis Google Maps.",
  "Automatisch": "Automatique",
@@ -142,5 +141,6 @@
  "Zugang (Beispiel)": "Accès (exemple)",
  "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft, zum Abhaken": "Alertes quand une nuit est sans hébergement ou que le passeport expire, à cocher une fois lues",
  "Gepäckband, Adresse der Unterkunft, Türcode hinter Face ID, und ein Knopf für ein Taxi oder die Route von dort, wo du gerade stehst.": "Tapis à bagages, adresse de l’hébergement, code de porte protégé par Face ID, et un bouton pour un taxi ou l’itinéraire depuis l’endroit où tu te trouves.",
- "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "Le voyage en cours s’ouvre sur aujourd’hui, ce qui est passé est replié"
+ "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "Le voyage en cours s’ouvre sur aujourd’hui, ce qui est passé est replié",
+ "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un lien montre tout ton voyage ou un vol en direct dans le navigateur, sans app : où tu es en ce moment, l’itinéraire sur une carte et jour par jour, dans leur langue. Avec une invitation, la famille et les amis utilisent l’app sans rien configurer."
 }

@@ -63,7 +63,6 @@
  "Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder.": "Un toque en «Esta noche aquí» guarda el lugar. La app calcula los kilómetros recorridos y cuenta noches, lugares y países.",
  "Familie": "Familia",
  "Zu Hause wissen sie Bescheid": "En casa están al tanto",
- "Ein Link zeigt deinen Flug live im Browser, ganz ohne App. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un enlace muestra tu vuelo en directo en el navegador, sin necesidad de la app. Con una invitación, familia y amigos usan la app sin tener que configurar nada.",
  "Deine Welt zum Freirubbeln": "Tu mundo para rascar",
  "Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen.": "Cada país en el que has estado se ilumina en el mapa. Además: vuelos, kilómetros, récords, puntualidad y noches de viaje, como en un panel de salidas. Puedes importar los países desde Google Maps.",
  "Automatisch": "Automático",
@@ -142,5 +141,6 @@
  "Zugang (Beispiel)": "Acceso (ejemplo)",
  "Hinweise, wenn eine Nacht ohne Unterkunft ist oder der Pass abläuft, zum Abhaken": "Avisos si una noche queda sin alojamiento o el pasaporte está por caducar, para marcar una vez leídos",
  "Gepäckband, Adresse der Unterkunft, Türcode hinter Face ID, und ein Knopf für ein Taxi oder die Route von dort, wo du gerade stehst.": "Cinta de equipaje, dirección del alojamiento, código de la puerta protegido con Face ID y un botón para un taxi o la ruta desde donde estés.",
- "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "El viaje en curso se abre en el día de hoy, lo ya pasado queda plegado"
+ "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "El viaje en curso se abre en el día de hoy, lo ya pasado queda plegado",
+ "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un enlace muestra todo tu viaje o un vuelo en directo en el navegador, sin app: dónde estás ahora, la ruta en un mapa y día a día, en su idioma. Con una invitación, familia y amigos usan la app sin configurar nada."
 }
