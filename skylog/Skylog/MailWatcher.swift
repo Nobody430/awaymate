@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Periodically checks new mails for flight bookings, changes and cancellations.
 @MainActor
@@ -86,9 +87,19 @@ enum MailWatcher {
                     DiagLog.add("mail", "\(failed.count) Mails nicht lesbar: \(result.failure ?? "")")
                 }
                 candidates = result.flights
-                for b in result.bookings where BookingStore.shared.upsert(b) {
+                for b in result.bookings {
+                    // a mail about a stay that is already there (a reminder, a receipt, an update) is no new booking
+                    let known = BookingStore.shared.bookings.contains { $0.isSame(as: b) }
+                    guard BookingStore.shared.upsert(b) else { continue }
+                    if known && !b.cancelled {
+                        DiagLog.add("mail", "Bestehende Buchung ergänzt: \(b.kind.label)")
+                        continue
+                    }
                     let title = b.cancelled ? String(localized: "\(b.kind.label) storniert") : String(localized: "Neue Buchung: \(b.kind.label)")
-                    Notifier.post(id: "mail-booking-\(UUID().uuidString)", title: title,
+                    // the same booking always gets the same notification, so a second mail replaces it instead of
+                    // adding one more; the id is a checksum and says nothing about the booking itself
+                    let id = SHA256.hash(data: Data(b.key.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
+                    Notifier.post(id: "mail-booking-\(id)", title: title,
                                   body: "\(b.name), \(b.city) · \(Fmt.day(b.startDay))" + (b.kind == .hotel && b.nights > 0 ? String(localized: " · \(b.nights) Nächte") : ""))
                 }
             } else {
