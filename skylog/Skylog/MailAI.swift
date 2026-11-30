@@ -78,6 +78,7 @@ enum MailAI {
     Was der Reisende selbst schreibt oder sich wünscht – Anfragen, Bitten um Umbuchung („ich würde gerne umbuchen auf …“, \
     „ich kann den Flug nicht antreten“), Fragen, Pläne, Entwürfe, Mails an Versicherung oder Support – ist KEINE Buchung und \
     KEINE Stornierung: liefere dafür nichts, auch wenn Flugnummer, Datum und Buchungscode darin stehen.
+    Eine Bestätigung des Anbieters über eine Erstattung oder Rückzahlung (Refund, Reembolso, Devolución, Rimborso,     Remboursement, Erstattung) für einen Flug oder eine Unterkunft ist eine Stornierung: mailType "cancellation",     status "cancelled" – auch wenn darin noch die ursprünglichen Daten der Buchung stehen. Ein blosser Antrag auf Erstattung     ohne Bestätigung ist nichts.
     """
 
     static let schema: [String: Any] = {

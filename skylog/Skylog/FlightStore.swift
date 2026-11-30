@@ -238,6 +238,8 @@ final class FlightStore {
 
     func add(_ flight: Flight) {
         var f = Self.tidied(flight)
+        // added again on purpose: no longer counted as deleted
+        if Self.dismissed.contains(Self.dismissKey(f.number, f.date)) { Self.dismissed.remove(Self.dismissKey(f.number, f.date)) }
         f.modified = Date()
         f.fixAirlineName()
         if let i = flights.firstIndex(where: { Self.isSameFlight($0, f) }) {
@@ -276,7 +278,15 @@ final class FlightStore {
         fillAirports()
     }
 
+    /// Flights the owner deleted (number and day): a later mail about them does not bring them back by itself.
+    static var dismissed: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "dismissedFlights") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue).sorted().suffix(300), forKey: "dismissedFlights") }
+    }
+    static func dismissKey(_ number: String, _ day: String) -> String { normalizedNumber(number) + "|" + day }
+
     func delete(_ ids: [UUID]) {
+        Self.dismissed.formUnion(ids.compactMap { flight($0) }.map { Self.dismissKey($0.number, $0.date) })
         for id in ids { if let f = flight(id) { Notifier.cancelReminders(for: f) } }
         flights.removeAll { ids.contains($0.id) }
         for id in ids { attempts[id] = nil; inboundAttempts[id] = nil; positionQueries[id] = nil }

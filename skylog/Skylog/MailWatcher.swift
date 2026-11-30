@@ -124,7 +124,9 @@ enum MailWatcher {
                     }
                     continue
                 }
-                guard !store.contains(number: c.number, date: c.date),
+                // a flight the owner deleted stays deleted, whatever a later mail about it says
+                guard !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
+                      !store.contains(number: c.number, date: c.date),
                       var flight = await ImportView.manualFlight(c) else { continue }
                 let route = String(localized: "\(flight.number) \(flight.departure.displayCity) → \(flight.arrival.displayCity) am \(Fmt.day(c.date))")
                 // Re-booking: same booking code, the old flight is no longer in the mail
