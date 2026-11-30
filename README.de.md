@@ -90,6 +90,7 @@ Immer zu sehen: Status, Verspätung sowie geplante / erwartete / tatsächliche Z
 
 Details auf der Seite:
 
+
 - **Status** mit einem eigenen „Rollen“ zwischen dem Verlassen des Gates und dem Start; „Gestartet“ erst nach dem Abheben. Ein
   Status geht nie zurück, nur weil eine langsamere Quelle noch den früheren meldet.
 - **Gate, Terminal, Check-in-Schalter, Gepäckband.** Gates werden kurz vor dem Abflug mit einer zweiten Quelle
