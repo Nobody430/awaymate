@@ -281,7 +281,8 @@ final class FlightStore {
     /// Flights the owner deleted (number and day): a later mail about them does not bring them back by itself.
     static var dismissed: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: "dismissedFlights") ?? []) }
-        set { UserDefaults.standard.set(Array(newValue).sorted().suffix(300), forKey: "dismissedFlights") }
+        // a plain array: a slice is no settings value and stops the app
+        set { UserDefaults.standard.set(Array(Array(newValue).sorted().suffix(300)), forKey: "dismissedFlights") }
     }
     static func dismissKey(_ number: String, _ day: String) -> String { normalizedNumber(number) + "|" + day }
 
