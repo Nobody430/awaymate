@@ -154,6 +154,8 @@ enum AssistantConnector {
     /// The server confirmed the setting it was last sent.
     static var confirmed: Bool { defaults.bool(forKey: "mcpConfirmed") }
     static let minimumLength = 10
+    /// The server takes no longer one: it would keep the old password and say nothing.
+    static let maximumLength = 200
 
     static var url: URL? {
         guard enabled, DeviceSync.enabled else { return nil }
@@ -188,7 +190,11 @@ enum AssistantConnector {
         // the server has the password only as a fingerprint; send it again whenever the connector is on, so a server
         // that was set up anew knows it as well
         if enabled { state["password"] = password ?? Self.password }
-        if revoke { state["revoke"] = true }
+        // "sign everyone out" stays asked for until the server has taken it: a second try after a failed one used to
+        // go out without it, succeeded – and nobody was signed out
+        if revoke { defaults.set(true, forKey: "mcpRevokePending") }
+        let revoking = defaults.bool(forKey: "mcpRevokePending")
+        if revoking { state["revoke"] = true }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
@@ -198,13 +204,19 @@ enum AssistantConnector {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
             // another device changed the setting later: the server kept that one
-            if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], json["applied"] as? Bool == false {
+            if code == 200, json?["applied"] as? Bool == false {
                 return String(localized: "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.")
             }
             guard code == 200 else {
                 return code == 404 || code == 400 ? String(localized: "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.")
                     : String(localized: "Der Server hat die Einstellung nicht angenommen (Fehler \(code)).")
+            }
+            if revoking { defaults.removeObject(forKey: "mcpRevokePending") }
+            // switched on, but the server holds no password for it: nobody could sign in
+            if enabled, json?["needsPassword"] as? Bool == true {
+                return String(localized: "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.")
             }
             defaults.set(true, forKey: "mcpConfirmed")
             return nil

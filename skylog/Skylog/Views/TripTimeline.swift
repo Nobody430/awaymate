@@ -257,6 +257,8 @@ struct TripLegRow: View {
     /// Both ends as found on the map, also when no travel times could be worked out
     @State private var ends: (from: MKMapItem, to: MKMapItem)?
     @State private var done = false
+    /// The way (both places as they were written) the row last looked up
+    @State private var loadedKey = ""
 
     /// Where a ride goes: a stay by its address, an airport by its place on the map.
     private var canRide: Bool {
@@ -328,7 +330,7 @@ struct TripLegRow: View {
         }
         .buttonStyle(.plain)
         .disabled(entry == nil && ends == nil && !canRide)
-        .task(id: leg.id) { await load() }
+        .task(id: keptKey) { await load() }
     }
 
     /// The destination as text for the ride apps that cannot take a place directly.
@@ -375,27 +377,36 @@ struct TripLegRow: View {
     }
 
     private func load() async {
-        if let cached = TripLegCache.entries[leg.id] { entry = cached; done = true; return }
-        if TripLegCache.failed.contains(leg.id) {
+        // Looked up per way as it is written, not per pair of ids: after a stay's address was corrected the row kept
+        // the times of the old place for the rest of the app's run, and the route buttons led there.
+        let key = keptKey
+        if key != loadedKey {
+            entry = nil
+            ends = nil
+            done = false
+            loadedKey = key
+        }
+        if let cached = TripLegCache.entries[key] { entry = cached; done = true; return }
+        if TripLegCache.failed.contains(key) {
             // no travel times, but the two ends still make a route and a ride
             if let a = await item(leg.from), let b = await item(leg.to) { ends = (a, b) }
             done = true
             return
         }
         // travel times change little from week to week: what was worked out in the last two weeks is shown at once
-        if let k: KeptLeg = Kept.get("legs", keptKey, maxAge: 14 * 86400), k.from.count == 2, k.to.count == 2 {
+        if let k: KeptLeg = Kept.get("legs", key, maxAge: 14 * 86400), k.from.count == 2, k.to.count == 2 {
             let a = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: k.from[0], longitude: k.from[1])))
             let b = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: k.to[0], longitude: k.to[1])))
             a.name = k.fromName
             b.name = k.toName
             let e = TripLegCache.Entry(times: k.times, from: a, to: b)
-            TripLegCache.entries[leg.id] = e
+            TripLegCache.entries[key] = e
             entry = e
             done = true
             return
         }
         guard let a = await item(leg.from), let b = await item(leg.to) else {
-            TripLegCache.failed.insert(leg.id)
+            TripLegCache.failed.insert(key)
             done = true
             return
         }
@@ -404,16 +415,16 @@ struct TripLegRow: View {
         guard !Task.isCancelled else { return }
         if times.car != nil || times.transit != nil || times.walk != nil {
             let e = TripLegCache.Entry(times: times, from: a, to: b)
-            TripLegCache.entries[leg.id] = e
+            TripLegCache.entries[key] = e
             entry = e
-            Kept.set("legs", keptKey, KeptLeg(times: times, from: [a.placemark.coordinate.latitude, a.placemark.coordinate.longitude],
+            Kept.set("legs", key, KeptLeg(times: times, from: [a.placemark.coordinate.latitude, a.placemark.coordinate.longitude],
                                                to: [b.placemark.coordinate.latitude, b.placemark.coordinate.longitude],
                                                fromName: a.name, toName: b.name))
             if let f = leg.flight, !f.isPast, let travel = times.transit ?? times.car {
                 HotelRoute.noteTravel(travel, for: f, flights: flights.flights)
             }
         } else {
-            TripLegCache.failed.insert(leg.id)
+            TripLegCache.failed.insert(key)
         }
         done = true
     }
@@ -545,11 +556,11 @@ enum Ride {
         let text = booking.address.isEmpty ? booking.name : HotelRoute.streetAddress(booking)
         UIPasteboard.general.string = text
         if let item = await HotelRoute.exact(booking, near: nil) {
-            let c = item.placemark.coordinate
-            DiagLog.add("uber", "Ziel «\(text)» bestätigt: \(item.placemark.title ?? "–") \(c.latitude)/\(c.longitude)")
+            // only the outcome: the log is made to be passed on, and where someone stays is nobody's business
+            DiagLog.add("uber", "Ziel auf der Karte bestätigt")
             return uber(to: item, address: text)
         }
-        DiagLog.add("uber", "Ziel «\(text)» nicht bestätigt – Uber ohne Ziel geöffnet, Adresse kopiert")
+        DiagLog.add("uber", "Ziel nicht bestätigt – Uber ohne Ziel geöffnet, Adresse kopiert")
         if let url = URL(string: "https://m.uber.com/ul/?action=setPickup&pickup=my_location") { _ = await UIApplication.shared.open(url) }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Zieladresse kopiert")

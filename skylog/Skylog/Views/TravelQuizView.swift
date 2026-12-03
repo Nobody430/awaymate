@@ -3,6 +3,8 @@ import SwiftUI
 /// Ten questions about the traveller, answered by typing or talking. The answers shape every packing list.
 struct TravelQuizView: View {
     @State private var answers = TravelProfile.answers
+    /// The answers as they were stored when this page last read them: only what was typed here is written back.
+    @State private var loadedAnswers = TravelProfile.answers
     @State private var essentials = TravelProfile.essentials
     @State private var step = 0
     @State private var dictation = Dictation()
@@ -62,8 +64,10 @@ struct TravelQuizView: View {
                         Label(e.name, systemImage: (PackCategory(rawValue: e.category) ?? .other).icon)
                     }
                     .onDelete { idx in
-                        essentials.remove(atOffsets: idx)
-                        TravelProfile.essentials = essentials
+                        // taken out of the list as it is stored now, not out of this page's copy of it
+                        let gone = Set(idx.map { essentials[$0] })
+                        TravelProfile.essentials = TravelProfile.essentials.filter { !gone.contains($0) }
+                        essentials = TravelProfile.essentials
                     }
                     HStack {
                         TextField("Hinzufügen …", text: $newEssential).onSubmit(addEssential)
@@ -78,8 +82,16 @@ struct TravelQuizView: View {
         }
         .navigationTitle("Reiseprofil")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { if !answers.isEmpty { step = questions.count } }
-        .onDisappear { dictation.stop(); TravelProfile.answers = answers }
+        .onAppear {
+            reload()
+            if !answers.isEmpty { step = questions.count }
+        }
+        // a newer profile from another device or an assistant arrived while this page is open
+        .onReceive(NotificationCenter.default.publisher(for: .profileApplied)) { _ in reload() }
+        .onDisappear {
+            dictation.stop()
+            saveAnswers()
+        }
     }
 
     private func binding(_ id: String) -> Binding<String> {
@@ -88,8 +100,31 @@ struct TravelQuizView: View {
 
     private func go(_ to: Int) {
         dictation.stop()
-        TravelProfile.answers = answers
+        saveAnswers()
         step = min(max(to, 0), questions.count)
+    }
+
+    /// Writes the answers typed on this page into the profile as it is stored now. The page used to write its whole
+    /// copy back – also over a newer profile another device or an assistant had stored in the meantime.
+    private func saveAnswers() {
+        var stored = TravelProfile.answers
+        var typed = false
+        for key in Set(answers.keys).union(loadedAnswers.keys) where (answers[key] ?? "") != (loadedAnswers[key] ?? "") {
+            stored[key] = answers[key]
+            typed = true
+        }
+        if typed { TravelProfile.answers = stored }
+        reload()
+    }
+
+    /// Reads the stored profile again; an answer being typed on this page stays as typed.
+    private func reload() {
+        let stored = TravelProfile.answers
+        for key in Set(stored.keys).union(answers.keys) where (answers[key] ?? "") == (loadedAnswers[key] ?? "") {
+            answers[key] = stored[key]
+        }
+        loadedAnswers = stored
+        essentials = TravelProfile.essentials
     }
 
     private func toggleDictation(_ id: String) async {
@@ -102,9 +137,16 @@ struct TravelQuizView: View {
 
     private func addEssential() {
         let name = newEssential.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty, !essentials.contains(where: { $0.name.lowercased() == name.lowercased() }) else { return }
-        essentials.append(TravelProfile.Essential(name: name, category: PackCategory.guess(name).rawValue, perDay: false))
-        TravelProfile.essentials = essentials
+        guard !name.isEmpty else { return }
+        // added to the list as it is stored now, not to this page's copy of it
+        var stored = TravelProfile.essentials
+        guard !stored.contains(where: { $0.name.lowercased() == name.lowercased() }) else {
+            essentials = stored
+            return
+        }
+        stored.append(TravelProfile.Essential(name: name, category: PackCategory.guess(name).rawValue, perDay: false))
+        TravelProfile.essentials = stored
+        essentials = stored
         newEssential = ""
     }
 }

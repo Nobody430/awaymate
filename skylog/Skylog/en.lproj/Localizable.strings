@@ -383,6 +383,7 @@
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Then: flight list → + → “Import from emails” → search mailbox → “Start AI analysis”.";
 "Das Gate ist geschlossen." = "The gate is closed.";
 "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "The password stays in your iPhone’s keychain and only goes, encrypted, to your mail provider.";
+"Das Passwort darf höchstens 200 Zeichen lang sein." = "The password may be at most 200 characters long.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Search the mailbox for new flights and hotels by itself.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "That is not an invitation code. Paste the whole invitation the way you received it.";
 "Das wird sehr knapp – früh bei der Crew melden." = "This will be very tight – tell the crew early.";
@@ -427,6 +428,7 @@
 "Der Assistent darf ändern" = "The assistant may make changes";
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "The assistant sees the state of the last device sync: flights, trips, bookings, packing list and the “Before leaving” list. It does not see keys or documents. The menus of Claude and ChatGPT change often and may be named differently.";
 "Der Buchungscode wird dabei kopiert." = "The booking code is copied when you open it.";
+"Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst." = "The connector is still switched on at your server: a signed-in assistant can go on reading the state of the last sync. Switch it off here if you do not want that.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Flight %@, which was due to bring your aircraft, has been cancelled. Possible delay or aircraft change.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate.";
 "Der Flug wurde umgeleitet." = "The flight was diverted.";
@@ -438,8 +440,10 @@
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "The key stays on your iPhone. You do not have to change anything else afterwards.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "The server of the invitation does not answer as expected (error %lld).";
 "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "The invitation's server has moved. Confirm the new address in the app.";
+"Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "The server did not accept the connector password. Save a new one here with 10 to 200 characters.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "The server did not accept the setting (error %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "The server did not answer (%@). It has to be up to date.";
+"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "The server could not be reached: the shared links are still live. They end as soon as the app reaches the server again.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Location is not available. Allow it in iPhone Settings under Awaymate → Location.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Diagnostic log";
@@ -505,6 +509,7 @@
 "Eigene Währung" = "Own currency";
 "Eigener Push-Server (gratis)" = "Own push server (free)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "An assistant stored an access note for %@. Open the stay to look at it and accept it.";
+"Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen." = "An assistant stored an access note that this device cannot open. Open the booking on another of your devices – or discard it and ask the assistant to store it again.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "A mailbox import with a mini model usually costs just a few cents.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "A suggestion from your assistant – check opening hours, prices and safety on site. Before ordering, look at the destination the ride app shows.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "A suggestion by your assistant – check opening hours, prices and the safety situation on site. Have it changed in the chat.";

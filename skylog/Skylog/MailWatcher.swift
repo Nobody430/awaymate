@@ -161,6 +161,8 @@ enum MailWatcher {
                     if autoAdd {
                         store.delete([old.id], dismiss: false)
                         store.add(flight)
+                        // the documents of the replaced flight go along to the new one
+                        if let now = store.flights.first(where: { FlightStore.isSameFlight($0, flight) }) { FlightDocs.move(from: old.id, to: now.id) }
                         Notifier.post(id: "mail-rebook-\(c.id)", title: String(localized: "✈️ Flug umgebucht"), body: what + String(localized: ". In Awaymate ersetzt."))
                     } else {
                         flight.replacesID = old.id

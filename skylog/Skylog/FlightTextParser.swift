@@ -132,7 +132,9 @@ enum FlightTextParser {
         let ns = text as NSString
         let full = NSRange(location: 0, length: ns.length)
         var found: [FoundDate] = []
-        let cal = Calendar.current
+        // dates in mails are Gregorian – also on a phone whose own calendar counts years differently
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = .current
 
         func make(_ d: Int, _ m: Int, _ y: Int?, at loc: Int) {
             guard (1...31).contains(d), (1...12).contains(m) else { return }

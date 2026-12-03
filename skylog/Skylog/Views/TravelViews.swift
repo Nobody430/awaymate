@@ -377,8 +377,10 @@ struct TripEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(FlightStore.self) private var flights
     @State var trip: Trip
+    /// The trip as this sheet first showed it. Saving writes only what was changed here.
+    @State private var original: Trip? = nil
 
-    private var abroad: Bool { TripStore.shared.flights(for: trip, in: flights).contains { AirportBuffer.isInternational($0) } }
+    private func abroad(_ t: Trip) -> Bool { TripStore.shared.flights(for: t, in: flights).contains { AirportBuffer.isInternational($0) } }
 
     var body: some View {
         NavigationStack {
@@ -389,16 +391,31 @@ struct TripEditor: View {
                 TextField("Notizen (Hotel, Adresse, …)", text: $trip.notes, axis: .vertical)
             }
             .navigationTitle("Reise")
+            .onAppear { if original == nil { original = trip } }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Sichern") {
-                        // a longer trip needs more preparation: add what is new for this length, never remove anything
-                        if let prep = trip.prep {
+                        // the "Bis" picker only shows a day from the start on – it does not correct what is stored
+                        if trip.end < trip.start { trip.end = trip.start }
+                        let before = original ?? trip
+                        // Only what this sheet edits is written. The trip as it is stored now can carry a newer plan,
+                        // list or tick (another device, an assistant) than the copy the sheet started from.
+                        var kept = TripStore.shared.trips.first(where: { $0.id == trip.id }) ?? trip
+                        if trip.name != before.name { kept.name = trip.name }
+                        if trip.start != before.start { kept.start = trip.start }
+                        if trip.end != before.end { kept.end = trip.end }
+                        if trip.notes != before.notes { kept.notes = trip.notes }
+                        if kept.end < kept.start { kept.end = kept.start }
+                        // a longer trip needs more preparation: add what this change brings, never remove anything –
+                        // and never put back what was deleted from the list
+                        if let prep = kept.prep {
+                            let had = Set(TripPrep.items(days: before.days, abroad: abroad(before)).map(\.name))
                             let names = Set(prep.map(\.name))
-                            trip.prep = prep + TripPrep.items(days: trip.days, abroad: abroad).filter { !names.contains($0.name) }
+                            let more = TripPrep.items(days: kept.days, abroad: abroad(kept)).filter { !had.contains($0.name) && !names.contains($0.name) }
+                            kept.prep = prep + more
                         }
-                        TripStore.shared.upsert(trip)
+                        TripStore.shared.upsert(kept)
                         dismiss()
                     }
                     .disabled(trip.name.isEmpty)
@@ -534,7 +551,8 @@ struct TripDetailView: View {
                 campSection(trip, tripBookings.filter { $0.camp != nil })
                 Section("Reiseplan") {
                     NavigationLink { TripPlanView(tripID: trip.id) } label: {
-                        let open = (trip.plan?.days.first { $0.date == TripPlan.dayKey() }?.items ?? []).filter { !$0.isDone }.count
+                        let todayKey = TripPlan.dayKey()
+                        let open = (trip.plan?.days ?? []).filter { $0.date == todayKey }.flatMap(\.items).filter { !$0.isDone }.count
                         Label(open > 0 ? String(localized: "Heute \(open) offen") : String(localized: "Plan und Orte"), systemImage: "map")
                     }
                     if trip.plan == nil, nerd, AssistantConnector.enabled {

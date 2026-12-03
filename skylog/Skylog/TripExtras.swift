@@ -39,7 +39,8 @@ enum TripCheck {
         if abroad, trip.end > now, let expiry = Passport.expiry {
             let text = expiry.formatted(date: .abbreviated, time: .omitted)
             if expiry < trip.end {
-                out.append(Issue(id: "pass", icon: "person.text.rectangle",
+                // an id of its own: ticked off as "less than six months" must not hide this more serious one
+                out.append(Issue(id: "pass-expired", icon: "person.text.rectangle",
                                  text: String(localized: "Dein Pass läuft am \(text) ab, also vor dem Ende dieser Reise."), serious: true))
             } else if let limit = Calendar.current.date(byAdding: .month, value: 6, to: trip.end), expiry < limit {
                 out.append(Issue(id: "pass", icon: "person.text.rectangle",
@@ -99,16 +100,19 @@ enum TripCheck {
                 let a = day(dep, f.departure.tz), b = day(arr, f.arrival.tz)
                 return b > a ? a..<b : nil
             }
+            let from = max(first, today)
             var run: [Int] = []
             func flush() {
                 guard let start = run.first else { return }
                 let text = run.count == 1
                     ? String(localized: "Für die Nacht vom \(label(start)) auf den \(label(start + 1)) ist keine Unterkunft eingetragen.")
                     : String(localized: "Für \(run.count) Nächte ab dem \(label(start)) ist keine Unterkunft eingetragen.")
-                out.append(Issue(id: "night-\(start)", icon: "moon.zzz", text: text))
+                // Named after where the gap ends, and after its start only while that lies ahead: during the trip the
+                // first open night is "today" and moves on every day – a hint ticked off came back each morning.
+                let end = (run.last ?? start) + 1
+                out.append(Issue(id: "night-\(start == from ? 0 : start)-\(end)", icon: "moon.zzz", text: text))
                 run = []
             }
-            let from = max(first, today)
             if last > from {
                 for d in from..<last {
                     let inHotel = hotels.contains { TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }

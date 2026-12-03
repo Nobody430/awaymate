@@ -103,7 +103,7 @@ Détails de la page :
 - **Journal des modifications** par vol : chaque changement de porte, d'horaire et de statut avec son heure.
 - **« Gérer la réservation » :** copie le code de réservation et ouvre une recherche de la page de réservation de la compagnie.
 - **Documents :** carte d'embarquement, confirmation de réservation, n'importe quel PDF ou image. Le jour du voyage, ils apparaissent en haut sous
-  « Ouvrir la carte d'embarquement ».
+  « Ouvrir la carte d'embarquement ». Ils restent uniquement sur l'iPhone et disparaissent avec le vol quand tu le supprimes.
 - **Infos sur la destination :** heure locale, décalage horaire, météo à l'arrivée, taux de change, prises électriques. Le
   taux de change part de ta monnaie : celle de la région de l'iPhone, ou celle choisie dans Réglages → Domicile.
 - **Conditions à l'aéroport de départ :** météo à l'heure du départ et retards signalés (légers / importants, avec la raison).
@@ -209,8 +209,8 @@ Chaque itinéraire et chaque course part de **là où le téléphone se trouve �
 - **Uber :** la destination n'est remplie que lorsqu'elle est certaine. Pour un hébergement avec une adresse, l'appartement et l'étage
   (« Depto 808 ») sont retirés, l'adresse de la rue est recherchée, et le résultat n'est utilisé que si la carte renvoie exactement cette
   rue et ce numéro. Sinon, Uber s'ouvre sans destination, l'adresse est dans le presse-papiers et une
-  notification te dit de la coller. Un hébergement sans adresse ne propose aucune course. Ce qui a été transmis à Uber est écrit
-  dans le journal de diagnostic.
+  notification te dit de la coller. Un hébergement sans adresse ne propose aucune course. Le journal de diagnostic note
+  si la carte a confirmé la destination, pas l'adresse elle-même.
 - **Bolt, Cabify, DiDi, inDrive, FREE NOW :** ouverts avec l'adresse de destination dans le presse-papiers. Toucher un trajet dans la chronologie (vers l'aéroport, vers l'hébergement) propose aussi l'itinéraire et toutes les applis de VTC ; un vol qui ne porte que les codes d'aéroport reçoit l'emplacement de l'aéroport depuis la liste intégrée ou, s'il n'y figure pas, depuis les données de vol en direct (FlightAware ou AeroDataBox, une fois par aéroport).
 - **Le bouton Taxi** du programme, de la carte « Maintenant » et du menu d'un hébergement les propose tous ; Uber reçoit la
   destination, les autres l'adresse à coller.
@@ -379,7 +379,7 @@ Avec ton propre serveur et la synchronisation des appareils activée, Claude, Ch
 voyage via un point d'accès MCP.
 
 - **Désactivé tant que tu ne l'actives pas** (Réglages → connecteur). Tu définis un mot de passe du connecteur ; un assistant se connecte avec
-  une seule fois (OAuth). Tu peux déconnecter tous les assistants à tout moment ; un nouveau mot de passe fait la même chose. Accorder davantage à un assistant (écriture, données personnelles) déconnecte
+  une seule fois (OAuth). Tu peux déconnecter tous les assistants à tout moment ; un nouveau mot de passe (10 à 200 caractères) fait la même chose. Même avec la synchronisation des appareils désactivée, cette page permet de désactiver le connecteur. Accorder davantage à un assistant (écriture, données personnelles) déconnecte
   aussi tout le monde : personne n'obtient de nouveaux droits sans se reconnecter. La page de connexion nomme les droits,
   y compris les données personnelles avec les données de santé.
 - **Lecture :** voyages, vols, réservations avec leurs adresses, liste de bagages, checklist ; le profil seulement avec
@@ -444,7 +444,7 @@ le serveur push une étape à la fois, et a pour consigne de ne jamais demander 
 « Configuration pas à pas » liste ce qui peut être configuré, dans l'ordre, avec ce que chaque élément apporte et coûte.
 
 **Journal de diagnostic** (Réglages → Données) : ce que l'app a demandé en dernier et ce que les sources ont répondu – actualisations, choix de la
-source, positions en direct, synchronisation, vérifications des e-mails, ce qui a été transmis à Uber. Il ne contient ni clés, ni mots de passe, ni contenu d'e-mails
+source, positions en direct, synchronisation, vérifications des e-mails, si la destination d'une course a été confirmée. Il ne contient ni clés, ni mots de passe, ni contenu d'e-mails, ni adresses de tes hébergements
 et il est là pour être partagé quand quelque chose ne va pas.
 
 **Niveaux et plantages :** le journal a trois niveaux : désactivé, « normal » (par défaut) et « détaillé » (chaque étape de
@@ -760,7 +760,7 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
   le programme ou le profil.
 - **Les invités** n'atteignent que les recherches de vols que l'app fait elle-même ; tes clés ne quittent jamais le serveur.
 - **Le relais push** ne transmet que des notifications simples et des mises à jour de l'activité en direct, et seulement d'un expéditeur qui possède le laissez-passer du téléphone. Le relais envoie ce laissez-passer au téléphone lui-même par une notification silencieuse (personne d'autre ne le reçoit) ; l'app le remet à son propre serveur. Un laissez-passer faux est toujours refusé, un manquant aussi (`REQUIRE_TICKET` dans `relay/wrangler.toml`). Un serveur avec sa propre clé push Apple envoie directement à Apple et n'a pas besoin de laissez-passer. Une activité en direct a son propre laissez-passer, que le relais n'envoie qu'au téléphone auquel elle appartient. Un laissez-passer que le relais n'accepte plus (augmenter `RELAY_EPOCH` les retire tous) est remplacé tout seul. Les laissez-passer sont gardés dans le trousseau du téléphone, et les réglages montrent s'il est arrivé.
-- **Les liens partagés se terminent pour de bon.** Désactiver le lien d'un voyage ou d'un vol (ou « Désactiver tous les liens partagés » dans les réglages) le retire sur le serveur même ; un autre appareil qui le connaît encore ne peut pas le republier. Chaque lien a aussi une fin ; un lien sans aucune date n'affiche rien. En supprimant la copie du serveur, on peut désactiver tous les liens du même coup. Supprimer un vol ou un voyage met fin à son lien de la même manière.
+- **Les liens partagés se terminent pour de bon.** Désactiver le lien d'un voyage ou d'un vol (ou « Désactiver tous les liens partagés » dans les réglages) le retire sur le serveur même ; un autre appareil qui le connaît encore ne peut pas le republier. Chaque lien a aussi une fin ; un lien sans aucune date n'affiche rien. En supprimant la copie du serveur, on peut désactiver tous les liens du même coup. Supprimer un vol ou un voyage met fin à son lien de la même manière. Si le serveur est injoignable à ce moment-là, l'app dit que les liens sont encore actifs et y met fin à sa prochaine ouverture.
 - **Les codes d'accès ne vont jamais dans un fichier.** Si le trousseau refuse un code un instant, il attend seulement en mémoire, est réessayé à chaque ouverture de l'app, et l'hébergement affiche un avertissement. Un fichier de réservations illisible ne supprime rien du trousseau. Le téléphone ne reprend jamais une note d'accès depuis la copie sur le serveur, et un appareil qui a encore une note plus ancienne n'en écrase pas une plus récente. Désactiver la protection Face ID demande Face ID, et le champ d'accès est masqué dès que tu quittes l'app.
 - **Les connexions du connecteur** sont gardées sous forme d'empreinte ; le mot de passe du connecteur avec PBKDF2 (les anciens sont convertis à la prochaine connexion). Un assistant sans autorisation pour les données personnelles ne peut ni voir ni modifier les éléments personnels d'une liste. Les messages d'erreur du service d'IA ne sont pas conservés (ils pourraient citer un e-mail).
 - **Build et serveur :** l'étape de signature ne révoque que les certificats qu'elle a créés ; le serveur Node ne démarre pas sur un fichier d'état illisible. Une requête qui s'interrompt n'arrête jamais le serveur Node, et quand quelque chose n'a pas pu être écrit sur le disque, le téléphone en est informé au lieu de recevoir un « ok ».

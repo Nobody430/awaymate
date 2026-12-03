@@ -96,6 +96,16 @@ struct BookingEditor: View {
         Task { notFound = !(await Ride.to(booking, action)) }
     }
     private let isNew: Bool
+    /// The stay as this sheet first showed it (nil for a new one). Saving writes only what differs from it.
+    private let original: TravelBooking?
+
+    /// A stay always has the access section. Any other booking gets it once it carries a note or a proposal – now
+    /// or when the sheet opened, so the section does not vanish while a proposal is being decided.
+    private var showsAccess: Bool {
+        if booking.kind == .hotel || booking.accessSealed != nil || original?.accessSealed != nil { return true }
+        let now = booking.access ?? "", before = original?.access ?? ""
+        return !now.isEmpty || !before.isEmpty
+    }
 
     /// `camp: true` starts a new night in the camper (kind of place and note instead of booking details).
     init(booking: TravelBooking? = nil, start: Date = Date(), end: Date? = nil, camp: Bool = false) {
@@ -107,6 +117,7 @@ struct BookingEditor: View {
         var fresh = TravelBooking(kind: .hotel, name: "", city: "", start: begin,
                                   end: end ?? Calendar.current.date(byAdding: .day, value: 1, to: begin) ?? begin)
         if camp { fresh.camp = CampKind.site.rawValue }
+        original = existing
         _booking = State(initialValue: existing ?? fresh)
         _codeCovered = State(initialValue: !(existing?.access ?? "").isEmpty || existing?.accessSealed != nil)
     }
@@ -161,7 +172,9 @@ struct BookingEditor: View {
                         TextField("Notiz", text: Binding(get: { booking.note ?? "" }, set: { booking.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
                     }
                 }
-                if booking.kind == .hotel {
+                // also for a rental car or a ferry once it carries a note or an assistant's proposal: the card on the trip
+                // page says "tap and check", and this is the only place where that can be done
+                if showsAccess {
                     Section {
                         if codeCovered && !lock.isOpen {
                             Button { Task { await lock.unlock() } } label: { Label("Code anzeigen", systemImage: CodeLock.symbol) }
@@ -192,6 +205,17 @@ struct BookingEditor: View {
                                     }
                                     .buttonStyle(.bordered)
                                 }
+                            }
+                        } else if let sealed = booking.accessSealed {
+                            // locked with a key this device does not hold (set up anew, keychain not carried over)
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.")
+                                    .font(.subheadline)
+                                Button("Verwerfen", role: .destructive) {
+                                    booking.accessSealed = nil
+                                    decided.append(sealed)
+                                }
+                                .buttonStyle(.bordered)
                             }
                         }
                         TextField("Türcode, Schlüsselbox, Hinweis", text: Binding(get: { booking.access ?? "" },
@@ -249,10 +273,31 @@ struct BookingEditor: View {
                         var kept = booking
                         kept.start = TravelBooking.stored(day: booking.start)
                         kept.end = TravelBooking.stored(day: booking.end)
+                        // Only what was changed in this sheet is written. The stay as it is stored now can be newer
+                        // than the copy the sheet started from (a mail filled in the door code, another device
+                        // corrected the address): writing the whole copy back undid that, and a door code that had
+                        // arrived in the meantime was deleted on every device.
+                        if let original, let now = BookingStore.shared.bookings.first(where: { $0.id == booking.id }) {
+                            var merged = now
+                            if booking.kind != original.kind { merged.kind = booking.kind }
+                            if booking.name != original.name { merged.name = booking.name }
+                            if booking.city != original.city { merged.city = booking.city }
+                            if booking.address != original.address { merged.address = booking.address }
+                            if booking.start != original.start { merged.start = kept.start }
+                            if booking.end != original.end { merged.end = kept.end }
+                            if booking.bookingReference != original.bookingReference { merged.bookingReference = booking.bookingReference }
+                            if booking.provider != original.provider { merged.provider = booking.provider }
+                            if booking.manageURL != original.manageURL { merged.manageURL = booking.manageURL }
+                            if booking.access != original.access { merged.access = booking.access }
+                            if booking.accessSealed != original.accessSealed { merged.accessSealed = booking.accessSealed }
+                            if booking.camp != original.camp { merged.camp = booking.camp }
+                            if booking.note != original.note { merged.note = booking.note }
+                            kept = merged
+                        }
                         BookingStore.shared.store(kept)
                         // an assistant's proposal only counts as dealt with once what was decided is really kept;
                         // otherwise it shows up again instead of getting lost
-                        let text = booking.access ?? ""
+                        let text = kept.access ?? ""
                         let (inVault, sure) = AccessVault.read(booking.id)
                         if sure && (text.isEmpty ? inVault == nil : inVault == text) { decided.forEach(AccessSeal.handled) }
                         dismiss()

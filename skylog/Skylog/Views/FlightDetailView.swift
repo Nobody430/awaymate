@@ -11,6 +11,9 @@ struct FlightDetailView: View {
     @State private var seatDraft = ""
     @State private var notesDraft = ""
     @State private var draftsLoaded = false
+    /// What the store held when a draft was last taken from it. Only a field typed on this page is written back.
+    @State private var loadedSeat = ""
+    @State private var loadedNotes = ""
     @State private var sharedPDF: SharedFile?
     @State private var showMore = false
 
@@ -348,12 +351,9 @@ struct FlightDetailView: View {
                 .padding(12)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
         }
-        .onAppear {
-            guard !draftsLoaded, let f = store.flight(flightID) else { return }
-            seatDraft = f.seat
-            notesDraft = f.notes
-            draftsLoaded = true
-        }
+        .onAppear { loadDrafts() }
+        .onChange(of: store.flight(flightID)?.seat) { _, _ in loadDrafts() }
+        .onChange(of: store.flight(flightID)?.notes) { _, _ in loadDrafts() }
         .onDisappear { commitPersonal() }
         // save shortly after typing stops instead of on every keystroke
         .task(id: seatDraft + "\u{1}" + notesDraft) {
@@ -362,10 +362,32 @@ struct FlightDetailView: View {
         }
     }
 
+    /// Takes seat and notes from the store – each only while it is untouched on this page. A seat or note another
+    /// device or an assistant stored while the page was open shows up here.
+    private func loadDrafts() {
+        guard let f = store.flight(flightID) else { return }
+        if !draftsLoaded || seatDraft == loadedSeat {
+            seatDraft = f.seat
+            loadedSeat = f.seat
+        }
+        if !draftsLoaded || notesDraft == loadedNotes {
+            notesDraft = f.notes
+            loadedNotes = f.notes
+        }
+        draftsLoaded = true
+    }
+
+    /// Writes only what was typed here. The page used to write both fields whenever they differed from the store –
+    /// also when the store held the newer text, which then was replaced by the old one on every device.
     private func commitPersonal() {
-        guard draftsLoaded, var f = store.flight(flightID), f.seat != seatDraft || f.notes != notesDraft else { return }
-        f.seat = seatDraft
-        f.notes = notesDraft
+        guard draftsLoaded, var f = store.flight(flightID) else { return }
+        let seatTyped = seatDraft != loadedSeat
+        let notesTyped = notesDraft != loadedNotes
+        guard seatTyped || notesTyped else { return }
+        if seatTyped { f.seat = seatDraft }
+        if notesTyped { f.notes = notesDraft }
+        loadedSeat = seatDraft
+        loadedNotes = notesDraft
         store.update(f)
     }
 

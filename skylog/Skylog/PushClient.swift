@@ -123,6 +123,9 @@ enum PushClient {
         set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: "revokedSharesPending") }
     }
 
+    /// Links were taken back, but the server has not been told yet (no connection, or it did not answer).
+    static var revokesWaiting: Bool { !revokedPending.isEmpty }
+
     static func revokeShare(_ token: String?) {
         guard let token, !token.isEmpty else { return }
         revokedPending = revokedPending.filter { $0 != token } + [token]

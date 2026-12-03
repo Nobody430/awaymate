@@ -383,6 +383,7 @@
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“.";
 "Das Gate ist geschlossen." = "Das Gate ist geschlossen.";
 "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter.";
+"Das Passwort darf höchstens 200 Zeichen lang sein." = "Das Passwort darf höchstens 200 Zeichen lang sein.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Das wird sehr knapp – früh bei der Crew melden.";
@@ -427,6 +428,7 @@
 "Der Assistent darf ändern" = "Der Assistent darf ändern";
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen.";
 "Der Buchungscode wird dabei kopiert." = "Der Buchungscode wird dabei kopiert.";
+"Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst." = "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.";
 "Der Flug wurde umgeleitet." = "Der Flug wurde umgeleitet.";
@@ -438,8 +440,10 @@
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld).";
 "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.";
+"Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Der Server hat die Einstellung nicht angenommen (Fehler %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein.";
+"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Diagnose-Protokoll";
@@ -505,6 +509,7 @@
 "Eigene Währung" = "Eigene Währung";
 "Eigener Push-Server (gratis)" = "Eigener Push-Server (gratis)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.";
+"Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen." = "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat.";

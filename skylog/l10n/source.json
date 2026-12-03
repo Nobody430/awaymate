@@ -1361,7 +1361,12 @@
   " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.",
   "%@: wieder als geplant geführt",
   "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.",
-  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach."
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.",
+  "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.",
+  "Das Passwort darf höchstens 200 Zeichen lang sein.",
+  "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.",
+  "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.",
+  "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

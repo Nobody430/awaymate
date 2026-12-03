@@ -1361,7 +1361,12 @@
   " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Resta nell’app – per le stesse date c’è una prenotazione con un altro codice.",
   "%@: wieder als geplant geführt": "%@: di nuovo in programma",
   "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "Il volo risultava cancellato; i dati di volo lo riportano di nuovo. Se non lo prendi, eliminalo in Awaymate.",
-  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.": "Un’e-mail dice che il tuo volo del %@ è stato annullato. Awaymate non conosce il codice di prenotazione di questo volo e non può verificarlo – controlla direttamente con la compagnia aerea."
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.": "Un’e-mail dice che il tuo volo del %@ è stato annullato. Awaymate non conosce il codice di prenotazione di questo volo e non può verificarlo – controlla direttamente con la compagnia aerea.",
+  "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.": "Il server non ha accettato la password del connettore. Salvane qui una nuova, da 10 a 200 caratteri.",
+  "Das Passwort darf höchstens 200 Zeichen lang sein.": "La password può avere al massimo 200 caratteri.",
+  "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.": "Il connettore è ancora attivo sul tuo server: un assistente connesso può continuare a leggere lo stato dell’ultima sincronizzazione. Disattivalo qui se non lo vuoi.",
+  "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.": "Un assistente ha salvato una nota di accesso che questo dispositivo non può aprire. Apri la prenotazione su un altro dei tuoi dispositivi – oppure scartala e chiedi all’assistente di salvarla di nuovo.",
+  "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.": "Il server non era raggiungibile: i link condivisi sono ancora attivi. Termineranno non appena l’app raggiungerà di nuovo il server."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

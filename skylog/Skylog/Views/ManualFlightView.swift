@@ -82,8 +82,12 @@ struct ManualFlightView: View {
         if let time {
             var cal = Calendar(identifier: .gregorian)
             cal.timeZone = e.tz
-            let d = Calendar.current.dateComponents([.year, .month, .day], from: date)
-            let t = Calendar.current.dateComponents([.hour, .minute], from: time)
+            // read as Gregorian day, month and year: on a phone with another calendar (Buddhist, Japanese, Islamic)
+            // the phone's own calendar gives other numbers, and the flight landed centuries off
+            var here = Calendar(identifier: .gregorian)
+            here.timeZone = .current
+            let d = here.dateComponents([.year, .month, .day], from: date)
+            let t = here.dateComponents([.hour, .minute], from: time)
             if let base = cal.date(from: DateComponents(year: d.year, month: d.month, day: d.day, hour: t.hour, minute: t.minute)) {
                 e.scheduled = cal.date(byAdding: .day, value: dayOffset, to: base)
             }
@@ -98,13 +102,18 @@ struct ManualFlightView: View {
         if let d = dep.scheduled, let a = arr.scheduled, a <= d {
             arr = endpoint(to, toInfo, time: arrival, dayOffset: (arrivalNextDay ? 1 : 0) + 1)
         }
+        // Across the date line eastwards a flight lands on the day before it left (Auckland → Rarotonga). No single
+        // flight takes more than a day: if the arrival is still after the departure a day earlier, that day is meant.
+        if !arrivalNextDay, let d = dep.scheduled, let a = arr.scheduled, a.timeIntervalSince(d) > 86400 {
+            arr = endpoint(to, toInfo, time: arrival, dayOffset: -1)
+        }
         // without times: the flight counts as upcoming until its day is over
         let isFuture = (dep.scheduled ?? Calendar.current.startOfDay(for: date).addingTimeInterval(86400)) > Date()
         var f = Flight(number: FlightStore.normalizedNumber(number), date: Fmt.apiDate.string(from: date),
                        status: isFuture ? "Expected" : "Arrived", departure: dep, arrival: arr)
         f.airlineName = airline.isEmpty ? nil : airline
         f.seat = seat
-        store.add(f)
+        store.add(f, typed: true)
         onSaved?()
         dismiss()
     }

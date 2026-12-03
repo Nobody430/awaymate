@@ -306,7 +306,7 @@ struct ImportView: View {
         defer { busy = false }
         let todo = candidates.filter { selected.contains($0.id) }
         if wipeOnImport, !todo.isEmpty {
-            store.deleteAll()
+            store.deleteAll(dismiss: false)
             wipeOnImport = false
         }
         var ok = 0, fallback = 0, skipped = 0
@@ -377,7 +377,10 @@ struct ImportView: View {
         guard parts.count >= 2 else { return nil }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
-        let local = Calendar.current.dateComponents([.year, .month, .day], from: day)
+        // Gregorian numbers for a Gregorian date – the phone's own calendar may count years differently
+        var here = Calendar(identifier: .gregorian)
+        here.timeZone = .current
+        let local = here.dateComponents([.year, .month, .day], from: day)
         var comps = DateComponents(year: local.year, month: local.month, day: local.day, hour: parts[0], minute: parts[1])
         comps.timeZone = tz
         guard let d = cal.date(from: comps) else { return nil }

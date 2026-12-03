@@ -48,6 +48,11 @@ struct SettingsView: View {
     @State private var dupes = 0
     @State private var junk = 0
 
+    /// Links were ended here, but the server has not heard of it yet.
+    private var linksStillLive: String {
+        String(localized: "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.")
+    }
+
     private func recount() {
         dupes = store.duplicates.count
         junk = store.incomplete.count
@@ -251,7 +256,12 @@ struct SettingsView: View {
                                 }
                                 Button("Kopie löschen und alle Links beenden", role: .destructive) {
                                     PushClient.revokeAllShares()
-                                    Task { await PushClient.sync(); syncStatus = await DeviceSync.clearServer() }
+                                    Task {
+                                        await PushClient.sync()
+                                        let cleared = await DeviceSync.clearServer()
+                                        // say it as it is: until the server has heard of it, the pages are still up
+                                        syncStatus = PushClient.revokesWaiting ? linksStillLive : cleared
+                                    }
                                 }
                                 Button("Abbrechen", role: .cancel) {}
                             } message: {
@@ -261,7 +271,10 @@ struct SettingsView: View {
                             .confirmationDialog("Alle geteilten Links beenden", isPresented: $askEndLinks, titleVisibility: .visible) {
                                 Button("Beenden", role: .destructive) {
                                     let n = PushClient.revokeAllShares()
-                                    Task { await PushClient.sync(); syncStatus = String(localized: "\(n) Links beendet.") }
+                                    Task {
+                                        await PushClient.sync()
+                                        syncStatus = PushClient.revokesWaiting ? linksStillLive : String(localized: "\(n) Links beendet.")
+                                    }
                                 }
                                 Button("Abbrechen", role: .cancel) {}
                             } message: {

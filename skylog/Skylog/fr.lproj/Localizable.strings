@@ -383,6 +383,7 @@
 "Dann: Flugliste → + → „Aus E-Mails importieren“ → Postfach durchsuchen → „KI-Analyse starten“." = "Ensuite : liste des vols → + → « Importer depuis les e-mails » → Rechercher dans la boîte mail → « Lancer l'analyse IA ».";
 "Das Gate ist geschlossen." = "La porte est fermée.";
 "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "Le mot de passe reste dans le trousseau de ton iPhone et n’est envoyé, chiffré, qu’à ton fournisseur de messagerie.";
+"Das Passwort darf höchstens 200 Zeichen lang sein." = "Le mot de passe peut compter 200 caractères au maximum.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Parcourir automatiquement la boîte mail à la recherche de nouveaux vols et hôtels.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Ce n’est pas un code d’invitation. Colle l’invitation entière telle que tu l’as reçue.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Ça va être très juste – signale-toi rapidement à l'équipage.";
@@ -427,6 +428,7 @@
 "Der Assistent darf ändern" = "L’assistant peut modifier";
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "L’assistant voit l’état de la dernière synchronisation : vols, voyages, réservations, liste de bagages et liste « Avant le départ ». Il ne voit ni les clés ni les documents. Les menus de Claude et ChatGPT changent souvent et peuvent porter d’autres noms.";
 "Der Buchungscode wird dabei kopiert." = "Le code de réservation est copié à l’ouverture.";
+"Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst." = "Le connecteur est encore activé sur ton serveur : un assistant connecté peut continuer à lire l’état de la dernière synchronisation. Désactive-le ici si tu ne le veux pas.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Le vol %@, qui devait amener ton avion, est annulé. Retard ou changement d'avion possible.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Le vol était considéré comme annulé ; les données de vol l’annoncent de nouveau. Si tu ne le prends pas, supprime-le dans Awaymate.";
 "Der Flug wurde umgeleitet." = "Le vol a été dérouté.";
@@ -438,8 +440,10 @@
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "La clé reste sur ton iPhone. Tu n’as rien d’autre à régler ensuite.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "Le serveur de l’invitation ne répond pas comme prévu (erreur %lld).";
 "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "Le serveur de l’invitation a déménagé. Confirme la nouvelle adresse dans l’app.";
+"Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Le serveur n’a pas accepté le mot de passe du connecteur. Enregistre ici un nouveau mot de passe de 10 à 200 caractères.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Le serveur n’a pas accepté le réglage (erreur %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Le serveur n’a pas répondu (%@). Il doit être à jour.";
+"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "Le serveur était injoignable : les liens partagés sont encore actifs. Ils prendront fin dès que l’app joindra de nouveau le serveur.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La position n'est pas disponible. Autorise-la dans les réglages de l'iPhone sous Awaymate → Position.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Journal de diagnostic";
@@ -505,6 +509,7 @@
 "Eigene Währung" = "Ta monnaie";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un assistant a enregistré une note d’accès pour %@. Ouvre l’hébergement pour la voir et l’accepter.";
+"Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen." = "Un assistant a déposé une note d’accès que cet appareil ne peut pas ouvrir. Ouvre la réservation sur un autre de tes appareils – ou rejette-la et demande à l’assistant de la déposer à nouveau.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la sécurité. Avant de commander, regarde la destination affichée par l'app de transport.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la situation sécuritaire. Fais-le modifier dans la conversation.";

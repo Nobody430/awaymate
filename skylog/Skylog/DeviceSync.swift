@@ -111,6 +111,8 @@ enum DeviceSync {
             }
             // after the setters, which count as a change of their own
             d.set(modified, forKey: Profile.stampKey)
+            // a page that shows the profile reads it again
+            NotificationCenter.default.post(name: .profileApplied, object: nil)
         }
     }
 
@@ -399,4 +401,9 @@ enum DeviceSync {
         guard code == 200 else { throw APIError.http(code) }
         return nil
     }
+}
+
+extension Notification.Name {
+    /// A newer travel profile from another device or from an assistant was stored on this device.
+    static let profileApplied = Notification.Name("profileApplied")
 }

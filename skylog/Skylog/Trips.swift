@@ -375,4 +375,24 @@ enum FlightDocs {
     }
 
     static func delete(_ url: URL) { try? FileManager.default.removeItem(at: url) }
+
+    private static func place(_ id: UUID) -> URL { URL.documentsDirectory.appending(path: "docs/\(id.uuidString)") }
+
+    /// Everything kept for a flight that no longer exists. Left behind, the files stayed in the app's storage and in
+    /// every backup of the phone, with no page left that shows them.
+    static func removeAll(for id: UUID) { try? FileManager.default.removeItem(at: place(id)) }
+
+    /// One entry was folded into another or replaced by it: its documents go along to the entry that stays.
+    static func move(from old: UUID, to kept: UUID) {
+        guard old != kept else { return }
+        let files = (try? FileManager.default.contentsOfDirectory(at: place(old), includingPropertiesForKeys: nil)) ?? []
+        for file in files {
+            var target = folder(kept).appending(path: file.lastPathComponent)
+            if FileManager.default.fileExists(atPath: target.path()) {
+                target = folder(kept).appending(path: "\(Int(Date().timeIntervalSince1970))-\(file.lastPathComponent)")
+            }
+            try? FileManager.default.moveItem(at: file, to: target)
+        }
+        removeAll(for: old)
+    }
 }

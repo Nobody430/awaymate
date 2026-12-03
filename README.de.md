@@ -104,7 +104,7 @@ Details auf der Seite:
 - **Änderungsprotokoll** pro Flug: jede Änderung von Gate, Zeit und Status mit ihrer Uhrzeit.
 - **„Buchung verwalten“:** kopiert den Buchungscode und öffnet eine Suche nach der Buchungsseite der Airline.
 - **Dokumente:** Bordkarte, Buchungsbestätigung, beliebige PDFs oder Bilder. Am Reisetag erscheinen sie zuoberst als
-  „Bordkarte öffnen“.
+  „Bordkarte öffnen“. Sie liegen nur auf dem iPhone und verschwinden mit dem Flug, wenn du ihn löschst.
 - **Infos zum Ziel:** Ortszeit, Zeitunterschied, Wetter bei Ankunft, Wechselkurs, Steckdosen. Der
   Wechselkurs gilt ab deiner eigenen Währung: der der iPhone-Region oder der unter Einstellungen → Zuhause gewählten.
 - **Lage am Abflughafen:** Wetter zur Abflugzeit und gemeldete Verspätungen (leichte / grössere, mit Grund).
@@ -210,8 +210,8 @@ Jede Route und jede Fahrt beginnt **dort, wo das Handy gerade ist**, nicht dort,
 - **Uber:** Das Ziel wird nur ausgefüllt, wenn es sicher ist. Bei einer Unterkunft mit Adresse werden Wohnung und Stockwerk
   („Depto 808“) entfernt, die Strassenadresse wird nachgeschlagen, und das Ergebnis wird nur verwendet, wenn die Karte genau diese
   Strasse und Hausnummer zurückgibt. Sonst öffnet sich Uber ohne Ziel, die Adresse liegt in der Zwischenablage, und eine
-  Mitteilung sagt, dass du sie einfügen sollst. Eine Unterkunft ohne Adresse bietet gar keine Fahrt an. Was an Uber übergeben wurde, steht
-  im Diagnose-Protokoll.
+  Mitteilung sagt, dass du sie einfügen sollst. Eine Unterkunft ohne Adresse bietet gar keine Fahrt an. Im Diagnose-Protokoll steht,
+  ob die Karte das Ziel bestätigt hat, nicht die Adresse selbst.
 - **Bolt, Cabify, DiDi, inDrive, FREE NOW:** werden mit der Zieladresse in der Zwischenablage geöffnet. Ein Tipp auf einen Weg im Ablauf (zum Flughafen, zur Unterkunft) bietet ebenfalls Route und alle Fahrdienste; ein Flug, der nur Flughafen-Codes hat, bekommt den Ort des Flughafens aus der mitgelieferten Liste oder, wenn er dort fehlt, aus den Live-Flugdaten (FlightAware oder AeroDataBox, einmal pro Flughafen).
 - **Der Taxi-Knopf** im Reiseplan, auf der „Jetzt“-Karte und im Menü einer Unterkunft bietet alle an; Uber bekommt das Ziel
   eingetragen, die anderen die Adresse zum Einfügen.
@@ -379,7 +379,7 @@ Mit eigenem Server und eingeschaltetem Geräteabgleich können Claude, ChatGPT o
 mit deinen Reisedaten arbeiten.
 
 - **Aus, bis du ihn einschaltest** (Einstellungen → Connector). Du legst ein Connector-Passwort fest; ein Assistent meldet sich damit
-  einmal an (OAuth). Du kannst jederzeit alle Assistenten abmelden; ein neues Passwort bewirkt dasselbe. Wenn du einem Assistenten mehr erlaubst (Schreiben, Persönliches), werden ebenfalls
+  einmal an (OAuth). Du kannst jederzeit alle Assistenten abmelden; ein neues Passwort (10 bis 200 Zeichen) bewirkt dasselbe. Auch bei ausgeschaltetem Geräte-Abgleich lässt sich der Connector auf dieser Seite ausschalten. Wenn du einem Assistenten mehr erlaubst (Schreiben, Persönliches), werden ebenfalls
   alle abgemeldet: Niemand bekommt neue Rechte, ohne sich neu anzumelden. Die Anmeldeseite nennt die Rechte, auch
   Persönliches mit Gesundheitsangaben.
 - **Lesen:** Reisen, Flüge, Buchungen mit ihren Adressen, Packliste, Checkliste; das Profil nur mit „Persönliches
@@ -444,7 +444,7 @@ den Push-Server und hat die Anweisung, im Chat nie nach einem Key oder Passwort 
 „Einrichtung Schritt für Schritt“ listet der Reihe nach auf, was sich einrichten lässt, mit dem, was es jeweils bringt und kostet.
 
 **Diagnose-Protokoll** (Einstellungen → Daten): was die App zuletzt abgefragt hat und was die Quellen geantwortet haben – Aktualisierungen, Wahl
-der Quelle, Live-Positionen, Abgleich, Mail-Prüfungen, was an Uber übergeben wurde. Es enthält keine Keys, Passwörter oder E-Mail-Inhalte
+der Quelle, Live-Positionen, Abgleich, Mail-Prüfungen, ob das Ziel einer Fahrt bestätigt wurde. Es enthält keine Keys, Passwörter, E-Mail-Inhalte oder Adressen deiner Unterkünfte
 und ist zum Teilen da, wenn etwas schiefgeht.
 
 **Stufen und Abstürze:** Das Protokoll hat drei Stufen: aus, «Normal» (die Vorgabe) und «Ausführlich» (jeder
@@ -758,7 +758,7 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   Ohne «Persönliches mitgeben» kann ein Assistent Buchungscodes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
 - **Gäste** erreichen nur die Flugabfragen, die die App selbst macht; deine Schlüssel verlassen den Server nie.
 - **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter, und nur von einem Absender mit dem Ausweis des Handys. Diesen Ausweis schickt das Relay dem Handy selbst als stille Mitteilung (niemand sonst bekommt ihn); die App gibt ihn ihrem eigenen Server. Ein falscher Ausweis wird immer abgewiesen, ein fehlender ebenfalls (`REQUIRE_TICKET` in `relay/wrangler.toml`). Ein Server mit eigenem Apple-Push-Schlüssel schickt direkt an Apple und braucht keinen Ausweis. Eine Live-Aktivität hat einen eigenen Ausweis, den das Relay nur dem Handy schickt, zu dem sie gehört. Ein Ausweis, den das Relay nicht mehr annimmt (ein höherer `RELAY_EPOCH` nimmt alle zurück), wird von selbst ersetzt. Die Ausweise liegen im Schlüsselbund des Handys, und die Einstellungen zeigen, ob er angekommen ist.
-- **Geteilte Links enden endgültig.** Wer den Link einer Reise oder eines Flugs ausschaltet (oder in den Einstellungen «Alle geteilten Links beenden» wählt), nimmt ihn auf dem Server selbst zurück; ein anderes Gerät, das ihn noch kennt, kann ihn nicht wieder veröffentlichen. Jeder Link hat ausserdem ein Ende; einer ohne jedes Datum zeigt nichts. Beim Löschen der Server-Kopie lassen sich alle Links gleich mit beenden. Wer einen Flug oder eine Reise löscht, beendet den zugehörigen Link auf dieselbe Weise.
+- **Geteilte Links enden endgültig.** Wer den Link einer Reise oder eines Flugs ausschaltet (oder in den Einstellungen «Alle geteilten Links beenden» wählt), nimmt ihn auf dem Server selbst zurück; ein anderes Gerät, das ihn noch kennt, kann ihn nicht wieder veröffentlichen. Jeder Link hat ausserdem ein Ende; einer ohne jedes Datum zeigt nichts. Beim Löschen der Server-Kopie lassen sich alle Links gleich mit beenden. Wer einen Flug oder eine Reise löscht, beendet den zugehörigen Link auf dieselbe Weise. Ist der Server in dem Moment nicht erreichbar, sagt die App, dass die Links noch laufen, und beendet sie beim nächsten Öffnen.
 - **Türcodes landen nie in einer Datei.** Nimmt der Schlüsselbund einen Code kurz nicht an, wartet er nur im Speicher, wird bei jedem Öffnen der App erneut versucht, und die Unterkunft zeigt einen Hinweis. Eine unlesbare Buchungsdatei löscht nichts aus dem Schlüsselbund. Das Telefon übernimmt nie einen Zugangshinweis aus der Kopie auf dem Server, und ein Gerät, das noch einen älteren Hinweis hat, überschreibt keinen neueren. Den Face-ID-Schutz auszuschalten verlangt Face ID, und das Zugangsfeld ist verdeckt, sobald du die App verlässt.
 - **Connector-Anmeldungen** liegen nur als Prüfsumme auf dem Server, das Connector-Passwort mit PBKDF2 (ältere werden beim nächsten Anmelden umgestellt). Ein Assistent ohne Freigabe für Persönliches kann persönliche Listeneinträge weder sehen noch ändern. Fehlertexte des KI-Dienstes werden nicht gespeichert (sie könnten eine Mail zitieren).
 - **Build und Server:** Der Signierschritt widerruft nur Zertifikate, die er selbst erstellt hat; der Node-Server startet nicht über einer Zustandsdatei, die er nicht lesen kann. Eine Anfrage, die abbricht, beendet den Node-Server nie, und wenn etwas nicht auf die Festplatte geschrieben werden konnte, wird das dem Telefon gesagt, statt dass es ein «ok» bekommt.

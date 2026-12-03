@@ -16,6 +16,9 @@ struct TripHintsSection: View {
     private func toggle(_ issue: TripCheck.Issue) {
         var d = done
         if d.contains(key(issue)) { d.remove(key(issue)) } else { d.insert(key(issue)) }
+        // what was ticked off for trips that no longer exist is dropped, so the list does not grow for ever
+        let trips = Set(TripStore.shared.trips.map { $0.id.uuidString })
+        d = d.filter { trips.contains(String($0.prefix(36))) }
         withAnimation { doneRaw = d.sorted().joined(separator: "\n") }
     }
 
@@ -280,7 +283,7 @@ struct NowCard {
         if card.phase != .air {
             let key = TripPlan.dayKey()
             let today = TripStore.shared.trips.flatMap { trip in
-                (trip.plan?.days.first { $0.date == key }?.items ?? []).map { (trip.id, $0) }
+                (trip.plan?.days ?? []).filter { $0.date == key }.flatMap(\.items).map { (trip.id, $0) }
             }.filter { !$0.1.isDone && $0.1.coordinate != nil }
             card.places = today.map(\.1)
             card.placeTrips = today.map(\.0)
@@ -299,11 +302,17 @@ struct NowCardView: View {
     private func tick(_ index: Int) {
         guard index < card.places.count, index < card.placeTrips.count,
               var trip = TripStore.shared.trips.first(where: { $0.id == card.placeTrips[index] }),
-              var plan = trip.plan, let d = plan.days.firstIndex(where: { $0.date == TripPlan.dayKey() }) else { return }
+              var plan = trip.plan else { return }
         let item = card.places[index]
-        guard let i = plan.days[d].items.firstIndex(where: { $0.title == item.title && $0.time == item.time }) else { return }
+        let key = TripPlan.dayKey()
+        // in whichever of today's entries the item stands (a day can be written as more than one)
+        var hit: (day: Int, item: Int)?
+        for d in plan.days.indices where plan.days[d].date == key && hit == nil {
+            if let i = plan.days[d].items.firstIndex(where: { $0.title == item.title && $0.time == item.time }) { hit = (d, i) }
+        }
+        guard let hit else { return }
         let done = !ticked.contains(index)
-        plan.days[d].items[i].done = done ? true : nil
+        plan.days[hit.day].items[hit.item].done = done ? true : nil
         trip.plan = plan
         TripStore.shared.upsert(trip)
         if done { ticked.insert(index) } else { ticked.remove(index) }

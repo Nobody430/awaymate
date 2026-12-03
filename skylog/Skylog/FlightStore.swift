@@ -40,9 +40,12 @@ final class FlightStore {
         var f = pending.remove(at: i)
         savePending()
         // a re-booking replaces the old flight
-        if let old = f.replacesID { delete([old], dismiss: false) }
+        let replaced = f.replacesID
+        if let old = replaced { delete([old], dismiss: false) }
         f.replacesID = nil
         add(f)
+        // … and takes its documents along
+        if let replaced, let now = flights.first(where: { Self.isSameFlight($0, f) }) { FlightDocs.move(from: replaced, to: now.id) }
     }
 
     /// Stored upcoming flight that a new flight from a re-booking mail replaces:
@@ -139,8 +142,13 @@ final class FlightStore {
 
     @discardableResult
     func removeDuplicates() -> Int {
-        let ids = duplicates.map(\.id)
+        let dupes = duplicates
+        let ids = dupes.map(\.id)
         delete(ids, dismiss: false)
+        // the documents of an entry that was folded away go along to the one that stays
+        for d in dupes {
+            if let kept = flights.first(where: { Self.isSameFlight($0, d) }) { FlightDocs.move(from: d.id, to: kept.id) }
+        }
         return ids.count
     }
 
@@ -259,23 +267,38 @@ final class FlightStore {
         (f.lastUpdated != nil ? 2 : 0) + (f.departure.scheduled != nil ? 1 : 0)
     }
 
-    func add(_ flight: Flight) {
+    /// `typed`: entered by the owner in the form, not read from a mail or a data source.
+    func add(_ flight: Flight, typed entered: Bool = false) {
         var f = Self.tidied(flight)
         // added again on purpose: no longer counted as deleted
         if Self.dismissed.contains(Self.dismissKey(f.number, f.date)) { Self.dismissed.remove(Self.dismissKey(f.number, f.date)) }
         f.modified = Date()
         f.fixAirlineName()
         if let i = flights.firstIndex(where: { Self.isSameFlight($0, f) }) {
-            guard Self.quality(f) >= Self.quality(flights[i]) else { return }   // keep the better existing entry
+            guard Self.quality(f) >= Self.quality(flights[i]) else {
+                // The better existing entry stays – but a seat, a note or a booking code the owner typed into the form
+                // a moment ago is not thrown away where the stored entry has none. Only what was typed: a mail must
+                // not be able to put a booking code of its own onto a flight that is there already.
+                guard entered else { return }
+                var kept = flights[i]
+                if kept.seat.isEmpty { kept.seat = f.seat }
+                if kept.notes.isEmpty { kept.notes = f.notes }
+                if (kept.bookingReference ?? "").isEmpty, !(f.bookingReference ?? "").isEmpty { kept.bookingReference = f.bookingReference }
+                if kept != flights[i] {
+                    update(kept)
+                    DeviceSync.scheduleSync()
+                }
+                return
+            }
             let old = flights[i]
             f.id = old.id
             f.notes = old.notes.isEmpty ? f.notes : old.notes
-            f.seat = old.seat
+            f.seat = old.seat.isEmpty ? f.seat : old.seat
             // what the stored entry carried and the new record cannot know stays: its public link, its booking code …
             if f.shareToken == nil { f.shareToken = old.shareToken }
             if (f.bookingReference ?? "").isEmpty { f.bookingReference = old.bookingReference }
             // … and the stamp of the last typed change. A note or booking code that comes new with this record counts as one.
-            let typed = f.notes != old.notes || f.bookingReference != old.bookingReference
+            let typed = f.notes != old.notes || f.seat != old.seat || f.bookingReference != old.bookingReference
             f.edited = typed ? f.modified : old.edited
             flights[i] = f
         } else {
@@ -306,7 +329,11 @@ final class FlightStore {
         let merged = merged.map(Self.tidied)
         guard merged != flights else { return }
         let before = Dictionary(uniqueKeysWithValues: flights.map { ($0.id, $0) })
-        for f in flights where !merged.contains(where: { $0.id == f.id }) { Notifier.cancelReminders(for: f) }
+        for f in flights where !merged.contains(where: { $0.id == f.id }) {
+            Notifier.cancelReminders(for: f)
+            // its documents are kept on this phone only: along to the entry it was folded into, otherwise gone with it
+            if let kept = merged.first(where: { Self.isSameFlight($0, f) }) { FlightDocs.move(from: f.id, to: kept.id) } else { FlightDocs.removeAll(for: f.id) }
+        }
         // Gone because it was deleted on another device or by an assistant: remembered like a flight deleted here, or
         // the next mail about it would bring it back. Not when the flight is still there as another entry (two entries
         // folded into one, another leg under the same number). And only flights still ahead, the ones the next mails
@@ -347,6 +374,8 @@ final class FlightStore {
         // remaining flight carries the same link (a double entry that was folded away).
         for link in links where !flights.contains(where: { $0.shareToken == link }) { PushClient.revokeShare(link) }
         for id in ids { attempts[id] = nil; inboundAttempts[id] = nil; positionQueries[id] = nil }
+        // deleted by the owner: boarding passes and scans kept for the flight go with it, as the dialog says
+        if dismiss { ids.forEach { FlightDocs.removeAll(for: $0) } }
         save()
         DeviceSync.noteDeleted(ids)
     }
@@ -366,10 +395,14 @@ final class FlightStore {
         return ids.count
     }
 
-    func deleteAll() {
+    /// `dismiss`: the owner wants them gone, so a later mail must not bring the ones still ahead back (as after
+    /// deleting a single flight). Not for "start over" in the mail import, which reads them in again right away.
+    func deleteAll(dismiss: Bool = true) {
+        if dismiss { Self.dismissed.formUnion(flights.filter { !$0.isPast }.map { Self.dismissKey($0.number, $0.date) }) }
         DeviceSync.noteDeleted(flights.map(\.id))
         flights.forEach { Notifier.cancelReminders(for: $0) }
         flights.forEach { PushClient.revokeShare($0.shareToken) }
+        flights.forEach { FlightDocs.removeAll(for: $0.id) }
         flights = []
         save()
     }

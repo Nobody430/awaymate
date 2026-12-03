@@ -103,7 +103,7 @@ Details on the page:
 - **Change log** per flight: every gate, time and status change with its time.
 - **"Manage booking":** copies the booking code and opens a search for the airline's booking page.
 - **Documents:** boarding pass, booking confirmation, any PDF or image. On the travel day they appear on top as
-  "Open boarding pass".
+  "Open boarding pass". They are kept on the phone only and go with the flight when you delete it.
 - **Destination info:** local time, time difference, weather on arrival, exchange rate, power sockets. The
   exchange rate is shown from your own currency: the one of the iPhone's region, or the one chosen in Settings → Home.
 - **Conditions at the departure airport:** weather at departure time and reported delays (minor / major, with reason).
@@ -206,8 +206,8 @@ Every route and every ride starts **where the phone is right now**, not where th
 - **Uber:** the destination is filled in only when it is certain. For a stay with an address, flat and floor
   ("Depto 808") are removed, the street address is looked up, and the result is used only if the map returns that very
   street and house number. Otherwise Uber opens without a destination, the address is on the clipboard, and a
-  notification says to paste it. A stay without an address offers no ride at all. What was handed to Uber is written
-  to the diagnostic log.
+  notification says to paste it. A stay without an address offers no ride at all. The diagnostic log notes
+  whether the map confirmed the destination, not the address itself.
 - **Bolt, Cabify, DiDi, inDrive, FREE NOW:** opened with the destination address on the clipboard. Tapping a way on the timeline (to the airport, to the stay) offers the route and all ride apps as well; a flight that only carries airport codes gets the airport's place from the bundled list, or, for an airport not on it, from the live flight data (FlightAware or AeroDataBox, once per airport).
 - **The taxi button** in the trip plan, on the "Now" card and in a stay's menu offers all of them; Uber gets the destination
   filled in, the others the address to paste.
@@ -370,7 +370,7 @@ With your own server and the device sync switched on, Claude, ChatGPT or another
 data through an MCP endpoint.
 
 - **Off until you switch it on** (Settings → connector). You set a connector password; an assistant signs in with it
-  once (OAuth). You can sign all assistants out at any time; a new password does the same. Granting an assistant more (writing, personal details) also signs
+  once (OAuth). You can sign all assistants out at any time; a new password (10 to 200 characters) does the same. With the device sync switched off, the page still lets you switch the connector off. Granting an assistant more (writing, personal details) also signs
   everyone out, so nobody gets new rights without signing in again. The sign-in page names the rights, including
   personal details with health details.
 - **Reading:** trips, flights, bookings with their addresses, packing list, checklist; the profile only with "share
@@ -432,7 +432,7 @@ the push server one step at a time, and is told never to ask for a key or passwo
 "Setup step by step" lists what can be set up, in order, with what each brings and costs.
 
 **Diagnostic log** (Settings → Data): what the app asked last and what the sources answered – refreshes, source
-choice, live positions, sync, mail checks, what was handed to Uber. It contains no keys, passwords or email content
+choice, live positions, sync, mail checks, whether a ride's destination was confirmed. It contains no keys, passwords, email content or addresses of your stays
 and is there to share when something goes wrong.
 
 **Levels and crashes:** the log has three levels: off, "normal" (the default) and "detailed" (every sync step, every
@@ -742,7 +742,7 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   neither read nor overwrite booking codes, notes, the day plan or the profile.
 - **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
 - **The push relay** passes on plain notifications and Live Activity updates, nothing else, and only from a sender that holds the phone's pass. The relay sends that pass to the phone itself as a silent push (nobody else receives it); the app hands it to its own server. A wrong pass is always refused; a missing one too (`REQUIRE_TICKET` in `relay/wrangler.toml`). A server with its own Apple push key sends directly to Apple and needs no pass. A Live Activity has a pass of its own that the relay sends only to the phone it belongs to. A pass the relay no longer accepts (raising `RELAY_EPOCH` takes all back) is replaced by itself. Passes are kept in the phone's keychain, and Settings shows whether the pass has arrived.
-- **Shared links end for good.** Switching a trip's or flight's link off (or "End all shared links" in Settings) takes it back on the server itself, so another device that still has it cannot publish it again. Every link also has an end in time; one without any date shows nothing. Deleting the server copy can end all links in the same step. Deleting a flight or a trip ends its link in the same way.
+- **Shared links end for good.** Switching a trip's or flight's link off (or "End all shared links" in Settings) takes it back on the server itself, so another device that still has it cannot publish it again. Every link also has an end in time; one without any date shows nothing. Deleting the server copy can end all links in the same step. Deleting a flight or a trip ends its link in the same way. If the server cannot be reached at that moment, the app says that the links are still live and ends them the next time it opens.
 - **Door codes never land in a file.** If the keychain refuses a code for a moment, it waits in memory only, is tried again whenever the app comes to the front, and the stay shows a warning. A bookings file that cannot be read removes nothing from the keychain. The phone never takes an access note from the copy on the server, and a device that still holds an older note does not overwrite a newer one. Switching the Face ID protection off asks for Face ID, and the access field is hidden when you leave the app.
 - **Connector sign-ins** are stored as hashes; the connector password is stored with PBKDF2 (older ones are upgraded at the next sign-in). An assistant without permission for personal details can neither see nor change the personal items of a list. Error texts of the AI service are not kept (they could quote a mail).
 - **Build and server:** the signing step only ever revokes certificates it made itself; the Node server does not start over a state file it cannot read. A request that breaks off never ends the Node server, and when something could not be written to disk the phone is told so instead of getting an "ok".

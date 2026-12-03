@@ -103,7 +103,7 @@ Dettagli della pagina:
 - **Registro delle modifiche** per ogni volo: ogni cambio di gate, orario e stato con la relativa ora.
 - **"Gestisci prenotazione":** copia il codice di prenotazione e apre una ricerca della pagina prenotazioni della compagnia.
 - **Documenti:** carta d'imbarco, conferma di prenotazione, qualsiasi PDF o immagine. Il giorno del viaggio compaiono
-  in alto come "Apri carta d’imbarco".
+  in alto come "Apri carta d’imbarco". Restano solo sull'iPhone e spariscono con il volo quando lo elimini.
 - **Info sulla destinazione:** ora locale, differenza di fuso, meteo all'arrivo, tasso di cambio, prese elettriche. Il
   tasso di cambio parte dalla tua valuta: quella della regione dell'iPhone, o quella scelta in Impostazioni → Casa.
 - **Situazione all'aeroporto di partenza:** meteo all'ora della partenza e ritardi segnalati (lievi / forti, con il motivo).
@@ -208,8 +208,8 @@ Ogni percorso e ogni corsa parte da **dove si trova il telefono in questo moment
 - **Uber:** la destinazione viene compilata solo quando è certa. Per un alloggio con indirizzo, appartamento e piano
   ("Depto 808") vengono tolti, l'indirizzo viene cercato sulla mappa e il risultato viene usato solo se la mappa restituisce
   proprio quella via e quel numero civico. Altrimenti Uber si apre senza destinazione, l'indirizzo è negli appunti e una
-  notifica ti dice di incollarlo. Un alloggio senza indirizzo non offre alcuna corsa. Ciò che è stato passato a Uber viene
-  scritto nel registro diagnostico.
+  notifica ti dice di incollarlo. Un alloggio senza indirizzo non offre alcuna corsa. Il registro diagnostico annota
+  se la mappa ha confermato la destinazione, non l'indirizzo stesso.
 - **Bolt, Cabify, DiDi, inDrive, FREE NOW:** si aprono con l'indirizzo di destinazione negli appunti. Toccando un tragitto nella sequenza (verso l'aeroporto, verso l'alloggio) si hanno anche il percorso e tutte le app di trasporto; un volo che ha solo i codici degli aeroporti riceve la posizione dell'aeroporto dalla lista integrata o, se manca, dai dati di volo in tempo reale (FlightAware o AeroDataBox, una volta per aeroporto).
 - **Il pulsante Taxi** nel programma, sulla scheda "Adesso" e nel menu di un alloggio li offre tutti; Uber riceve la
   destinazione, gli altri l'indirizzo da incollare.
@@ -377,7 +377,7 @@ Con il tuo server e la sincronizzazione dei dispositivi attivata, Claude, ChatGP
 tuoi dati di viaggio tramite un endpoint MCP.
 
 - **Spento finché non lo attivi** (Impostazioni → connettore). Imposti una password del connettore; un assistente accede con
-  quella una sola volta (OAuth). Puoi disconnettere tutti gli assistenti in qualsiasi momento; una nuova password fa lo stesso. Anche concedere di più a un assistente (scrittura, dati personali) disconnette
+  quella una sola volta (OAuth). Puoi disconnettere tutti gli assistenti in qualsiasi momento; una nuova password (da 10 a 200 caratteri) fa lo stesso. Anche con la sincronizzazione dei dispositivi disattivata, da questa pagina puoi disattivare il connettore. Anche concedere di più a un assistente (scrittura, dati personali) disconnette
   tutti: nessuno ottiene nuovi diritti senza accedere di nuovo. La pagina di accesso elenca i diritti, compresi i dati
   personali con i dati sanitari.
 - **Lettura:** viaggi, voli, prenotazioni con i loro indirizzi, lista bagagli, checklist; il profilo solo con "Includi i
@@ -440,8 +440,8 @@ IA, calendario e server push un passo alla volta, e ha l'istruzione di non chied
 "Configurazione passo per passo" elenca in ordine ciò che si può configurare, con ciò che ogni cosa offre e quanto costa.
 
 **Registro diagnostico** (Impostazioni → Dati): cosa ha chiesto l'app per ultimo e cosa hanno risposto le fonti – aggiornamenti,
-scelta della fonte, posizioni live, sincronizzazione, controlli della posta, ciò che è stato passato a Uber. Non contiene chiavi,
-password né contenuti delle e-mail e serve da condividere quando qualcosa non funziona.
+scelta della fonte, posizioni live, sincronizzazione, controlli della posta, se la destinazione di una corsa è stata confermata. Non contiene chiavi,
+password, contenuti delle e-mail né indirizzi dei tuoi alloggi e serve da condividere quando qualcosa non funziona.
 
 **Livelli e arresti anomali:** il registro ha tre livelli: disattivato, «normale» (predefinito) e «dettagliato» (ogni
 passo della sincronizzazione, ogni richiesta a una fonte di dati di volo con codice di risposta e durata, le esecuzioni in
@@ -754,7 +754,7 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   note, programma o profilo.
 - **Gli ospiti** raggiungono solo le ricerche di voli che fa l'app stessa; le tue chiavi non lasciano mai il server.
 - **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale, e solo da un mittente che ha il lasciapassare del telefono. Il relay invia questo lasciapassare al telefono stesso con una notifica silenziosa (nessun altro lo riceve); l'app lo passa al proprio server. Un lasciapassare sbagliato è sempre rifiutato, anche uno mancante (`REQUIRE_TICKET` in `relay/wrangler.toml`). Un server con la propria chiave push Apple invia direttamente ad Apple e non ha bisogno del lasciapassare. Un'attività in tempo reale ha un proprio lasciapassare, che il relay invia solo al telefono a cui appartiene. Un lasciapassare che il relay non accetta più (aumentare `RELAY_EPOCH` li ritira tutti) viene sostituito da solo. I lasciapassare stanno nel portachiavi del telefono, e le impostazioni mostrano se è arrivato.
-- **I link condivisi finiscono per sempre.** Disattivare il link di un viaggio o di un volo (o «Disattiva tutti i link condivisi» nelle impostazioni) lo ritira sul server stesso; un altro dispositivo che lo conosce ancora non può ripubblicarlo. Ogni link ha anche una fine; uno senza alcuna data non mostra nulla. Eliminando la copia sul server si possono disattivare tutti i link insieme. Eliminare un volo o un viaggio fa finire il suo link allo stesso modo.
+- **I link condivisi finiscono per sempre.** Disattivare il link di un viaggio o di un volo (o «Disattiva tutti i link condivisi» nelle impostazioni) lo ritira sul server stesso; un altro dispositivo che lo conosce ancora non può ripubblicarlo. Ogni link ha anche una fine; uno senza alcuna data non mostra nulla. Eliminando la copia sul server si possono disattivare tutti i link insieme. Eliminare un volo o un viaggio fa finire il suo link allo stesso modo. Se in quel momento il server non è raggiungibile, l'app dice che i link sono ancora attivi e li termina alla prossima apertura.
 - **I codici della porta non finiscono mai in un file.** Se il portachiavi rifiuta un codice per un momento, aspetta solo in memoria, viene ritentato a ogni apertura dell'app e l'alloggio mostra un avviso. Un file delle prenotazioni illeggibile non elimina nulla dal portachiavi. Il telefono non prende mai una nota di accesso dalla copia sul server, e un dispositivo che ha ancora una nota più vecchia non ne sovrascrive una più recente. Disattivare la protezione Face ID richiede Face ID, e il campo di accesso è coperto non appena lasci l'app.
 - **Gli accessi del connettore** sono conservati solo come impronta; la password del connettore con PBKDF2 (quelle vecchie vengono convertite al prossimo accesso). Un assistente senza permesso per i dati personali non può né vedere né modificare le voci personali di una lista. I testi di errore del servizio di IA non vengono conservati (potrebbero citare una mail).
 - **Build e server:** il passaggio di firma revoca solo i certificati che ha creato; il server Node non si avvia su un file di stato illeggibile. Una richiesta che si interrompe non ferma mai il server Node, e quando qualcosa non si è potuto scrivere su disco il telefono viene avvisato invece di ricevere un «ok».

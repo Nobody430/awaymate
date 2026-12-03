@@ -6,7 +6,8 @@ import MapKit
 @MainActor
 enum PlanPlaces {
     /// The stays of a trip that could be found on the map, each looked up once.
-    private static var stayCache: [UUID: CLLocationCoordinate2D] = [:]
+    /// (by the stay as it is written: a corrected address is looked up afresh)
+    private static var stayCache: [String: CLLocationCoordinate2D] = [:]
 
     private static func stays(of trip: Trip) -> [TravelBooking] {
         BookingStore.shared.bookings(for: trip).filter { $0.kind == .hotel && !$0.cancelled }
@@ -14,9 +15,10 @@ enum PlanPlaces {
 
     private static func coordinate(_ stay: TravelBooking) async -> CLLocationCoordinate2D? {
         if let lat = stay.lat, let lon = stay.lon { return CLLocationCoordinate2D(latitude: lat, longitude: lon) }
-        if let known = stayCache[stay.id] { return known }
+        let key = [stay.id.uuidString, stay.address, stay.city, stay.name].joined(separator: "|")
+        if let known = stayCache[key] { return known }
         let found = await HotelRoute.locate(stay, near: nil)?.placemark.coordinate
-        if let found { stayCache[stay.id] = found }
+        if let found { stayCache[key] = found }
         return found
     }
 
@@ -265,8 +267,10 @@ struct TripPlanView: View {
 
     @ViewBuilder
     private func todaySection(_ plan: TripPlan) -> some View {
-        let dayIndex = plan.days.firstIndex { $0.date == today }
-        let spots: [Spot] = dayIndex.map { d in plan.days[d].items.indices.map { Spot(day: d, item: $0) } } ?? []
+        // every entry that carries today's date: an assistant may have written the day as two ("morning", "evening"),
+        // and the list below leaves out all of them
+        let todays = plan.days.indices.filter { plan.days[$0].date == today }
+        let spots: [Spot] = todays.flatMap { d in plan.days[d].items.indices.map { Spot(day: d, item: $0) } }
         // what is still open first, the nearest on top; what is done at the end
         let ordered = spots.sorted { a, b in
             let x = plan.days[a.day].items[a.item], y = plan.days[b.day].items[b.item]

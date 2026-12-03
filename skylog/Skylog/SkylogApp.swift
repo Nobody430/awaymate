@@ -62,6 +62,8 @@ struct SkylogApp: App {
                 DiagLog.front(true)
                 Task {
                     StoreLock.retry()
+                    // links that were taken back while the server could not be reached: tried again every time the app opens
+                    if PushClient.revokesWaiting { PushClient.scheduleSync() }
                     await DeviceSync.sync()
                     await store.refreshActive()
                     TripStore.shared.createFromFlights(store)

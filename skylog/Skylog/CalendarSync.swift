@@ -141,7 +141,10 @@ enum CalendarImport {
                 var depCal = Calendar(identifier: .gregorian)
                 depCal.timeZone = depTZ
                 let day = depCal.dateComponents([.year, .month, .day, .hour, .minute], from: start)
-                guard let noon = Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) else { continue }
+                // built with the same (Gregorian) calendar the numbers were read with, in the phone's time zone
+                var here = Calendar(identifier: .gregorian)
+                here.timeZone = .current
+                guard let noon = here.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) else { continue }
                 var c = FlightCandidate(number: number, date: noon, source: String(localized: "Kalender: \(title)"), airports: airports)
                 c.departureTime = String(format: "%02d:%02d", day.hour ?? 0, day.minute ?? 0)
                 if let end = event.endDate, end > start, end.timeIntervalSince(start) < 20 * 3600 {

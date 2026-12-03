@@ -352,7 +352,7 @@ function write(name, args, doc, codes, tz) {
         if (hit) taken.add(hit);
         return hit;
       };
-      const days = (Array.isArray(args.days) ? args.days : []).slice(0, 60).filter((d) => d && isDay(d.date)).map((d) => ({
+      const given = (Array.isArray(args.days) ? args.days : []).slice(0, 60).filter((d) => d && isDay(d.date)).map((d) => ({
         date: d.date, title: text(d.title, 120),
         items: (Array.isArray(d.items) ? d.items : []).slice(0, 30).filter((i) => i && text(i.title)).map((i) => {
           const item = { time: text(i.time, 20), title: text(i.title, 160), description: text(i.description, 600), kind: text(i.kind, 20) || "sight" };
@@ -367,6 +367,15 @@ function write(name, args, doc, codes, tz) {
           }
           return item;
         }) }));
+      // One entry per date. A day written as two ("morning", "evening") is put together: the phone keeps one list
+      // per day, and on the day itself it showed only the first of the two.
+      const days = [];
+      for (const d of given) {
+        const same = days.find((x) => x.date === d.date);
+        if (!same) { days.push(d); continue; }
+        same.items = [...same.items, ...d.items].slice(0, 60);
+        if (d.title && d.title !== same.title) same.title = text([same.title, d.title].filter(Boolean).join(" · "), 120);
+      }
       if (!days.length) {
         if (Array.isArray(args.days) && args.days.length) return fail("Every day needs a date (YYYY-MM-DD).");
         delete t.plan;

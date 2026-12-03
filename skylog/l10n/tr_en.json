@@ -1361,7 +1361,12 @@
   " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Stays in the app – there is a booking with another code for the same dates.",
   "%@: wieder als geplant geführt": "%@: listed as scheduled again",
   "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate.",
-  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.": "An email says your flight on %@ has been cancelled. Awaymate does not know this flight’s booking code and cannot verify it – check directly with the airline."
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.": "An email says your flight on %@ has been cancelled. Awaymate does not know this flight’s booking code and cannot verify it – check directly with the airline.",
+  "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.": "The server did not accept the connector password. Save a new one here with 10 to 200 characters.",
+  "Das Passwort darf höchstens 200 Zeichen lang sein.": "The password may be at most 200 characters long.",
+  "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.": "The connector is still switched on at your server: a signed-in assistant can go on reading the state of the last sync. Switch it off here if you do not want that.",
+  "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.": "An assistant stored an access note that this device cannot open. Open the booking on another of your devices – or discard it and ask the assistant to store it again.",
+  "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.": "The server could not be reached: the shared links are still live. They end as soon as the app reaches the server again."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

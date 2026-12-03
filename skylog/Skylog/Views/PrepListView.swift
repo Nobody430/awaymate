@@ -129,13 +129,21 @@ struct AssistantConnectorView: View {
     @State private var copied = false
     @State private var confirmRevoke = false
 
-    private var passwordOK: Bool { password.count >= AssistantConnector.minimumLength }
+    private var passwordOK: Bool {
+        password.count >= AssistantConnector.minimumLength && password.count <= AssistantConnector.maximumLength
+    }
 
-    /// Applies a change and shows the address only once the server has confirmed it.
-    private func apply(newPassword: String? = nil, revoke: Bool = false) {
+    /// Applies a change and shows the address only once the server has confirmed it. `resend`: nothing was changed,
+    /// the stored setting goes out again with the time it was really set – so that merely opening this page cannot
+    /// override what another device set later.
+    private func apply(newPassword: String? = nil, revoke: Bool = false, resend: Bool = false) {
         busy = true
         Task {
-            problem = await AssistantConnector.set(on: on, write: write, codes: codes, password: newPassword, revoke: revoke)
+            if resend {
+                problem = await AssistantConnector.send()
+            } else {
+                problem = await AssistantConnector.set(on: on, write: write, codes: codes, password: newPassword, revoke: revoke)
+            }
             on = AssistantConnector.enabled
             url = AssistantConnector.url
             confirmed = AssistantConnector.confirmed
@@ -150,12 +158,28 @@ struct AssistantConnectorView: View {
                 Section {
                     Text("Dafür brauchst du deinen eigenen Server und den eingeschalteten Geräte-Abgleich (beides in den Einstellungen unter „Echtzeit-Pushs“). Der Assistent liest die Daten von deinem Server, nicht vom iPhone.")
                 }
+                // Switching the sync off does not switch the connector off at the server: it must stay possible here
+                if PushClient.isOwner, on || problem != nil {
+                    Section {
+                        Toggle("Connector einschalten", isOn: Binding(get: { on }, set: { on = $0; apply() }))
+                        if busy { ProgressView() }
+                        if let problem {
+                            Text(problem).font(.caption).foregroundStyle(.orange)
+                            Button("Nochmals senden") { apply(resend: true) }
+                        }
+                    } footer: {
+                        Text("Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.")
+                    }
+                }
             } else {
                 Section {
                     SecureField("Connector-Passwort (mind. 10 Zeichen)", text: $password)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                     if password != AssistantConnector.password {
                         Button("Passwort speichern") { apply(newPassword: password) }.disabled(!passwordOK || busy)
+                    }
+                    if password.count > AssistantConnector.maximumLength {
+                        Text("Das Passwort darf höchstens 200 Zeichen lang sein.").font(.caption).foregroundStyle(.orange)
                     }
                 } header: {
                     Text("Anmeldung")
@@ -172,7 +196,7 @@ struct AssistantConnectorView: View {
                     if busy { ProgressView() }
                     if let problem {
                         Text(problem).font(.caption).foregroundStyle(.orange)
-                        Button("Nochmals senden") { apply() }
+                        Button("Nochmals senden") { apply(resend: true) }
                     }
                 } footer: {
                     Text("Ausgeschaltet gibt der Server nichts heraus. Eingeschaltet kann ein angemeldeter Assistent deine Flüge, Reisen, Unterkünfte und Listen lesen. Mit „darf ändern“ kann er zusätzlich Buchungen, Reisen, Flüge und Listenpunkte eintragen, bearbeiten und löschen; die Änderungen kommen beim nächsten Abgleich aufs iPhone. Mit „Persönliches mitgeben“ sieht er auch dein persönliches Profil und kann es, wenn er ändern darf, ergänzen. Schlüssel und Einstellungen erreicht er nie.")
@@ -209,7 +233,7 @@ struct AssistantConnectorView: View {
         .disabled(busy)
         .task {
             // a setting the server has not confirmed yet (no connection last time, or an update of the app) is sent again
-            if DeviceSync.enabled, AssistantConnector.serverState != nil, !AssistantConnector.confirmed { apply() }
+            if DeviceSync.enabled, AssistantConnector.serverState != nil, !AssistantConnector.confirmed { apply(resend: true) }
         }
         .confirmationDialog("Alle Assistenten abmelden? Sie müssen sich danach mit dem Connector-Passwort neu anmelden.",
                             isPresented: $confirmRevoke, titleVisibility: .visible) {
