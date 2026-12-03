@@ -28,7 +28,7 @@ enum MailWatcher {
         }
         guard !running else { return String(localized: "Die Mails werden gerade schon geprüft.") }
         let flightsBefore = store.flights.count + store.pending.count
-        let known = Dictionary(uniqueKeysWithValues: BookingStore.shared.bookings.map { ($0.id, $0) })
+        let known = Dictionary(BookingStore.shared.bookings.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let errorBefore = lastError
         await check(store: store, force: true, rescanDays: rescanDays)
         if let error = lastError, error != errorBefore { return String(localized: "Die Mails konnten nicht geprüft werden: \(error)") }

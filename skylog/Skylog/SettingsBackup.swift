@@ -39,7 +39,8 @@ enum SettingsBackup {
             // a backup written by an older build still carries keys: they go where keys belong, unless one is there already
             if Secrets.names.contains(k) {
                 if let text = v as? String, Secrets.get(k).isEmpty { Secrets.set(text, for: k) }
-            } else {
+            } else if !(v is NSNull) {
+                // (an empty value is no settings value and would stop the app)
                 d.set(v, forKey: k)
             }
         }

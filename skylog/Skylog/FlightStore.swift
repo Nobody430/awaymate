@@ -328,7 +328,7 @@ final class FlightStore {
     func replaceAll(_ merged: [Flight]) {
         let merged = merged.map(Self.tidied)
         guard merged != flights else { return }
-        let before = Dictionary(uniqueKeysWithValues: flights.map { ($0.id, $0) })
+        let before = Dictionary(flights.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for f in flights where !merged.contains(where: { $0.id == f.id }) {
             Notifier.cancelReminders(for: f)
             // its documents are kept on this phone only: along to the entry it was folded into, otherwise gone with it
