@@ -185,7 +185,8 @@ from a shared PDF, from your assistant, or are entered by hand in a trip ("Add s
 - **One booking, entered twice:** the app folds duplicates into one. Two entries are the same when they share a
   booking code and their dates touch, when name and place match with a check-in at most a day apart, or when a stay
   has the very same check-in and check-out in the same city and the names share a telling word (one mail carries the
-  listing's original title, another a translated one).
+  listing's original title, another a translated one). Two different booking codes are two bookings (two nights booked one after the other, a ticket out and one back) –
+  except for a stay with the very same nights: a hotel's own number next to the portal's.
 - **Access note:** how to get in – door code, key box, the host's note. It is shown in large letters on the booking
   page and on the ["Now" card](#the-now-card). It is never part of the shared trip page. It is kept in the iPhone's
   keychain, not in the app's bookings file and not on the push server. The text cannot be selected; "Copy access"
@@ -332,7 +333,9 @@ In nerd mode, with a mailbox connected:
   A cancellation mail cancels a flight or removes a stay only if it names that booking's code; without it you get a
   notification to check with the airline. A stay with an access note is marked as cancelled, never removed. A
   re-booking mail replaces a flight only with the full, matching booking code, and a later mail changes a stored
-  stay's dates or name only with the matching code – otherwise it only fills in what was empty. News of a
+  stay's dates or name only with the matching code – otherwise it only fills in what was empty. A mail with another booking code for the very same stay is
+  noted: if the stored code is cancelled later, the stay stays under the new code (you booked it anew), and the
+  notification says so. A stay booked again after its cancellation comes in as a new booking. News of a
   cancellation or change is believed only from a mail the AI read on its own, not from one read together with others.
 - **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days (which also
   brings back a flight you deleted by mistake). A very full mailbox is read as far as 250 mails per check.

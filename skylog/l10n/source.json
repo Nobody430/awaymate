@@ -1357,7 +1357,8 @@
   "Der KI-Dienst hat die Anfrage abgelehnt (%@).",
   "✈️ %@: Storno-Mail prüfen",
   "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.",
-  " Deine bisherigen Flüge bleiben deshalb erhalten."
+  " Deine bisherigen Flüge bleiben deshalb erhalten.",
+  " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

@@ -14,6 +14,7 @@
 " · %lld%% Regen" = " · %lld%% rain";
 " · %lld× umsteigen" = " · connections: %lld";
 " · Band %@" = " · Belt %@";
+" · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code." = " · Stays in the app – there is a booking with another code for the same dates.";
 " · Gate %@" = " · Gate %@";
 " · Terminal %@" = " · Terminal %@";
 " · direkt" = " · direct";

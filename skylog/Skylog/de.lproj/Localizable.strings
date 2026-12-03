@@ -14,6 +14,7 @@
 " · %lld%% Regen" = " · %lld%% Regen";
 " · %lld× umsteigen" = " · %lld× umsteigen";
 " · Band %@" = " · Band %@";
+" · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code." = " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.";
 " · Gate %@" = " · Gate %@";
 " · Terminal %@" = " · Terminal %@";
 " · direkt" = " · direkt";

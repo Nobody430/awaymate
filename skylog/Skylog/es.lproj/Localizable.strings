@@ -14,6 +14,7 @@
 " · %lld%% Regen" = " · %lld%% lluvia";
 " · %lld× umsteigen" = " · transbordos: %lld";
 " · Band %@" = " · Cinta %@";
+" · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code." = " · Sigue en la app – hay una reserva con otro código para las mismas fechas.";
 " · Gate %@" = " · Puerta %@";
 " · Terminal %@" = " · Terminal %@";
 " · direkt" = " · directo";

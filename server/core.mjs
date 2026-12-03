@@ -493,6 +493,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const depLast = newest(f.dep, seen?.dep), arrLast = newest(f.arr, seen?.arr);
     const until = Math.min(Math.max(arrLast, depLast + (arrLast === -Infinity ? 3 * 3600_000 : 0)), depLast + 48 * 3600_000) + 3 * 3600_000;
     if (!dep || now < dep - 24 * 3600_000 || now > until) return false;
+    // A flight the phone reports as over is only in the list for its public page (the phone keeps sending a flight
+    // with a status link until a day after the arrival). Watching it on would pick up the aircraft on its next leg.
+    if (["arrived", "canceled", "diverted"].includes(f.state)) return false;
 
     const lang = dev.lang || "de";
     const L = (key, ...args) => t(lang, key, ...args);
@@ -1177,6 +1180,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (typeof f.statusLabel === "string" && f.statusLabel !== old.statusLabel) snap.statusLabel = f.statusLabel;
         // a cancellation the phone already shows is not announced a second time by the server
         if (f.state === "canceled") snap.cancelTold = true;
+        // … and a landing the phone knows of ends the flight in the server's picture too (it is not watched any more)
+        if (f.state === "arrived") { snap.landed = true; snap.inAir = false; }
       }
       // only real push addresses, and not more than the phone has flights
       const live = Object.entries(body.liveTokens && typeof body.liveTokens === "object" ? body.liveTokens : {})
@@ -1186,8 +1191,15 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         dev.faKey = undefined;
         dev.adbKey = undefined;
       } else {
-        if (typeof body.flightawareKey === "string") dev.faKey = body.flightawareKey || undefined;
-        if (typeof body.aerodataboxKey === "string") dev.adbKey = body.aerodataboxKey || undefined;
+        // A key removed on the phone (empty text) also goes from the owner's other entries that hold the same key – an
+        // earlier push address of this phone would otherwise keep it in use for weeks. A device that still has the
+        // key sends it again at its next sync.
+        for (const [field, sent] of [["faKey", body.flightawareKey], ["adbKey", body.aerodataboxKey]]) {
+          if (typeof sent !== "string") continue;
+          const old = dev[field];
+          dev[field] = sent || undefined;
+          if (!sent && old) for (const d of Object.values(state.devices)) if (!d.guest && d[field] === old) d[field] = undefined;
+        }
       }
       if (typeof body.lang === "string") dev.lang = body.lang.slice(0, 2).toLowerCase();
       if (typeof body.clock12 === "boolean") dev.h12 = body.clock12;

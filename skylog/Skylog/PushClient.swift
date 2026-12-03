@@ -252,7 +252,9 @@ enum PushClient {
 
     static func sync() async {
         // not while a file could not be read yet (phone not unlocked since it was switched on): the empty list would
-        // take every flight and every shared page off the server
+        // take every flight and every shared page off the server. A silent push is one of the things that starts the
+        // app in that state, so the files are tried again here.
+        StoreLock.retry()
         guard !StoreLock.waiting else { return }
         guard isConfigured, let token = deviceToken, let url = endpoint(isGuest ? "/g/sync" : "/sync") else { return }
         let horizon = Date().addingTimeInterval(7 * 86400)

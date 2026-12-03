@@ -187,7 +187,8 @@ de un PDF compartido, de tu asistente, o se introducen a mano en un viaje ("Aña
 - **Una reserva introducida dos veces:** la app une los duplicados en uno. Dos entradas son la misma cuando comparten
   código de reserva y sus fechas se tocan, cuando el nombre y el lugar coinciden con una entrada con un día de diferencia como máximo, o cuando un alojamiento
   tiene exactamente la misma entrada y la misma salida en la misma ciudad y los nombres comparten una palabra significativa (un correo trae el
-  título original del anuncio, otro uno traducido).
+  título original del anuncio, otro uno traducido). Dos códigos de reserva distintos son dos reservas (dos noches reservadas una tras otra, un billete de ida y otro de
+  vuelta), salvo en un alojamiento con exactamente las mismas noches: el número propio del hotel junto al del portal.
 - **Nota de acceso:** cómo entrar: código de la puerta, caja de llaves, la nota del anfitrión. Se muestra en letras grandes en la página de la
   reserva y en la [tarjeta "Ahora"](#la-tarjeta-ahora). Nunca forma parte de la página compartida del viaje. Se guarda en
   el llavero del iPhone, no en el archivo de reservas de la app ni en el servidor push. El texto no se puede
@@ -337,7 +338,9 @@ En el modo nerd, con un buzón conectado:
   una notificación para que lo compruebes con la aerolínea. Un alojamiento con nota de acceso se marca como cancelado,
   nunca se quita. Un correo de cambio solo sustituye un vuelo con el código de reserva completo y coincidente, y un
   correo posterior solo cambia las fechas o el nombre de un alojamiento guardado con el código coincidente; si no, solo
-  rellena lo que estaba vacío. La noticia de una cancelación o de un cambio solo se cree si viene de un correo que la IA
+  rellena lo que estaba vacío. Un correo con otro código de reserva para exactamente el mismo alojamiento se anota: si más tarde
+  se cancela el código guardado, el alojamiento sigue con el código nuevo (has reservado de nuevo), y la notificación lo
+  dice. Un alojamiento que se vuelve a reservar tras su cancelación entra como reserva nueva. La noticia de una cancelación o de un cambio solo se cree si viene de un correo que la IA
   leyó por separado, no de uno leído junto con otros.
 - **Comprobación automática** en segundo plano, y un botón que comprueba al momento o vuelve a leer los últimos 30 días
   (lo que también recupera un vuelo que borraste por error). De un buzón muy lleno se leen como máximo 250 correos por

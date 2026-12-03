@@ -34,7 +34,9 @@ final class TravelMode: NSObject, CLLocationManagerDelegate {
     /// Call on app start, when coming to the foreground and after flight changes.
     func evaluate(_ store: FlightStore) {
         // Started before the phone was unlocked for the first time, the flights cannot be read. Nothing is switched
-        // off then: the location changes and airport fences are what wakes the app again on a travel day.
+        // off then: the location changes and airport fences are what wakes the app again on a travel day. Each of
+        // them tries the files again first – iOS's own "readable now" notice may come after the next location.
+        StoreLock.retry()
         guard !StoreLock.waiting else { return }
         guard Self.enabled else { stop(); return }
         updateGeofences(store)

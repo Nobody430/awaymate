@@ -190,7 +190,8 @@ aus einem geteilten PDF, von deinem Assistenten oder werden in einer Reise von H
 - **Eine Buchung, zweimal erfasst:** Die App legt Doppelte zu einer zusammen. Zwei Einträge gelten als dieselbe Buchung, wenn sie denselben
   Buchungscode haben und ihre Daten sich berühren, wenn Name und Ort übereinstimmen und der Check-in höchstens einen Tag auseinanderliegt, oder wenn eine Unterkunft
   genau denselben Check-in und Check-out in derselben Stadt hat und die Namen ein aussagekräftiges Wort gemeinsam haben (eine E-Mail enthält den
-  Originaltitel des Inserats, eine andere einen übersetzten).
+  Originaltitel des Inserats, eine andere einen übersetzten). Zwei verschiedene Buchungscodes sind zwei Buchungen (zwei Nächte, die nacheinander gebucht wurden, ein Ticket hin
+  und eines zurück) – ausser bei einer Unterkunft mit genau denselben Nächten: der eigenen Nummer des Hotels neben der des Portals.
 - **Zugangshinweis:** wie du hineinkommst – Türcode, Schlüsselbox, der Hinweis des Gastgebers. Er steht in grosser Schrift auf der Buchungsseite
   und auf der [„Jetzt“-Karte](#die-jetzt-karte). Er ist nie Teil der geteilten Reiseseite. Er liegt im Schlüsselbund des
   iPhones, nicht in der Buchungsdatei der App und nicht auf dem Push-Server. Der Text lässt sich nicht markieren;
@@ -340,7 +341,10 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   ihn bekommst du eine Mitteilung, dass du es bei der Airline prüfen sollst. Eine Unterkunft mit Zugangshinweis wird als
   storniert markiert, nie entfernt. Eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden
   Buchungscode, und eine spätere Mail ändert die Daten oder den Namen einer gespeicherten Unterkunft nur mit dem
-  passenden Code – sonst ergänzt sie nur, was leer war. Die Nachricht von einer Stornierung oder Änderung wird nur einer
+  passenden Code – sonst ergänzt sie nur, was leer war. Eine Mail mit einem anderen Buchungscode für genau dieselbe Unterkunft wird
+  vermerkt: Wird der gespeicherte Code später storniert, bleibt die Unterkunft unter dem neuen Code bestehen (du hast neu
+  gebucht), und die Mitteilung sagt das. Eine Unterkunft, die nach ihrer Stornierung wieder gebucht wird, kommt als neue
+  Buchung herein. Die Nachricht von einer Stornierung oder Änderung wird nur einer
   Mail geglaubt, die die KI einzeln gelesen hat, nicht einer, die zusammen mit anderen gelesen wurde.
 - **Automatische Prüfung** im Hintergrund und ein Knopf, der sofort prüft oder die letzten 30 Tage erneut liest (das
   holt auch einen Flug zurück, den du aus Versehen gelöscht hast). Von einem sehr vollen Postfach werden pro Prüfung

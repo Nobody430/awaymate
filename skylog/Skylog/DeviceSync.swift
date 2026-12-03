@@ -48,7 +48,7 @@ enum DeviceSync {
         /// Public half of the lock for access notes (see AccessSeal). The server locks a door code an assistant
         /// stores with it; only the owner's devices hold the key that opens it.
         var accessKey: String? = nil
-        static let current = 4
+        static let current = 5      // 5: flights carry `edited`
     }
 
     /// The personal profile as it travels: every field optional, so a partly filled one (written by an assistant
@@ -131,6 +131,18 @@ enum DeviceSync {
     }()
 
     private static func stamp(_ d: Date?) -> Double { d?.timeIntervalSince1970 ?? 0 }
+
+    /// The same as it travels? Dates go up in whole seconds, so a value changed on this device differs from its own
+    /// copy on the server by fractions of a second – compared directly, the two would never count as equal.
+    private static func sameSent<T: Encodable>(_ a: T, _ b: T) -> Bool {
+        guard let x = try? encoder.encode(a), let y = try? encoder.encode(b) else { return false }
+        return x == y
+    }
+
+    /// What a person typed on the flights (seat, notes, booking code) – that goes up at once, like an edited trip.
+    private static func typed(_ flights: [Flight]) -> [String] {
+        flights.map { "\($0.id.uuidString)|\($0.seat)|\($0.notes)|\($0.bookingReference ?? "")" }.sorted()
+    }
 
     /// Newest version of each entry wins; an entry deleted after its last change stays deleted.
     static func merge(local: Document, remote: Document) -> Document {
@@ -296,12 +308,13 @@ enum DeviceSync {
                 // written by a newer build: take what is there, upload nothing
                 if (remoteDoc.version ?? 1) > Document.current { unchanged = true }
                 // Live data of a flight in progress changes every minute: upload such changes at most every 5 minutes.
-                // Added or removed entries and edited trips or bookings always go up at once.
+                // Added or removed entries, edited trips or bookings and a typed seat or note always go up at once.
                 // So does the personal profile: switched off, it leaves the server with this very sync.
                 if !unchanged, !restart, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
                    Set(merged.flights.map(\.id)) == Set(remoteDoc.flights.map(\.id)),
-                   merged.trips == remoteDoc.trips, up.bookings == remoteDoc.bookings, merged.deleted == remoteDoc.deleted,
-                   up.profile == remoteDoc.profile {
+                   typed(merged.flights) == typed(remoteDoc.flights),
+                   sameSent(merged.trips, remoteDoc.trips), sameSent(up.bookings, remoteDoc.bookings),
+                   merged.deleted == remoteDoc.deleted, sameSent(up.profile, remoteDoc.profile) {
                     unchanged = true
                 }
                 if !unchanged, let next = try await put(rev: remote.rev, data: text, restart: restart) {

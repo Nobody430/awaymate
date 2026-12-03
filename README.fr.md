@@ -188,7 +188,8 @@ d'un PDF partagé, de ton assistant, ou sont saisies à la main dans un voyage (
 - **Une réservation saisie deux fois :** l'app fusionne les doublons en un seul. Deux entrées sont identiques quand elles ont le même
   code de réservation et que leurs dates se touchent, quand le nom et le lieu correspondent avec une arrivée à un jour d'écart au plus, ou quand un hébergement
   a exactement la même arrivée et le même départ dans la même ville et que les noms partagent un mot caractéristique (un e-mail porte
-  le titre original de l'annonce, un autre un titre traduit).
+  le titre original de l'annonce, un autre un titre traduit). Deux codes de réservation différents sont deux réservations (deux nuits réservées l'une après l'autre, un billet aller
+  et un billet retour) – sauf pour un hébergement aux mêmes nuits exactement : le numéro propre de l'hôtel à côté de celui du portail.
 - **Note d'accès :** comment entrer – code de porte, boîte à clés, remarque de l'hôte. Elle est affichée en grand sur la page de la
   réservation et sur la [carte « Maintenant »](#la-carte-maintenant). Elle ne fait jamais partie de la page de voyage partagée.
   Elle est conservée dans le trousseau de l'iPhone, pas dans le fichier des réservations de l'app ni sur le serveur push.
@@ -339,7 +340,10 @@ En mode nerd, avec une boîte mail connectée :
   réservation ; sans ce code, tu reçois une notification qui te dit de vérifier auprès de la compagnie. Un hébergement
   avec une note d'accès est marqué comme annulé, jamais retiré. Un mail de changement ne remplace un vol qu'avec le code
   de réservation complet et identique, et un mail ultérieur ne modifie les dates ou le nom d'un hébergement enregistré
-  qu'avec le code identique – sinon il ne fait que compléter ce qui était vide. L'annonce d'une annulation ou d'une
+  qu'avec le code identique – sinon il ne fait que compléter ce qui était vide. Un mail avec un autre code de réservation pour exactement le même
+  hébergement est noté : si le code enregistré est annulé plus tard, l'hébergement reste sous le nouveau code (tu as
+  réservé à nouveau), et la notification le dit. Un hébergement réservé à nouveau après son annulation arrive comme une
+  nouvelle réservation. L'annonce d'une annulation ou d'une
   modification n'est crue que si elle vient d'un mail que l'IA a lu séparément, pas d'un mail lu avec d'autres.
 - **Vérification automatique** en arrière-plan, et un bouton qui vérifie tout de suite ou relit les 30 derniers jours (ce
   qui fait aussi revenir un vol que tu as supprimé par erreur). D'une boîte mail très pleine, 250 e-mails au plus sont

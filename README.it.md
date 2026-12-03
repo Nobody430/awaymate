@@ -187,7 +187,9 @@ Le prenotazioni arrivano dalle e-mail, da un PDF condiviso, dal tuo assistente, 
 - **Una prenotazione inserita due volte:** l'app unisce i doppioni in uno solo. Due voci sono la stessa quando hanno lo
   stesso codice di prenotazione e le date si toccano, quando nome e località coincidono con un check-in distante al massimo
   un giorno, oppure quando un alloggio ha esattamente lo stesso check-in e check-out nella stessa città e i nomi hanno in
-  comune una parola significativa (un'e-mail riporta il titolo originale dell'annuncio, un'altra quello tradotto).
+  comune una parola significativa (un'e-mail riporta il titolo originale dell'annuncio, un'altra quello tradotto). Due codici
+  di prenotazione diversi sono due prenotazioni (due notti prenotate una dopo l'altra, un biglietto di andata e uno di
+  ritorno) – tranne per un alloggio con esattamente le stesse notti: il numero proprio dell'hotel accanto a quello del portale.
 - **Nota di accesso:** come si entra – codice della porta, cassetta delle chiavi, il messaggio dell'host. Viene mostrata
   in grande nella pagina della prenotazione e nella [scheda "Adesso"](#la-scheda-adesso). Non fa mai parte della pagina del viaggio condivisa.
   È conservata nel portachiavi dell'iPhone, non nel file delle prenotazioni dell'app e non sul server push. Il testo non
@@ -337,7 +339,10 @@ In modalità nerd, con una casella di posta collegata:
   senza quel codice ricevi una notifica che ti dice di verificare con la compagnia. Un alloggio con una nota di accesso
   viene segnato come cancellato, mai rimosso. Una mail di cambio sostituisce un volo solo con il codice di prenotazione
   completo e uguale, e una mail successiva modifica le date o il nome di un alloggio salvato solo con il codice uguale –
-  altrimenti riempie soltanto ciò che era vuoto. La notizia di una cancellazione o di una modifica viene creduta solo
+  altrimenti riempie soltanto ciò che era vuoto. Un'e-mail con un altro codice di prenotazione per lo stesso identico
+  alloggio viene annotata: se in seguito il codice salvato viene cancellato, l'alloggio resta con il nuovo codice (hai
+  prenotato di nuovo), e la notifica lo dice. Un alloggio prenotato di nuovo dopo la cancellazione arriva come nuova
+  prenotazione. La notizia di una cancellazione o di una modifica viene creduta solo
   se arriva da una mail che l'IA ha letto singolarmente, non da una letta insieme ad altre.
 - **Controllo automatico** in background, e un pulsante che controlla subito o rilegge gli ultimi 30 giorni (cosa che
   fa tornare anche un volo che hai eliminato per sbaglio). Di una casella molto piena vengono lette al massimo 250

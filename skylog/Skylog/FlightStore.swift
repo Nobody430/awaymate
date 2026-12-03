@@ -176,7 +176,9 @@ final class FlightStore {
 
     /// Codes no source knew, with the time they were asked (seconds since 1970). Kept beyond this run of the app: it
     /// starts many times a day, also in the background, and every start asked the paid sources about the same
-    /// unknown codes again.
+    /// unknown codes again. Only for an hour: a request that failed (no network) looks the same as "unknown", and
+    /// a flight added offline should not stay without place and time zone for a day.
+    private static let airportMissPause: Double = 3600
     private static var airportMisses: [String: Double] {
         get { UserDefaults.standard.dictionary(forKey: "airportMisses") as? [String: Double] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: "airportMisses") }
@@ -184,9 +186,9 @@ final class FlightStore {
 
     /// Airports without a place on the map are looked up live (FlightAware or AeroDataBox) and filled in.
     func fillAirports() {
-        // a code nobody knew is asked again a day later at the earliest
-        let dayAgo = Date().timeIntervalSince1970 - 86400
-        let unknownToday = Set(Self.airportMisses.filter { $0.value > dayAgo }.keys)
+        // a code nobody knew is asked again an hour later at the earliest
+        let recently = Date().timeIntervalSince1970 - Self.airportMissPause
+        let unknownToday = Set(Self.airportMisses.filter { $0.value > recently }.keys)
         let codes = Set(flights.flatMap { [$0.departure, $0.arrival] }
             .filter { $0.coordinate == nil }
             .compactMap { $0.iata ?? $0.icao }
@@ -207,7 +209,7 @@ final class FlightStore {
             }
             if !unknown.isEmpty {
                 let asked = Date().timeIntervalSince1970
-                var misses = Self.airportMisses.filter { asked - $0.value < 86400 }
+                var misses = Self.airportMisses.filter { asked - $0.value < Self.airportMissPause }
                 for code in unknown { misses[code] = asked }
                 Self.airportMisses = misses
             }
@@ -265,9 +267,16 @@ final class FlightStore {
         f.fixAirlineName()
         if let i = flights.firstIndex(where: { Self.isSameFlight($0, f) }) {
             guard Self.quality(f) >= Self.quality(flights[i]) else { return }   // keep the better existing entry
-            f.id = flights[i].id
-            f.notes = flights[i].notes.isEmpty ? f.notes : flights[i].notes
-            f.seat = flights[i].seat
+            let old = flights[i]
+            f.id = old.id
+            f.notes = old.notes.isEmpty ? f.notes : old.notes
+            f.seat = old.seat
+            // what the stored entry carried and the new record cannot know stays: its public link, its booking code …
+            if f.shareToken == nil { f.shareToken = old.shareToken }
+            if (f.bookingReference ?? "").isEmpty { f.bookingReference = old.bookingReference }
+            // … and the stamp of the last typed change. A note or booking code that comes new with this record counts as one.
+            let typed = f.notes != old.notes || f.bookingReference != old.bookingReference
+            f.edited = typed ? f.modified : old.edited
             flights[i] = f
         } else {
             flights.append(f)
@@ -282,7 +291,11 @@ final class FlightStore {
         guard let i = flights.firstIndex(where: { $0.id == flight.id }) else { return }
         var f = Self.tidied(flight)
         f.modified = Date()
-        if f.seat != flights[i].seat || f.notes != flights[i].notes || f.bookingReference != flights[i].bookingReference { f.edited = f.modified }
+        // The stamp of the last typed change: set when one of the three really changed, kept otherwise. A refresh
+        // builds the flight anew from the data source's record, which has no stamp – without this the sync would
+        // take the older seat or note of another device for the newer one.
+        let typed = f.seat != flights[i].seat || f.notes != flights[i].notes || f.bookingReference != flights[i].bookingReference
+        f.edited = typed ? f.modified : (f.edited ?? flights[i].edited)
         flights[i] = f
         save()
         Task { await LiveFlight.update(f) }
@@ -576,6 +589,10 @@ final class FlightStore {
 
     /// Refreshes flights departing within the next 3 days or currently in the air. Only one run at a time.
     func refreshActive(force: Bool = false, notify: Bool = true) async {
+        // Nothing to refresh while the file cannot be read yet – and a round over the empty list would end every
+        // Live Activity and take the calendar entries out.
+        reloadIfLocked()
+        guard !locked else { return }
         guard force || Settings.autoRefresh else { return }
         if let running = refreshTask {
             await running.value

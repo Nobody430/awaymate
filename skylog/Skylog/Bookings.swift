@@ -123,6 +123,15 @@ struct TravelBooking: Identifiable, Codable, Hashable {
         if kind == .hotel, a == b, Self.dayIndex(end) == Self.dayIndex(other.end), !c.isEmpty, c == d,
            bookingReference.isEmpty || other.bookingReference.isEmpty,
            !nameWords.isDisjoint(with: other.nameWords) { return true }
+        // Two different booking codes are two bookings: two nights booked one after the other, a stay booked anew
+        // with other dates, a ticket out and one back. The one exception is a stay with the very same nights – a
+        // hotel's own number next to the portal's (what upsert does with the second code is described there).
+        let mine = bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
+        let theirs = other.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
+        if !mine.isEmpty, !theirs.isEmpty, mine != theirs {
+            let sameNights = a == b && Self.dayIndex(end) == Self.dayIndex(other.end)
+            if !sameNights || ![.hotel, .car].contains(kind) { return false }
+        }
         guard near, !plainName.isEmpty, plainName == other.plainName else { return false }
         return c.isEmpty || d.isEmpty || c.contains(d) || d.contains(c)
     }
@@ -167,6 +176,24 @@ final class BookingStore {
     private var deletePending: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: "accessDeletePending") ?? []) }
         set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: "accessDeletePending") }
+    }
+
+    /// Other booking codes that mails named for the very same stay (same place, same nights), by the stay's id. Kept
+    /// on this device only. Such a mail changes nothing in the stay (see upsert) – but if the stored code is
+    /// cancelled later, the stay was booked anew and lives on under the code noted here.
+    private static var otherCodes: [String: [String]] {
+        get { UserDefaults.standard.dictionary(forKey: "bookingOtherCodes") as? [String: [String]] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "bookingOtherCodes") }
+    }
+
+    private func noteOtherCode(_ code: String, for id: UUID) {
+        let here = Set(bookings.map { $0.id.uuidString })
+        var others = Self.otherCodes.filter { here.contains($0.key) }
+        var list: [String] = others[id.uuidString] ?? []
+        if !list.contains(code) { list.append(code) }
+        if list.count > 3 { list = Array(list.suffix(3)) }
+        others[id.uuidString] = list
+        if others != Self.otherCodes { Self.otherCodes = others }
     }
 
     init() { load() }
@@ -326,9 +353,9 @@ final class BookingStore {
         // Door codes go into the keychain first; the file on the phone then holds every booking without its code
         // (the file is part of phone backups, the keychain entry is protected separately). A code stays in the file
         // only in the rare case that the keychain did not take it, so it can never get lost.
-        // Before that, what another of the owner's devices stored meanwhile is taken over, so an older code in the
-        // memory of this device is never mistaken for a change made here.
-        takeAccessFromVault()
+        // Only codes changed on this device are written or removed there (see changedCodes); what another of the
+        // owner's devices stored meanwhile is read when the app comes to the front and before each sync – not here,
+        // that would be one keychain query per booking on every save.
         keepAccessInVault()
         // The file never takes a door code. The one exception: a file an older build wrote still holds codes, and they
         // stay in it until the keychain has confirmed them – otherwise an update could lose them.
@@ -353,15 +380,32 @@ final class BookingStore {
     /// Adds or updates (same booking reference/name + start date). Cancelled bookings remove an existing entry.
     @discardableResult
     func upsert(_ b: TravelBooking) -> Bool {
+        let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
         if b.cancelled {
             let before = bookings.count
             // Only a cancellation that names the booking's own code removes it: anyone can write "your stay at
             // hotel X is cancelled", but not with the right code.
-            let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
             let hit: (TravelBooking) -> Bool = { $0.isSame(as: b) && code.count >= 4 && $0.bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code }
             // A stay that carries a door code is never deleted by a mail: it is marked as cancelled and keeps its
             // code, so a forged cancellation can at worst grey out a stay, never lose the way in.
             let keep: (TravelBooking) -> Bool = { hit($0) && !($0.access ?? "").isEmpty }
+            // Booked anew before the old booking was cancelled (a better rate, another portal): the new confirmation
+            // named the same nights under another code and was noted. The cancellation then ends the old booking,
+            // not the stay – it lives on under the new code.
+            var others = Self.otherCodes
+            var rebooked = false
+            for i in bookings.indices where hit(bookings[i]) && !bookings[i].cancelled {
+                let key = bookings[i].id.uuidString
+                guard let next = others[key]?.last else { continue }
+                bookings[i].bookingReference = next
+                bookings[i].modified = Date()
+                others[key] = nil
+                rebooked = true
+            }
+            if rebooked {
+                Self.otherCodes = others
+                DiagLog.add("mail", "Storno für den alten Buchungscode: Aufenthalt läuft unter dem neuen Code weiter")
+            }
             var marked = false
             for i in bookings.indices where keep(bookings[i]) && !bookings[i].cancelled {
                 bookings[i].cancelled = true
@@ -373,15 +417,22 @@ final class BookingStore {
             removedIDs.formUnion(gone.map(\.id))
             bookings.removeAll { hit($0) && !keep($0) }
             save()
-            if marked { DeviceSync.scheduleSync() }
-            return bookings.count != before || marked
+            if marked || rebooked { DeviceSync.scheduleSync() }
+            return bookings.count != before || marked || rebooked
         }
-        if let i = bookings.firstIndex(where: { $0.isSame(as: b) && !$0.cancelled }) ?? bookings.firstIndex(where: { $0.isSame(as: b) }) {
+        var match = bookings.firstIndex(where: { $0.isSame(as: b) && !$0.cancelled }) ?? bookings.firstIndex(where: { $0.isSame(as: b) })
+        // A stay that was cancelled and is booked again comes under a new code: that is a booking of its own, not a
+        // note on the cancelled entry (which may only be kept because of its door code).
+        if let i = match, bookings[i].cancelled, code.count >= 4,
+           bookings[i].bookingReference.trimmingCharacters(in: .whitespaces).uppercased() != code {
+            match = nil
+        }
+        if let i = match {
             // Only a mail that names the stay's own booking code may change what is stored (new dates, another
             // address). Any other mail about "the same" stay – same name and day is all it takes, and anyone can
             // write that – only fills in what is still empty; it never replaces the code, the address or the dates.
-            let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
-            let trusted = code.count >= 4 && bookings[i].bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code
+            let stored = bookings[i].bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
+            let trusted = code.count >= 4 && stored == code
             var updated = trusted ? b : bookings[i]
             updated.id = bookings[i].id
             if trusted {
@@ -399,6 +450,9 @@ final class BookingStore {
                 }
             } else {
                 updated.fill(from: b)
+                // Another code for the very same nights (isSame lets nothing else through): the hotel's own number
+                // next to the portal's – or the stay booked anew. Nothing is replaced, the code is noted.
+                if code.count >= 4, !stored.isEmpty { noteOtherCode(code, for: bookings[i].id) }
             }
             // A mail fills in the way in when there is none yet. It never replaces one that is there: that one was
             // typed or accepted by the owner, and a mail can come from anyone.

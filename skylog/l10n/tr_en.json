@@ -1357,7 +1357,8 @@
   "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "The AI service refused the request (%@).",
   "✈️ %@: Storno-Mail prüfen": "✈️ %@: check cancellation email",
   "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.": "An email says your flight on %@ has been cancelled. It does not mention your booking code – check directly with the airline.",
-  " Deine bisherigen Flüge bleiben deshalb erhalten.": " Your existing flights are therefore kept."
+  " Deine bisherigen Flüge bleiben deshalb erhalten.": " Your existing flights are therefore kept.",
+  " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Stays in the app – there is a booking with another code for the same dates."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

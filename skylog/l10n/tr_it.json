@@ -1357,7 +1357,8 @@
   "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "Il servizio di IA ha rifiutato la richiesta (%@).",
   "✈️ %@: Storno-Mail prüfen": "✈️ %@: controlla l’e-mail di annullamento",
   "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.": "Un’e-mail dice che il tuo volo del %@ è stato annullato. Non riporta il tuo codice di prenotazione – verifica direttamente con la compagnia aerea.",
-  " Deine bisherigen Flüge bleiben deshalb erhalten.": " I tuoi voli esistenti vengono quindi mantenuti."
+  " Deine bisherigen Flüge bleiben deshalb erhalten.": " I tuoi voli esistenti vengono quindi mantenuti.",
+  " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Resta nell’app – per le stesse date c’è una prenotazione con un altro codice."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",
