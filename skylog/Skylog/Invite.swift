@@ -20,7 +20,12 @@ enum Invite {
 
     /// Takes "awaymate://invite?s=server&c=code", "server#code" or "server code" apart.
     static func parse(_ text: String) -> (server: String, code: String)? {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // the whole invitation message may be pasted: the link stands somewhere inside it
+        if let found = t.range(of: "awaymate://invite\\?[^\\s<>\"]+", options: [.regularExpression, .caseInsensitive]) {
+            t = String(t[found])
+            while let last = t.last, ".,;:!?)".contains(last) { t.removeLast() }
+        }
         var server = "", code = ""
         if let c = URLComponents(string: t), c.scheme?.lowercased() == "awaymate" {
             server = c.queryItems?.first { $0.name == "s" }?.value ?? ""

@@ -140,6 +140,8 @@ enum Notifier {
     /// left behind by an older version). Reminder ids start with the flight's id.
     @MainActor
     static func sweep() {
+        // nothing is known while the flights could not be read yet – every reminder would look like a leftover
+        guard !StoreLock.waiting else { return }
         let alive = Set(FlightStore.shared.flights.filter { !$0.isPast && $0.normalizedStatus != .canceled }.map { $0.id.uuidString })
         let center = UNUserNotificationCenter.current()
         Task {

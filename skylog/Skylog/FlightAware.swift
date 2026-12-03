@@ -64,9 +64,22 @@ enum FlightData {
         }
     }
 
-    private static var lastEnrich: [String: Date] = [:]
+    // Several lookups can run at the same time and off the main thread (the list refreshes while a flight's page asks
+    // for itself). What they share is therefore only read and written under a lock; two threads changing the same
+    // dictionary at once can stop the app.
+    private static let cacheLock = NSLock()
+    private static var enrichTimes: [String: Date] = [:]
+    private static var legsFound: [UUID: [InboundFlight]] = [:]
+
+    private static var lastEnrich: [String: Date] {
+        get { cacheLock.lock(); defer { cacheLock.unlock() }; return enrichTimes }
+        set { cacheLock.lock(); enrichTimes = newValue; cacheLock.unlock() }
+    }
     /// Previous legs of the aircraft found by the last inbound lookup (picked up by the store)
-    static var lastLegs: [UUID: [InboundFlight]] = [:]
+    static var lastLegs: [UUID: [InboundFlight]] {
+        get { cacheLock.lock(); defer { cacheLock.unlock() }; return legsFound }
+        set { cacheLock.lock(); legsFound = newValue; cacheLock.unlock() }
+    }
 
     /// FlightAware for the next ~2 days (best live data), AeroDataBox for flights further ahead.
     /// Each falls back to the other; close to departure / after landing, missing fields are filled from AeroDataBox
@@ -80,7 +93,13 @@ enum FlightData {
                 DiagLog.add("quelle", "\(number): FlightAware fehlgeschlagen (\(error.localizedDescription))\(adbAvailable ? " → AeroDataBox" : "")")
                 if case APIError.rateLimited = error { throw error }
                 guard adbAvailable else { throw error }
-                return try await adb(number: number, date: date)
+                do { return try await adb(number: number, date: date) } catch let fallback {
+                    // AeroDataBox only stood in here. Its used-up quota (remembered by now, it is left alone for 6 h)
+                    // must not be passed on: the store pauses every refresh on that error, also the ones FlightAware
+                    // still answers. What FlightAware said about this flight is reported instead.
+                    if case APIError.quota = fallback { throw error }
+                    throw fallback
+                }
             }
         } else {
             guard adbAvailable else { throw Settings.hasKey ? APIError.quota : APIError.noKey }
@@ -345,8 +364,12 @@ enum FlightAware {
 
     static func search(number: String, date: Date) async throws -> [Flight] {
         let ident = number.replacingOccurrences(of: " ", with: "").uppercased()
+        // The flight's day is the calendar day where it departs, and that can be anywhere. Counted from the same day in
+        // UTC it begins at most 14 h earlier (far east) and ends at most 12 h later (far west). Counted from the
+        // phone's own day, departures at airports more than 14 h away from the phone were outside and not found.
         let day = Calendar.current.startOfDay(for: date)
-        let start = day.addingTimeInterval(-14 * 3600), end = day.addingTimeInterval(38 * 3600)
+        let utcDay = day.addingTimeInterval(TimeInterval(Calendar.current.timeZone.secondsFromGMT(for: day)))
+        let start = utcDay.addingTimeInterval(-14 * 3600), end = utcDay.addingTimeInterval(36 * 3600)
         var items = [URLQueryItem(name: "ident_type", value: "designator")]
         let now = Date()
         // AeroAPI only allows a limited window around today on this endpoint
@@ -440,7 +463,13 @@ enum FlightAware {
         let reasons: [Reason]?
     }
 
-    private static var delayCache: [String: (at: Date, value: AirportDelay?)] = [:]
+    // asked from several pages at once and off the main thread: read and written under a lock (see FlightData)
+    private static let delayLock = NSLock()
+    private static var delayAnswers: [String: (at: Date, value: AirportDelay?)] = [:]
+    private static var delayCache: [String: (at: Date, value: AirportDelay?)] {
+        get { delayLock.lock(); defer { delayLock.unlock() }; return delayAnswers }
+        set { delayLock.lock(); delayAnswers = newValue; delayLock.unlock() }
+    }
 
     /// Current general delay at an airport (nil = none reported). One query per airport every 30 min at most.
     static func airportDelay(_ code: String) async -> AirportDelay? {

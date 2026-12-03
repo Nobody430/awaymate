@@ -68,7 +68,16 @@ enum DeviceSync {
         /// the update that introduced the switch. Afterwards a device that does not share leaves the server's copy
         /// alone – it may belong to another of the owner's devices that does share.
         static var removePending: Bool {
-            get { UserDefaults.standard.object(forKey: "profileRemovePending") as? Bool ?? true }
+            // Nothing recorded yet: a device that had a profile before the switch existed takes it off the server
+            // once. A fresh installation has put nothing there – it must not remove what another device shares on purpose.
+            // The answer is decided once, at the first start of this build (see SkylogApp), and kept.
+            get {
+                let d = UserDefaults.standard
+                if let known = d.object(forKey: "profileRemovePending") as? Bool { return known }
+                let had = d.object(forKey: stampKey) != nil
+                d.set(had, forKey: "profileRemovePending")
+                return had
+            }
             set { UserDefaults.standard.set(newValue, forKey: "profileRemovePending") }
         }
 
@@ -146,6 +155,23 @@ enum DeviceSync {
             return order.compactMap { byID[$0] }.filter { alive($0.id, modified($0)) }
         }
         out.flights = combine(local.flights, remote.flights) { $0.modified ?? $0.lastUpdated }
+        // Seat, notes and booking code are typed by a person or stored by an assistant; everything else changes with
+        // every automatic refresh. The copy that loses as a whole still wins for these three when they were typed
+        // later there – otherwise a refresh on the phone would silently undo what an assistant just stored.
+        let localFlights = Dictionary(local.flights.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let remoteFlights = Dictionary(remote.flights.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        out.flights = out.flights.map { flight -> Flight in
+            guard let here = localFlights[flight.id], let there = remoteFlights[flight.id] else { return flight }
+            let later = stamp(here.edited) >= stamp(there.edited) ? here : there
+            guard stamp(later.edited) > stamp(flight.edited) else { return flight }
+            var f = flight
+            f.seat = later.seat
+            f.notes = later.notes
+            f.bookingReference = later.bookingReference
+            f.edited = later.edited
+            f.modified = Date()
+            return f
+        }
         out.trips = combine(local.trips, remote.trips) { $0.modified }
         out.bookings = combine(local.bookings, remote.bookings) { $0.modified }
         // the same flight entered on two devices independently: keep the better one
@@ -207,7 +233,8 @@ enum DeviceSync {
     /// copy that was deleted on the server on purpose written again.
     @discardableResult
     static func sync(restart: Bool = false) async -> Bool {
-        guard enabled, !running else { return false }
+        // not while a file of this device could not be read yet: an empty list would be taken for the truth
+        guard enabled, !running, !StoreLock.waiting else { return false }
         running = true
         // iOS may freeze the app right after it goes to the background – ask for time to finish the request
         let background = UIApplication.shared.beginBackgroundTask(withName: "DeviceSync")
@@ -235,15 +262,15 @@ enum DeviceSync {
                 let local = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
                                      bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.shared ? Profile.local : nil)
                 var merged = merge(local: local, remote: remoteDoc)
-                // Door codes never stay on the server. A booking that comes back without one keeps the code of this
-                // device; one an assistant just stored there is taken over (an empty text removes it) – and what goes
-                // up carries no code, so the server's copy is cleared with this sync.
+                // Door codes never stay on the server and are never taken from it: every booking keeps the code of
+                // this device, whatever the server's copy says (a server build from before the lock, or anything
+                // else that writes the document, cannot replace or remove one). What goes up carries no code.
                 let mine = Dictionary(local.bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
                 let waiting = Dictionary(remoteDoc.bookings.map { ($0.id, $0.accessSealed) }, uniquingKeysWith: { a, _ in a })
                 merged.bookings = merged.bookings.map { booking in
                     var b = booking
-                    if b.access == nil { if let own = mine[b.id], !own.isEmpty { b.access = own } }
-                    else if b.access?.isEmpty == true { b.access = nil }
+                    let own = mine[b.id] ?? ""
+                    b.access = own.isEmpty ? nil : own
                     // a note an assistant stored arrives locked; it must not get lost when this device's copy of the
                     // booking is the newer one
                     // It stays locked and waits: nothing an assistant stored replaces or removes a door code until
@@ -270,9 +297,11 @@ enum DeviceSync {
                 if (remoteDoc.version ?? 1) > Document.current { unchanged = true }
                 // Live data of a flight in progress changes every minute: upload such changes at most every 5 minutes.
                 // Added or removed entries and edited trips or bookings always go up at once.
-                if !unchanged, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
+                // So does the personal profile: switched off, it leaves the server with this very sync.
+                if !unchanged, !restart, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
                    Set(merged.flights.map(\.id)) == Set(remoteDoc.flights.map(\.id)),
-                   merged.trips == remoteDoc.trips, up.bookings == remoteDoc.bookings, merged.deleted == remoteDoc.deleted {
+                   merged.trips == remoteDoc.trips, up.bookings == remoteDoc.bookings, merged.deleted == remoteDoc.deleted,
+                   up.profile == remoteDoc.profile {
                     unchanged = true
                 }
                 if !unchanged, let next = try await put(rev: remote.rev, data: text, restart: restart) {
@@ -295,7 +324,9 @@ enum DeviceSync {
                 TripStore.shared.replaceAll(settled.trips)
                 BookingStore.shared.replaceAll(settled.bookings)
                 deleted = settled.deleted
-                if Profile.shared { settled.profile?.apply() } else if !unchanged || remoteDoc.profile == nil { Profile.removePending = false }
+                // "taken off the server" only counts when the copy that is there now really has no profile: the one
+                // just stored, or the server's own when nothing was stored
+                if Profile.shared { settled.profile?.apply() } else if (unchanged ? remoteDoc.profile : up.profile) == nil { Profile.removePending = false }
                 if settled.flights != merged.flights || settled.trips != merged.trips || settled.bookings != merged.bookings
                     || settled.deleted != merged.deleted { scheduleSync() }
                 if !unchanged || merged.flights != local.flights || merged.bookings != local.bookings {

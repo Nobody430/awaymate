@@ -65,8 +65,9 @@ enum CampLog {
         BookingStore.shared.bookings.filter { $0.camp != nil && !$0.cancelled }.sorted { $0.start < $1.start }
     }
 
-    private static var today: Date { Calendar.current.startOfDay(for: Date()) }
-    private static func nextDay(_ day: Date) -> Date { Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86400) }
+    /// Today's calendar day here, in the form bookings are stored in (see TravelBooking.stored)
+    private static var today: Date { TravelBooking.stored(day: Date()) }
+    private static func nextDay(_ day: Date) -> Date { day.addingTimeInterval(86400) }
 
     /// The entry after which the trip was ended by hand: the next night begins a new trip.
     private static var endedAfter: String? {
@@ -103,11 +104,18 @@ enum CampLog {
     static func end() {
         guard var last = entries.last else { return }
         // a stay booked past today ends today – unless tonight was just logged
-        if last.end > nextDay(today) { last.end = nextDay(today); BookingStore.shared.store(last) }
+        if TravelBooking.dayIndex(last.end) > TravelBooking.dayIndex(nextDay(today)) { last.end = nextDay(today); BookingStore.shared.store(last) }
         let store = TripStore.shared
         if var trip = store.trips.first(where: { $0.start <= last.endDay && $0.end >= last.startDay }), trip.end > last.endDay {
-            trip.end = last.endDay
-            store.upsert(trip)
+            // Only a trip that is nothing but the camper tour ends with its last night. A planned trip the camper is
+            // one part of goes on: with a flight on a later day, or a stay that lasts longer, it keeps its end.
+            let dayAfter = Calendar.current.date(byAdding: .day, value: 1, to: last.endDay) ?? last.endDay.addingTimeInterval(86400)
+            let laterFlight = store.flights(for: trip, in: FlightStore.shared).contains { $0.sortDate >= dayAfter }
+            let laterStay = BookingStore.shared.bookings(for: trip).contains { !$0.cancelled && $0.endDay > last.endDay }
+            if !laterFlight && !laterStay {
+                trip.end = last.endDay
+                store.upsert(trip)
+            }
         }
         endedAfter = last.id.uuidString
     }

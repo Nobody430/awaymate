@@ -183,6 +183,9 @@ struct ImportView: View {
     // MARK: Actions
 
     private func merge(_ found: [FlightCandidate], ignoreStored: Bool = false) {
+        // "delete the stored flights first" belongs to the mail run it was chosen for, not to what a file, a pasted
+        // text or the calendar adds afterwards
+        if !ignoreStored { wipeOnImport = false }
         for c in found where !c.cancelled && !candidates.contains(where: { $0.id == c.id }) {
             candidates.append(c)
             if (ignoreStored || !store.contains(number: c.number, date: c.date)) && Self.isPlausible(c) { selected.insert(c.id) }
@@ -272,7 +275,9 @@ struct ImportView: View {
             let result = try await MailAI.extractAll(pendingMails) { message in status = message }
             // The stored flights are only deleted when the new ones are really imported (importSelected):
             // closing this sheet in between must not leave an empty app.
-            wipeOnImport = replaceExisting && !result.flights.isEmpty
+            // … and never after a run in which mails could not be read: what comes back then is only a part, and
+            // the stored flights must not be given up for a part.
+            wipeOnImport = replaceExisting && !result.flights.isEmpty && result.failedMails == 0
             // these mails were read and paid for: the automatic check does not send them again
             let ordered = (UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []) + pendingMails.map(\.id)
             UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
@@ -286,6 +291,7 @@ struct ImportView: View {
             status = String(localized: "\(result.flights.count) Flüge erkannt – prüfen und importieren.")
                 + (stays > 0 ? String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") : "")
                 + (result.failedMails > 0 ? String(localized: " Achtung: \(result.failedMails) Mails konnten nicht gelesen werden (\(result.failure ?? String(localized: "KI-Fehler"))) – später nochmal scannen.") : "")
+                + (result.failedMails > 0 && replaceExisting ? String(localized: " Deine bisherigen Flüge bleiben deshalb erhalten.") : "")
         } catch {
             status = error.localizedDescription
         }

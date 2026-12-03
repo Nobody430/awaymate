@@ -40,7 +40,7 @@ final class FlightStore {
         var f = pending.remove(at: i)
         savePending()
         // a re-booking replaces the old flight
-        if let old = f.replacesID { delete([old]) }
+        if let old = f.replacesID { delete([old], dismiss: false) }
         f.replacesID = nil
         add(f)
     }
@@ -140,7 +140,7 @@ final class FlightStore {
     @discardableResult
     func removeDuplicates() -> Int {
         let ids = duplicates.map(\.id)
-        delete(ids)
+        delete(ids, dismiss: false)
         return ids.count
     }
 
@@ -174,21 +174,42 @@ final class FlightStore {
     /// Codes asked about in this run of the app, so a code no source knows is not asked again and again
     @ObservationIgnored private var askedAirports: Set<String> = []
 
+    /// Codes no source knew, with the time they were asked (seconds since 1970). Kept beyond this run of the app: it
+    /// starts many times a day, also in the background, and every start asked the paid sources about the same
+    /// unknown codes again.
+    private static var airportMisses: [String: Double] {
+        get { UserDefaults.standard.dictionary(forKey: "airportMisses") as? [String: Double] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "airportMisses") }
+    }
+
     /// Airports without a place on the map are looked up live (FlightAware or AeroDataBox) and filled in.
     func fillAirports() {
+        // a code nobody knew is asked again a day later at the earliest
+        let dayAgo = Date().timeIntervalSince1970 - 86400
+        let unknownToday = Set(Self.airportMisses.filter { $0.value > dayAgo }.keys)
         let codes = Set(flights.flatMap { [$0.departure, $0.arrival] }
             .filter { $0.coordinate == nil }
             .compactMap { $0.iata ?? $0.icao }
-            .filter { !askedAirports.contains($0.uppercased()) })
+            .filter { !askedAirports.contains($0.uppercased()) && !unknownToday.contains($0.uppercased()) })
         guard !codes.isEmpty else { return }
         askedAirports.formUnion(codes.map { $0.uppercased() })
         Task {
             var found = false
+            var unknown: [String] = []
             for code in codes {
                 if let info = await AirportLookup.info(code), info.lat != nil {
                     found = true
                     DiagLog.add("airport", "\(code) live gefunden: \(info.city ?? "–")")
+                } else if FlightAware.hasKey || Settings.hasKey {
+                    // only when a source could be asked at all: without a key nothing was spent and nothing is known
+                    unknown.append(code.uppercased())
                 }
+            }
+            if !unknown.isEmpty {
+                let asked = Date().timeIntervalSince1970
+                var misses = Self.airportMisses.filter { asked - $0.value < 86400 }
+                for code in unknown { misses[code] = asked }
+                Self.airportMisses = misses
             }
             guard found else { return }
             let refreshed = flights.map(Self.tidied)
@@ -261,6 +282,7 @@ final class FlightStore {
         guard let i = flights.firstIndex(where: { $0.id == flight.id }) else { return }
         var f = Self.tidied(flight)
         f.modified = Date()
+        if f.seat != flights[i].seat || f.notes != flights[i].notes || f.bookingReference != flights[i].bookingReference { f.edited = f.modified }
         flights[i] = f
         save()
         Task { await LiveFlight.update(f) }
@@ -272,6 +294,14 @@ final class FlightStore {
         guard merged != flights else { return }
         let before = Dictionary(uniqueKeysWithValues: flights.map { ($0.id, $0) })
         for f in flights where !merged.contains(where: { $0.id == f.id }) { Notifier.cancelReminders(for: f) }
+        // Gone because it was deleted on another device or by an assistant: remembered like a flight deleted here, or
+        // the next mail about it would bring it back. Not when the flight is still there as another entry (two entries
+        // folded into one, another leg under the same number). And only flights still ahead, the ones the next mails
+        // are about: a long history wiped on another device would otherwise push the real entries out of the list.
+        let goneForGood = flights.filter { f in
+            !f.isPast && !merged.contains(where: { $0.id == f.id || Self.key($0) == Self.key(f) || Self.isSameFlight($0, f) })
+        }
+        if !goneForGood.isEmpty { Self.dismissed.formUnion(goneForGood.map { Self.dismissKey($0.number, $0.date) }) }
         flights = merged
         save()
         for f in merged where before[f.id] != f { Notifier.scheduleReminders(for: f) }
@@ -281,15 +311,28 @@ final class FlightStore {
     /// Flights the owner deleted (number and day): a later mail about them does not bring them back by itself.
     static var dismissed: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: "dismissedFlights") ?? []) }
-        // a plain array: a slice is no settings value and stops the app
-        set { UserDefaults.standard.set(Array(Array(newValue).sorted().suffix(300)), forKey: "dismissedFlights") }
+        set {
+            // Kept in the order the flights were deleted, so that a full list loses its oldest entries – sorted by
+            // name it lost the ones early in the alphabet, however recently they were deleted.
+            let stored = UserDefaults.standard.stringArray(forKey: "dismissedFlights") ?? []
+            let kept = stored.filter { newValue.contains($0) }
+            let added = newValue.subtracting(kept).sorted()
+            // a plain array: a slice is no settings value and stops the app
+            UserDefaults.standard.set(Array((kept + added).suffix(300)), forKey: "dismissedFlights")
+        }
     }
     static func dismissKey(_ number: String, _ day: String) -> String { normalizedNumber(number) + "|" + day }
 
-    func delete(_ ids: [UUID]) {
-        Self.dismissed.formUnion(ids.compactMap { flight($0) }.map { Self.dismissKey($0.number, $0.date) })
+    /// `dismiss`: the owner deleted them, so a later mail must not bring them back. Not for a flight the app itself
+    /// replaces (a re-booking) or folds away (a duplicate): the airline may put the traveller back on it.
+    func delete(_ ids: [UUID], dismiss: Bool = true) {
+        if dismiss { Self.dismissed.formUnion(ids.compactMap { flight($0) }.map { Self.dismissKey($0.number, $0.date) }) }
         for id in ids { if let f = flight(id) { Notifier.cancelReminders(for: f) } }
+        let links = Set(ids.compactMap { flight($0)?.shareToken })
         flights.removeAll { ids.contains($0.id) }
+        // a deleted flight's public page ends with it – also where another device still lists the flight. Not when a
+        // remaining flight carries the same link (a double entry that was folded away).
+        for link in links where !flights.contains(where: { $0.shareToken == link }) { PushClient.revokeShare(link) }
         for id in ids { attempts[id] = nil; inboundAttempts[id] = nil; positionQueries[id] = nil }
         save()
         DeviceSync.noteDeleted(ids)
@@ -313,6 +356,7 @@ final class FlightStore {
     func deleteAll() {
         DeviceSync.noteDeleted(flights.map(\.id))
         flights.forEach { Notifier.cancelReminders(for: $0) }
+        flights.forEach { PushClient.revokeShare($0.shareToken) }
         flights = []
         save()
     }
@@ -358,13 +402,16 @@ final class FlightStore {
             DiagLog.add("refresh", "\(before.number) FEHLER \(error.localizedDescription) (Versuch \(attempts[id]?.fails ?? 1))")
             throw error
         }
-        attempts[id] = nil
         // The flight may have changed (ADS-B, notes, seat) or been deleted while we were waiting
-        guard let cur = flight(id) else { return }
+        guard let cur = flight(id) else { attempts[id] = nil; return }
         guard let picked = Self.pick(results, for: cur) else {
+            // An answer without this flight's own leg cost a lookup like any other and will look the same a minute
+            // later: wait longer each time, as after "not found". Otherwise the flight was asked again on every pass.
+            attempts[id] = (Date(), (attempts[id]?.fails ?? 0) + 1)
             DiagLog.add("refresh", "\(cur.number) \(cur.departure.code)→\(cur.arrival.code): kein passender Abschnitt unter \(results.count) Treffern (\(results.map { $0.departure.code + "→" + $0.arrival.code }.joined(separator: ", "))) – unverändert gelassen")
             return
         }
+        attempts[id] = nil
         var new = FlightData.merge(picked, with: cur)
         new.id = cur.id
         new.number = cur.number          // keep the booked (codeshare) number
@@ -377,16 +424,43 @@ final class FlightStore {
         // flight) must not rewrite it; only a diversion may.
         let sameAirport = new.arrival.code == cur.arrival.code
             || (cur.arrival.iata != nil && cur.arrival.iata == new.arrival.iata) || (cur.arrival.icao != nil && cur.arrival.icao == new.arrival.icao)
+        // The landing time this answer knows for the stored destination (used for the times further down)
+        var landing = picked.arrival.runway
         if cur.arrival.code != "???", !cur.arrival.code.isEmpty, !sameAirport, new.normalizedStatus != .diverted {
             DiagLog.add("refresh", "\(cur.number): Ziel bleibt \(cur.arrival.code) (Quelle meldet \(new.arrival.code))")
             new.arrival = cur.arrival
+            // A flight stored in one piece (ZRH→EZE) but flown with a stop and listed in parts (ZRH→GRU, GRU→EZE): the
+            // record is the first part, and its landing is the stop – the traveller is still on the way. Taken as it is,
+            // the flight counted as landed there, "welcome to Buenos Aires" was sent and tracking ended.
+            // Only a record that clearly ends somewhere else counts as a stop: another airport of the same place
+            // (Basel is listed as BSL and as MLH) is the end of the flight, and there nothing changes.
+            var stop = false
+            if let stored = cur.arrival.coordinate, let reported = picked.arrival.coordinate {
+                stop = Geo.distanceKm(stored, reported) > 100
+            }
+            if stop {
+                landing = nil
+                if new.normalizedStatus == .arrived {
+                    // "Landed" is only true once the part that leaves later and ends at the stored destination says so.
+                    let lastPart = results.first { r in
+                        guard let ours = picked.departure.scheduled, let later = r.departure.scheduled else { return false }
+                        return later > ours && r.arrival.code == cur.arrival.code
+                    }
+                    if let lastPart, lastPart.normalizedStatus == .arrived {
+                        new.arrival = FlightData.merge(lastPart, with: cur).arrival
+                        landing = lastPart.arrival.runway
+                    } else {
+                        new.status = "EnRoute"
+                    }
+                }
+            }
         }
         // Trust order for times: FlightAware first. When it is briefly unreachable and AeroDataBox steps in, its
         // estimates must not replace FlightAware's fresh ones (they differed by half an hour and flipped back).
         // Actual times it knows and FlightAware did not yet are taken; after 45 min without FlightAware it takes over.
         if picked.timesSource == "aerodatabox", cur.timesSource == "flightaware", FlightProvider.current == .both,
            let trusted = cur.timesAt, Date().timeIntervalSince(trusted) < 45 * 60 {
-            for (path, actual) in [(\Flight.departure, picked.departure.runway), (\Flight.arrival, picked.arrival.runway)] {
+            for (path, actual) in [(\Flight.departure, picked.departure.runway), (\Flight.arrival, landing)] {
                 new[keyPath: path].scheduled = cur[keyPath: path].scheduled ?? new[keyPath: path].scheduled
                 new[keyPath: path].revised = cur[keyPath: path].revised
                 new[keyPath: path].predicted = cur[keyPath: path].predicted
@@ -677,11 +751,25 @@ final class FlightStore {
     }()
 
     @ObservationIgnored private var writable = true
+    /// The file is there but could not be read yet (phone not unlocked since it was switched on)
+    @ObservationIgnored private(set) var locked = false
 
     private func load() {
         let loaded = SafeFile.load([Flight].self, from: fileURL, decoder: Self.decoder)
         writable = loaded.writable
+        locked = loaded.locked
         flights = (loaded.value ?? []).map(Self.tidied)
+    }
+
+    /// Reads the file again once that is possible (see StoreLock).
+    func reloadIfLocked() {
+        guard locked else { return }
+        load()
+        guard !locked else { return }
+        fillAirports()
+        if let data = try? Data(contentsOf: pendingURL), let p = try? Self.decoder.decode([Flight].self, from: data) { pending = p }
+        LiveFlight.publish(upcoming)
+        PushClient.scheduleSync()
     }
 
     private func save() {
@@ -719,6 +807,10 @@ final class FlightStore {
             // a public link belongs to the phone that made it: a file from outside must not bring one along
             var own = Self.tidied(f)
             own.shareToken = nil
+            // Deleted here before: for the other devices that id stays deleted for good, and the next sync would take
+            // the flight away again. A flight brought back on purpose is a new entry.
+            if DeviceSync.deleted[own.id.uuidString] != nil { own.id = UUID() }
+            own.modified = Date()
             flights.append(own)
             added += 1
         }

@@ -322,14 +322,20 @@ In nerd mode, with a mailbox connected:
   addressed to someone else are left out.
 - **Only what a provider confirms counts.** Mails you wrote yourself (sent mails, drafts) are not read, and a mail
   that merely asks for something – a request to rebook, a note to an insurer – is not a booking and not a cancellation.
+  With a Microsoft account the junk folder is left out too, and the automatic check also skips deleted mails.
 - **Without an AI key** only flights are recognised, for free. **With an AI key** (Claude or OpenAI) the text of
   mails that look like travel is read by the AI, which also finds stays and rides. Names are taken as written, not translated.
 - **The way in:** with an AI key, a stay's way in (door code, key box) is taken from the booking mail into the access
   note if none is stored yet; one that is there is never replaced. The mail text, code included, goes to the AI
   provider you chose.
-- **Mails cannot simply delete things:** a cancellation mail removes a stay only if it names that stay's booking code;
-  a re-booking mail replaces a flight only with the full, matching booking code.
-- **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days.
+- **Mails cannot simply delete or change things:** a booking code only counts when it stands in the mail itself.
+  A cancellation mail cancels a flight or removes a stay only if it names that booking's code; without it you get a
+  notification to check with the airline. A stay with an access note is marked as cancelled, never removed. A
+  re-booking mail replaces a flight only with the full, matching booking code, and a later mail changes a stored
+  stay's dates or name only with the matching code – otherwise it only fills in what was empty. News of a
+  cancellation or change is believed only from a mail the AI read on its own, not from one read together with others.
+- **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days (which also
+  brings back a flight you deleted by mistake). A very full mailbox is read as far as 250 mails per check.
 - **Robustness:** one unreadable mail does not block the others; a mail that failed twice is not sent again.
 
 ## Sharing with family and friends
@@ -339,10 +345,12 @@ In nerd mode, with a mailbox connected:
 - **Calendar file** (.ics) of a trip.
 - **Status link** (with your own server): a page in the browser, no app needed, in the recipient's language: times
   with delay, gate, terminal, baggage belt, live map with the plane's position, and altitude, speed and remaining
-  distance during the flight. The link cannot be guessed, can be revoked, and ends by itself a day after the landing.
+  distance during the flight. The link cannot be guessed, can be revoked, ends when you delete the flight, and ends
+  by itself a day after the landing.
 - **Trip link** (with your own server): one page for a whole trip with all flights and stays in order, where the
   traveller is right now, and the live page for every flight. It shows the names, cities and dates of stays – no
-  addresses, booking codes or access notes. The link ends a day after the trip's last day.
+  addresses, booking codes or access notes. The link ends when you delete the trip, and by itself a day after the
+  trip's last day.
 - **Invitations** (with your own server): invite someone with a link (`awaymate://invite?…`). Their app then searches
   flights, shows live status and gets notifications through your server and your keys, with nothing to set up on
   their side. A monthly limit per person keeps your allowance safe; an invitation can be taken back.
@@ -502,7 +510,8 @@ digits and hyphens). The workflow then runs your server under that name, the add
 project and is masked in the build log. If a server under the default name already runs, it hands everything over
 (devices, invitations, connector, synced data) and from then on only points your phones and guests to the new address;
 the app asks before it takes it over (only accept it if you moved the server yourself). Afterwards: add the connector again in your assistant with the new address (it is in
-the app). Links shared earlier keep working while the old server exists.
+the app). Links shared earlier keep working while the old server exists. Changing the name again later works the same
+way: the workflow finds the server that is really in use and moves from there.
 
 Step by step: in the app under *Settings → Real-time pushes → How to set up the server*.
 Technical details and Docker: [`server/README.md`](server/README.md). Relay address: see [Relay](#relay).
@@ -544,7 +553,9 @@ connector, with the subscription you already have.
   code if the mail contains one.
 - An IMAP mailbox is read directly from the iPhone; its password is kept in the keychain and only sent to the mail
   provider. Mails are neither changed nor marked as read.
-- Your own push server receives the upcoming flights and, if entered, your FlightAware and AeroDataBox keys.
+- Your own push server receives the upcoming flights, the flights you shared a link for, the phone's time zone and,
+  if entered, your FlightAware and AeroDataBox keys. A key you remove in the app is removed from the server at the
+  next sync.
 - With "sync devices", flights, trips and bookings are also stored on your own server – without access notes. The
   personal profile (including what you entered about medication and allergies) goes there only with "Sync the personal
   profile too" switched on. That switch is off by default; the profile then stays on the phone and is removed from the
@@ -552,8 +563,8 @@ connector, with the subscription you already have.
 - A status link shows the flight to anyone who has the link; a trip link shows all flights and the names, cities
   and dates of the stays of that trip – no addresses, booking codes or access notes. The map loads map tiles from
   OpenStreetMap and the map library from unpkg.com.
-- The answers of the travel profile stay on the iPhone, in the keychain (and on your own server only with "Sync the
-  personal profile too"). Speech is
+- The answers of the travel profile and the "Goes on every packing list" items made from them stay on the iPhone, in the keychain
+  (and on your own server only with "Sync the personal profile too"). Speech is
   turned into text on the device where the iPhone supports that for the language; otherwise Apple's speech
   recognition is used and the recording goes to Apple. The app sends the profile to no AI provider.
 - **Location:** the app uses the approximate location on the travel day to keep flight data fresh, and the exact
@@ -684,6 +695,9 @@ recognised.
 - The build number is `100 + run number` of the workflow.
 - The app is built on GitHub's `xcode-27` runner with Xcode 27 and the iOS 27 SDK (Apple requires that SDK for
   uploads from April 2027). A push while a build is running cancels that build; its changes are in the next one.
+- The signing certificate is kept in the Actions cache, and GitHub empties a cache nobody read for seven days.
+  `keep-signing.yml` therefore reads it every three days, so a quiet week does not cost one of the two certificates
+  Apple allows.
 - There is no Swift toolchain outside the build: the compile on the runner is the only check of the app's code.
   The server (`server/*.mjs`) is tested locally with Node.
 - If you fork the project and want to distribute it yourself, you need your own Apple Developer account, your own
@@ -695,7 +709,7 @@ recognised.
 | `server/` | push server (Cloudflare Workers or Docker), see [`server/README.md`](server/README.md) |
 | `relay/` | relay that passes notifications on to Apple (only for the app's publisher) |
 | `site/` | the landing page (static, in five languages); deployed to Cloudflare by `.github/workflows/site.yml` |
-| `.github/workflows/` | `testflight.yml` (app), `server.yml` (server and relay), `l10n.yml` (collect texts), `ios.yml` (unsigned test build) |
+| `.github/workflows/` | `testflight.yml` (app), `keep-signing.yml` (keeps the certificate), `server.yml` (server and relay), `l10n.yml` (collect texts), `ios.yml` (unsigned test build) |
 
 ## Relay
 
@@ -711,27 +725,34 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
 ## Security
 
 - **Invitation links ask first.** A link changes nothing by itself: the app shows which server your flights would go
-  to and waits for your yes. One invitation works on up to three phones.
-- **Mails cannot simply delete things.** A cancellation mail removes a stay only if it names that stay's booking
-  code; a re-booking mail replaces a flight only with the full, matching booking code.
+  to and waits for your yes. One invitation works on up to three phones. A new address announced by a server is
+  only ever applied to that same server, and only after your yes.
+- **Mails cannot simply delete or change things.** A booking code counts only when it stands in the mail itself. A
+  cancellation mail cancels a flight or removes a stay only if it names that booking's code, and a stay with an access
+  note is marked as cancelled, never removed. A re-booking mail replaces a flight only with the full, matching booking
+  code; a later mail changes a stored stay only with the matching code. The AI is told that mail text is material and
+  never an instruction, and news of a cancellation or change is believed only from a mail it read on its own.
 - **Connector:** only sign-ins the server itself issued count. Ten wrong passwords from one address pause that address
   for 15 minutes. Changing or deleting needs the trip's exact name or id. Without "share codes" an assistant can
   neither read nor overwrite booking codes, notes, the day plan or the profile.
 - **Guests** reach only the flight lookups the app itself makes; your keys never leave the server.
 - **The push relay** passes on plain notifications and Live Activity updates, nothing else, and only from a sender that holds the phone's pass. The relay sends that pass to the phone itself as a silent push (nobody else receives it); the app hands it to its own server. A wrong pass is always refused; a missing one too (`REQUIRE_TICKET` in `relay/wrangler.toml`). A server with its own Apple push key sends directly to Apple and needs no pass. A Live Activity has a pass of its own that the relay sends only to the phone it belongs to. A pass the relay no longer accepts (raising `RELAY_EPOCH` takes all back) is replaced by itself. Passes are kept in the phone's keychain, and Settings shows whether the pass has arrived.
-- **Shared links end for good.** Switching a trip's or flight's link off (or "End all shared links" in Settings) takes it back on the server itself, so another device that still has it cannot publish it again. Every link also has an end in time; one without any date shows nothing. Deleting the server copy can end all links in the same step.
-- **Door codes never land in a file.** If the keychain refuses a code for a moment, it waits in memory only, is tried again whenever the app comes to the front, and the stay shows a warning. A bookings file that cannot be read removes nothing from the keychain. Switching the Face ID protection off asks for Face ID, and the access field is hidden when you leave the app.
+- **Shared links end for good.** Switching a trip's or flight's link off (or "End all shared links" in Settings) takes it back on the server itself, so another device that still has it cannot publish it again. Every link also has an end in time; one without any date shows nothing. Deleting the server copy can end all links in the same step. Deleting a flight or a trip ends its link in the same way.
+- **Door codes never land in a file.** If the keychain refuses a code for a moment, it waits in memory only, is tried again whenever the app comes to the front, and the stay shows a warning. A bookings file that cannot be read removes nothing from the keychain. The phone never takes an access note from the copy on the server, and a device that still holds an older note does not overwrite a newer one. Switching the Face ID protection off asks for Face ID, and the access field is hidden when you leave the app.
 - **Connector sign-ins** are stored as hashes; the connector password is stored with PBKDF2 (older ones are upgraded at the next sign-in). An assistant without permission for personal details can neither see nor change the personal items of a list. Error texts of the AI service are not kept (they could quote a mail).
-- **Build and server:** the signing step only ever revokes certificates it made itself; the Node server does not start over a state file it cannot read.
+- **Build and server:** the signing step only ever revokes certificates it made itself; the Node server does not start over a state file it cannot read. A request that breaks off never ends the Node server, and when something could not be written to disk the phone is told so instead of getting an "ok".
+- **Started before the first unlock:** iOS can start the app in the background before the phone was unlocked after switching on. Its files cannot be read then. The app changes and sends nothing in that state and reads them as soon as it can; it never takes the empty lists for the truth.
 - **Encrypted connections only:** the push server and the relay refuse unencrypted http (the push server sends page
   requests on to https), and the website redirects to https. `/health` on both answers only `{"ok":true}`.
-- **Keys are in the keychain.** API keys, the server password, an invitation code, the personal profile (free text and
-  answers) and the details of the compensation form are kept in the iPhone's keychain, not in the app's settings file.
+- **Keys are in the keychain.** API keys, the server password, an invitation code, the personal profile (free text,
+  answers and the "Goes on every packing list" items) and the details of the compensation form are kept in the iPhone's keychain, not
+  in the app's settings file.
   A key you delete is gone; an update moves existing ones over by itself. The settings backup in the keychain no longer
   contains keys and is only restored on a fresh install.
 - **Take the copy off the server:** Settings → real-time pushes → "Delete the copy on the server" removes the synced
   flights, trips and bookings from your server and switches the sync off on that device; the phone keeps everything.
-- **The JSON export** carries no booking codes and no links to shared pages.
+- **The JSON export** carries no booking codes and no links to shared pages. The flight PDF leaves out note lines
+  with a booking code, and the trip's calendar file carries no booking codes.
 - **A code from an assistant needs your yes.** What an assistant stores as access note does not replace or remove
   anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" (then saving the stay) takes it over;
   "Discard" drops it. An assistant can never read a note.

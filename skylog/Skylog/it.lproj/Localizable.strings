@@ -6,6 +6,7 @@
 " (Tipp: Reiseprofil in den Einstellungen ausfüllen)." = " (Suggerimento: compila il profilo di viaggio nelle impostazioni).";
 " (geplant waren %lld Min.). Sprich früh mit der Crew oder dem Transfer-Schalter." = " (previsti: %lld min). Parla per tempo con l’equipaggio o con il banco transiti.";
 " Achtung: %lld Mails konnten nicht gelesen werden (%@) – später nochmal scannen." = " Attenzione: non è stato possibile leggere %lld e-mail (%@) – ripeti la scansione più tardi.";
+" Deine bisherigen Flüge bleiben deshalb erhalten." = " I tuoi voli esistenti vengono quindi mantenuti.";
 " Gepäckband %@." = " Nastro bagagli %@.";
 " Terminal %@." = " Terminal %@.";
 " an Gate %@" = " al gate %@";
@@ -505,6 +506,7 @@
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Un suggerimento del tuo assistente – verifica sul posto orari, prezzi e sicurezza. Prima di ordinare, guarda la destinazione mostrata dall'app di trasporto.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Un suggerimento del tuo assistente – verifica sul posto orari, prezzi e sicurezza. Fallo modificare in chat.";
 "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar." = "Attivo: i codici di accesso dei tuoi alloggi compaiono solo dopo Face ID o il codice dell’iPhone e restano poi visibili per cinque minuti.";
+"Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline." = "Un’e-mail dice che il tuo volo del %@ è stato annullato. Non riporta il tuo codice di prenotazione – verifica direttamente con la compagnia aerea.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Un’altra fonte indica il gate %@. Controlla sui tabelloni in aeroporto.";
 "Eingefügter Text" = "Testo incollato";
 "Eingeladen" = "Invitati";
@@ -1350,6 +1352,7 @@
 "„Standardliste wiederherstellen“ löscht alle eigenen und von der KI ergänzten Punkte." = "«Ripristina la lista predefinita» elimina tutte le voci aggiunte da te o dall’IA.";
 "„default-application“ → „Authorization“ → den „Application Key“ kopieren." = "“default-application” → “Authorization” → copia l’“Application Key”.";
 "✈️ %@ storniert" = "✈️ %@ annullato";
+"✈️ %@: Storno-Mail prüfen" = "✈️ %@: controlla l’e-mail di annullamento";
 "✈️ Flug umgebucht" = "✈️ Volo riprenotato";
 "✈️ Flug umgebucht?" = "✈️ Volo riprenotato?";
 "✈️ Neuer Flug hinzugefügt" = "✈️ Nuovo volo aggiunto";

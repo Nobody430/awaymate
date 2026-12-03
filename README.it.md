@@ -325,14 +325,23 @@ In modalità nerd, con una casella di posta collegata:
 - **Conta solo ciò che un fornitore conferma.** Le e-mail scritte da te (inviate, bozze) non vengono lette, e una
   e-mail che chiede soltanto qualcosa – una richiesta di cambio, un messaggio all'assicurazione – non è né una
   prenotazione né una cancellazione.
+  Con un account Microsoft viene tralasciata anche la cartella della posta indesiderata, e il controllo automatico
+  salta anche le e-mail eliminate.
 - **Senza una chiave IA** vengono riconosciuti solo i voli, gratis. **Con una chiave IA** (Claude o OpenAI) il testo delle
   e-mail che sembrano di viaggio viene letto dall'IA, che trova anche alloggi e spostamenti. I nomi vengono presi come sono scritti, non tradotti.
 - **L'accesso:** con una chiave IA, l'accesso di un alloggio (codice della porta, cassetta delle chiavi) viene ripreso
   dalla mail di prenotazione nella nota di accesso, se non ce n'è ancora una; una nota esistente non viene mai
   sostituita. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto.
-- **Le mail non possono semplicemente cancellare:** una mail di cancellazione rimuove un alloggio solo se ne cita il
-  codice di prenotazione; una mail di cambio sostituisce un volo solo con il codice di prenotazione completo e uguale.
-- **Controllo automatico** in background, e un pulsante che controlla subito o rilegge gli ultimi 30 giorni.
+- **Le mail non possono semplicemente cancellare o modificare:** un codice di prenotazione conta solo se sta nella mail
+  stessa. Una mail di cancellazione cancella un volo o rimuove un alloggio solo se cita il codice di quella prenotazione;
+  senza quel codice ricevi una notifica che ti dice di verificare con la compagnia. Un alloggio con una nota di accesso
+  viene segnato come cancellato, mai rimosso. Una mail di cambio sostituisce un volo solo con il codice di prenotazione
+  completo e uguale, e una mail successiva modifica le date o il nome di un alloggio salvato solo con il codice uguale –
+  altrimenti riempie soltanto ciò che era vuoto. La notizia di una cancellazione o di una modifica viene creduta solo
+  se arriva da una mail che l'IA ha letto singolarmente, non da una letta insieme ad altre.
+- **Controllo automatico** in background, e un pulsante che controlla subito o rilegge gli ultimi 30 giorni (cosa che
+  fa tornare anche un volo che hai eliminato per sbaglio). Di una casella molto piena vengono lette al massimo 250
+  e-mail per controllo.
 - **Robustezza:** un'e-mail illeggibile non blocca le altre; un'e-mail fallita due volte non viene inviata di nuovo.
 
 ## Condividere con famiglia e amici
@@ -342,10 +351,12 @@ In modalità nerd, con una casella di posta collegata:
 - **File calendario** (.ics) di un viaggio.
 - **Link di stato** (con il tuo server): una pagina nel browser, senza bisogno dell'app, nella lingua di chi la riceve: orari
   con ritardo, gate, terminal, nastro bagagli, mappa live con la posizione dell'aereo, e altitudine, velocità e distanza
-  rimanente durante il volo. Il link non si può indovinare, può essere revocato e scade da solo un giorno dopo l'atterraggio.
+  rimanente durante il volo. Il link non si può indovinare, può essere revocato, finisce quando elimini il volo e
+  scade da solo un giorno dopo l'atterraggio.
 - **Link del viaggio** (con il tuo server): una pagina per un intero viaggio con tutti i voli e gli alloggi in ordine, dove
   si trova il viaggiatore in questo momento e la pagina live di ogni volo. Mostra nomi, città e date degli alloggi – niente
-  indirizzi, codici di prenotazione o note di accesso. Il link scade un giorno dopo l'ultimo giorno del viaggio.
+  indirizzi, codici di prenotazione o note di accesso. Il link finisce quando elimini il viaggio, e scade da solo un
+  giorno dopo l'ultimo giorno del viaggio.
 - **Inviti** (con il tuo server): invita qualcuno con un link (`awaymate://invite?…`). La sua app cerca poi i voli,
   mostra lo stato in tempo reale e riceve le notifiche tramite il tuo server e le tue chiavi, senza dover configurare nulla
   dalla sua parte. Un limite mensile per persona protegge il tuo credito; un invito può essere ritirato.
@@ -506,7 +517,8 @@ trattini). Il workflow gestisce allora il tuo server con quel nome; l'indirizzo 
 pubblico ed è oscurato nel registro di build. Se un server gira già con il nome predefinito, consegna tutto (dispositivi,
 inviti, connettore, dati sincronizzati) e da quel momento indica solo il nuovo indirizzo ai tuoi telefoni e ospiti; l'app chiede
 prima di riprenderlo (accetta solo se hai trasferito il server tu). Poi aggiungi di nuovo il connettore nel tuo assistente con il nuovo indirizzo (si trova nell'app). I link
-condivisi prima continuano a funzionare finché esiste il vecchio server.
+condivisi prima continuano a funzionare finché esiste il vecchio server. Cambiare di nuovo il nome in seguito funziona
+allo stesso modo: il workflow trova il server davvero in uso e fa il trasferimento da lì.
 
 Passo per passo: nell'app in *Impostazioni → Notifiche push in tempo reale → Come configurare il server*.
 Dettagli tecnici e Docker: [`server/README.md`](server/README.md). Indirizzo del relay: vedi [Relay](#relay).
@@ -550,7 +562,9 @@ il connettore, con l'abbonamento che hai già.
   com'è, compreso un codice della porta se la mail ne contiene uno.
 - Una casella IMAP viene letta direttamente dall'iPhone; la sua password è conservata nel portachiavi e inviata solo al
   fornitore di posta. Le e-mail non vengono né modificate né segnate come lette.
-- Il tuo server push riceve i prossimi voli e, se le hai inserite, le tue chiavi FlightAware e AeroDataBox.
+- Il tuo server push riceve i prossimi voli, i voli per cui hai condiviso un link, il fuso orario del telefono e, se le
+  hai inserite, le tue chiavi FlightAware e AeroDataBox. Una chiave che togli nell'app viene tolta dal server alla
+  sincronizzazione successiva.
 - Con "Sincronizza dispositivi", voli, viaggi e prenotazioni vengono salvati anche sul tuo server – senza le note di
   accesso. Il profilo personale (compreso ciò che hai inserito su medicinali e allergie) ci va solo con «Sincronizza
   anche il profilo personale» attivo. L'opzione è disattivata per impostazione predefinita; il profilo resta allora sul
@@ -558,8 +572,8 @@ il connettore, con l'abbonamento che hai già.
 - Un link di stato mostra il volo a chiunque abbia il link; un link del viaggio mostra tutti i voli e i nomi, le città
   e le date degli alloggi di quel viaggio – niente indirizzi, codici di prenotazione o note di accesso. La mappa carica le
   tessere da OpenStreetMap e la libreria della mappa da unpkg.com.
-- Le risposte del profilo di viaggio restano sull'iPhone, nel portachiavi (e sul tuo server solo con «Sincronizza anche
-  il profilo personale»). La voce
+- Le risposte del profilo di viaggio e la lista «Va su ogni lista bagagli» che ne deriva restano sull'iPhone, nel portachiavi
+  (e sul tuo server solo con «Sincronizza anche il profilo personale»). La voce
   viene trasformata in testo sul dispositivo dove l'iPhone lo supporta per quella lingua; altrimenti viene usato il
   riconoscimento vocale di Apple e la registrazione va ad Apple. L'app non invia il profilo a nessun fornitore di IA.
 - **Posizione:** l'app usa la posizione approssimativa nel giorno del viaggio per tenere aggiornati i dati di volo, e la
@@ -690,6 +704,9 @@ anche in francese, italiano, spagnolo e portoghese, e le date statunitensi (mese
 - Il numero di build è `100 + run number` del workflow.
 - L'app viene compilata sul runner `xcode-27` di GitHub con Xcode 27 e l'SDK di iOS 27 (Apple richiede questo SDK per i
   caricamenti da aprile 2027). Un push mentre una build è in corso la annulla; le sue modifiche finiscono nella successiva.
+- Il certificato di firma è conservato nella cache di Actions, e GitHub svuota una cache che nessuno ha letto per sette
+  giorni. Per questo `keep-signing.yml` la legge ogni tre giorni, così una settimana tranquilla non costa uno dei due
+  certificati che Apple consente.
 - Fuori dalla build non c'è una toolchain Swift: la compilazione sul runner è l'unica verifica del codice dell'app.
   Il server (`server/*.mjs`) viene testato in locale con Node.
 - Se fai un fork del progetto e vuoi distribuirlo tu, ti servono un tuo account Apple Developer, i tuoi
@@ -701,7 +718,7 @@ anche in francese, italiano, spagnolo e portoghese, e le date statunitensi (mese
 | `server/` | server push (Cloudflare Workers o Docker), vedi [`server/README.md`](server/README.md) |
 | `relay/` | relay che inoltra le notifiche ad Apple (solo per l'editore dell'app) |
 | `site/` | il sito web (statico, in cinque lingue); `.github/workflows/site.yml` lo pubblica su Cloudflare |
-| `.github/workflows/` | `testflight.yml` (app), `server.yml` (server e relay), `l10n.yml` (raccolta dei testi), `ios.yml` (build di prova non firmata) |
+| `.github/workflows/` | `testflight.yml` (app), `keep-signing.yml` (conserva il certificato), `server.yml` (server e relay), `l10n.yml` (raccolta dei testi), `ios.yml` (build di prova non firmata) |
 
 ## Relay
 
@@ -717,28 +734,36 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
 ## Sicurezza
 
 - **I link d'invito chiedono prima.** Un link da solo non cambia nulla: l'app mostra a quale server andrebbero i tuoi
-  voli e aspetta il tuo sì. Un invito vale per tre telefoni al massimo.
-- **Le mail non possono semplicemente cancellare.** Una mail di cancellazione rimuove un alloggio solo se ne cita il
-  codice di prenotazione; una mail di cambio sostituisce un volo solo con il codice di prenotazione completo e uguale.
+  voli e aspetta il tuo sì. Un invito vale per tre telefoni al massimo. Un nuovo indirizzo annunciato da un server
+  viene applicato sempre e solo a quello stesso server, e solo dopo il tuo sì.
+- **Le mail non possono semplicemente cancellare o modificare.** Un codice di prenotazione conta solo se sta nella mail
+  stessa. Una mail di cancellazione cancella un volo o rimuove un alloggio solo se cita il codice di quella prenotazione,
+  e un alloggio con una nota di accesso viene segnato come cancellato, mai rimosso. Una mail di cambio sostituisce un
+  volo solo con il codice di prenotazione completo e uguale; una mail successiva modifica un alloggio salvato solo con
+  il codice uguale. All'IA viene detto che il testo di una mail è materiale e mai un'istruzione, e la notizia di una
+  cancellazione o di una modifica viene creduta solo se arriva da una mail che ha letto singolarmente.
 - **Connettore:** contano solo gli accessi rilasciati dal server stesso. Dieci password sbagliate da un indirizzo
   bloccano quell'indirizzo per 15 minuti. Per modificare o eliminare serve il nome esatto del viaggio o il suo id.
   Senza "Includi i codici di prenotazione" un assistente non può né leggere né sovrascrivere codici di prenotazione,
   note, programma o profilo.
 - **Gli ospiti** raggiungono solo le ricerche di voli che fa l'app stessa; le tue chiavi non lasciano mai il server.
 - **Il relay push** inoltra solo notifiche semplici e aggiornamenti dell'attività in tempo reale, e solo da un mittente che ha il lasciapassare del telefono. Il relay invia questo lasciapassare al telefono stesso con una notifica silenziosa (nessun altro lo riceve); l'app lo passa al proprio server. Un lasciapassare sbagliato è sempre rifiutato, anche uno mancante (`REQUIRE_TICKET` in `relay/wrangler.toml`). Un server con la propria chiave push Apple invia direttamente ad Apple e non ha bisogno del lasciapassare. Un'attività in tempo reale ha un proprio lasciapassare, che il relay invia solo al telefono a cui appartiene. Un lasciapassare che il relay non accetta più (aumentare `RELAY_EPOCH` li ritira tutti) viene sostituito da solo. I lasciapassare stanno nel portachiavi del telefono, e le impostazioni mostrano se è arrivato.
-- **I link condivisi finiscono per sempre.** Disattivare il link di un viaggio o di un volo (o «Disattiva tutti i link condivisi» nelle impostazioni) lo ritira sul server stesso; un altro dispositivo che lo conosce ancora non può ripubblicarlo. Ogni link ha anche una fine; uno senza alcuna data non mostra nulla. Eliminando la copia sul server si possono disattivare tutti i link insieme.
-- **I codici della porta non finiscono mai in un file.** Se il portachiavi rifiuta un codice per un momento, aspetta solo in memoria, viene ritentato a ogni apertura dell'app e l'alloggio mostra un avviso. Un file delle prenotazioni illeggibile non elimina nulla dal portachiavi. Disattivare la protezione Face ID richiede Face ID, e il campo di accesso è coperto non appena lasci l'app.
+- **I link condivisi finiscono per sempre.** Disattivare il link di un viaggio o di un volo (o «Disattiva tutti i link condivisi» nelle impostazioni) lo ritira sul server stesso; un altro dispositivo che lo conosce ancora non può ripubblicarlo. Ogni link ha anche una fine; uno senza alcuna data non mostra nulla. Eliminando la copia sul server si possono disattivare tutti i link insieme. Eliminare un volo o un viaggio fa finire il suo link allo stesso modo.
+- **I codici della porta non finiscono mai in un file.** Se il portachiavi rifiuta un codice per un momento, aspetta solo in memoria, viene ritentato a ogni apertura dell'app e l'alloggio mostra un avviso. Un file delle prenotazioni illeggibile non elimina nulla dal portachiavi. Il telefono non prende mai una nota di accesso dalla copia sul server, e un dispositivo che ha ancora una nota più vecchia non ne sovrascrive una più recente. Disattivare la protezione Face ID richiede Face ID, e il campo di accesso è coperto non appena lasci l'app.
 - **Gli accessi del connettore** sono conservati solo come impronta; la password del connettore con PBKDF2 (quelle vecchie vengono convertite al prossimo accesso). Un assistente senza permesso per i dati personali non può né vedere né modificare le voci personali di una lista. I testi di errore del servizio di IA non vengono conservati (potrebbero citare una mail).
-- **Build e server:** il passaggio di firma revoca solo i certificati che ha creato; il server Node non si avvia su un file di stato illeggibile.
+- **Build e server:** il passaggio di firma revoca solo i certificati che ha creato; il server Node non si avvia su un file di stato illeggibile. Una richiesta che si interrompe non ferma mai il server Node, e quando qualcosa non si è potuto scrivere su disco il telefono viene avvisato invece di ricevere un «ok».
+- **Avviata prima del primo sblocco:** iOS può avviare l'app in background prima che il telefono sia stato sbloccato dopo l'accensione. In quel momento i suoi file non si possono leggere. In quello stato l'app non modifica e non invia nulla, e li legge appena può; non prende mai le liste vuote per la verità.
 - **Solo connessioni cifrate:** il server push e il relay rifiutano l'http non cifrato (il server push manda le pagine
   su https), e il sito web reindirizza a https. `/health` risponde su entrambi solo `{"ok":true}`.
 - **Le chiavi sono nel portachiavi.** Le chiavi API, la password del server, un codice d'invito, il profilo personale
-  (testo libero e risposte) e i dati del modulo di risarcimento sono nel portachiavi dell'iPhone, non nel file delle
+  (testo libero, risposte e la lista «Va su ogni lista bagagli») e i dati del modulo di risarcimento sono nel portachiavi
+  dell'iPhone, non nel file delle
   impostazioni dell'app. Una chiave eliminata non c'è più; un aggiornamento sposta da solo quelle esistenti. Il backup
   delle impostazioni nel portachiavi non contiene più chiavi e viene ripristinato solo con una nuova installazione.
 - **Togliere la copia dal server:** Impostazioni → push in tempo reale → «Elimina la copia sul server» rimuove dal tuo
   server voli, viaggi e prenotazioni sincronizzati e disattiva la sincronizzazione su questo dispositivo; sul telefono resta tutto.
-- **L'esportazione JSON** non contiene codici di prenotazione né link a pagine condivise.
+- **L'esportazione JSON** non contiene codici di prenotazione né link a pagine condivise. Il PDF di un volo tralascia
+  le righe delle note con un codice di prenotazione, e il file calendario di un viaggio non contiene codici di prenotazione.
 - **Un codice da un assistente richiede il tuo sì.** Ciò che un assistente salva come nota di accesso non sostituisce né
   rimuove nulla da solo: il telefono ti avvisa, l'alloggio mostra la nuova nota accanto alla precedente, e vale solo con «Accetta»
   (e poi il salvataggio dell'alloggio); «Scarta» la elimina. Un assistente non può mai leggere una nota.

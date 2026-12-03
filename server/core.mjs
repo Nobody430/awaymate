@@ -98,19 +98,19 @@ const PAGE = {
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // texts of the trip page for friends and family
 const TRIP_TEXT = {
-  de: { tripMap: "Route auf der Karte zeigen", tripMapNote: "Lädt Kartendaten von unpkg und OpenStreetMap.", tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute",
+  de: { tripMap: "Route auf der Karte zeigen", tripMapNote: "Lädt Kartendaten von unpkg und OpenStreetMap.", tripPast1: "Bisherige Reise zeigen ({0})", tripDay: "Tag {0} von {1}", tripSoon: "Noch {0} Tage bis zur Abreise", tripTomorrow: "Morgen geht es los", tripToday: "Heute", tripOn: "Unterwegs",
         tripFlights: "Flüge", tripKm: "km", tripNights: "Nächte", tripPlaces: "Orte", tripPast: "Bisherige Reise zeigen ({0} – {1})",
         tripHere: "Jetzt hier", tripNightsN: "{0} Nächte", tripNight1: "1 Nacht", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  en: { tripMap: "Show the route on a map", tripMapNote: "Loads map data from unpkg and OpenStreetMap.", tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today",
+  en: { tripMap: "Show the route on a map", tripMapNote: "Loads map data from unpkg and OpenStreetMap.", tripPast1: "Show the trip so far ({0})", tripDay: "Day {0} of {1}", tripSoon: "{0} days to go", tripTomorrow: "Off tomorrow", tripToday: "Today", tripOn: "On the trip",
         tripFlights: "flights", tripKm: "km", tripNights: "nights", tripPlaces: "places", tripPast: "Show the trip so far ({0} – {1})",
         tripHere: "Here now", tripNightsN: "{0} nights", tripNight1: "1 night", tripIn: "in {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  fr: { tripMap: "Afficher l'itinéraire sur une carte", tripMapNote: "Charge les données de carte depuis unpkg et OpenStreetMap.", tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui",
+  fr: { tripMap: "Afficher l'itinéraire sur une carte", tripMapNote: "Charge les données de carte depuis unpkg et OpenStreetMap.", tripPast1: "Afficher le voyage jusqu'ici ({0})", tripDay: "Jour {0} sur {1}", tripSoon: "Départ dans {0} jours", tripTomorrow: "Départ demain", tripToday: "Aujourd'hui", tripOn: "En voyage",
         tripFlights: "vols", tripKm: "km", tripNights: "nuits", tripPlaces: "lieux", tripPast: "Afficher le voyage jusqu'ici ({0} – {1})",
         tripHere: "Ici maintenant", tripNightsN: "{0} nuits", tripNight1: "1 nuit", tripIn: "dans {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  it: { tripMap: "Mostra il percorso sulla mappa", tripMapNote: "Carica i dati della mappa da unpkg e OpenStreetMap.", tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi",
+  it: { tripMap: "Mostra il percorso sulla mappa", tripMapNote: "Carica i dati della mappa da unpkg e OpenStreetMap.", tripPast1: "Mostra il viaggio finora ({0})", tripDay: "Giorno {0} di {1}", tripSoon: "Mancano {0} giorni alla partenza", tripTomorrow: "Si parte domani", tripToday: "Oggi", tripOn: "In viaggio",
         tripFlights: "voli", tripKm: "km", tripNights: "notti", tripPlaces: "luoghi", tripPast: "Mostra il viaggio finora ({0} – {1})",
         tripHere: "Qui adesso", tripNightsN: "{0} notti", tripNight1: "1 notte", tripIn: "tra {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
-  es: { tripMap: "Mostrar la ruta en un mapa", tripMapNote: "Carga datos del mapa desde unpkg y OpenStreetMap.", tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy",
+  es: { tripMap: "Mostrar la ruta en un mapa", tripMapNote: "Carga datos del mapa desde unpkg y OpenStreetMap.", tripPast1: "Mostrar el viaje hasta ahora ({0})", tripDay: "Día {0} de {1}", tripSoon: "Faltan {0} días para salir", tripTomorrow: "Mañana empieza", tripToday: "Hoy", tripOn: "De viaje",
         tripFlights: "vuelos", tripKm: "km", tripNights: "noches", tripPlaces: "lugares", tripPast: "Mostrar el viaje hasta ahora ({0} – {1})",
         tripHere: "Aquí ahora", tripNightsN: "{0} noches", tripNight1: "1 noche", tripIn: "en {0}", tripH: "{0} h {1} min", tripM: "{0} min" },
 };
@@ -136,18 +136,28 @@ const TRIP_MAP_JS = String.raw`function tripMap(D) {
   map.attributionControl.setPrefix(false);
   // OpenStreetMap's own tiles (CARTO now wants a key), made dark by the page's style
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 10, attribution: "© OpenStreetMap" }).addTo(map);
-  var all = [], seen = {};
+  var all = [], seen = {}, placed = {}, last = null;
+  var key = function (c) { return c[0] + "," + c[1]; };
   D.legs.forEach(function (g) {
+    // A route across the date line runs on past 180°. Each leg starts where its airport was drawn before (or next
+    // to where the last leg ended), so lines, dots and the frame of the map stay in one piece.
+    var from = placed[key(g.a)], shift = from ? from[1] - g.a[1] : 0;
+    if (!from && last) { while (g.a[1] + shift - last[1] > 180) shift -= 360; while (g.a[1] + shift - last[1] < -180) shift += 360; }
     var pts = [], prev = null;
     for (var i = 0; i <= 48; i++) {
       var p = gc(g.a, g.b, i / 48);
+      p[1] += shift;
       if (prev) { while (p[1] - prev[1] > 180) p[1] -= 360; while (p[1] - prev[1] < -180) p[1] += 360; }
       pts.push(p); prev = p;
     }
+    if (!placed[key(g.a)]) placed[key(g.a)] = pts[0];
+    if (!placed[key(g.b)]) placed[key(g.b)] = pts[48];
+    last = pts[48];
     all = all.concat(pts);
     L.polyline(pts, g.done ? { color: "#7fb0ff", weight: 3, opacity: .55 } : { color: "#ffcf6e", weight: 3, dashArray: "6 7", opacity: .95 }).addTo(map);
-    [[g.a, g.ac], [g.b, g.bc]].forEach(function (e) {
-      if (seen[e[1]]) return; seen[e[1]] = 1;
+    [[pts[0], g.ac], [pts[48], g.bc]].forEach(function (e) {
+      var id = e[1] + "@" + Math.round(e[0][1]);
+      if (seen[id]) return; seen[id] = 1;
       L.circleMarker(e[0], { radius: 5, color: "#0b1220", fillColor: "#e8eeff", fillOpacity: 1, weight: 2 }).addTo(map);
       L.marker(e[0], { icon: L.divIcon({ className: "apt", html: String(e[1] || "").replace(/[^A-Za-z0-9]/g, ""), iconSize: [40, 16], iconAnchor: [20, -9] }), interactive: false }).addTo(map);
     });
@@ -157,9 +167,10 @@ const TRIP_MAP_JS = String.raw`function tripMap(D) {
       L.marker(q, { icon: L.divIcon({ className: "plane", html: '<div style="transform:rotate(' + (hd - 90) + 'deg)">✈</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(map);
     }
   });
-  if (D.here) L.marker(D.here, { icon: L.divIcon({ className: "", html: '<div class="pulse"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false }).addTo(map);
+  var where = function (c) { return placed[key(c)] || c; };
+  if (D.here) L.marker(where(D.here), { icon: L.divIcon({ className: "", html: '<div class="pulse"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false }).addTo(map);
   // frame the places of the trip itself; the long way from and back home may run off the edge
-  var focus = D.focus && D.focus.length > 1 ? D.focus : all;
+  var focus = D.focus && D.focus.length > 1 ? D.focus.map(where) : all;
   var frame = function () { map.invalidateSize(); map.fitBounds(L.latLngBounds(focus).pad(0.25)); };
   frame();
   // once the box has its final size (a phone may lay the page out again), frame the trip once more
@@ -241,26 +252,68 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     }
     return {};
   }
+  /** The phone a push address belongs to: the phone itself, or the one whose Live Activity it is. */
+  function phoneOf(token) {
+    if (state.devices[token]) return token;
+    for (const [dt, d] of Object.entries(state.devices)) if (Object.values(d.live || {}).includes(token)) return dt;
+    return null;
+  }
+  // A pass the relay refused is held back for ten minutes only: passes are the same again for the same phone while
+  // the relay's key stays, so after a hiccup of the relay the pass the phone gets anew must count again.
+  const spentList = (d) => (d.spentTickets || []).map((x) => (typeof x === "string" ? { t: x, at: 0 } : x))
+    .filter((x) => x && typeof x.t === "string" && Date.now() - (x.at || 0) < 10 * MIN);
+  const isSpent = (d, ticket) => spentList(d).some((x) => x.t === ticket);
+  /** Asks the relay to send a phone its pass (or the pass for one of its Live Activities) – at most every ten
+   *  minutes per phone and thing. The pass arrives on the phone as a silent push; the phone then syncs. */
+  async function askPass(phone, liveToken) {
+    const d = state.devices[phone];
+    if (!d || cfg.pushMode !== "relay") return;
+    if (liveToken) {
+      d.liveAsked ||= {};
+      if (Date.now() - (d.liveAsked[liveToken] || 0) <= 10 * MIN) return;
+      d.liveAsked[liveToken] = Date.now();
+    } else {
+      if (Date.now() - (d.ticketAsked || 0) <= 10 * MIN) return;
+      d.ticketAsked = Date.now();
+    }
+    // awaited: a request still running after the answer may be cut off (Cloudflare)
+    try { await sendPush(phone, null, liveToken ? { type: "ticket", liveToken } : { type: "ticket" }); } catch {}
+  }
   const sendWithPass = async (token, payload, opts = {}) => {
-    const pass = cfg.pushMode === "relay" ? relayPass(token) : {};
+    const relayed = cfg.pushMode === "relay";
+    const pass = relayed ? relayPass(token) : {};
     const r = await sendPush(token, payload, { ...opts, ...pass });
-    // a pass the relay no longer accepts (its key changed): it is marked as spent, so the copy the phone still holds
-    // is not taken back at the next sync, and a new one is asked for
-    if (!r.ok && r.reason === "ticket" && pass.ticket) {
-      const d = state.devices[pass.owner || token];
+    // The relay wants a pass and this one is missing or no longer accepted (its key changed): what could not go out
+    // waits (half an hour at most), a pass that was refused is not taken again right away, and a new one is asked
+    // for at once – that wakes the phone, it syncs, and what waited goes out.
+    if (relayed && !r.ok && r.reason === "ticket" && opts.type !== "ticket") {
+      const phone = pass.owner || phoneOf(token), d = phone ? state.devices[phone] : null;
       if (d) {
-        // what could not go out waits (half an hour at most) and goes out once the new pass is there
-        if (payload && opts.type !== "ticket") d.pendingPushes = [...(d.pendingPushes || []), { token, payload, opts: { type: opts.type, priority: opts.priority }, at: Date.now() }].slice(-10);
-        d.spentTickets = [...(d.spentTickets || []), pass.ticket].slice(-20);
-        if (pass.owner) { delete (d.liveTickets || {})[token]; delete (d.liveAsked || {})[token]; }
-        else { delete d.relayTicket; delete d.ticketAsked; }
+        const live = phone !== token;
+        if (payload) {
+          // of a Live Activity only the newest picture is worth keeping
+          const waiting = (d.pendingPushes || []).filter((x) => !(opts.type === "liveactivity" && x.token === token && x.opts?.type === "liveactivity"));
+          d.pendingPushes = [...waiting, { token, payload, opts: { type: opts.type, priority: opts.priority }, at: Date.now() }].slice(-10);
+        }
+        if (pass.ticket) {
+          d.spentTickets = [...spentList(d), { t: pass.ticket, at: Date.now() }].slice(-20);
+          if (live) { delete (d.liveTickets || {})[token]; delete (d.liveAsked || {})[token]; }
+          else { delete d.relayTicket; delete d.ticketAsked; }
+        }
+        await askPass(phone, live ? token : null);
       }
     }
     return r;
   };
 
+  // a push that did not get through for a passing reason (network, the other side busy) is tried once more
+  const passing = (r) => !r.ok && (r.status === 0 || r.status === 429 || r.status >= 500) && r.reason !== "ticket" && r.reason !== "no push configured";
   async function push(token, payload, opts) {
-    const r = await sendWithPass(token, payload, opts);
+    let r = await sendWithPass(token, payload, opts);
+    if (passing(r)) {
+      await new Promise((done) => setTimeout(done, 400));
+      r = await sendWithPass(token, payload, opts);
+    }
     if (!r.ok) log("push", r.status, r.reason);
     if (r.status === 410 || /BadDeviceToken|Unregistered/.test(r.reason || "")) forgetToken(token);
     return r.ok;
@@ -277,7 +330,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       event: snap.final ? "end" : "update",
       "content-state": {
         status: snap.statusKey ? t(lang, snap.statusKey) : snap.statusLabel, departure: refDate(snap.dep), arrival: refDate(snap.arr),
-        gate: snap.gate || null, terminal: snap.terminal || null, delayMinutes: Math.max(0, snap.delay || 0),
+        // on the way and after landing the arrival side counts (as in the app), before that the departure side
+        gate: (snap.inAir || snap.landed ? snap.arrGate : snap.gate) || null,
+        terminal: (snap.inAir || snap.landed ? snap.arrTerminal : snap.terminal) || null, delayMinutes: Math.max(0, snap.delay || 0),
         belt: snap.belt || null, inAir: !!snap.inAir, landed: !!snap.landed,
         // check-in desks matter until the plane has left the gate
         checkIn: snap.leftGate || snap.inAir || snap.landed ? null : (f?.checkIn || null),
@@ -344,9 +399,13 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       const r = await fetch(url, { headers: { "x-apikey": key }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) { log("fa", r.status); return null; }
       const list = (await r.json()).flights || [];
-      const dep = Date.parse(f.dep || "");
-      const match = list.filter((x) => !f.from || (x.origin?.code_iata || "") === f.from)
-        .sort((a, b) => Math.abs(Date.parse(a.scheduled_out || a.scheduled_off) - dep) - Math.abs(Date.parse(b.scheduled_out || b.scheduled_off) - dep))[0];
+      // asked by flight number, the answer holds several days: only the flight planned near ours counts. Without it
+      // (not published yet, renumbered) nothing is taken – never yesterday's flight, whose landing would be reported.
+      const planned = Date.parse(f.depPlanned || f.dep || "");
+      const when = (x) => Date.parse(x.scheduled_out || x.scheduled_off || "");
+      const match = list.filter((x) => (!f.from || (x.origin?.code_iata || "") === f.from) &&
+                                       (f.faFlightID || Math.abs(when(x) - planned) <= 12 * 3600_000))
+        .sort((a, b) => Math.abs(when(a) - planned) - Math.abs(when(b) - planned))[0];
       if (match) f.faFlightID = match.fa_flight_id;
       return match || null;
     } catch (e) { log("fa err", e.message); return null; }
@@ -355,7 +414,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   /** Boarding status from the airport feed (AeroDataBox): "CheckIn", "Boarding", "GateClosed", … or null. */
   async function airportStatus(f, key) {
     try {
-      const day = new Date(f.dep).toLocaleDateString("en-CA", { timeZone: f.depTz || "UTC" });
+      // the feed lists a flight under its planned day, also when a delay carries it past midnight
+      const day = new Date(f.depPlanned || f.dep).toLocaleDateString("en-CA", { timeZone: f.depTz || "UTC" });
       const url = `https://aerodatabox.p.rapidapi.com/flights/number/${encodeURIComponent(f.number)}/${day}?withAircraftImage=false&withLocation=false&dateLocalRole=Departure`;
       const r = await fetch(url, { headers: { "X-RapidAPI-Key": key, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) { log("adb", r.status); return null; }
@@ -425,8 +485,14 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   /** Returns true if something worth storing changed. */
   async function checkFlight(deviceToken, dev, f) {
     const now = Date.now();
-    const dep = Date.parse(f.dep), arr = Date.parse(f.arr || f.dep) || dep + 3 * 3600_000;
-    if (!dep || now < dep - 24 * 3600_000 || now > arr + 3 * 3600_000) return false;
+    const dep = Date.parse(f.dep);
+    // Watched from a day before until three hours after the arrival – by the newest times known, the phone's or the
+    // server's own (a long delay the server learnt of itself must not end the watch before the landing).
+    const newest = (...times) => Math.max(...times.map((x) => Date.parse(x || "")).filter((x) => !Number.isNaN(x)), -Infinity);
+    const seen = dev.last[f.id];
+    const depLast = newest(f.dep, seen?.dep), arrLast = newest(f.arr, seen?.arr);
+    const until = Math.min(Math.max(arrLast, depLast + (arrLast === -Infinity ? 3 * 3600_000 : 0)), depLast + 48 * 3600_000) + 3 * 3600_000;
+    if (!dep || now < dep - 24 * 3600_000 || now > until) return false;
 
     const lang = dev.lang || "de";
     const L = (key, ...args) => t(lang, key, ...args);
@@ -440,7 +506,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     // then every 10 min until landing, after landing a few times (belt)
     const faKey = keyFor(dev, "fa"), adbKey = keyFor(dev, "adb");
     const sinceFA = now - (prev.faAt || 0);
-    const faEvery = now < dep - 4 * 3600_000 ? 120 * MIN : snap.landed ? 20 * MIN : 10 * MIN;
+    // a cancelled flight is only looked at once an hour (nothing more is to come)
+    const faEvery = snap.statusKey === "cancelled" ? 60 * MIN : now < dep - 4 * 3600_000 ? 120 * MIN : snap.landed ? 20 * MIN : 10 * MIN;
     if (faKey && sinceFA > faEvery && !(snap.landed && snap.belt)) {
       const x = await flightAware(f, faKey);
       spend(dev);
@@ -449,31 +516,51 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       if (x) {
         snap.dep = x.actual_out || x.estimated_out || x.scheduled_out || snap.dep;
         snap.arr = x.actual_in || x.estimated_in || x.scheduled_in || snap.arr;
+        snap.faArr = !!(x.actual_in || x.estimated_in);          // an arrival time FlightAware worked out itself
         snap.on = x.actual_on || x.estimated_on || snap.on;      // touch-down (snap.arr is at the gate)
         snap.gate = x.gate_origin || snap.gate;
         snap.terminal = x.terminal_origin || snap.terminal;
         snap.arrGate = x.gate_destination || snap.arrGate;
+        snap.arrTerminal = x.terminal_destination || snap.arrTerminal;
         snap.belt = x.baggage_claim || snap.belt;
-        snap.delay = x.departure_delay ? Math.round(x.departure_delay / 60) : snap.delay || 0;
-        if (x.cancelled) { snap.statusKey = "cancelled"; snap.final = true; }
+        // a delay that was taken back is 0 again (0 is an answer, not a missing one)
+        snap.delay = typeof x.departure_delay === "number" ? Math.round(x.departure_delay / 60) : snap.delay || 0;
         if (x.diverted) snap.statusKey = "diverted";
         if (x.actual_out && !prev.leftGate) { snap.leftGate = true; snap.statusKey = "leftGate"; msgs.push([L("leftGateTitle"), L("leftGateBody", shown(f.number))]); }
         if (x.actual_off && !prev.inAir && !prev.landed) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push([L("departedTitle", shown(f.number)), L("departedEta", fmtTime(snap.arr, f.arrTz, lang, dev.h12))]); }
         if ((x.actual_on || x.actual_in) && !prev.landed) { snap.landed = true; snap.inAir = false; snap.statusKey = "landed"; msgs.push([L("landedTitle", shown(f.number)), L("landedBody", f.toCity || f.to)]); }
         if (x.actual_in && !prev.atGate) { snap.atGate = true; snap.statusKey = "atGate"; }
+        // last, so nothing above writes over it
+        if (x.cancelled) { snap.statusKey = "cancelled"; snap.final = true; }
       }
     }
+    const cancelled = snap.statusKey === "cancelled";
 
     // Free ADS-B: from 15 min before departure while not landed (every loop = 1 min)
-    if ((f.callsign || f.icao24 || f.reg) && now > dep - 15 * MIN && !snap.landed) {
+    if ((f.callsign || f.icao24 || f.reg) && now > dep - 15 * MIN && !snap.landed && !cancelled) {
       let p = f.callsign ? await adsb(f.callsign) : null;
-      if (!p && f.icao24) p = await adsbHex(f.icao24);
-      if (!p && f.reg) {
-        // the aircraft may still be flying its previous leg: in the air it only counts once our flight has left the gate
-        // or is clearly past its departure time
-        const r = await adsbReg(f.reg);
-        if (r && (r.onGround || snap.leftGate || snap.inAir || now > Date.parse(snap.dep || f.dep) + 10 * MIN)) p = r;
-      }
+      // Found by the aircraft's own code or registration instead of the flight's callsign, the aircraft may still be
+      // flying its previous leg: in the air it only counts once our flight has left the gate or is clearly past its
+      // departure time (on the ground it always counts).
+      // … and even then not while it is plainly still coming in: close to our departure airport and sinking or
+      // flying towards it, or further out and heading away from where we are going.
+      const comingIn = (x) => {
+        if (snap.inAir || f.fromLat == null || f.toLat == null) return false;
+        const rad = Math.PI / 180, from = { lat: f.fromLat, lon: f.fromLon }, to = { lat: f.toLat, lon: f.toLon };
+        // how far the aircraft's course is off the direct way to a place (0 = straight towards it)
+        const off = (place) => {
+          if (typeof x.track !== "number") return null;
+          const y = Math.sin((place.lon - x.lon) * rad) * Math.cos(place.lat * rad);
+          const z = Math.cos(x.lat * rad) * Math.sin(place.lat * rad) - Math.sin(x.lat * rad) * Math.cos(place.lat * rad) * Math.cos((place.lon - x.lon) * rad);
+          return Math.abs(((x.track - (Math.atan2(y, z) / rad + 360) % 360 + 540) % 360) - 180);
+        };
+        const km = distKm(from, x), rate = typeof x.rate === "number" ? x.rate : null;
+        if (km < 80) return (rate !== null && rate < -200) || (km > 5 && off(from) !== null && off(from) < 45 && !(rate !== null && rate > 200));
+        return off(to) !== null && off(to) > 110;
+      };
+      const ours = (x) => x && (x.onGround || ((snap.leftGate || snap.inAir || now > Date.parse(snap.dep || f.dep) + 10 * MIN) && !comingIn(x)));
+      if (!p && f.icao24) { const h = await adsbHex(f.icao24); if (ours(h)) p = h; }
+      if (!p && f.reg) { const r = await adsbReg(f.reg); if (ours(r)) p = r; }
       // ignore the 0°/0° placeholder and fixes far off the route (another aircraft with the same callsign)
       const sane = p && (Math.abs(p.lat) > 0.05 || Math.abs(p.lon) > 0.05) &&
         (f.fromLat == null || f.toLat == null ||
@@ -485,8 +572,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       if (p && !p.onGround && f.toLat != null && p.gs > 100) {
         const km = distKm(p, { lat: f.toLat, lon: f.toLon });
         const eta = now + (km / (p.gs * 1.852)) * 3600_000 + 10 * MIN;
+        // The speed says something about the arrival in cruise and on the way down, not while climbing out (slow, so
+        // the time would jump hours ahead and creep back). And an arrival time FlightAware just worked out knows better.
+        const climbing = typeof p.rate === "number" && p.rate > 800;
+        const telling = (km < 200 || (p.gs > 250 && !climbing)) && !(snap.faArr && now - (snap.faAt || 0) < 12 * MIN);
         // only move the ETA in steps of 3 minutes (fewer updates and writes)
-        if (Math.abs(eta - Date.parse(snap.arr || 0)) >= 3 * MIN) snap.arr = new Date(eta).toISOString();
+        if (telling && Math.abs(eta - Date.parse(snap.arr || 0)) >= 3 * MIN) snap.arr = new Date(eta).toISOString();
       }
       if (p && p.onGround && snap.inAir && f.toLat != null && distKm(p, { lat: f.toLat, lon: f.toLon }) < 15) {
         snap.inAir = false; snap.landed = true; snap.statusKey = "landed";
@@ -499,6 +590,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         !(snap.pos && now - snap.pos.t < 5 * MIN) && now - (snap.faPosAt || 0) > 5 * MIN) {
       snap.faPosAt = now;
       spend(dev);
+      fetched = true;      // paid for and counted: must be stored, or it is asked and counted again after a restart
       try {
         const r = await fetch(`https://aeroapi.flightaware.com/aeroapi/flights/${encodeURIComponent(f.faFlightID)}/position`,
                               { headers: { "x-apikey": faKey }, signal: AbortSignal.timeout(15000) });
@@ -519,21 +611,28 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     }
     // compare with the time the user was last told about, so creeping delays are noticed
     const told = Date.parse(prev.toldDep || prev.dep || snap.dep);
-    if (!snap.inAir && !snap.landed && Math.abs(Date.parse(snap.dep) - told) >= 5 * MIN) {
+    if (!snap.inAir && !snap.landed && !cancelled && Math.abs(Date.parse(snap.dep) - told) >= 5 * MIN) {
       snap.toldDep = snap.dep;
       const when = fmtTime(snap.dep, f.depTz, lang, dev.h12);
       msgs.push([L("newDepTitle", shown(f.number)), snap.delay > 0 ? L("newDepBodyDelay", when, snap.delay) : L("newDepBody", when)]);
     }
-    // the belt only matters once the plane is on its way down
-    if (snap.belt && snap.belt !== prev.belt && (snap.landed || (snap.inAir && Date.parse(snap.arr) - now < 45 * MIN))) {
+    // The belt only matters once the plane is on its way down. It is compared with what was said, not with what was
+    // known: a belt published early (before take-off) is announced when its time has come.
+    const toldBelt = prev.toldBelt !== undefined ? prev.toldBelt : (prev.landed ? prev.belt : undefined);
+    if (snap.belt && snap.belt !== toldBelt && (snap.landed || (snap.inAir && Date.parse(snap.arr) - now < 45 * MIN))) {
+      snap.toldBelt = snap.belt;
       msgs.push([L("beltTitle", shown(f.number), snap.belt), L("beltBody", snap.belt)]);
     }
-    if (snap.statusKey === "cancelled" && prev.statusKey !== "cancelled") msgs.push([L("cancelledTitle", shown(f.number)), L("cancelledBody")]);
+    // said once, whatever the status was in between
+    if (cancelled) {
+      if (!prev.cancelTold && prev.statusKey !== "cancelled") msgs.push([L("cancelledTitle", shown(f.number)), L("cancelledBody")]);
+      snap.cancelTold = true;
+    }
 
     // Real boarding status from the airport feed, if the app sent an AeroDataBox key: asked every 6 min from
     // 70 min before departure until the plane has left the gate (about 10 queries per flight).
     const depNow = Date.parse(snap.dep);
-    if (adbKey && !snap.leftGate && !snap.inAir && !snap.landed && snap.statusKey !== "cancelled" &&
+    if (adbKey && !snap.leftGate && !snap.inAir && !snap.landed && !cancelled &&
         now > depNow - 70 * MIN && now < depNow + 45 * MIN && now - (prev.adbAt || 0) >= 6 * MIN) {
       snap.adbAt = now;
       fetched = true;
@@ -543,7 +642,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       const key = st === "boarding" ? "boardingNow" : st === "gateclosed" ? "gateClosed" : null;
       if (key) {
         snap.statusKey = key;
-        if (prev.statusKey !== key && !(key === "boardingNow" && prev.statusKey === "gateClosed")) {
+        // not after the estimate below already said it (the feed came late)
+        if (prev.statusKey !== key && !(key === "boardingNow" && (prev.statusKey === "gateClosed" || prev.boardingNotified))) {
+          snap.boardingNotified = true;
           const gate = snap.gate || a.gate || f.gate;
           msgs.push(key === "boardingNow"
             ? [L("boardingNowTitle", shown(f.number)), gate ? L("boardingNowBodyGate", gate) : L("boardingNowBody")]
@@ -555,17 +656,22 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (!snap.leftGate && !snap.inAir && !snap.landed && ["boardingNow", "gateClosed"].includes(prev.statusKey) &&
         !["boardingNow", "gateClosed", "cancelled"].includes(snap.statusKey)) snap.statusKey = prev.statusKey;
 
-    // Estimated boarding (only without the airport feed: airlines don't publish boarding status in open data)
-    const boardingAt = Date.parse(snap.dep) - (f.longHaul ? 50 : 35) * MIN;
-    if (!adbKey && !prev.boardingNotified && now >= boardingAt && now < Date.parse(snap.dep) && !snap.inAir) {
+    // Estimated boarding (airlines don't publish boarding status in open data). With the airport feed it is the
+    // fallback, a quarter of an hour later: many airports report no boarding at all, and a query can fail.
+    const boardingAt = Date.parse(snap.dep) - ((f.longHaul ? 50 : 35) - (adbKey ? 15 : 0)) * MIN;
+    if (!["boardingNow", "gateClosed"].includes(snap.statusKey) && !prev.boardingNotified && !snap.boardingNotified && now >= boardingAt &&
+        now < Date.parse(snap.dep) && !snap.inAir && !snap.leftGate && !snap.landed && !cancelled) {
       snap.boardingNotified = true;
-      if (!snap.leftGate) snap.statusKey = "boarding";
+      snap.statusKey = "boarding";
       const when = fmtTime(snap.dep, f.depTz, lang, dev.h12);
       msgs.push([L("boardingTitle", shown(f.number)), snap.gate ? L("boardingBodyGate", snap.gate, when) : L("boardingBody", when)]);
     }
 
+    // the free position changes every minute; it is stored every few minutes (a public page must not show an old
+    // place after a restart, but not every minute is worth a write)
+    if (snap.pos && snap.pos !== prev.pos && now - (prev.posSaved || 0) > 3 * MIN) { snap.posSaved = now; fetched = true; }
     dev.last[f.id] = snap;
-    const visible = ["statusKey", "statusLabel", "dep", "arr", "gate", "terminal", "belt", "delay", "inAir", "landed", "final", "on"];
+    const visible = ["statusKey", "statusLabel", "dep", "arr", "gate", "terminal", "arrGate", "arrTerminal", "belt", "delay", "inAir", "landed", "final", "on"];
     const changed = msgs.length > 0 || visible.some((k) => snap[k] !== prev[k]);
     if (!changed) return fetched;
     for (const [title, body] of msgs) await alert(deviceToken, title, body, f.id);
@@ -612,16 +718,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   }
   // Sign-ins are kept under a hash of their token, so a copy of the state holds no usable bearer token.
   const tokenKey = async (t) => "h:" + hex(await sha256(String(t)));
-  /** The entry for a presented token: by its hash, or (sign-ins from before) under the token itself, moved over. */
+  /** The entry for a presented token – only ever by its hash: what is written in the state is never a key itself. */
   async function grantFor(map, token) {
     if (typeof token !== "string" || !token) return null;
     const k = await tokenKey(token);
     const hit = own(map, k);
-    if (hit) return { key: k, entry: hit };
-    const old = own(map, token);
-    if (!old) return null;
-    delete map[token]; map[k] = old;
-    return { key: k, entry: old };
+    return hit ? { key: k, entry: hit } : null;
   }
   const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
   const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -664,8 +766,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     for (const [k, v] of Object.entries(o.codes)) if (v.exp < now) delete o.codes[k];
     for (const [k, v] of Object.entries(o.access)) if (v.exp < now) delete o.access[k];
     for (const [k, v] of Object.entries(o.refresh)) if (v.exp < now) delete o.refresh[k];
-    const clients = Object.entries(o.clients);
-    if (clients.length > 40) for (const [k] of clients.sort((a, b) => a[1].at - b[1].at).slice(0, clients.length - 40)) delete o.clients[k];
+    // Registering is open to everyone (that is how assistants connect), so the list is kept short – but an assistant
+    // that is signed in, or signing in right now, is never the one to go: only registrations nobody used.
+    const used = new Set([...Object.values(o.codes), ...Object.values(o.access), ...Object.values(o.refresh)].map((v) => v && v.client));
+    const idle = Object.entries(o.clients).filter(([k]) => !used.has(k)).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+    const over = Object.keys(o.clients).length - 40;
+    for (const [k] of idle.slice(0, Math.max(0, over))) delete o.clients[k];
   }
 
   function loginPage(q, lang, wrong) {
@@ -717,7 +823,14 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const uris = (Array.isArray(b.redirect_uris) ? b.redirect_uris : []).filter((u) => typeof u === "string" && u.length < 500 &&
         (/^https:\/\//.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u))).slice(0, 5);
       if (!uris.length) return { status: 400, json: { error: "invalid_redirect_uri" } };
+      // not more than a handful of registrations per address and quarter of an hour, sixty from everywhere together
+      state.regs = (Array.isArray(state.regs) ? state.regs : []).filter((x) => x && Date.now() - x.at < 15 * 60_000).slice(-80);
+      const from = String(req.ip || "?").slice(0, 60);
+      if (state.regs.filter((x) => x.ip === from).length >= 6 || state.regs.length >= 60) return { status: 429, json: { error: "slow_down" } };
+      state.regs.push({ ip: from, at: Date.now() });
       tidyOAuth();
+      // full of assistants that are signed in: no room for another one
+      if (Object.keys(oauth().clients).length >= 60) return { status: 429, json: { error: "slow_down" } };
       const id = randomToken(16);
       oauth().clients[id] = { redirect_uris: uris, name: String(b.client_name || "").slice(0, 80), at: Date.now() };
       await save();
@@ -904,6 +1017,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (typeof k === "string" && k.length <= 80 && !Object.hasOwn(state.revokedGuests, k)) state.revokedGuests[k] = Number(v) || Date.now();
       }
       for (const k of Object.keys(state.revokedGuests)) delete state.guests[k];
+      // a link taken back stays taken back at the new address, whichever phone still sends it
+      state.revokedShares ||= {};
+      for (const [k, v] of Object.entries(s.revokedShares && typeof s.revokedShares === "object" ? s.revokedShares : {}).slice(0, 4000)) {
+        if (/^[A-Za-z0-9_-]{20,64}$/.test(k) && !Object.hasOwn(state.revokedShares, k)) state.revokedShares[k] = Number(v) || Date.now();
+      }
       for (const [k, v] of Object.entries(s.guests && typeof s.guests === "object" ? s.guests : {})) {
         if (!Object.hasOwn(state.guests, k) && !Object.hasOwn(state.revokedGuests, k) && v && typeof v === "object") { state.guests[k] = v; guests++; }
       }
@@ -913,6 +1031,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (v.guest && (Object.hasOwn(state.revokedGuests, v.guest) || !Object.hasOwn(state.guests, v.guest))) continue;
         state.devices[k] = v; devices++;
       }
+      stripRevoked();
       // and a phone of an invitation taken back that is already here goes as well
       for (const [k, d] of Object.entries(state.devices)) if (d?.guest && Object.hasOwn(state.revokedGuests, d.guest)) delete state.devices[k];
       // the connector moves with its password; every assistant signs in again at the new address
@@ -985,30 +1104,79 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         if (!oldest) return { status: 429, json: { error: "too many devices" } };
         delete state.devices[oldest[0]];
       }
-      const dev = state.devices[body.deviceToken] || { flights: [], live: {}, last: {} };
+      // Flights and trips are kept as plain facts only (short texts, numbers, yes/no): nothing a caller could use to
+      // fill the server's memory. A guest's phone gets a ceiling on top – all phones share one small store.
+      const flightsIn = (Array.isArray(body.flights) ? body.flights : []).slice(0, guestCode ? 10 : 50).map((f) => plain(f))
+        .filter((f) => f && typeof f.id === "string" && f.id.length <= 64);
+      const tripsIn = !Array.isArray(body.trips) ? null : body.trips.slice(0, 5)
+        .filter((x) => x && typeof x === "object" && typeof x.token === "string")
+        .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), end: /^\d{4}-\d\d-\d\d$/.test(x.end || "") ? x.end : undefined,
+                       tz: typeof x.tz === "string" && /^[A-Za-z0-9_+\/-]{1,64}$/.test(x.tz) ? x.tz : undefined,
+                       items: (Array.isArray(x.items) ? x.items : []).slice(0, 60).map((i) => plain(i, false)).filter(Boolean) }));
+      if (guestCode && JSON.stringify([flightsIn, tripsIn]).length > 120_000) return { status: 413, json: { error: "too large" } };
+      // in the list at once: requests arriving at the same moment must not all slip past the limits above
+      const dev = (state.devices[body.deviceToken] ||= { flights: [], live: {}, last: {} });
       // a device belongs to whoever synced it last: the owner (server password) or a guest (invitation code)
       dev.guest = guestCode || undefined;
       dev.seen = Date.now();
-      // links the owner took back: kept on the server, taken off every phone's copy, never shown again – even when an
-      // older phone that missed the change sends them once more
+      // Links taken back: kept on the server, taken off the phones' copies, never shown again – even when an older
+      // phone that missed the change sends them once more. The owner's count for every phone. A guest's count only
+      // for that guest's own phones and are kept apart, so a guest can never end or crowd out a link of the owner.
       if (Array.isArray(body.revokedShares)) {
-        state.revokedShares ||= {};
-        // a guest can only take back its own links
-        const mine = (t) => !guestCode || (dev.flights || []).some((f) => f.share === t) || (dev.trips || []).some((x) => x.token === t);
-        for (const t of body.revokedShares.slice(0, 200)) if (typeof t === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(t) && mine(t)) state.revokedShares[t] ||= Date.now();
-        const all = Object.entries(state.revokedShares);
-        if (all.length > 2000) for (const [k] of all.sort((a, b) => a[1] - b[1]).slice(0, all.length - 2000)) delete state.revokedShares[k];
-        for (const d of Object.values(state.devices)) {
-          for (const f of d.flights || []) if (f.share && revoked(f.share)) f.share = undefined;
-          if (Array.isArray(d.trips)) d.trips = d.trips.filter((x) => !revoked(x.token));
+        const wanted = body.revokedShares.slice(0, 200).filter((t) => typeof t === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(t));
+        const trim = (map, most, at) => {
+          const all = Object.entries(map);
+          if (all.length > most) for (const [k] of all.sort((a, b) => at(a[1]) - at(b[1])).slice(0, all.length - most)) delete map[k];
+        };
+        if (!guestCode) {
+          state.revokedShares ||= {};
+          for (const t of wanted) state.revokedShares[t] ||= Date.now();
+          trim(state.revokedShares, 2000, (v) => Number(v) || 0);
+        } else {
+          state.guestRevoked ||= {};
+          const mine = (t) => (dev.flights || []).some((f) => f.share === t) || (dev.trips || []).some((x) => x.token === t);
+          for (const t of wanted) if (mine(t) && !Object.hasOwn(state.guestRevoked, t)) state.guestRevoked[t] = { at: Date.now(), by: guestCode };
+          trim(state.guestRevoked, 300, (v) => Number(v?.at) || 0);
+        }
+        stripRevoked();
+      }
+      // A link belongs to whoever made it: a guest cannot put a link that another phone already carries on a flight
+      // or trip of their own (to show something else under it, or to take it back).
+      const foreign = new Set();
+      if (guestCode) for (const [k, d] of Object.entries(state.devices)) {
+        if (k === body.deviceToken || d.guest === guestCode) continue;
+        for (const f of d.flights || []) if (f.share) foreign.add(f.share);
+        for (const x of d.trips || []) foreign.add(x.token);
+      }
+      const linkOk = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(t) && !takenBack(t, dev) && !foreign.has(t);
+      const before = new Map((dev.flights || []).map((f) => [f.id, f]));
+      dev.flights = flightsIn.map((f) => (f.share !== undefined && !linkOk(f.share) ? { ...f, share: undefined } : f));
+      if (tripsIn) dev.trips = tripsIn.filter((x) => linkOk(x.token));
+      // … and the owner's links are the owner's, should a guest's phone have claimed one before
+      if (!guestCode) {
+        const linksNow = new Set([...dev.flights.map((f) => f.share), ...(dev.trips || []).map((x) => x.token)].filter(Boolean));
+        if (linksNow.size) for (const d of Object.values(state.devices)) if (d.guest) {
+          for (const f of d.flights || []) if (f.share && linksNow.has(f.share)) f.share = undefined;
+          if (Array.isArray(d.trips)) d.trips = d.trips.filter((x) => !linksNow.has(x.token));
         }
       }
-      dev.flights = (body.flights || []).slice(0, guestCode ? 10 : 50).map((f) =>
-        typeof f.share === "string" && (!/^[A-Za-z0-9_-]{20,64}$/.test(f.share) || revoked(f.share)) ? { ...f, share: undefined } : f);
-      if (Array.isArray(body.trips)) {
-        dev.trips = body.trips.slice(0, 5)
-          .filter((x) => x && typeof x.token === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x.token) && !revoked(x.token))
-          .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), end: /^\d{4}-\d\d-\d\d$/.test(x.end || "") ? x.end : undefined, items: (Array.isArray(x.items) ? x.items : []).slice(0, 60) }));
+      // What the phone has learnt since its last sync goes into the server's own picture of the flight – otherwise the
+      // server would go on with the times and the gate of its first look. Only what changed on the phone counts (the
+      // phone has shown that already, so nothing is announced again), and not against an answer the server just got itself.
+      for (const f of dev.flights) {
+        const snap = (dev.last || {})[f.id], old = before.get(f.id);
+        if (!snap || !old) continue;
+        const fresh = Date.now() - (snap.faAt || 0) < 15 * MIN;
+        if (!fresh && typeof f.dep === "string" && f.dep !== old.dep && !Number.isNaN(Date.parse(f.dep)) && !snap.leftGate && !snap.inAir && !snap.landed) {
+          snap.dep = f.dep; snap.toldDep = f.dep;
+          const planned = Date.parse(f.depPlanned || "");
+          if (!Number.isNaN(planned)) snap.delay = Math.round((Date.parse(f.dep) - planned) / MIN);
+        }
+        if (!fresh && typeof f.arr === "string" && f.arr !== old.arr && !Number.isNaN(Date.parse(f.arr)) && !snap.landed) snap.arr = f.arr;
+        for (const k of ["gate", "terminal"]) if (typeof f[k] === "string" && f[k] && (!snap[k] || (!fresh && f[k] !== old[k]))) snap[k] = f[k];
+        if (typeof f.statusLabel === "string" && f.statusLabel !== old.statusLabel) snap.statusLabel = f.statusLabel;
+        // a cancellation the phone already shows is not announced a second time by the server
+        if (f.state === "canceled") snap.cancelTold = true;
       }
       // only real push addresses, and not more than the phone has flights
       const live = Object.entries(body.liveTokens && typeof body.liveTokens === "object" ? body.liveTokens : {})
@@ -1025,24 +1193,16 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (typeof body.clock12 === "boolean") dev.h12 = body.clock12;
       // the phone's pass for the push relay (it got it from the relay as a silent push); without one, ask the relay
       // to send it – at most every ten minutes per phone
-      const passOk = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x) && !(dev.spentTickets || []).includes(x);
+      const passOk = (x) => typeof x === "string" && /^[A-Za-z0-9_-]{20,64}$/.test(x) && !isSpent(dev, x);
       if (passOk(body.relayTicket)) dev.relayTicket = body.relayTicket;
       // passes for the phone's Live Activities, each one only for a Live Activity the phone has right now
       const liveNow = new Set(Object.values(dev.live || {}));
       dev.liveTickets = Object.fromEntries(Object.entries({ ...(dev.liveTickets || {}), ...(body.liveTickets && typeof body.liveTickets === "object" ? body.liveTickets : {}) })
         .filter(([k, v]) => liveNow.has(k) && passOk(v)));
       if (cfg.pushMode === "relay") {
-        // awaited: a request still running after the answer may be cut off (Cloudflare)
-        if (!dev.relayTicket && Date.now() - (dev.ticketAsked || 0) > 10 * MIN) {
-          dev.ticketAsked = Date.now();
-          await sendPush(body.deviceToken, null, { type: "ticket" }).catch(() => {});
-        }
+        if (!dev.relayTicket) await askPass(body.deviceToken, null);
         dev.liveAsked = Object.fromEntries(Object.entries(dev.liveAsked || {}).filter(([k]) => liveNow.has(k)));
-        for (const lt of liveNow) {
-          if (dev.liveTickets[lt] || Date.now() - (dev.liveAsked[lt] || 0) <= 10 * MIN) continue;
-          dev.liveAsked[lt] = Date.now();
-          await sendPush(body.deviceToken, null, { type: "ticket", liveToken: lt }).catch(() => {});
-        }
+        for (const lt of liveNow) if (!dev.liveTickets[lt]) await askPass(body.deviceToken, lt);
       }
       if (!guestCode) await setConnector(body.mcp);
       // what is set up on the phone, as yes/no (for the connector's setup help) – only known flags are kept
@@ -1052,13 +1212,14 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         for (const f of flags) setup[f] = body.setup[f] === true;
         setup.mailbox = ["imap", "microsoft"].includes(body.setup.mailbox) ? body.setup.mailbox : "none";
         setup.build = String(body.setup.build || "").slice(0, 12);
+        // the phone's time zone: a trip's days are read in it (the connector tells an assistant the same days the app shows)
+        if (typeof body.setup.tz === "string" && /^[A-Za-z0-9_+\/-]{1,64}$/.test(body.setup.tz)) setup.tz = body.setup.tz;
         state.setup = setup;
       }
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];
       dev.updated = new Date().toISOString();
-      state.devices[body.deviceToken] = dev;
       await save();
       // notifications that waited for a new pass go out now, as long as they are still fresh
       if (cfg.pushMode === "relay" && dev.pendingPushes?.length) {
@@ -1072,7 +1233,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       // how the phone's notifications travel: straight to Apple, or through the relay with or without its pass yet.
       // `renewRelayTicket`: the pass the phone sent was taken back – the phone forgets exactly that one (not a newer one)
       const relay = cfg.pushMode !== "relay" ? cfg.pushMode : dev.relayTicket ? "ready" : "waiting";
-      const renew = typeof body.relayTicket === "string" && (dev.spentTickets || []).includes(body.relayTicket) ? body.relayTicket : null;
+      const renew = typeof body.relayTicket === "string" && isSpent(dev, body.relayTicket) ? body.relayTicket : null;
       return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, ...(renew ? { renewRelayTicket: renew } : {}) }, after: loop };
     }
     if (req.method === "POST" && req.path === "/sync") return syncDevice(body, null);
@@ -1099,6 +1260,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         (state.revokedGuests ||= {})[code] = Date.now();
         // their devices are no longer watched
         for (const [token, d] of Object.entries(state.devices)) if (d.guest === code) delete state.devices[token];
+        for (const [k, v] of Object.entries(state.guestRevoked || {})) if (v?.by === code) delete state.guestRevoked[k];
         await save();
         return { status: 200, json: { ok: true } };
       }
@@ -1142,14 +1304,49 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   // departure plus a day), a trip's a day after its last day. Without any date to go by, the link shows nothing.
   // A link the owner took back shows nothing either, whichever phone still sends it.
   const revoked = (token) => !!(state.revokedShares && Object.hasOwn(state.revokedShares, token));
-  function flightShareAlive({ f, snap }) {
-    if (revoked(f.share)) return false;
+  /** Taken back for this phone: by the owner (that counts everywhere), or by the guest the phone belongs to. */
+  const takenBack = (token, d) => revoked(token) ||
+    !!(d && d.guest && state.guestRevoked && Object.hasOwn(state.guestRevoked, token) && state.guestRevoked[token]?.by === d.guest);
+  function stripRevoked() {
+    for (const d of Object.values(state.devices)) {
+      for (const f of d.flights || []) if (f.share && takenBack(f.share, d)) f.share = undefined;
+      if (Array.isArray(d.trips)) d.trips = d.trips.filter((x) => !takenBack(x.token, d));
+    }
+  }
+  /** What a phone sends is kept as plain facts: short texts, numbers, yes/no – and one level of the same below
+   *  (the live position). Everything else is left out. */
+  function plain(o, deep = true) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    const out = {};
+    for (const [k, v] of Object.entries(o).slice(0, 48)) {
+      if (k.length > 32 || k === "__proto__") continue;
+      if (typeof v === "string") out[k] = v.slice(0, 200);
+      else if (typeof v === "number") { if (Number.isFinite(v)) out[k] = v; }
+      else if (typeof v === "boolean") out[k] = v;
+      else if (deep && v && typeof v === "object") { const below = plain(v, false); if (below) out[k] = below; }
+    }
+    return out;
+  }
+  /** The phone whose copy of a shared flight or trip is shown: the owner's before a guest's, and of those the one
+   *  heard from last – a second device left at home or the entry of the previous phone must not win. */
+  function holder(find) {
+    let best = null;
+    for (const dev of Object.values(state.devices)) {
+      const hit = find(dev);
+      if (!hit) continue;
+      const rank = (dev.guest ? 0 : 1e15) + (Date.parse(dev.updated || "") || 0);
+      if (!best || rank >= best.rank) best = { dev, hit, rank };
+    }
+    return best;
+  }
+  function flightShareAlive({ f, snap, dev }) {
+    if (takenBack(f.share, dev)) return false;
     let end = Date.parse(snap.on || snap.arr || f.arr || f.arrPlanned || "");
     if (Number.isNaN(end)) end = Date.parse(f.dep || f.depPlanned || "") + DAY_AFTER;
     return !Number.isNaN(end) && Date.now() <= end + DAY_AFTER;
   }
-  function tripShareAlive(trip) {
-    if (revoked(trip.token)) return false;
+  function tripShareAlive(trip, dev) {
+    if (takenBack(trip.token, dev)) return false;
     const ends = (trip.items || []).map((i) => (i && i.kind === "flight" ? Date.parse(i.arr || i.dep || "") : i && i.end ? Date.parse(i.end + "T23:59:59Z") : NaN))
       .concat(trip.end ? [Date.parse(trip.end + "T23:59:59Z")] : []).filter((t) => !Number.isNaN(t));
     return ends.length > 0 && Date.now() <= Math.max(...ends) + DAY_AFTER;
@@ -1158,9 +1355,9 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   function shareAlive(token) {
     for (const d of Object.values(state.devices)) {
       const f = (d.flights || []).find((x) => x.share === token);
-      if (f && flightShareAlive({ f, snap: (d.last || {})[f.id] || {} })) return true;
+      if (f && flightShareAlive({ f, snap: (d.last || {})[f.id] || {}, dev: d })) return true;
       const t = (d.trips || []).find((x) => x.token === token);
-      if (t && tripShareAlive(t)) return true;
+      if (t && tripShareAlive(t, d)) return true;
     }
     return false;
   }
@@ -1171,10 +1368,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const P = pageText(lang);
     let found = preset || null;
     if (!found && /^[A-Za-z0-9_-]{20,64}$/.test(id || "")) {
-      for (const dev of Object.values(state.devices)) {
-        const f = (dev.flights || []).find((x) => x.share === id);
-        if (f) { found = { f, snap: (dev.last || {})[f.id] || {}, dev }; break; }
-      }
+      const h = holder((d) => (d.flights || []).find((x) => x.share === id));
+      if (h) found = { f: h.hit, snap: (h.dev.last || {})[h.hit.id] || {}, dev: h.dev };
     }
     // A link is for following a flight, not for good: a day after the landing it shows nothing any more.
     if (found && !preset && !flightShareAlive(found)) found = null;
@@ -1205,7 +1400,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const APP_STATE = { scheduled: "scheduled", unknown: "scheduled", delayed: "delayed", checkIn: "scheduled", boarding: "boardingNow", gateClosed: "gateClosed", taxiing: "leftGate",
                         departed: "inAir", enRoute: "inAir", approaching: "inAir", arrived: "landed", canceled: "cancelled", diverted: "diverted" };
     const order = ["scheduled", "delayed", "boarding", "boardingNow", "gateClosed", "leftGate", "inAir", "landed", "atGate"];
-    const appKey = APP_STATE[f.state];
+    const appKey = Object.hasOwn(APP_STATE, f.state) ? APP_STATE[f.state] : undefined;
     // take the further-along of the two views (the app may already know about the takeoff, or the server about the landing)
     let key = snap.statusKey || appKey;
     if (snap.statusKey && appKey && order.indexOf(appKey) > order.indexOf(snap.statusKey) && order.includes(snap.statusKey)) key = appKey;
@@ -1214,16 +1409,19 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // delay against the originally planned time (the app sends it); fall back to what FlightAware reported
     const delay = Math.max(0, f.depPlanned ? mins(dep, f.depPlanned) : (snap.delay || 0));
     const arrDelay = f.arrPlanned ? mins(arr, f.arrPlanned) : 0;
-    const late = delay >= 5 && !moving;
+    // … but never instead of "cancelled" or "diverted"
+    const late = delay >= 5 && !moving && key !== "cancelled" && key !== "diverted";
     const cls = (m) => (m >= 15 ? "bad" : m >= 5 ? "late" : "ok");
     const planned = (iso, tz, m) => (iso && Math.abs(m) >= 5 ? `<span class="was">${esc(fmtTime(iso, tz, lang))}</span> ` : "");
     const gate = snap.landed || snap.inAir ? snap.arrGate : (snap.gate || f.gate);
-    const terminal = snap.landed || snap.inAir ? null : (snap.terminal || f.terminal);
+    const terminal = snap.landed || snap.inAir ? (snap.arrTerminal || null) : (snap.terminal || f.terminal);
     // Live position: the newer of this server's own fix and the one the app sent with its last sync
     const onRoute = (p) => p && typeof p.lat === "number" && typeof p.lon === "number" && (Math.abs(p.lat) > 0.05 || Math.abs(p.lon) > 0.05) &&
       (f.fromLat == null || f.toLat == null ||
        distKm({ lat: f.fromLat, lon: f.fromLon }, p) + distKm(p, { lat: f.toLat, lon: f.toLon }) < distKm({ lat: f.fromLat, lon: f.fromLon }, { lat: f.toLat, lon: f.toLon }) * 1.6 + 400);
-    const bestPos = [snap.pos, f.pos].filter((p) => onRoute(p) && !p.ground && Date.now() - p.t < 20 * MIN).sort((a, b) => b.t - a.t)[0] || null;
+    // a time of its own that makes sense (not one from the future)
+    const timed = (p) => p && typeof p.t === "number" && p.t <= Date.now() + 5 * MIN && Date.now() - p.t < 20 * MIN;
+    const bestPos = [snap.pos, f.pos].filter((p) => onRoute(p) && !p.ground && timed(p)).sort((a, b) => b.t - a.t)[0] || null;
     // Map: route, and the plane at its live position (ADS-B) or estimated along the route while in the air
     let map = "", mapNote = "";
     if (f.fromLat != null && f.toLat != null) {
@@ -1248,16 +1446,16 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // Flight data while airborne (from the live position)
     let flightTiles = "";
     // altitude / speed may come without usable coordinates (then the place on the map is the estimate)
-    const tele = [snap.pos, f.pos].filter((p) => p && !p.ground && Date.now() - p.t < 20 * MIN && (p.altFt != null || p.kt != null)).sort((a, b) => b.t - a.t)[0] || null;
+    const tele = [snap.pos, f.pos].filter((p) => p && !p.ground && timed(p) && (typeof p.altFt === "number" || typeof p.kt === "number")).sort((a, b) => b.t - a.t)[0] || null;
     const lp = snap.landed ? null : (bestPos || tele);
     if (lp) {
       const num = (n) => Math.round(n).toLocaleString(LOCALES[lang] || "de-CH");
       const ft = (label, value, sub) => `<div class="tile"><span class="muted">${esc(label)}</span><b>${esc(value)}</b>${sub ? `<span class="muted">${esc(sub)}</span>` : ""}</div>`;
-      if (lp.altFt != null) {
+      if (typeof lp.altFt === "number") {
         const trend = lp.fpm > 300 ? P("climb") : lp.fpm < -300 ? P("desc") : "";
         flightTiles += ft(P("alt"), `${num(lp.altFt * 0.3048)} m`, `${num(lp.altFt)} ft${trend ? " · " + trend : ""}`);
       }
-      if (lp.kt != null) flightTiles += ft(P("spd"), `${num(lp.kt * 1.852)} km/h`, `${num(lp.kt)} kt`);
+      if (typeof lp.kt === "number") flightTiles += ft(P("spd"), `${num(lp.kt * 1.852)} km/h`, `${num(lp.kt)} kt`);
       if (f.toLat != null && (typeof lp.lat === "number" || f.fromLat != null)) {
         const depMs2 = Date.parse(dep), arrMs2 = Date.parse(arr);
         const done = arrMs2 > depMs2 ? Math.min(1, Math.max(0, (Date.now() - depMs2) / (arrMs2 - depMs2))) : 0;
@@ -1294,13 +1492,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const P = pageText(lang);
     let dev = null, trip = null;
     if (/^[A-Za-z0-9_-]{20,64}$/.test(token || "")) {
-      for (const d of Object.values(state.devices)) {
-        const x = (d.trips || []).find((y) => y.token === token);
-        if (x) { dev = d; trip = x; break; }
-      }
+      const h = holder((d) => (d.trips || []).find((y) => y.token === token));
+      if (h) { dev = h.dev; trip = h.hit; }
     }
     // … and a trip's link a day after its last flight has landed or its last stay has ended
-    if (trip && !tripShareAlive(trip)) trip = null;
+    if (trip && !tripShareAlive(trip, dev)) trip = null;
     if (!trip) return statusPage("", language);
     const watched = (id) => (dev.flights || []).find((f) => f.id === id);
     const snapOf = (id) => (dev.last || {})[id] || {};
@@ -1312,24 +1508,33 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     }
     const now = Date.now();
     // times: the server's own view of a watched flight is newer than what the app sent with the trip
+    // … but whoever looked last knows best – the app (at its last sync) or this server's own query, as on the flight's page
     const timesOf = (i) => {
       const f = watched(i.id), s = snapOf(i.id);
-      return { dep: s.dep || f?.dep || i.dep, arr: s.arr || f?.arr || i.arr, landed: !!s.landed || i.state === "arrived", inAir: !!s.inAir && !s.landed, key: s.statusKey };
+      const appNewer = Date.parse(dev.updated || 0) > (s.faAt || 0);
+      const cancelled = s.statusKey === "cancelled" || i.state === "canceled";
+      return { dep: (appNewer ? f?.dep || i.dep : s.dep) || s.dep || f?.dep || i.dep,
+               arr: (s.inAir && s.arr) || (appNewer ? f?.arr || i.arr : s.arr) || s.arr || f?.arr || i.arr,
+               cancelled, landed: !cancelled && (!!s.landed || i.state === "arrived"), inAir: !cancelled && !!s.inAir && !s.landed, key: s.statusKey };
     };
+    // a day written as a day, and one the calendar has
+    const isDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d || "") && !Number.isNaN(Date.parse(d + "T00:00:00Z"));
     const num = (v) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 360 ? v : null);
     const coord = (lat, lon) => (num(lat) != null && num(lon) != null && Math.abs(lat) <= 90 ? [lat, lon] : null);
     const validTz = (tz) => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return tz; } catch { return "UTC"; } };
     const dayOf = (iso, tz) => { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: validTz(tz) }); } catch { return String(iso).slice(0, 10); } };
-    const flying = flights.find((i) => { const x = timesOf(i); return !x.landed && (x.inAir || (now >= Date.parse(x.dep) && now < Date.parse(x.arr))); });
-    const lastLanded = [...flights].reverse().find((i) => { const x = timesOf(i); return x.landed || Date.parse(x.arr) < now; });
-    // "today" where the traveller is: at the last landing, else at the first departure
-    const hereTz = validTz((flying && flying.depTz) || (lastLanded && lastLanded.arrTz) || (flights[0] && flights[0].depTz) || "UTC");
+    // a cancelled flight is neither flown nor landed: the traveller is still where they were
+    const flying = flights.find((i) => { const x = timesOf(i); return !x.cancelled && !x.landed && (x.inAir || (now >= Date.parse(x.dep) && now < Date.parse(x.arr))); });
+    const lastLanded = [...flights].reverse().find((i) => { const x = timesOf(i); return !x.cancelled && (x.landed || Date.parse(x.arr) < now); });
+    // "today" where the traveller is: at the last landing, else at the first departure; a trip without flights goes
+    // by the time zone of the phone
+    const hereTz = validTz((flying && flying.depTz) || (lastLanded && lastLanded.arrTz) || (flights[0] && flights[0].depTz) || trip.tz || "UTC");
     const today = dayOf(new Date(now).toISOString(), hereTz);
     const stay = trip.items.find((i) => i && i.kind === "stay" && (!i.type || i.type === "hotel") && i.start <= today && today <= i.end);
-    const next = flights.find((i) => Date.parse(timesOf(i).dep) > now);
+    const next = flights.find((i) => !timesOf(i).cancelled && Date.parse(timesOf(i).dep) > now);
     // the trip's span
     const days = trip.items.flatMap((i) => (!i ? [] : i.kind === "flight" ? [dayOf(i.dep, i.depTz), dayOf(i.arr, i.arrTz)] : [i.start, i.end]))
-      .concat(trip.end ? [trip.end] : []).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d || "")).sort();
+      .concat(trip.end ? [trip.end] : []).filter(isDay).sort();
     const first = days[0] || today, last = days[days.length - 1] || today;
     const dn = (d) => Date.parse(d + "T00:00:00Z") / 864e5;
     const total = Math.max(1, dn(last) - dn(first) + 1), dayNo = dn(today) - dn(first) + 1;
@@ -1337,6 +1542,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     let nowLine = flying ? P("tripFlying", shown(flying.number), flying.toCity || flying.to)
       : stay ? P("tripAt", stay.city || stay.name)
       : next ? P("tripNext", shown(next.number), fmtDate(timesOf(next).dep, next.depTz, lang))
+      // nothing going on right now, but the trip's days are not over (between two stays, or its flight was cancelled)
+      : dayNo <= total ? (lastLanded ? P("tripAt", lastLanded.toCity || lastLanded.to) : P("tripOn"))
       : P("tripOver");
     let progress = "";
     if (dayNo < 1) nowLine = dayNo === 0 ? P("tripTomorrow") : P("tripSoon", 1 - dayNo);
@@ -1347,9 +1554,9 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const legs = [];
     for (const i of flights) {
       const a = coord(i.fromLat, i.fromLon), b = coord(i.toLat, i.toLon);
-      if (!a || !b) continue;
-      km += distKm({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
       const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
+      if (!a || !b || x.cancelled) continue;
+      km += distKm({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
       legs.push({ a, b, ac: i.from, bc: i.to, done: x.landed || d1 < now, frac: i === flying && d1 > d0 ? Math.min(.98, Math.max(.02, (now - d0) / (d1 - d0))) : 0 });
     }
     const stays = trip.items.filter((i) => i && i.kind === "stay" && (!i.type || i.type === "hotel"));
@@ -1383,11 +1590,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
           `<span class="muted">${esc([i.city, i.start === i.end ? day(i.start) : `${day(i.start)} – ${day(i.end)}`, n ? (n === 1 ? P("tripNight1") : P("tripNightsN", n)) : ""].filter(Boolean).join(" · "))}</span></div></div>`;
       }
       const x = timesOf(i), d0 = Date.parse(x.dep), d1 = Date.parse(x.arr);
-      const status = x.landed ? t(lang, "landed") : i === flying ? t(lang, "inAir") : x.key ? t(lang, x.key) : "";
-      const soon = !x.landed && i !== flying && d0 > now && d0 - now < 36 * 3600e3 ? P("tripIn", dur(Math.round((d0 - now) / 6e4))) : "";
-      const link = watched(i.id) && !x.landed ? `<a class="btn" href="/t/${esc(token)}/${esc(i.id)}${chosen ? "?lang=" + chosen : ""}">${esc(P("tripLive"))} ›</a>` : "";
+      const status = x.cancelled ? t(lang, "cancelled") : x.landed ? t(lang, "landed") : i === flying ? t(lang, "inAir") : x.key ? t(lang, x.key) : "";
+      const soon = !x.cancelled && !x.landed && i !== flying && d0 > now && d0 - now < 36 * 3600e3 ? P("tripIn", dur(Math.round((d0 - now) / 6e4))) : "";
+      const link = watched(i.id) && !x.landed && !x.cancelled ? `<a class="btn" href="/t/${esc(token)}/${esc(i.id)}${chosen ? "?lang=" + chosen : ""}">${esc(P("tripLive"))} ›</a>` : "";
       const mins = d1 > d0 ? Math.round((d1 - d0) / 6e4) : 0;
-      return `<div class="ev${x.landed ? " past" : ""}${i === flying ? " here" : ""}"><div class="dot">✈</div><div class="box">` +
+      return `<div class="ev${x.landed || x.cancelled ? " past" : ""}${i === flying ? " here" : ""}"><div class="dot">✈</div><div class="box">` +
         `<div class="row"><span class="fn">${esc(shown(i.number))}</span>${status || soon ? `<span class="pill${i === flying ? " live" : ""}">${esc(status || soon)}</span>` : ""}</div>` +
         `<div class="leg"><div><div class="code">${esc(i.from)}</div><div class="muted">${esc(i.fromCity || "")}</div><div class="tm">${esc(fmtTime(x.dep, i.depTz, lang))}</div></div>` +
         `<div class="mid"><span>${esc(mins ? dur(mins) : "")}</span><i></i></div>` +
@@ -1397,15 +1604,17 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     for (const i of trip.items) {
       if (!i || (i.kind !== "stay" && i.kind !== "flight")) continue;
       const d = i.kind === "stay" ? i.start : dayOf(i.dep, i.depTz);
-      if (!/^\d{4}-\d\d-\d\d$/.test(d || "")) continue;
+      if (!isDay(d)) continue;
       if (!byDay.has(d)) byDay.set(d, []);
       byDay.get(d).push(i);
     }
     const sorted = [...byDay.keys()].sort();
     const block = (d) => `<div class="day${d === today ? " today" : ""}"><h3>${esc(day(d))}${d === today ? ` <span class="pill live">${esc(P("tripToday"))}</span>` : ""}</h3>` +
       byDay.get(d).map(card).join("") + `</div>`;
-    // what is over folds away; the day of the current stay stays open
-    const pastDays = sorted.filter((d) => d < today && !(stay && d === stay.start));
+    // what is over folds away; the day of the current stay stays open, and so does a day with a flight that is still
+    // on its way (an overnight flight left "yesterday")
+    const going = (d) => byDay.get(d).some((i) => i.kind === "flight" && (i === flying || (() => { const x = timesOf(i); return !x.cancelled && !x.landed && Date.parse(x.arr) > now; })()));
+    const pastDays = sorted.filter((d) => d < today && !(stay && d === stay.start) && !going(d));
     const rest = sorted.filter((d) => !pastDays.includes(d));
     // the folded part as calendar days: from the first day up to the day before what is still shown
     const short = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(LOCALES[lang] || "de-CH", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -1451,7 +1660,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
    *  are); a valid shared link is sent on; anyone else learns nothing, not even that there is a new address. */
   async function moveExport() {
     const doc = store ? await store.get() : null;
-    return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, revokedGuests: state.revokedGuests || {}, mcp: state.mcp, setup: state.setup },
+    return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, revokedGuests: state.revokedGuests || {},
+                                           revokedShares: { ...(state.guestRevoked || {}), ...(state.revokedShares || {}) }, mcp: state.mcp, setup: state.setup },
                                   sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? withoutAccess(doc.data) : null } : null } };
   }
 

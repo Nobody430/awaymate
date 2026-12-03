@@ -352,7 +352,15 @@ enum IMAPMail {
         }
     }
 
-    /// Mails received since a date, newest first; at most 60, each cut off after 150 kB. Nothing is marked as read.
+    private static func capture(_ text: String, _ pattern: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+              let m = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)), m.numberOfRanges > 1,
+              let r = Range(m.range(at: 1), in: text) else { return nil }
+        return String(text[r])
+    }
+
+    /// Mails received since a date, newest first, each cut off after 150 kB. A very full mailbox is read as far as
+    /// 250 mails and about a minute reach. Nothing is marked as read.
     static func recentMails(since: Date) async throws -> [OutlookMail.MailItem] {
         let user = IMAPAccount.user, password = IMAPAccount.password
         let session = IMAPSession(host: IMAPAccount.host, port: IMAPAccount.port)
@@ -363,10 +371,36 @@ enum IMAPMail {
             try await session.command("EXAMINE INBOX")
             // SINCE knows days only; a day earlier, and the exact time is checked below
             let found = try await session.command("UID SEARCH SINCE \(searchDate.string(from: since.addingTimeInterval(-86400)))")
-            let uids = found.filter { $0.text.uppercased().hasPrefix("* SEARCH") }
-                .flatMap { $0.text.split(separator: " ").dropFirst(2).compactMap { Int($0) } }.sorted().suffix(60)
+            var uids = found.filter { $0.text.uppercased().hasPrefix("* SEARCH") }
+                .flatMap { $0.text.split(separator: " ").dropFirst(2).compactMap { Int($0) } }.sorted()
+            // Many mails: ask for the arrival times alone first and keep only what really came after `since` (the
+            // search above counts whole days, one too many). Before, simply the newest 60 were read and the older
+            // ones of a busy mailbox were never looked at.
+            if uids.count > 60 {
+                var dated: Set<Int> = [], recent: Set<Int> = []
+                for start in stride(from: 0, to: uids.count, by: 200) {
+                    let part = uids[start..<min(start + 200, uids.count)].map { String($0) }.joined(separator: ",")
+                    guard let replies = try? await session.command("UID FETCH \(part) (INTERNALDATE)") else { break }
+                    for r in replies {
+                        guard let uid = capture(r.text, "UID (\\d+)").flatMap({ Int($0) }),
+                              let stamp = capture(r.text, "INTERNALDATE \"([^\"]+)\""),
+                              let when = internalDate.date(from: stamp.trimmingCharacters(in: .whitespaces)) else { continue }
+                        dated.insert(uid)
+                        if when >= since { recent.insert(uid) }
+                    }
+                }
+                // a mail whose time could not be read stays in: its time is checked again when it is fetched
+                uids = uids.filter { !dated.contains($0) || recent.contains($0) }
+            }
             var mails: [OutlookMail.MailItem] = []
+            let began = Date()
+            var read = 0
             for uid in uids.reversed() {
+                if read >= 250 || Date().timeIntervalSince(began) > 70 {
+                    DiagLog.add("mail", "Sehr viele neue Mails: \(uids.count - read) ältere wurden diesmal nicht gelesen")
+                    break
+                }
+                read += 1
                 let replies = try await session.command("UID FETCH \(uid) (INTERNALDATE BODY.PEEK[]<0.150000>)")
                 guard let reply = replies.first(where: { !$0.literals.isEmpty }), let raw = reply.literals.first else { continue }
                 var received = Date()

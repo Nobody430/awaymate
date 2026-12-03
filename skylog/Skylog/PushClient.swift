@@ -28,15 +28,32 @@ enum PushClient {
             UserDefaults.standard.set(host, forKey: "pendingServerMove")
             DiagLog.add("server", "Server meldet eine neue Adresse – wartet auf Bestätigung")
         }
+        UserDefaults.standard.set(moveSource, forKey: "pendingServerMoveFrom")
         NotificationCenter.default.post(name: .serverMoved, object: host)
         return true
     }
 
+    /// Who announced the move that waits: the role and the address. A move only ever applies to the server that
+    /// announced it – otherwise a new address named by an inviter's server could later be taken for the own server,
+    /// and the own password and keys would be sent there.
+    private static var moveSource: String { (isGuest ? "guest|" : "own|") + serverURL.lowercased() }
+
+    /// Forgets an announced move that does not belong to the server in use any more (the invitation was left, or
+    /// another server was entered meanwhile). Called at start and before a move is accepted.
+    static func dropStaleMove() {
+        let d = UserDefaults.standard
+        guard d.string(forKey: "pendingServerMove") != nil, d.string(forKey: "pendingServerMoveFrom") != moveSource else { return }
+        d.removeObject(forKey: "pendingServerMove")
+        d.removeObject(forKey: "pendingServerMoveFrom")
+    }
+
     /// The owner said yes: from now on the app talks to the new address.
     static func acceptMove() {
+        dropStaleMove()
         let d = UserDefaults.standard
         guard let host = d.string(forKey: "pendingServerMove") else { return }
         d.removeObject(forKey: "pendingServerMove")
+        d.removeObject(forKey: "pendingServerMoveFrom")
         d.set(host, forKey: isGuest ? "inviteServer" : "pushServerURL")
         DiagLog.add("server", "Neue Server-Adresse übernommen")
         scheduleSync()
@@ -228,16 +245,27 @@ enum PushClient {
                 }
             }
             // the trip's last day: the public link ends a day after it, also when the trip has nothing in it yet
-            return ["token": trip.shareToken ?? "", "name": trip.name, "end": Fmt.apiDate.string(from: trip.end), "items": items]
+            return ["token": trip.shareToken ?? "", "name": trip.name, "end": Fmt.apiDate.string(from: trip.end), "items": items,
+                    "tz": TimeZone.current.identifier]
         }
     }
 
     static func sync() async {
+        // not while a file could not be read yet (phone not unlocked since it was switched on): the empty list would
+        // take every flight and every shared page off the server
+        guard !StoreLock.waiting else { return }
         guard isConfigured, let token = deviceToken, let url = endpoint(isGuest ? "/g/sync" : "/sync") else { return }
         let horizon = Date().addingTimeInterval(7 * 86400)
-        let flights = FlightStore.shared.upcoming
+        let watched = FlightStore.shared.upcoming
             .filter { !$0.normalizedStatus.isFinal && ($0.departure.best ?? .distantFuture) < horizon }
-            .compactMap(payload(for:))
+        // A flight with a public status link is always sent – weeks ahead, and landed or cancelled until a day after
+        // its arrival. The page lives from this list: it should say "landed", not "this link has expired".
+        let watchedIDs = Set(watched.map(\.id))
+        let dayAgo = Date().addingTimeInterval(-86400)
+        let linked = FlightStore.shared.flights.filter {
+            $0.shareToken != nil && !watchedIDs.contains($0.id) && ($0.arrival.best ?? $0.departure.best ?? .distantPast) > dayAgo
+        }
+        let flights = (watched + linked).compactMap(payload(for:))
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
@@ -247,10 +275,16 @@ enum PushClient {
         if let ticket = p.pass { body["relayTicket"] = ticket }
         let live = p.live.filter { liveTokens.values.contains($0.key) }
         if !live.isEmpty { body["liveTickets"] = live }
-        // Your own server uses your own FlightAware key (sent only to the server you entered, over HTTPS)
-        if !isGuest, !FlightAware.apiKey.isEmpty, FlightProvider.current != .aerodatabox { body["flightawareKey"] = FlightAware.apiKey }
-        // … and your AeroDataBox key for the real boarding status in the last hour before departure
-        if !isGuest, !Settings.apiKey.isEmpty, FlightProvider.current != .flightaware { body["aerodataboxKey"] = Settings.apiKey }
+        // Your own server uses your own FlightAware key (sent only to the server you entered, over HTTPS) and your
+        // AeroDataBox key for the real boarding status in the last hour before departure. An empty text takes a key
+        // off the server again – when it was removed here, or its source was switched off. Nothing is said while the
+        // keychain cannot be read: "not readable right now" is not "removed".
+        if !isGuest, Secrets.readable("flightawareKey") {
+            body["flightawareKey"] = FlightProvider.current != .aerodatabox ? FlightAware.apiKey : ""
+        }
+        if !isGuest, Secrets.readable("apiKey") {
+            body["aerodataboxKey"] = FlightProvider.current != .flightaware ? Settings.apiKey : ""
+        }
         // Connector for AI assistants: only a device where it was switched on or off says anything about it
         if !isGuest, let state = AssistantConnector.serverState { body["mcp"] = state }
         // What is set up, as yes/no – so an assistant helping through the connector can say what is still missing.
@@ -264,6 +298,8 @@ enum PushClient {
                 "name": !(d.string(forKey: "passengerName") ?? "").isEmpty, "homeAirport": !HotelRoute.homeAirport.isEmpty,
                 "nerdMode": d.bool(forKey: AppMode.key), "reminders": Settings.reminders, "notifyChanges": Settings.notifyChanges,
                 "build": Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "",
+                // the phone's time zone, so "today" on the server is the traveller's day and not the day in Greenwich
+                "tz": TimeZone.current.identifier,
             ] as [String: Any]
         }
         var request = URLRequest(url: url)
@@ -292,7 +328,7 @@ enum PushClient {
                     DiagLog.add("push", "Ausweis für das Push-Relay ist abgelaufen – ein neuer wird angefordert")
                 }
             }
-            lastStatus = code == 200 ? String(localized: "Verbunden · \(flights.count) Flüge beobachtet") : String(localized: "Fehler \(code): \(String(data: data, encoding: .utf8) ?? "")")
+            lastStatus = code == 200 ? String(localized: "Verbunden · \(watched.count) Flüge beobachtet") : String(localized: "Fehler \(code): \(String(data: data, encoding: .utf8) ?? "")")
         } catch {
             lastStatus = String(localized: "Server nicht erreichbar")
         }

@@ -231,17 +231,23 @@ enum OutlookMail {
 
     /// The folders with what the mailbox's owner wrote: sent mails and drafts. A mail asking to rebook a flight
     /// is a wish, not a booking – read as one, it cancelled the flight and added the wished-for one.
-    private static func ownFolders(_ token: String) async -> Set<String> {
+    /// Also left out: what the mail provider itself sorted out as junk – and, for the automatic check (`watching`),
+    /// what the owner threw away. If one of the folders cannot be looked up, the whole check is given up for this
+    /// time (the next one tries again): reading the owner's own request as a booking is worse than reading late.
+    private static func ownFolders(_ token: String, watching: Bool) async throws -> Set<String> {
         struct Folder: Decodable { let id: String }
         var ids: Set<String> = []
-        for name in ["sentitems", "drafts", "outbox"] {
+        for name in ["sentitems", "drafts", "outbox", "junkemail"] + (watching ? ["deleteditems"] : []) {
             guard let url = URL(string: "https://graph.microsoft.com/v1.0/me/mailFolders/\(name)?$select=id") else { continue }
             var request = URLRequest(url: url)
             request.timeoutInterval = 20
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            if let (data, _) = try? await URLSession.shared.data(for: request), let folder = try? JSONDecoder().decode(Folder.self, from: data) {
-                ids.insert(folder.id)
-            }
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            // a mailbox without that folder: nothing to leave out
+            if code == 404 { continue }
+            guard code == 200, let folder = try? JSONDecoder().decode(Folder.self, from: data) else { throw MailError.http(code == 200 ? 0 : code) }
+            ids.insert(folder.id)
         }
         return ids
     }
@@ -253,7 +259,7 @@ enum OutlookMail {
     /// Mails received since a date (for the periodic background check).
     static func recentMails(since: Date) async throws -> [MailItem] {
         let token = try await OutlookAuth.shared.validToken()
-        let own = await ownFolders(token)
+        let own = try await ownFolders(token, watching: true)
         let iso = ISO8601DateFormatter()
         var comps = URLComponents(string: "https://graph.microsoft.com/v1.0/me/messages")!
         comps.queryItems = [
@@ -289,6 +295,7 @@ enum OutlookMail {
             next = page.nextLink.flatMap(URL.init(string:))
             pages += 1
         }
+        if next != nil { DiagLog.add("mail", "Sehr viele neue Mails: nur die neuesten \(mails.count) wurden diesmal gelesen") }
         return mails
     }
 
@@ -298,7 +305,7 @@ enum OutlookMail {
         var seen = Set<String>()
         var mails: [MailItem] = []
         let iso = ISO8601DateFormatter()
-        let own = await ownFolders(token)
+        let own = try await ownFolders(token, watching: false)
         for query in queries {
             await progress(String(localized: "Suche „\(query)“ … (\(seen.count) Mails)"))
             var comps = URLComponents(string: "https://graph.microsoft.com/v1.0/me/messages")!
@@ -337,13 +344,15 @@ enum OutlookMail {
         var seen = Set<String>()
         var result: [String: FlightCandidate] = [:]
         let iso = ISO8601DateFormatter()
+        // here too: not what the owner wrote, and not what the provider sorted out as junk
+        let own = try await ownFolders(token, watching: false)
 
         for query in queries {
             await progress(String(localized: "Suche „\(query)“ … (\(seen.count) Mails geprüft)"))
             var comps = URLComponents(string: "https://graph.microsoft.com/v1.0/me/messages")!
             comps.queryItems = [
                 URLQueryItem(name: "$search", value: "\"\(query)\""),
-                URLQueryItem(name: "$select", value: "subject,receivedDateTime,body"),
+                URLQueryItem(name: "$select", value: "subject,receivedDateTime,body,parentFolderId,isDraft"),
                 URLQueryItem(name: "$top", value: "50"),
             ]
             var next: URL? = comps.url
@@ -356,7 +365,7 @@ enum OutlookMail {
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                 guard code == 200 else { throw MailError.http(code) }
                 let page = try JSONDecoder().decode(Page.self, from: data)
-                for msg in page.value where !seen.contains(msg.id) {
+                for msg in page.value where !seen.contains(msg.id) && !isOwn(msg, own) {
                     seen.insert(msg.id)
                     let text = (msg.subject ?? "") + "\n" + DocumentText.stripHTML(msg.body?.content ?? "")
                     let ref = msg.receivedDateTime.flatMap { iso.date(from: $0) } ?? Date()

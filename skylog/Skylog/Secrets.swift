@@ -7,7 +7,7 @@ import SwiftUI
 /// callers need not know which is which.
 enum Secrets {
     static let names: Set<String> = ["apiKey", "flightawareKey", "anthropicKey", "openaiKey", "pushServerToken",
-                                     "inviteCode", "aboutMe", "travelQuiz", "claimantData", "relayPass"]
+                                     "inviteCode", "aboutMe", "travelQuiz", "personalPacking", "claimantData", "relayPass"]
     private static let service = "com.nobody430.skylog.secrets"
     private static let lock = NSLock()
     private static var cache: [String: String] = [:]
@@ -45,6 +45,10 @@ enum Secrets {
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
     }
+
+    /// false while the keychain cannot be read (phone not unlocked since it was switched on): an empty answer then
+    /// does not mean "there is none".
+    static func readable(_ key: String) -> Bool { read(key).1 }
 
     static func get(_ key: String) -> String {
         guard names.contains(key) else { return UserDefaults.standard.string(forKey: key) ?? "" }

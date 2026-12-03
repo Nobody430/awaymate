@@ -125,28 +125,68 @@ jobs:
           echo "::add-mask::$new"
           answers "$new"
 
-          # The server under the default name, if it still exists: it hands over what the new one lacks and then only
-          # points its phones and guests the way. Once it has been removed, nothing of this happens (and it is not
-          # created again).
+          # The server that was in use until now, if there is one: it hands over what the new one lacks and then only
+          # points its phones and guests the way. That is the server under the default name – or, when a name of your
+          # own was chosen before and SERVER_NAME has changed since, the one the default-named server points to. Once
+          # the default-named server has been removed, nothing of this happens (and it is not created again).
           oldname=$(grep -m1 '^name = ' wrangler.toml | sed 's/^name = "\(.*\)"/\1/')
           old=$(printf '%s' "$new" | sed "s#https://$SERVER_NAME\.#https://$oldname.#")
-          if [ "$(curl -s -o /dev/null -w '%{http_code}' "$old/health" || true)" = "200" ]; then
-            npx --yes wrangler@4.168.0 deploy 2>&1 | tail -3
-            # the password reaches the new server a few seconds after the deploy: wait until it is accepted
-            for i in $(seq 1 30); do
-              [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$new/data" || true)" = "200" ] && break
-              sleep 3
+          # where a server sends its owner (nothing: it has not moved)
+          points_to() {
+            curl -s -H "Authorization: Bearer $SERVER_TOKEN" "$1/data" \
+              | jq -r 'if type == "object" and .error == "moved" and (.moved | type) == "string" then .moved else "" end' 2>/dev/null || true
+          }
+          if [ "$oldname" = "$SERVER_NAME" ]; then
+            # the same server: handing over to itself would turn it into a signpost to itself
+            echo "SERVER_NAME is the default name – nothing to move."
+          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$old/health" || true)" = "200" ]; then
+            cur="$old"; curname="$oldname"; signposts=()
+            for hop in 1 2 3 4 5; do
+              next=$(points_to "$cur")
+              [ -z "$next" ] && break
+              next="${next%/}"
+              if [ "$next" = "$new" ]; then cur="$new"; break; fi
+              name="${next#https://}"; name="${name%%.*}"
+              # only ever another server of this same account
+              if ! printf '%s' "$name" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' \
+                 || [ "$next" != "$(printf '%s' "$new" | sed "s#https://$SERVER_NAME\.#https://$name.#")" ] || [ "$hop" = "5" ]; then
+                echo "::error::The old server points to an address this deploy does not know. Nothing was moved – set MOVED_TO right in Cloudflare or enter the new address in the app by hand."
+                exit 1
+              fi
+              echo "::add-mask::$name"; echo "::add-mask::$next"
+              signposts+=("$curname"); cur="$next"; curname="$name"
             done
-            code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$old/move/export" || true)
-            if [ "$code" != "200" ]; then echo "::error::The old server did not hand over its data ($code)."; rm -f move.json; exit 1; fi
-            result=$(curl -s -o import.json -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
-              -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
-            rm -f move.json
-            if [ "$result" != "200" ]; then echo "::error::The new server did not take the data ($result)."; rm -f import.json; exit 1; fi
-            echo "Taken over: $(cat import.json)"
-            rm -f import.json
-            # only now: the old server points its own phones and guests to the new address
-            printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
+            if [ "$cur" = "$new" ]; then
+              echo "Already moved to this server – nothing to hand over."
+            else
+              if [ "$(curl -s -o /dev/null -w '%{http_code}' "$cur/health" || true)" != "200" ]; then
+                echo "::error::The server in use until now does not answer – nothing was moved. Run this deploy again in a few minutes."
+                exit 1
+              fi
+              # the server in use gets today's code first (it then knows how to hand over)
+              if [ "$curname" = "$oldname" ]; then npx --yes wrangler@4.168.0 deploy 2>&1 | tail -3
+              else npx --yes wrangler@4.168.0 deploy --name "$curname" > /dev/null 2>&1 || { echo "::error::Could not update the server in use until now."; exit 1; }; fi
+              # the password reaches the new server a few seconds after the deploy: wait until it is accepted
+              for i in $(seq 1 30); do
+                [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$new/data" || true)" = "200" ] && break
+                sleep 3
+              done
+              code=$(curl -s -o move.json -w '%{http_code}' -H "Authorization: Bearer $SERVER_TOKEN" "$cur/move/export" || true)
+              if [ "$code" != "200" ]; then echo "::error::The old server did not hand over its data ($code)."; rm -f move.json; exit 1; fi
+              result=$(curl -s -o import.json -w '%{http_code}' -X POST -H "Authorization: Bearer $SERVER_TOKEN" \
+                -H "content-type: application/json" --data-binary @move.json "$new/move/import" || true)
+              rm -f move.json
+              if [ "$result" != "200" ]; then echo "::error::The new server did not take the data ($result)."; rm -f import.json; exit 1; fi
+              echo "Taken over: $(cat import.json)"
+              rm -f import.json
+              # only now: the old server – and every earlier one that pointed to it – sends its phones and guests to the new address
+              if [ "$curname" = "$oldname" ]; then printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
+              else printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO --name "$curname" > /dev/null 2>&1; fi
+              for n in "${signposts[@]}"; do
+                if [ "$n" = "$oldname" ]; then printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO > /dev/null
+                else printf '%s' "$new" | npx --yes wrangler@4.168.0 secret put MOVED_TO --name "$n" > /dev/null 2>&1; fi
+              done
+            fi
           else
             echo "No server under the default name any more – nothing to move."
           fi

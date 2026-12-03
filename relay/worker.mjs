@@ -4,13 +4,16 @@
 import { pushViaFetch } from "../server/apns.mjs";
 
 const recent = new Map();   // deviceToken -> timestamps (best effort, per isolate)
-let minute = 0, inMinute = 0;   // everything together, per isolate
+// A ceiling over everything, so Apple is not hammered in the publisher's name – counted apart for the two doors:
+// asking for a pass needs nothing, so a flood of such requests must never use up what senders with a pass may send.
+let minute = 0;
+const inMinute = { open: 0, passed: 0 };
 
-function limited(token, perMinute) {
+function limited(token, perMinute, door = "passed") {
   const now = Date.now();
-  // a flood with made-up phones: a ceiling over everything, so Apple is not hammered in the publisher's name
-  if (Math.floor(now / 60_000) !== minute) { minute = Math.floor(now / 60_000); inMinute = 0; }
-  if (++inMinute > 600) return true;
+  if (Math.floor(now / 60_000) !== minute) { minute = Math.floor(now / 60_000); inMinute.open = 0; inMinute.passed = 0; }
+  if (++inMinute[door] > (door === "open" ? 300 : 600)) return true;
+  if (!token) return false;
   const list = (recent.get(token) || []).filter((t) => now - t < 60_000);
   if (list.length >= perMinute) return true;
   list.push(now);
@@ -44,6 +47,7 @@ function sameText(a, b) {
   return d === 0;
 }
 const asked = new Map();   // deviceToken -> last pass sent (per isolate)
+const askedLive = new Map();   // deviceToken -> when passes for its Live Activities were sent
 
 const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : undefined);
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
@@ -84,23 +88,43 @@ export default {
     if (url.pathname === "/health") return Response.json({ ok: true }, { headers: { "cache-control": "no-store", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
     if (request.method !== "POST" || (url.pathname !== "/push" && url.pathname !== "/ticket")) return Response.json({ error: "not found" }, { status: 404 });
 
-    const text = await request.text();
-    if (text.length > 6000) return Response.json({ ok: false, reason: "too large" }, { status: 413 });
+    // small by nature: refused by its announced size, and never read further than that
+    if (Number(request.headers.get("content-length") || 0) > 24_000) return Response.json({ ok: false, reason: "too large" }, { status: 413 });
+    let text = "";
+    if (request.body) {
+      const decoder = new TextDecoder(), reader = request.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        if (text.length > 6000) { reader.cancel().catch(() => {}); return Response.json({ ok: false, reason: "too large" }, { status: 413 }); }
+      }
+      text += decoder.decode();
+    }
     let body;
     try { body = JSON.parse(text); } catch { return Response.json({ ok: false, reason: "json" }, { status: 400 }); }
     if (!body || typeof body !== "object") return Response.json({ ok: false, reason: "json" }, { status: 400 });
-    const { deviceToken, type = "alert", priority = 10 } = body;
+    const { type = "alert", priority = 10 } = body;
     const hex = (v) => typeof v === "string" && /^[0-9a-f]{32,200}$/i.test(v);
-    if (!hex(deviceToken)) return Response.json({ ok: false, reason: "deviceToken" }, { status: 400 });
+    if (!hex(body.deviceToken)) return Response.json({ ok: false, reason: "deviceToken" }, { status: 400 });
+    // one spelling per phone (a push address is the same in capitals): limits and passes cannot be doubled by writing it differently
+    const deviceToken = body.deviceToken.toLowerCase();
     if (url.pathname === "/ticket") {
       // the pass goes to the phone itself, never back to whoever asked; once per ten minutes per phone and thing.
       // With `liveToken`: the pass for one Live Activity of this phone – it too only reaches this phone.
-      const liveToken = body.liveToken === undefined ? null : body.liveToken;
-      if (liveToken !== null && !hex(liveToken)) return Response.json({ ok: false, reason: "liveToken" }, { status: 400 });
+      if (body.liveToken !== undefined && body.liveToken !== null && !hex(body.liveToken)) return Response.json({ ok: false, reason: "liveToken" }, { status: 400 });
+      const liveToken = body.liveToken ? body.liveToken.toLowerCase() : null;
       const slot = deviceToken + (liveToken ? ">" + liveToken : "");
       const last = asked.get(slot) || 0;
-      if (Date.now() - last < 10 * 60_000 || limited("ticket", 600)) return Response.json({ ok: false, reason: "rate limit" }, { status: 429 });
+      // … and for its Live Activities together not more than six in ten minutes, whatever they are called (made-up
+      // names must not turn into any number of silent pushes to one phone)
+      const lives = (askedLive.get(deviceToken) || []).filter((t) => Date.now() - t < 10 * 60_000);
+      if (Date.now() - last < 10 * 60_000 || (liveToken && lives.length >= 6) || limited(null, 0, "open")) return Response.json({ ok: false, reason: "rate limit" }, { status: 429 });
       asked.set(slot, Date.now());
+      if (liveToken) {
+        askedLive.set(deviceToken, [...lives, Date.now()]);
+        if (askedLive.size > 5000) for (const k of askedLive.keys()) { askedLive.delete(k); if (askedLive.size <= 4000) break; }
+      }
       if (asked.size > 5000) for (const k of asked.keys()) { asked.delete(k); if (asked.size <= 4000) break; }
       const content = liveToken ? { relayLiveTicket: { token: liveToken, ticket: await passFor(env, deviceToken, liveToken) } }
                                 : { relayTicket: await passFor(env, deviceToken) };
@@ -112,7 +136,7 @@ export default {
     // REQUIRE_TICKET=1 turns away senders without one; until then a missing pass is let through, a wrong one never.
     if (body.ticket !== undefined || env.REQUIRE_TICKET === "1") {
       const good = type === "liveactivity"
-        ? hex(body.owner) && sameText(body.ticket, await passFor(env, body.owner, deviceToken))
+        ? hex(body.owner) && sameText(body.ticket, await passFor(env, body.owner.toLowerCase(), deviceToken))
         : sameText(body.ticket, await passFor(env, deviceToken));
       if (!good) return Response.json({ ok: false, reason: "ticket" }, { status: 403 });
     }

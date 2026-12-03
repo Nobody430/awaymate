@@ -169,12 +169,31 @@ private struct FlightPDFCard: View {
                     }
                 }
             }
-            if !f.notes.isEmpty {
-                Text(f.notes).font(.system(size: 11)).foregroundStyle(.gray)
+            let notes = notesToPassOn
+            if !notes.isEmpty {
+                Text(notes).font(.system(size: 11)).foregroundStyle(.gray)
             }
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 12).stroke(Color.gray.opacity(0.35)))
+    }
+
+    /// The notes without the booking code. This page is made to be sent to family and friends, and whoever has the
+    /// code and the surname can change or cancel the booking at the airline. So every line that carries the code, or
+    /// that is labelled as one, stays out – the export file does the same (FlightStore.exportURL).
+    private var notesToPassOn: String {
+        let code = (flight.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased()
+        // how the import labels the code in each of the app's languages, and how it is usually written by hand
+        let labels = ["BUCHUNGSCODE", "BUCHUNGSNUMMER", "BUCHUNGSNR", "BUCHUNGSREFERENZ", "BOOKING CODE", "BOOKING REF",
+                      "BOOKING NUMBER", "CODE DE RÉSERVATION", "CÓDIGO DE RESERVA", "CODICE DI PRENOTAZIONE", "PNR"]
+        return flight.notes.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { line in
+                let upper = line.uppercased()
+                if !code.isEmpty, upper.contains(code) { return false }
+                return !labels.contains(where: { upper.contains($0) })
+            }
+            .joined(separator: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func endpoint(_ title: String, _ e: FlightEndpoint, leading: Bool) -> some View {

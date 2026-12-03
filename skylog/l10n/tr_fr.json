@@ -1354,7 +1354,10 @@
   "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.": "Pas encore enregistré en sécurité – le trousseau n'accepte pas le code pour le moment. Laisse l'app ouverte, elle réessaiera.",
   "Schutz der Türcodes ausschalten": "Désactiver la protection des codes d'accès",
   "Unlesbare Antwort vom KI-Dienst (HTTP %lld).": "Réponse illisible du service d'IA (HTTP %lld).",
-  "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "Le service d'IA a refusé la demande (%@)."
+  "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "Le service d'IA a refusé la demande (%@).",
+  "✈️ %@: Storno-Mail prüfen": "✈️ %@ : vérifie l’e-mail d’annulation",
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.": "Un e-mail indique que ton vol du %@ est annulé. Il ne mentionne pas ton code de réservation – vérifie directement auprès de la compagnie aérienne.",
+  " Deine bisherigen Flüge bleiben deshalb erhalten.": " Tes vols existants sont donc conservés."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

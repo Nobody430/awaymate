@@ -51,14 +51,21 @@ enum CalendarSync {
             alive.insert(key)
             let event = ids[key].flatMap { store.event(withIdentifier: $0) } ?? EKEvent(eventStore: store)
             let title = "🏨 \(b.name)"
-            if event.title == title, event.startDate == b.startDay, event.isAllDay { continue }
+            let place = b.address.isEmpty ? b.city : b.address
+            let notes: String? = b.bookingReference.isEmpty ? nil : String(localized: "Buchung \(b.bookingReference)")
+            // Unchanged only when the last day, the place and the notes are the same too: a stay that was extended
+            // (one more camper night) or moved must reach the calendar. The calendar keeps whole days for an all-day
+            // entry and need not hand back the exact moment that was written, so the end is compared by its day.
+            if event.title == title, event.startDate == b.startDay, event.isAllDay,
+               let end = event.endDate, Calendar.current.isDate(end, inSameDayAs: b.endDay),
+               (event.location ?? "") == place, (event.notes ?? "") == (notes ?? "") { continue }
             event.calendar = event.calendar ?? calendar
             event.title = title
             event.isAllDay = true
             event.startDate = b.startDay
             event.endDate = b.endDay
-            event.location = b.address.isEmpty ? b.city : b.address
-            event.notes = b.bookingReference.isEmpty ? nil : String(localized: "Buchung \(b.bookingReference)")
+            event.location = place
+            event.notes = notes
             if (try? store.save(event, span: .thisEvent)) != nil { ids[key] = event.eventIdentifier }
         }
 
@@ -81,6 +88,16 @@ enum CalendarSync {
 /// Finds flights in the iPhone calendar (entries made by airlines, travel agencies or by hand).
 @MainActor
 enum CalendarImport {
+    /// Three capital letters that are far more often a word than an airport, although an airport with that code
+    /// exists: what the mail import already skips (weekdays, months, PNR, THE, FOR, AND, PDF …), plus time zone
+    /// names and a few short forms calendar entries are full of ("DEP 07:15", "ARR 09:40", "TEL", "USA").
+    /// The price: a flight to one of the few real airports among them (FOR Fortaleza, SAT San Antonio) is no longer
+    /// read from the calendar entry alone. That is better than a flight to Pointe Noire because the note said "PNR".
+    private static let notAirports: Set<String> = FlightTextParser.notAirports.union([
+        "EST", "CDT", "MST", "MDT", "PDT", "BST", "JST", "SGT", "AST", "WET", "GST", "HST",
+        "USA", "DEP", "ARR", "AIR", "TEL", "VIP",
+    ])
+
     /// Calendar events from two years back to one year ahead that look like flights.
     static func scan() async throws -> [FlightCandidate] {
         let store = EKEventStore()
@@ -109,12 +126,12 @@ enum CalendarImport {
                 let number = FlightStore.normalizedNumber(String(text[r]))
                 guard FlightTextParser.airlines.contains(String(number.prefix(2))) else { continue }
 
-                // airports: three-letter codes that really exist, in the order they appear
+                // airports: three-letter codes that really exist and are not ordinary words, in the order they appear
                 var airports: [String] = []
                 for c in codeRegex.matches(in: text, range: range) {
                     guard let cr = Range(c.range, in: text) else { continue }
                     let code = String(text[cr])
-                    if !airports.contains(code), AirportLookup.bundledInfo(code)?.lat != nil { airports.append(code) }
+                    if !airports.contains(code), !notAirports.contains(code), AirportLookup.bundledInfo(code)?.lat != nil { airports.append(code) }
                     if airports.count == 2 { break }
                 }
                 let depTZ = airports.first.flatMap { AirportLookup.bundledInfo($0)?.timeZone }.flatMap(TimeZone.init(identifier:)) ?? event.timeZone ?? .current

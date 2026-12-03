@@ -28,8 +28,13 @@ try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); }
 catch (e) { if (e.code !== "ENOENT") { log("state file unreadable, not starting:", e.message); process.exit(1); } }
 async function save() {
   // written next to the file and then swapped in: a crash in the middle never leaves half a file
-  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state), { mode: 0o600 }); fs.renameSync(stateFile + ".tmp", stateFile); } catch (e) { log("save", e.message); }
+  try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state), { mode: 0o600 }); fs.renameSync(stateFile + ".tmp", stateFile); }
+  // not swallowed: whoever asked must learn that nothing reached the disk (the app then tries again), instead of
+  // an "ok" for something that is gone after the next restart
+  catch (e) { log("save", e.message); throw e; }
 }
+// one request that goes wrong must never end the whole server
+process.on("unhandledRejection", (e) => log("unhandled", e?.message || String(e)));
 
 // Apple only speaks HTTP/2, which Node's fetch doesn't – so the direct path uses node:http2.
 let session = null;
@@ -53,6 +58,14 @@ async function sendDirect(deviceToken, payload, opts = {}) {
       resolve({ ok: status === 200, status, reason });
     });
     req.on("error", (e) => resolve({ ok: false, status: 0, reason: e.message }));
+    // a connection that died without a word must not hold up the whole flight check: after 15 seconds it is given
+    // up (and opened anew for the next push)
+    req.setTimeout(15_000, () => {
+      try { req.close(http2.constants.NGHTTP2_CANCEL); } catch {}
+      try { session?.destroy(); } catch {}
+      session = null;
+      resolve({ ok: false, status: 0, reason: "timeout" });
+    });
     req.end(JSON.stringify(payload));
   });
 }
@@ -78,19 +91,50 @@ const publicOrigin = String(env.PUBLIC_ORIGIN || "").replace(/\/+$/, "");
 const trustProxy = env.TRUST_PROXY === "1";
 if (!publicOrigin && !trustProxy) log("note", "PUBLIC_ORIGIN is not set: the connector's sign-in needs it (or TRUST_PROXY=1 behind your own proxy).");
 
+// compared without giving away how much of it was right
+const sameText = (a, b) => { if (typeof a !== "string" || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+
+/** The caller's address behind an own proxy: Fly's own header only on Fly (elsewhere a caller could write it), else
+ *  the last entry of X-Forwarded-For – the one the proxy itself added (what stands before it is the caller's word). */
+function callerAddress(req) {
+  if (trustProxy) {
+    const fly = env.FLY_APP_NAME ? String(req.headers["fly-client-ip"] || "").trim() : "";
+    const last = String(req.headers["x-forwarded-for"] || "").split(",").pop().trim();
+    if (fly || last) return fly || last;
+  }
+  return req.socket.remoteAddress || "";
+}
+
 http.createServer(async (req, res) => {
   let body = "";
   req.setEncoding("utf8");   // decode across chunk borders: a split umlaut must not turn into a replacement character
-  // only the upload of the sync document may be large; everything else is small by nature
   const pathOnly = (req.url || "/").split("?")[0];
-  const most = (pathOnly === "/data" && req.method === "PUT") || pathOnly === "/move/import" ? 4_600_000 : 300_000;
+  // Behind an own proxy that says the request came in unencrypted: a page is sent on to the safe address, everything
+  // else is refused, so no password or sign-in travels in the clear. (Without a proxy in front this server speaks
+  // plain http by nature – it belongs behind one, see the README.)
+  if (trustProxy && String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase() === "http") {
+    if ((req.method === "GET" || req.method === "HEAD") && req.headers.host) {
+      res.writeHead(308, { location: `https://${req.headers.host}${req.url || "/"}`, connection: "close" });
+      res.end();
+    } else {
+      res.writeHead(400, { "content-type": "application/json", connection: "close" });
+      res.end('{"error":"https only"}');
+    }
+    return;
+  }
+  // only the sync document and the hand-over to a new server (which carries it) may be large – and only from the
+  // owner: everyone else is small by nature, so a stranger cannot make the server hold megabytes
+  const owner = !!cfg.token && sameText(req.headers.authorization, `Bearer ${cfg.token}`);
+  const most = owner && ((pathOnly === "/data" && req.method === "PUT") || pathOnly === "/move/import") ? 4_600_000 : 300_000;
   if (Number(req.headers["content-length"] || 0) > most * 4) { res.writeHead(413, { connection: "close" }); res.end(); return; }
   let tooMuch = false;
-  for await (const chunk of req) { body += chunk; if (body.length > most) { tooMuch = true; break; } }
+  // a caller that hangs up in the middle ends this one request, nothing else
+  try { for await (const chunk of req) { body += chunk; if (body.length > most) { tooMuch = true; break; } } }
+  catch { res.destroy(); return; }
   if (tooMuch) { res.writeHead(413, { "content-type": "application/json", connection: "close" }); res.end('{"error":"too large"}'); return; }
   const r = await engine.handle({ method: req.method, path: pathOnly,
                                   // what a caller writes into a header is believed only behind an own proxy (TRUST_PROXY=1)
-                                  ip: (trustProxy && String(req.headers["fly-client-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "",
+                                  ip: callerAddress(req),
                                   query: (req.url || "").includes("?") ? "?" + (req.url || "").split("?").slice(1).join("?") : "",
                                   origin: publicOrigin || `https://${trustProxy ? req.headers.host || "" : ""}`,
                                   authorization: req.headers.authorization,

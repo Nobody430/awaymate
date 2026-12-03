@@ -1,0 +1,24 @@
+name: Keep the signing certificate
+
+# The certificate for the TestFlight builds, and the list of certificates this project made itself, live only in
+# the Actions cache – and GitHub empties a cache that was not read for seven days. Every quiet week would then cost
+# one of the two certificates Apple allows, until the build refuses to run. Reading the cache every few days keeps it.
+on:
+  schedule:
+    - cron: '17 5 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep:
+    # same machine and same path as the build: a cache is only found again under the path it was saved from
+    runs-on: xcode-27
+    steps:
+      - name: Read the cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/certcache
+          key: apple-dist-cert-none
+          restore-keys: apple-dist-cert-

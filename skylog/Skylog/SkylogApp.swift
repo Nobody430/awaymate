@@ -12,10 +12,23 @@ struct SkylogApp: App {
         // after a reinstall: keys and settings come back from the keychain before anything reads them
         SettingsBackup.restoreIfNeeded()
         Secrets.migrate()
+        PushClient.dropStaleMove()
+        // decided now, before anything can be typed into the profile (see Profile.removePending)
+        _ = DeviceSync.Profile.removePending
         DiagLog.start()
         AppMode.decide(hasFlights: !FlightStore.shared.flights.isEmpty)
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         NotificationDelegate.registerCategories()
+        // iOS may start the app in the background before the phone was unlocked for the first time. The stored
+        // flights, trips and bookings cannot be read then; they are read as soon as iOS says they can be.
+        NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+                                               object: nil, queue: .main) { _ in
+            Task { @MainActor in
+                StoreLock.retry()
+                Secrets.flush()
+                TravelMode.shared.evaluate(FlightStore.shared)
+            }
+        }
     }
 
     var body: some Scene {
@@ -48,6 +61,7 @@ struct SkylogApp: App {
             case .active:
                 DiagLog.front(true)
                 Task {
+                    StoreLock.retry()
                     await DeviceSync.sync()
                     await store.refreshActive()
                     TripStore.shared.createFromFlights(store)
@@ -61,6 +75,7 @@ struct SkylogApp: App {
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) {
             BackgroundRefresh.schedule()
             DiagLog.detail("hintergrund", "Hintergrund-Aktualisierung läuft")
+            await StoreLock.retry()
             // flights first – the background budget is only ~30 s
             await TravelMode.shared.evaluate(FlightStore.shared)
             await FlightStore.shared.refreshActive(notify: true)

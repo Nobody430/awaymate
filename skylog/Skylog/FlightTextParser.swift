@@ -71,10 +71,13 @@ enum FlightTextParser {
     }
 
     static func parse(_ raw: String, source: String, reference: Date = Date()) -> [FlightCandidate] {
-        let text = raw.replacingOccurrences(of: "\u{00A0}", with: " ")
+        // Text from outside (a mail, a file) is cut to a size every step below handles in a moment, whatever it
+        // contains: no mail can make the app hang.
+        let text = DocumentText.bounded(raw, 200_000).replacingOccurrences(of: "\u{00A0}", with: " ")
         let ns = text as NSString
         let lower = text.lowercased() as NSString
-        let dates = findDates(text, reference: reference)
+        // in the order of the text, so the date closest to a flight number is found without going through all of them
+        let dates = findDates(text, reference: reference).sorted { $0.location < $1.location }
         guard !dates.isEmpty else { return [] }
 
         let flightRegex = try! NSRegularExpression(pattern: "(?<![A-Za-z0-9])([A-Z][A-Z0-9]|[0-9][A-Z])[ -]?(\\d{1,4})(?![0-9])")
@@ -88,7 +91,14 @@ enum FlightTextParser {
             let known = airlines.contains(code)
             guard known || keywords.contains(where: { context.contains($0) }) else { continue }
 
-            let nearest = dates.min { abs($0.location - m.range.location) < abs($1.location - m.range.location) }
+            var low = 0, high = dates.count
+            while low < high {
+                let mid = (low + high) / 2
+                if dates[mid].location < m.range.location { low = mid + 1 } else { high = mid }
+            }
+            // the last date before the flight number and the first one after it
+            let nearest = [low - 1, low].filter { dates.indices.contains($0) }.map { dates[$0] }
+                .min { abs($0.location - m.range.location) < abs($1.location - m.range.location) }
             guard let date = nearest, abs(date.location - m.range.location) < 700 else { continue }
 
             let number = code + String(Int(digits) ?? 0)
@@ -99,11 +109,13 @@ enum FlightTextParser {
         return result.values.sorted { $0.date < $1.date }
     }
 
+    private static let airportRegex = try! NSRegularExpression(pattern: "(?<![A-Za-z])([A-Z]{3})(?![A-Za-z])")
+
     private static func airports(near location: Int, in ns: NSString) -> [String] {
         let start = max(0, location - 200)
         let length = min(ns.length - start, 450)
         let snippet = ns.substring(with: NSRange(location: start, length: length))
-        let regex = try! NSRegularExpression(pattern: "(?<![A-Za-z])([A-Z]{3})(?![A-Za-z])")
+        let regex = airportRegex
         let sns = snippet as NSString
         var codes: [String] = []
         for m in regex.matches(in: snippet, range: NSRange(location: 0, length: sns.length)) {
@@ -158,12 +170,14 @@ enum FlightTextParser {
         }
         // 12. November 2026, 12 Nov 26, 12NOV
         // also "12 de noviembre de 2026"
-        each("(?<![0-9.])([0-9]{1,2})\\.?\\s?(?:de\\s+)?(\(monthPattern)[a-zäéûç]*)\\.?,?\\s?(?:de\\s+)?([0-9]{4}|[0-9]{2})?(?![0-9:])") { m in
+        each("(?<![0-9.])([0-9]{1,2})\\.?\\s?(?:de\\s+)?(\(monthPattern)[a-zäéûç]{0,9})\\.?,?\\s?(?:de\\s+)?([0-9]{4}|[0-9]{2})?(?![0-9:])") { m in
             guard let word = group(m, 2), isMonthWord(word), let mo = month(word) else { return }
             make((group(m, 1).flatMap { Int($0) } ?? 0), mo, group(m, 4).flatMap { Int($0) }, at: m.range.location)
         }
         // November 12, 2026
-        each("(\(monthPattern)[a-zäéû]*)\\.?\\s([0-9]{1,2}),?\\s([0-9]{4})") { m in
+        // Only where a word begins, and no longer than a month name is: without both, a long run of letters made
+        // the search start over at every "jan" inside it and took minutes.
+        each("(?<![a-zäéû])(\(monthPattern)[a-zäéû]{0,9})\\.?\\s([0-9]{1,2}),?\\s([0-9]{4})") { m in
             guard let word = group(m, 1), isMonthWord(word), let mo = month(word) else { return }
             make((group(m, 3).flatMap { Int($0) } ?? 0), mo, group(m, 4).flatMap { Int($0) }, at: m.range.location)
         }
@@ -241,10 +255,12 @@ enum DocumentText {
 
     static func stripHTML(_ whole: String) -> String {
         let s = bounded(whole, 1_500_000)
-        guard s.range(of: "<[a-zA-Z/][^>]*>", options: .regularExpression) != nil else { return s }
+        // Every pattern here stops at the next "<" and after a bounded length: an unclosed "<" must not make the
+        // search run to the end of the text again and again (one such mail stalled every mail check).
+        guard s.range(of: "<[a-zA-Z/][^<>]{0,2000}>", options: .regularExpression) != nil else { return s }
         var t = withoutBlocks(s)
         t = t.replacingOccurrences(of: "(?i)<br\\s*/?>|</p>|</tr>|</div>|</h\\d>|</li>", with: "\n", options: .regularExpression)
-        t = t.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
+        t = t.replacingOccurrences(of: "<[^<>]{1,2000}>", with: " ", options: .regularExpression)
         let entities = ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'",
                         "&ndash;": "–", "&mdash;": "—", "&rarr;": "→", "&auml;": "ä", "&ouml;": "ö", "&uuml;": "ü",
                         "&Auml;": "Ä", "&Ouml;": "Ö", "&Uuml;": "Ü", "&szlig;": "ß"]

@@ -244,7 +244,12 @@ struct BookingEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Sichern") {
                         if booking.end < booking.start { booking.end = booking.start }
-                        BookingStore.shared.store(booking)
+                        // the days as picked here, in the form that reads the same in every time zone (on a copy:
+                        // the date fields on screen must not jump while the sheet closes)
+                        var kept = booking
+                        kept.start = TravelBooking.stored(day: booking.start)
+                        kept.end = TravelBooking.stored(day: booking.end)
+                        BookingStore.shared.store(kept)
                         // an assistant's proposal only counts as dealt with once what was decided is really kept;
                         // otherwise it shows up again instead of getting lost
                         let text = booking.access ?? ""

@@ -1354,7 +1354,10 @@
   "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.",
   "Schutz der Türcodes ausschalten",
   "Unlesbare Antwort vom KI-Dienst (HTTP %lld).",
-  "Der KI-Dienst hat die Anfrage abgelehnt (%@)."
+  "Der KI-Dienst hat die Anfrage abgelehnt (%@).",
+  "✈️ %@: Storno-Mail prüfen",
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.",
+  " Deine bisherigen Flüge bleiben deshalb erhalten."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

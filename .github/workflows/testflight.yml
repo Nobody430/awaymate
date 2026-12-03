@@ -110,8 +110,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
 
+      # also after a later failure or a cancelled run: a certificate that was made but not remembered could never be
+      # replaced by this workflow again, and Apple allows only two
       - name: Save signing certificate
-        if: steps.signing.outputs.new_cert != ''
+        if: always() && steps.signing.outputs.new_cert != ''
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/certcache

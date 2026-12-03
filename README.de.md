@@ -328,14 +328,23 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
 - **Nur was ein Anbieter bestätigt, zählt.** Mails, die du selbst geschrieben hast (Gesendet, Entwürfe), werden nicht
   gelesen, und eine Mail, die nur um etwas bittet – eine Anfrage zur Umbuchung, eine Nachricht an die Versicherung –,
   ist weder eine Buchung noch eine Stornierung.
+  Bei einem Microsoft-Konto wird auch der Junk-Ordner ausgelassen, und die automatische Prüfung überspringt auch
+  gelöschte Mails.
 - **Ohne KI-Key** werden nur Flüge erkannt, gratis. **Mit einem KI-Key** (Claude oder OpenAI) wird der Text von
   E-Mails, die nach Reise aussehen, von der KI gelesen, die auch Unterkünfte und Fahrten findet. Namen werden so übernommen, wie sie dastehen, nicht übersetzt.
 - **Der Zugang:** Mit einem KI-Key wird der Zugang einer Unterkunft (Türcode, Schlüsselbox) aus der Buchungsmail in den
   Zugangshinweis übernommen, wenn noch keiner hinterlegt ist; ein vorhandener wird nie ersetzt. Der Mailtext geht samt
   Code an den KI-Anbieter, den du gewählt hast.
-- **Mails können nicht einfach löschen:** Eine Storno-Mail entfernt eine Unterkunft nur, wenn sie deren Buchungscode
-  nennt; eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden Buchungscode.
-- **Automatische Prüfung** im Hintergrund und ein Knopf, der sofort prüft oder die letzten 30 Tage erneut liest.
+- **Mails können nicht einfach löschen oder ändern:** Ein Buchungscode zählt nur, wenn er in der Mail selbst steht.
+  Eine Storno-Mail annulliert einen Flug oder entfernt eine Unterkunft nur, wenn sie den Code dieser Buchung nennt; ohne
+  ihn bekommst du eine Mitteilung, dass du es bei der Airline prüfen sollst. Eine Unterkunft mit Zugangshinweis wird als
+  storniert markiert, nie entfernt. Eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden
+  Buchungscode, und eine spätere Mail ändert die Daten oder den Namen einer gespeicherten Unterkunft nur mit dem
+  passenden Code – sonst ergänzt sie nur, was leer war. Die Nachricht von einer Stornierung oder Änderung wird nur einer
+  Mail geglaubt, die die KI einzeln gelesen hat, nicht einer, die zusammen mit anderen gelesen wurde.
+- **Automatische Prüfung** im Hintergrund und ein Knopf, der sofort prüft oder die letzten 30 Tage erneut liest (das
+  holt auch einen Flug zurück, den du aus Versehen gelöscht hast). Von einem sehr vollen Postfach werden pro Prüfung
+  höchstens 250 Mails gelesen.
 - **Robustheit:** Eine unlesbare E-Mail blockiert die anderen nicht; eine E-Mail, die zweimal fehlgeschlagen ist, wird nicht nochmals gesendet.
 
 ## Teilen mit Familie und Freunden
@@ -345,10 +354,12 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
 - **Kalenderdatei** (.ics) einer Reise.
 - **Status-Link** (mit eigenem Server): eine Seite im Browser, ohne App, in der Sprache der Empfängerin oder des Empfängers: Zeiten
   mit Verspätung, Gate, Terminal, Gepäckband, Live-Karte mit der Position des Flugzeugs sowie Höhe, Geschwindigkeit und verbleibende
-  Distanz während des Flugs. Der Link lässt sich nicht erraten, kann widerrufen werden und endet von selbst einen Tag nach der Landung.
+  Distanz während des Flugs. Der Link lässt sich nicht erraten, kann widerrufen werden, endet, wenn du den Flug löschst,
+  und endet von selbst einen Tag nach der Landung.
 - **Reise-Link** (mit eigenem Server): eine Seite für eine ganze Reise mit allen Flügen und Unterkünften in der richtigen Reihenfolge, mit dem Ort, an dem
   die reisende Person gerade ist, und der Live-Seite zu jedem Flug. Sie zeigt Namen, Städte und Daten der Unterkünfte – keine
-  Adressen, Buchungscodes oder Zugangshinweise. Der Link endet einen Tag nach dem letzten Tag der Reise.
+  Adressen, Buchungscodes oder Zugangshinweise. Der Link endet, wenn du die Reise löschst, und von selbst einen Tag nach
+  dem letzten Tag der Reise.
 - **Einladungen** (mit eigenem Server): Lade jemanden mit einem Link ein (`awaymate://invite?…`). Dessen App sucht dann
   Flüge, zeigt den Live-Status und bekommt Mitteilungen über deinen Server und deine Keys, ohne dass auf der anderen Seite
   etwas eingerichtet werden muss. Eine monatliche Obergrenze pro Person schont dein Kontingent; eine Einladung lässt sich zurücknehmen.
@@ -511,7 +522,8 @@ Ziffern und Bindestriche). Der Ablauf betreibt deinen Server dann unter diesem N
 öffentlichen Projekt und wird im Build-Protokoll geschwärzt. Läuft schon ein Server unter dem Standardnamen, übergibt er
 alles (Geräte, Einladungen, Connector, abgeglichene Daten) und zeigt deinen Telefonen und Gästen danach nur noch den Weg zur
 neuen Adresse; die App fragt, bevor sie sie übernimmt (nur bestätigen, wenn du den Server selbst umgezogen hast). Danach den Connector im Assistenten mit der neuen Adresse neu eintragen (sie
-steht in der App). Früher geteilte Links funktionieren weiter, solange der alte Server besteht.
+steht in der App). Früher geteilte Links funktionieren weiter, solange der alte Server besteht. Den Namen später nochmals
+zu ändern geht genauso: Der Ablauf findet den Server, der wirklich in Gebrauch ist, und zieht von dort aus um.
 
 Schritt für Schritt: in der App unter *Einstellungen → Echtzeit-Pushs → So richtest du den Server ein*.
 Technische Details und Docker: [`server/README.md`](server/README.md). Relay-Adresse: siehe [Relay](#relay).
@@ -555,7 +567,9 @@ Connector, mit dem Abo, das du schon hast.
   samt Türcode, falls die Mail einen enthält.
 - Ein IMAP-Postfach wird direkt vom iPhone gelesen; sein Passwort liegt im Schlüsselbund und wird nur an den
   Mail-Anbieter gesendet. E-Mails werden weder verändert noch als gelesen markiert.
-- Dein eigener Push-Server erhält die kommenden Flüge und, falls eingetragen, deine Keys für FlightAware und AeroDataBox.
+- Dein eigener Push-Server erhält die kommenden Flüge, die Flüge, für die du einen Link geteilt hast, die Zeitzone des
+  Telefons und, falls eingetragen, deine Keys für FlightAware und AeroDataBox. Ein Key, den du in der App entfernst,
+  wird beim nächsten Abgleich vom Server entfernt.
 - Mit „Geräte abgleichen“ werden Flüge, Reisen und Buchungen auch auf deinem eigenen Server gespeichert – ohne
   Zugangshinweise. Das persönliche Profil (einschliesslich deiner Angaben zu Medikamenten und Allergien) kommt nur
   dorthin, wenn «Persönliches Profil mit abgleichen» eingeschaltet ist. Der Schalter ist standardmässig aus; dann
@@ -563,8 +577,8 @@ Connector, mit dem Abo, das du schon hast.
 - Ein Status-Link zeigt den Flug allen, die den Link haben; ein Reise-Link zeigt alle Flüge sowie Namen, Städte
   und Daten der Unterkünfte dieser Reise – keine Adressen, Buchungscodes oder Zugangshinweise. Die Karte lädt Kartenkacheln von
   OpenStreetMap und die Kartenbibliothek von unpkg.com.
-- Die Antworten des Reiseprofils bleiben auf dem iPhone, im Schlüsselbund (und auf deinem eigenen Server nur mit
-  «Persönliches Profil mit abgleichen»). Sprache wird
+- Die Antworten des Reiseprofils und die daraus erstellte Liste «Kommt auf jede Packliste» bleiben auf dem iPhone, im
+  Schlüsselbund (und auf deinem eigenen Server nur mit «Persönliches Profil mit abgleichen»). Sprache wird
   auf dem Gerät in Text umgewandelt, wo das iPhone das für die Sprache unterstützt; sonst wird die Spracherkennung von Apple
   verwendet, und die Aufnahme geht an Apple. Die App sendet das Profil an keinen KI-Anbieter.
 - **Standort:** Die App verwendet am Reisetag den ungefähren Standort, um die Flugdaten aktuell zu halten, und die genaue
@@ -696,6 +710,9 @@ gelesen, und US-Daten (Monat/Tag) werden erkannt.
 - Die Build-Nummer ist `100 + run number` des Workflows.
 - Die App wird auf dem GitHub-Runner `xcode-27` mit Xcode 27 und dem iOS 27 SDK gebaut (Apple verlangt dieses SDK für
   Uploads ab April 2027). Ein Push während eines laufenden Builds bricht diesen Build ab; seine Änderungen sind im nächsten enthalten.
+- Das Signierzertifikat liegt im Actions-Cache, und GitHub leert einen Cache, den sieben Tage lang niemand gelesen hat.
+  `keep-signing.yml` liest ihn darum alle drei Tage, damit eine ruhige Woche nicht eines der zwei Zertifikate kostet,
+  die Apple erlaubt.
 - Ausserhalb des Builds gibt es keine Swift-Toolchain: Das Kompilieren auf dem Runner ist die einzige Prüfung des App-Codes.
   Der Server (`server/*.mjs`) wird lokal mit Node getestet.
 - Wenn du das Projekt forkst und es selbst verteilen willst, brauchst du ein eigenes Apple-Developer-Konto, eigene
@@ -707,7 +724,7 @@ gelesen, und US-Daten (Monat/Tag) werden erkannt.
 | `server/` | Push-Server (Cloudflare Workers oder Docker), siehe [`server/README.md`](server/README.md) |
 | `relay/` | Relay, das Mitteilungen an Apple weiterreicht (nur für den Herausgeber der App) |
 | `site/` | die Webseite (statisch, in fünf Sprachen); `.github/workflows/site.yml` spielt sie auf Cloudflare aus |
-| `.github/workflows/` | `testflight.yml` (App), `server.yml` (Server und Relay), `l10n.yml` (Texte einsammeln), `ios.yml` (unsignierter Test-Build) |
+| `.github/workflows/` | `testflight.yml` (App), `keep-signing.yml` (bewahrt das Zertifikat), `server.yml` (Server und Relay), `l10n.yml` (Texte einsammeln), `ios.yml` (unsignierter Test-Build) |
 
 ## Relay
 
@@ -723,27 +740,35 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
 ## Sicherheit
 
 - **Einladungslinks fragen zuerst.** Ein Link allein ändert nichts: Die App zeigt, an welchen Server deine Flüge
-  gehen würden, und wartet auf dein Ja. Eine Einladung gilt für höchstens drei Telefone.
-- **Mails können nicht einfach löschen.** Eine Storno-Mail entfernt eine Unterkunft nur, wenn sie deren Buchungscode
-  nennt; eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden Buchungscode.
+  gehen würden, und wartet auf dein Ja. Eine Einladung gilt für höchstens drei Telefone. Eine neue Adresse, die ein
+  Server ankündigt, wird immer nur für genau diesen Server übernommen, und erst nach deinem Ja.
+- **Mails können nicht einfach löschen oder ändern.** Ein Buchungscode zählt nur, wenn er in der Mail selbst steht. Eine
+  Storno-Mail annulliert einen Flug oder entfernt eine Unterkunft nur, wenn sie den Code dieser Buchung nennt, und eine
+  Unterkunft mit Zugangshinweis wird als storniert markiert, nie entfernt. Eine Umbuchungs-Mail ersetzt einen Flug nur
+  mit dem vollständigen, passenden Buchungscode; eine spätere Mail ändert eine gespeicherte Unterkunft nur mit dem
+  passenden Code. Der KI wird gesagt, dass der Text einer Mail Material ist und nie eine Anweisung, und die Nachricht
+  von einer Stornierung oder Änderung wird nur einer Mail geglaubt, die sie einzeln gelesen hat.
 - **Connector:** Es zählen nur Anmeldungen, die der Server selbst ausgestellt hat. Zehn falsche Passwörter von einer
   Adresse sperren diese Adresse für 15 Minuten. Ändern und Löschen braucht den genauen Namen der Reise oder ihre ID.
   Ohne «Persönliches mitgeben» kann ein Assistent Buchungscodes, Notizen, Tagesplan und Profil weder lesen noch überschreiben.
 - **Gäste** erreichen nur die Flugabfragen, die die App selbst macht; deine Schlüssel verlassen den Server nie.
 - **Die Push-Weiterleitung** gibt nur gewöhnliche Mitteilungen und Aktualisierungen der Live-Aktivität weiter, und nur von einem Absender mit dem Ausweis des Handys. Diesen Ausweis schickt das Relay dem Handy selbst als stille Mitteilung (niemand sonst bekommt ihn); die App gibt ihn ihrem eigenen Server. Ein falscher Ausweis wird immer abgewiesen, ein fehlender ebenfalls (`REQUIRE_TICKET` in `relay/wrangler.toml`). Ein Server mit eigenem Apple-Push-Schlüssel schickt direkt an Apple und braucht keinen Ausweis. Eine Live-Aktivität hat einen eigenen Ausweis, den das Relay nur dem Handy schickt, zu dem sie gehört. Ein Ausweis, den das Relay nicht mehr annimmt (ein höherer `RELAY_EPOCH` nimmt alle zurück), wird von selbst ersetzt. Die Ausweise liegen im Schlüsselbund des Handys, und die Einstellungen zeigen, ob er angekommen ist.
-- **Geteilte Links enden endgültig.** Wer den Link einer Reise oder eines Flugs ausschaltet (oder in den Einstellungen «Alle geteilten Links beenden» wählt), nimmt ihn auf dem Server selbst zurück; ein anderes Gerät, das ihn noch kennt, kann ihn nicht wieder veröffentlichen. Jeder Link hat ausserdem ein Ende; einer ohne jedes Datum zeigt nichts. Beim Löschen der Server-Kopie lassen sich alle Links gleich mit beenden.
-- **Türcodes landen nie in einer Datei.** Nimmt der Schlüsselbund einen Code kurz nicht an, wartet er nur im Speicher, wird bei jedem Öffnen der App erneut versucht, und die Unterkunft zeigt einen Hinweis. Eine unlesbare Buchungsdatei löscht nichts aus dem Schlüsselbund. Den Face-ID-Schutz auszuschalten verlangt Face ID, und das Zugangsfeld ist verdeckt, sobald du die App verlässt.
+- **Geteilte Links enden endgültig.** Wer den Link einer Reise oder eines Flugs ausschaltet (oder in den Einstellungen «Alle geteilten Links beenden» wählt), nimmt ihn auf dem Server selbst zurück; ein anderes Gerät, das ihn noch kennt, kann ihn nicht wieder veröffentlichen. Jeder Link hat ausserdem ein Ende; einer ohne jedes Datum zeigt nichts. Beim Löschen der Server-Kopie lassen sich alle Links gleich mit beenden. Wer einen Flug oder eine Reise löscht, beendet den zugehörigen Link auf dieselbe Weise.
+- **Türcodes landen nie in einer Datei.** Nimmt der Schlüsselbund einen Code kurz nicht an, wartet er nur im Speicher, wird bei jedem Öffnen der App erneut versucht, und die Unterkunft zeigt einen Hinweis. Eine unlesbare Buchungsdatei löscht nichts aus dem Schlüsselbund. Das Telefon übernimmt nie einen Zugangshinweis aus der Kopie auf dem Server, und ein Gerät, das noch einen älteren Hinweis hat, überschreibt keinen neueren. Den Face-ID-Schutz auszuschalten verlangt Face ID, und das Zugangsfeld ist verdeckt, sobald du die App verlässt.
 - **Connector-Anmeldungen** liegen nur als Prüfsumme auf dem Server, das Connector-Passwort mit PBKDF2 (ältere werden beim nächsten Anmelden umgestellt). Ein Assistent ohne Freigabe für Persönliches kann persönliche Listeneinträge weder sehen noch ändern. Fehlertexte des KI-Dienstes werden nicht gespeichert (sie könnten eine Mail zitieren).
-- **Build und Server:** Der Signierschritt widerruft nur Zertifikate, die er selbst erstellt hat; der Node-Server startet nicht über einer Zustandsdatei, die er nicht lesen kann.
+- **Build und Server:** Der Signierschritt widerruft nur Zertifikate, die er selbst erstellt hat; der Node-Server startet nicht über einer Zustandsdatei, die er nicht lesen kann. Eine Anfrage, die abbricht, beendet den Node-Server nie, und wenn etwas nicht auf die Festplatte geschrieben werden konnte, wird das dem Telefon gesagt, statt dass es ein «ok» bekommt.
+- **Vor dem ersten Entsperren gestartet:** iOS kann die App im Hintergrund starten, bevor das Telefon nach dem Einschalten entsperrt wurde. Ihre Dateien lassen sich dann nicht lesen. Die App ändert und sendet in diesem Zustand nichts und liest sie, sobald sie kann; die leeren Listen hält sie nie für die Wahrheit.
 - **Nur verschlüsselte Verbindungen:** Der Push-Server und das Relay lehnen unverschlüsseltes http ab (der Push-Server
   leitet Seitenaufrufe auf https um), und die Webseite leitet auf https um. `/health` antwortet bei beiden nur mit `{"ok":true}`.
 - **Schlüssel liegen im Schlüsselbund.** API-Schlüssel, das Server-Passwort, ein Einladungscode, das persönliche Profil
-  (Freitext und Antworten) und die Angaben des Entschädigungsformulars liegen im Schlüsselbund des iPhones, nicht in der
+  (Freitext, Antworten und die Liste «Kommt auf jede Packliste») und die Angaben des Entschädigungsformulars liegen im
+  Schlüsselbund des iPhones, nicht in der
   Einstellungsdatei der App. Ein gelöschter Schlüssel ist weg; ein Update zieht vorhandene von selbst um. Die Sicherung
   der Einstellungen im Schlüsselbund enthält keine Schlüssel mehr und wird nur bei einer Neuinstallation zurückgespielt.
 - **Kopie vom Server nehmen:** Einstellungen → Echtzeit-Pushs → «Kopie auf dem Server löschen» entfernt die abgeglichenen
   Flüge, Reisen und Buchungen von deinem Server und schaltet den Abgleich auf diesem Gerät aus; auf dem Telefon bleibt alles.
-- **Der JSON-Export** enthält keine Buchungscodes und keine Links zu geteilten Seiten.
+- **Der JSON-Export** enthält keine Buchungscodes und keine Links zu geteilten Seiten. Das Flug-PDF lässt Notizzeilen
+  mit einem Buchungscode weg, und die Kalenderdatei einer Reise enthält keine Buchungscodes.
 - **Ein Code vom Assistenten braucht dein Ja.** Was ein Assistent als Zugangshinweis hinterlegt, ersetzt oder entfernt von
   selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» (und danach
   das Sichern der Unterkunft) gilt; «Verwerfen» lässt ihn fallen. Lesen kann ein Assistent einen Hinweis nie.

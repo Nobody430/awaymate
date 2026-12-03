@@ -180,10 +180,26 @@ final class TripStore {
         d.dateDecodingStrategy = .iso8601
         let loaded = SafeFile.load([Trip].self, from: file, decoder: d)
         writable = loaded.writable
+        locked = loaded.locked
         trips = loaded.value ?? []
     }
 
     @ObservationIgnored private var writable = true
+    /// The file is there but could not be read yet (phone not unlocked since it was switched on)
+    @ObservationIgnored private(set) var locked = false
+
+    /// Reads the file again once that is possible (see StoreLock).
+    func reloadIfLocked() {
+        guard locked else { return }
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        let loaded = SafeFile.load([Trip].self, from: file, decoder: d)
+        guard !loaded.locked else { return }
+        writable = loaded.writable
+        locked = false
+        trips = loaded.value ?? []
+        shareWithWidget()
+    }
 
     private func save() {
         guard writable else { return }
@@ -196,6 +212,7 @@ final class TripStore {
 
     /// The trips still ahead (or under way) for the countdown widget: only name, days and the number of flights.
     func shareWithWidget() {
+        guard !locked else { return }
         let today = Calendar.current.startOfDay(for: Date())
         let list = trips.filter { Calendar.current.startOfDay(for: $0.end) >= today }
             .sorted { $0.start < $1.start }.prefix(5)
@@ -269,9 +286,13 @@ final class TripStore {
         trips.sort { $0.start > $1.start }
         save()
         DeviceSync.scheduleSync()
+        // a trip with a public page: the page follows what was changed
+        if t.shareToken != nil { PushClient.scheduleSync() }
     }
 
     func delete(_ ids: [UUID]) {
+        // a deleted trip's public page ends with it – also where another device still lists the trip
+        for t in trips where ids.contains(t.id) { PushClient.revokeShare(t.shareToken) }
         trips.removeAll { ids.contains($0.id) }
         save()
         DeviceSync.noteDeleted(ids)

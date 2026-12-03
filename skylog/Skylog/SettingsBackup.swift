@@ -8,7 +8,7 @@ enum SettingsBackup {
                                   "outlookClientID", "passengerName", "pushServerURL", "pushServerToken", "homeStation", "homeAirport",
                                   "passportExpiry", "travelQuiz", "personalPacking", "aboutMe"]
     private static let flags = ["autoRefresh", "notifyChanges", "reminders", "liveActivities", "mailWatch", "mailAutoAdd",
-                                "travelMode", "deviceSync"]
+                                "travelMode", "deviceSync", "profileSync"]
 
     /// Writes the ordinary settings to the keychain (only when something changed). Keys and passwords are not part
     /// of it any more: they have their own keychain entries (see Secrets) and survive a reinstall by themselves.

@@ -1354,7 +1354,10 @@
   "Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.": "Not stored safely yet – the keychain is not taking the code right now. Keep the app open, it will try again.",
   "Schutz der Türcodes ausschalten": "Switch off the door code protection",
   "Unlesbare Antwort vom KI-Dienst (HTTP %lld).": "Unreadable answer from the AI service (HTTP %lld).",
-  "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "The AI service refused the request (%@)."
+  "Der KI-Dienst hat die Anfrage abgelehnt (%@).": "The AI service refused the request (%@).",
+  "✈️ %@: Storno-Mail prüfen": "✈️ %@: check cancellation email",
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.": "An email says your flight on %@ has been cancelled. It does not mention your booking code – check directly with the airline.",
+  " Deine bisherigen Flüge bleiben deshalb erhalten.": " Your existing flights are therefore kept."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

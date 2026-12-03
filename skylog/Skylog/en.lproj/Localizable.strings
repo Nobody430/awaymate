@@ -6,6 +6,7 @@
 " (Tipp: Reiseprofil in den Einstellungen ausfüllen)." = " (Tip: fill in the travel profile in Settings).";
 " (geplant waren %lld Min.). Sprich früh mit der Crew oder dem Transfer-Schalter." = " (%lld min were planned). Talk to the crew or the transfer desk early.";
 " Achtung: %lld Mails konnten nicht gelesen werden (%@) – später nochmal scannen." = " Note: %lld emails could not be read (%@) – scan again later.";
+" Deine bisherigen Flüge bleiben deshalb erhalten." = " Your existing flights are therefore kept.";
 " Gepäckband %@." = " Baggage belt %@.";
 " Terminal %@." = " Terminal %@.";
 " an Gate %@" = " at gate %@";
@@ -505,6 +506,7 @@
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "A suggestion from your assistant – check opening hours, prices and safety on site. Before ordering, look at the destination the ride app shows.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "A suggestion by your assistant – check opening hours, prices and the safety situation on site. Have it changed in the chat.";
 "Ein: Zugangscodes deiner Unterkünfte erscheinen erst nach Face ID oder dem Code des iPhones und bleiben danach fünf Minuten sichtbar." = "On: the access codes of your stays only appear after Face ID or your iPhone passcode and then stay visible for five minutes.";
+"Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline." = "An email says your flight on %@ has been cancelled. It does not mention your booking code – check directly with the airline.";
 "Eine andere Quelle meldet Gate %@. Bitte auf den Anzeigen am Flughafen prüfen." = "Another source reports gate %@. Please check the displays at the airport.";
 "Eingefügter Text" = "Pasted text";
 "Eingeladen" = "Invited";
@@ -1350,6 +1352,7 @@
 "„Standardliste wiederherstellen“ löscht alle eigenen und von der KI ergänzten Punkte." = "“Restore the default list” deletes all items you or the AI added.";
 "„default-application“ → „Authorization“ → den „Application Key“ kopieren." = "“default-application” → “Authorization” → copy the “Application Key”.";
 "✈️ %@ storniert" = "✈️ %@ cancelled";
+"✈️ %@: Storno-Mail prüfen" = "✈️ %@: check cancellation email";
 "✈️ Flug umgebucht" = "✈️ Flight rebooked";
 "✈️ Flug umgebucht?" = "✈️ Flight rebooked?";
 "✈️ Neuer Flug hinzugefügt" = "✈️ New flight added";

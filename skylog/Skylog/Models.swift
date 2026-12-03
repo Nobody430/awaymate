@@ -221,6 +221,9 @@ struct Flight: Identifiable, Codable, Hashable {
     var lastNotifiedDeparture: Date? = nil
     /// Last change on any device (for the sync between devices)
     var modified: Date? = nil
+    /// When seat, notes or booking code were last typed (here, on another device, or stored by an assistant). The
+    /// sync keeps these three by this stamp: an automatic refresh, which changes `modified`, must not undo them.
+    var edited: Date? = nil
     /// Random id of the public status link shared with family & friends (nil = not shared)
     var shareToken: String? = nil
     /// Which source the times of this record came from ("flightaware" / "aerodatabox") and when –
@@ -280,7 +283,21 @@ struct Flight: Identifiable, Codable, Hashable {
     }
 
     var sortDate: Date {
-        departure.scheduled ?? departure.best ?? Fmt.apiDate.date(from: date) ?? .distantPast
+        if let known = departure.scheduled ?? departure.best { return known }
+        guard let phoneMidnight = Fmt.apiDate.date(from: date) else { return .distantPast }
+        // Without times the day is all there is, and it is the day at the departure airport. The phone's midnight is
+        // still the evening before at an airport further west, so such a flight was shown a day early: there the
+        // airport's own midnight is taken. Further east the phone's midnight already lies on the right day at the
+        // airport and stays, because trips and statistics count by the phone's day.
+        guard let zone = departure.timeZone.flatMap({ TimeZone(identifier: $0) }) else { return phoneMidnight }
+        // Midnight of that date read as if it were UTC, then moved by the airport's distance to UTC. That distance is
+        // asked twice because it can change around that night (summer time); the later answer is taken, so the result
+        // never falls on the evening before.
+        let phoneZone: TimeZone = Fmt.apiDate.timeZone ?? TimeZone.current
+        let asUTC = phoneMidnight.addingTimeInterval(TimeInterval(phoneZone.secondsFromGMT(for: phoneMidnight)))
+        let first = asUTC.addingTimeInterval(TimeInterval(-zone.secondsFromGMT(for: asUTC)))
+        let second = asUTC.addingTimeInterval(TimeInterval(-zone.secondsFromGMT(for: first)))
+        return max(phoneMidnight, first, second)
     }
 
     var computedDistanceKm: Double? {

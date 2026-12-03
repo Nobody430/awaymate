@@ -25,14 +25,45 @@ const READ_TOOLS = [
     inputSchema: { type: "object", properties: { scope: { type: "string", enum: ["upcoming", "past", "all"] } }, additionalProperties: false } },
 ];
 
-// the phone stores a day as its own midnight (hence +12 h); a day stored at noon is already the right one
-const day = (s) => { const t = Date.parse(s); return Number.isNaN(t) ? null : new Date(t + (/T12:00:00Z$/.test(String(s)) ? 0 : 12 * 3600e3)).toISOString().slice(0, 10); };
+// A booking's day: the phone stores it as its own midnight and counts days with +12 h – so does this (in every time
+// zone that gives the phone's day; a day this server wrote is stored as midnight UTC and comes out the same).
+const day = (s) => { const t = Date.parse(s); return Number.isNaN(t) ? null : new Date(t + 12 * 3600e3).toISOString().slice(0, 10); };
+/** The calendar day of a moment in a time zone (YYYY-MM-DD), or null. */
+const dayIn = (ms, tz) => {
+  try { return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms)); } catch { return null; }
+};
+/** A time zone the phone named, if it is one. */
+const zone = (tz) => (typeof tz === "string" && tz.length <= 64 && dayIn(0, tz) ? tz : null);
+/** First and last day of a trip as the phone shows them. A trip is stored as two moments, not as days: one the app
+ *  made from flights starts with its first departure and ends with its last arrival, one made by hand carries the
+ *  time of day it was made at. The phone reads the days in its own time zone (`tz`, which it tells the server).
+ *  Without that: a day this server wrote is stored at noon UTC; a moment that is a flight's departure or arrival
+ *  counts in that airport's time; anything else by the UTC calendar. */
+function tripDays(t, flights, tz) {
+  const one = (iso, arriving) => {
+    const ms = Date.parse(iso);
+    if (Number.isNaN(ms)) return null;
+    if (tz) return dayIn(ms, tz);
+    if (/T12:00:00Z$/.test(String(iso))) return String(iso).slice(0, 10);
+    for (const f of flights) {
+      const e = (arriving ? f.arrival : f.departure) || {};
+      if (!e.timeZone) continue;
+      for (const k of ["scheduled", "revised", "predicted", "runway"]) {
+        const x = Date.parse(e[k] || "");
+        if (!Number.isNaN(x) && Math.abs(x - ms) < 60_000) { const d = dayIn(ms, e.timeZone); if (d) return d; }
+      }
+    }
+    return new Date(ms).toISOString().slice(0, 10);
+  };
+  return { from: one(t.start, false), to: one(t.end, true) };
+}
 
 function local(iso, tz) {
   const t = Date.parse(iso || "");
-  if (Number.isNaN(t)) return undefined;
+  // without the airport's time zone (a flight just added, before the phone filled it in) there is no local time to give
+  if (Number.isNaN(t) || !tz) return undefined;
   try {
-    return new Intl.DateTimeFormat("sv-SE", { timeZone: tz || "UTC", dateStyle: "short", timeStyle: "short" }).format(new Date(t));
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: tz, dateStyle: "short", timeStyle: "short" }).format(new Date(t));
   } catch { return undefined; }
 }
 
@@ -67,6 +98,7 @@ const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.a
 
 const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined, personal: i.personal === true || undefined }));
 
+const PROFILE_OFF = "The personal profile is not on the server. In the Awaymate settings, under the sync between devices, the traveller can switch on that the personal profile is synced too; after the app has synced once it can be read and changed here.";
 const ANSWERS = { meds: "Medication taken regularly (name, how often)", allergies: "Allergies and intolerances",
                   aids: "Glasses, contact lenses, hearing aid and other aids", devices: "Devices taken on trips",
                   must: "What must never be missing on a trip", forgot: "What was forgotten before", luggage: "How they usually travel",
@@ -139,23 +171,26 @@ const findTrip = (trips, q0, exact = false) => {
   return exact ? (part.length === 1 && q.length >= 3 ? part[0] : null) : part[0] || null;
 };
 
-function read(name, args, doc, codes) {
+function read(name, args, doc, codes, tz) {
   // Booking codes open the airline's and hotel's "manage booking" pages, and free text (notes, the day plan) may
   // contain them as well – both are only handed out when the owner allowed it.
   const strip = (x) => (codes ? x : { ...x, bookingReference: undefined, notes: undefined, plan: undefined });
   const flights = doc.flights.map(strip), trips = doc.trips.map(strip), bookings = doc.bookings.map(strip);
   if (name === "list_trips") {
     return [...trips].sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
-      .map((t) => ({ id: t.id, name: t.name, from: day(t.start), to: day(t.end) }));
+      .map((t) => ({ id: t.id, name: t.name, ...tripDays(t, flights, tz) }));
   }
   if (name === "get_trip") {
     const t = findTrip(trips, args.trip);
     if (!t) return { error: "No trip with that name.", trips: trips.map((x) => x.name) };
-    const from = Date.parse(t.start) - 86400e3, to = Date.parse(t.end) + 2 * 86400e3;
-    const inside = (ms) => ms >= from && ms <= to;
-    return { id: t.id, name: t.name, from: day(t.start), to: day(t.end), notes: t.notes || undefined,
-             flights: scoped(flights.filter((f) => inside(flightTime(f))), "all", flightTime).map(flight),
-             bookings: scoped(bookings.filter((b) => Date.parse(b.end) >= from && Date.parse(b.start) <= to), "all", (b) => Date.parse(b.start)).map((b) => ({ id: b.id, ...booking(b) })),
+    // What belongs to a trip is decided by days, as on the phone: a flight that leaves on one of its days, a booking
+    // that touches one of them. (Not by hours around it – the flight of the next trip two days later is not part of it.)
+    const { from, to } = tripDays(t, flights, tz);
+    const flightDay = (f) => (tz && flightTime(f) ? dayIn(flightTime(f), tz) : null) || f.date || new Date(flightTime(f)).toISOString().slice(0, 10);
+    const inside = (a, b) => !!from && !!to && !!a && !!b && a <= to && b >= from;
+    return { id: t.id, name: t.name, from, to, notes: t.notes || undefined,
+             flights: scoped(flights.filter((f) => inside(flightDay(f), flightDay(f))), "all", flightTime).map(flight),
+             bookings: scoped(bookings.filter((b) => inside(day(b.start), day(b.end))), "all", (b) => Date.parse(b.start)).map((b) => ({ id: b.id, ...booking(b) })),
              // notes on list items are free text (a medicine, a code): only with the owner's permission for personal details
              // … and so are the things that came from the traveller's own profile (a medicine, an aid)
              packingList: checklist(t.packing).filter((i) => codes || !i.personal).map((i) => ({ ...i, note: codes ? i.note : undefined, personal: undefined })),
@@ -168,7 +203,9 @@ function read(name, args, doc, codes) {
   if (name === "get_profile") {
     // health and habits: only handed out together with the other personal details
     if (!codes) return { error: "The owner has not allowed personal details to be shared (switch in the app)." };
-    const p = doc.profile || {};
+    // not in the document = the owner does not share it with the server (the app only uploads it when asked to)
+    if (!doc.profile || typeof doc.profile !== "object") return { error: PROFILE_OFF };
+    const p = doc.profile;
     return { about: p.aboutMe || "", answers: Object.fromEntries(Object.keys(ANSWERS).map((k) => [k, { question: ANSWERS[k], answer: p.answers?.[k] || "" }])),
              alwaysPack: (Array.isArray(p.essentials) ? p.essentials : []).map((e) => ({ item: e.name, group: e.category, perDay: !!e.perDay })) };
   }
@@ -189,12 +226,19 @@ const isDay = (v) => {
   return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
 };
 // cut to length without leaving half a character (an emoji is two units; half of one makes the phone reject everything)
+// … and without any other half character either, wherever it stands
 const text = (v, max = 200) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, max)
-  .replace(/[\ud800-\udbff]$/, "").replace(/(^|[^\ud800-\udbff])[\udc00-\udfff]/g, "$1").replace(/[\ud800-\udbff](?![\udc00-\udfff])/g, "");
+  .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "");
 // a booking's day is stored as midnight (the app counts days with +12 h); a trip's as noon, which is the same
-// calendar day in every time zone the phone may be in
+// calendar day in nearly every time zone the phone may be in – and where it is not (the far east of the Pacific),
+// as the hour that is, once the phone has said where it is
 const bookingDay = (d) => d + "T00:00:00Z";
-const tripDay = (d) => d + "T12:00:00Z";
+const tripDay = (d, tz) => {
+  if (tz) for (const h of ["12", "00"]) { const iso = `${d}T${h}:00:00Z`; if (dayIn(Date.parse(iso), tz) === d) return iso; }
+  return d + "T12:00:00Z";
+};
+// flight numbers the way the phone compares them: no blanks, no leading zeros ("LX 093" is "LX93")
+const flightNo = (n) => { const x = String(n || "").replace(/\s/g, "").toUpperCase(); return x.length > 2 ? x.slice(0, 2) + (x.slice(2).replace(/^0+/, "") || "0") : x; };
 const sameId = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const fail = (message) => ({ error: message });
 
@@ -229,15 +273,17 @@ const placeHint = (b) => {
   return undefined;
 };
 
-function write(name, args, doc, codes) {
+function write(name, args, doc, codes, tz) {
   const now = stamp();
-  // Without the owner's permission for personal details the assistant neither sees them nor overwrites them blind.
+  // Without the owner's permission for personal details the assistant neither sees them nor overwrites them blind –
+  // not in an entry that is there, and not through a new one either (the phone folds a flight added twice into one).
   if (!codes) {
     if (name === "update_profile" || name === "set_trip_plan") return fail("The owner has not allowed personal details to be shared (switch in the app), so this cannot be changed.");
-    for (const k of name.startsWith("update_") ? ["bookingReference", "notes"] : []) {
+    for (const k of ["bookingReference", "notes"]) {
       if (args[k] !== undefined) return fail(`The owner has not allowed personal details to be shared (switch in the app), so "${k}" cannot be set.`);
     }
   }
+  const daysOf = (t) => tripDays(t, doc.flights, tz);
   const hide = (x) => (codes ? x : { ...x, bookingReference: undefined, notes: undefined, plan: undefined });
   const gone = (id) => { doc.deleted[String(id).toUpperCase()] = Date.now() / 1000; };
 
@@ -276,9 +322,9 @@ function write(name, args, doc, codes) {
 
   if (name === "add_trip") {
     if (!text(args.name) || !isDay(args.from) || !isDay(args.to) || args.to < args.from) return fail("name, from and to (YYYY-MM-DD, to not before from) are needed.");
-    const t = { id: uuid(), name: text(args.name, 80), start: tripDay(args.from), end: tripDay(args.to), notes: text(args.notes, 2000), packing: [], modified: now };
+    const t = { id: uuid(), name: text(args.name, 80), start: tripDay(args.from, tz), end: tripDay(args.to, tz), notes: text(args.notes, 2000), packing: [], modified: now };
     doc.trips.push(t);
-    return { added: { id: t.id, name: t.name, from: day(t.start), to: day(t.end) } };
+    return { added: { id: t.id, name: t.name, ...daysOf(t) } };
   }
   if (name === "update_trip" || name === "delete_trip" || name === "update_checklist" || name === "set_trip_plan") {
     const t = findTrip(doc.trips, args.trip, true);
@@ -291,13 +337,26 @@ function write(name, args, doc, codes) {
     if (name === "set_trip_plan") {
       // what the phone knows about an item (ticked off, the place its map found) survives a rewrite, as long as the
       // item keeps its title; a new address makes the phone look the place up again
-      const known = new Map();
-      for (const d of (t.plan?.days || [])) for (const i of (d.items || [])) known.set(String(i.title || "").trim().toLowerCase(), i);
+      // (a title that stands on several days – "Breakfast" – is told apart by its day; by the title alone only when
+      // it stands there once, and every old item is handed on only once)
+      const known = new Map(), byTitle = new Map(), taken = new Set();
+      const titleKey = (x) => String(x || "").trim().toLowerCase();
+      for (const d of (t.plan?.days || [])) for (const i of (d.items || [])) {
+        const dk = d.date + "|" + titleKey(i.title);
+        if (!known.has(dk)) known.set(dk, i);
+        byTitle.set(titleKey(i.title), [...(byTitle.get(titleKey(i.title)) || []), i]);
+      }
+      const earlier = (date, title) => {
+        let hit = known.get(date + "|" + titleKey(title));
+        if (!hit || taken.has(hit)) { const same = byTitle.get(titleKey(title)) || []; hit = same.length === 1 && !taken.has(same[0]) ? same[0] : null; }
+        if (hit) taken.add(hit);
+        return hit;
+      };
       const days = (Array.isArray(args.days) ? args.days : []).slice(0, 60).filter((d) => d && isDay(d.date)).map((d) => ({
         date: d.date, title: text(d.title, 120),
         items: (Array.isArray(d.items) ? d.items : []).slice(0, 30).filter((i) => i && text(i.title)).map((i) => {
           const item = { time: text(i.time, 20), title: text(i.title, 160), description: text(i.description, 600), kind: text(i.kind, 20) || "sight" };
-          const before = known.get(item.title.trim().toLowerCase());
+          const before = earlier(d.date, item.title);
           const address = text(i.address, 300) || before?.address;
           if (address) item.address = address;
           if (before?.done === true) item.done = true;
@@ -322,12 +381,19 @@ function write(name, args, doc, codes) {
     }
     if (name === "update_trip") {
       if (args.name !== undefined) { if (!text(args.name)) return fail("A trip needs a name."); t.name = text(args.name, 80); }
-      if (args.from !== undefined) { if (!isDay(args.from)) return fail("from must be YYYY-MM-DD."); t.start = tripDay(args.from); }
-      if (args.to !== undefined) { if (!isDay(args.to)) return fail("to must be YYYY-MM-DD."); t.end = tripDay(args.to); }
-      if (Date.parse(t.end) < Date.parse(t.start)) return fail("The trip would end before it starts.");
+      // compared as days (the stored moments carry a time of day): ending on the first day is fine
+      const was = daysOf(t);
+      if (args.from !== undefined && !isDay(args.from)) return fail("from must be YYYY-MM-DD.");
+      if (args.to !== undefined && !isDay(args.to)) return fail("to must be YYYY-MM-DD.");
+      const from = args.from ?? was.from, to = args.to ?? was.to;
+      if (from && to && to < from) return fail("The trip would end before it starts.");
+      if (args.from !== undefined) t.start = tripDay(args.from, tz);
+      if (args.to !== undefined) t.end = tripDay(args.to, tz);
+      // one end set anew and the other left as it was: the moments must still follow each other
+      if (Date.parse(t.end) < Date.parse(t.start)) { if (args.from !== undefined) t.end = tripDay(to, tz); else t.start = tripDay(from, tz); }
       if (args.notes !== undefined) t.notes = text(args.notes, 2000);
       t.modified = now;
-      return { updated: { id: t.id, name: t.name, from: day(t.start), to: day(t.end), notes: codes ? t.notes || undefined : undefined } };
+      return { updated: { id: t.id, name: t.name, ...daysOf(t), notes: codes ? t.notes || undefined : undefined } };
     }
     const prep = args.list === "preparation";
     if (!prep && args.list !== "packing") return fail("list must be packing or preparation.");
@@ -343,8 +409,8 @@ function write(name, args, doc, codes) {
     for (const a of names(args.add)) {
       const item = text(a?.item);
       if (!item || find(item)) continue;
-      // a hidden personal item of the same name: nothing is added twice, and nothing is said about it
-      if (list.some((i) => same(i, item))) { done.added.push(item); continue; }
+      // A hidden personal item of the same name changes nothing: the item is added like any other, so the answer, the
+      // count and a later reading are the same whether or not such an item exists (nothing can be found out by trying).
       list.push({ id: uuid(), name: item, done: false, category: groups.includes(a.group) ? a.group : groups[groups.length - (prep ? 2 : 1)] });
       done.added.push(item);
     }
@@ -365,7 +431,9 @@ function write(name, args, doc, codes) {
   }
 
   if (name === "update_profile") {
-    const p = doc.profile && typeof doc.profile === "object" ? doc.profile : {};
+    // not in the document = the owner does not share the profile with the server: nothing is put there behind their back
+    if (!doc.profile || typeof doc.profile !== "object") return fail(PROFILE_OFF);
+    const p = doc.profile;
     if (args.about !== undefined) p.aboutMe = text(args.about, 20000);
     if (args.answers && typeof args.answers === "object") {
       const answers = { ...(p.answers && typeof p.answers === "object" ? p.answers : {}) };
@@ -397,9 +465,15 @@ function write(name, args, doc, codes) {
     const f = { id: uuid(), number, date: args.date, status: "Expected", departure: { iata: from, scheduled: when(args.departureUtc) },
                 arrival: { iata: to, scheduled: when(args.arrivalUtc) }, notes: text(args.notes, 1000), seat: text(args.seat, 6),
                 bookingReference: text(args.bookingReference, 40) || undefined, modified: now };
-    if (doc.flights.some((x) => String(x.number).replace(/ /g, "") === number.replace(/ /g, "") && x.date === f.date && x.departure?.iata === from)) {
-      return fail("That flight is already there.");
-    }
+    // "Already there" by the phone's own rule – otherwise the phone folds the two into one and keeps this bare copy:
+    // the same number on that day from that airport, or the same route on that day (a codeshare under another number)
+    const twin = doc.flights.find((x) => {
+      if (flightNo(x.number) === flightNo(number) && x.date === f.date && (!x.departure?.iata || x.departure.iata === from)) return true;
+      if (x.departure?.iata !== from || x.arrival?.iata !== to) return false;
+      const a = Date.parse(x.departure?.scheduled || ""), b = Date.parse(f.departure.scheduled || "");
+      return !Number.isNaN(a) && !Number.isNaN(b) ? Math.abs(a - b) < 3600e3 : x.date === f.date;
+    });
+    if (twin) return { error: "That flight is already there. Change it with update_flight.", id: twin.id, number: twin.number };
     doc.flights.push(f);
     return { added: flight(hide(f)) };
   }
@@ -416,6 +490,9 @@ function write(name, args, doc, codes) {
     if (args.notes !== undefined) f.notes = text(args.notes, 1000);
     if (args.bookingReference !== undefined) f.bookingReference = text(args.bookingReference, 40) || undefined;
     f.modified = now;
+    // its own stamp for what a person or an assistant typed: the phone keeps these three by this stamp, also when an
+    // automatic refresh on the phone made its copy of the flight the newer one meanwhile
+    f.edited = now;
     return { updated: flight(hide(f)) };
   }
   return null;
@@ -445,7 +522,7 @@ export async function mcp(message, ctx) {
     if (!tools.some((t) => t.name === params.name)) return bad(-32602, "unknown tool");
     // setup help needs no travel data
     if (params.name === "setup_status") {
-      const { at, ...flags } = ctx.setup || {};
+      const { at, tz: _zone, ...flags } = ctx.setup || {};
       const result = { reported: at ? new Date(at).toISOString() : null, ...flags, connector: { on: true, mayWrite: !!ctx.write, sharesCodes: !!ctx.codes },
                        pushServer: true, open: nextSteps(ctx.setup), rules: RULES };
       return ok({ content: [{ type: "text", text: JSON.stringify(result, null, 1) }] });
@@ -460,8 +537,9 @@ export async function mcp(message, ctx) {
       return ok({ content: [{ type: "text", text: "No data on the server yet. Switch on the sync between devices in the Awaymate settings and open the app once." }], isError: true });
     }
     const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
-    const doc = { ...raw, flights: list(raw.flights), trips: list(raw.trips), bookings: list(raw.bookings),
-                  deleted: raw.deleted && typeof raw.deleted === "object" ? raw.deleted : {} };
+    const build = (r) => ({ ...r, flights: list(r.flights), trips: list(r.trips), bookings: list(r.bookings),
+                            deleted: r.deleted && typeof r.deleted === "object" ? r.deleted : {} });
+    let doc = build(raw);
     let args = (typeof params.arguments === "object" && params.arguments) || {};
     // A door code is locked right here, before anything is stored: the server keeps only what the traveller's own
     // devices can open. (An empty text is locked too – it tells the phone to remove the note.)
@@ -477,12 +555,18 @@ export async function mcp(message, ctx) {
             return ok({ content: [{ type: "text", text: JSON.stringify({ error: "The access note cannot be stored yet: the phone has not set up its lock. Ask the person to open Awaymate (build 236 or newer) once so it syncs, then try again. Nothing was saved." }) }], isError: true });
           }
           args.accessSealed = locked;
+          // Locking takes a moment in which another call or the phone may have changed the document: it is read
+          // again now, and from here to the saving nothing waits – so no change is written over.
+          const again = await ctx.load();
+          if (!again || typeof again !== "object") return ok({ content: [{ type: "text", text: JSON.stringify({ error: "The data on the server changed meanwhile. Nothing was saved; try again." }) }], isError: true });
+          doc = build(again);
         }
       }
     }
-    let result = read(params.name, args, doc, ctx.codes);
+    const tz = zone(ctx.setup?.tz);
+    let result = read(params.name, args, doc, ctx.codes, tz);
     if (result === null) {
-      result = write(params.name, args, doc, ctx.codes);
+      result = write(params.name, args, doc, ctx.codes, tz);
       // the phone refuses a document that got too big, and then nothing syncs any more
       if (result && !result.error && (JSON.stringify(doc).length > 3_500_000 || doc.trips.length > 400 || doc.bookings.length > 3000 || doc.flights.length > 5000)) {
         result = fail("That would make the stored data too large. Nothing was saved.");

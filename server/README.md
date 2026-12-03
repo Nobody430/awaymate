@@ -38,7 +38,7 @@ the Live Activity.
 **Relay (only the app's publisher):** additionally `APNS_KEY_ID`, `APNS_KEY_P8`, `APPLE_TEAM_ID`.
 If these are set, the publisher's own server also sends directly to Apple.
 
-**Docker instead of Cloudflare:** `docker build -t skylog-push server && docker run -p 8080:8080 -v skylog:/data -e SERVER_TOKEN=… -e RELAY_URL=… -e PUBLIC_ORIGIN=https://push.example.com skylog-push`
+**Docker instead of Cloudflare:** `docker build -t skylog-push server && docker run --restart unless-stopped -p 127.0.0.1:8080:8080 -v skylog:/data -e SERVER_TOKEN=… -e RELAY_URL=… -e PUBLIC_ORIGIN=https://push.example.com -e TRUST_PROXY=1 skylog-push`
 (or Fly.io with `FLY_API_TOKEN` and `FLY_APP_NAME`). The image uses Node 22; for `PUBLIC_ORIGIN` and `TRUST_PROXY` see
 [below](#running-it-yourself-with-node-or-docker-two-settings).
 
@@ -140,6 +140,11 @@ number is missing. Changing or deleting a trip needs its exact name or id.
 
 On Cloudflare neither is needed.
 
+The Node server itself speaks plain http. It belongs behind a proxy of your own that does the encryption (Caddy,
+nginx, Fly.io): publish its port only to that proxy (`-p 127.0.0.1:8080:8080`) and set `TRUST_PROXY=1`, so that a
+request the proxy received unencrypted is refused. `--restart unless-stopped` brings the container back after a
+restart of the machine.
+
 ## Limits
 
 - The relay passes on only plain notifications and Live Activity updates, and only to the Awaymate app. It does not
@@ -161,5 +166,9 @@ If a server under the default name (`wrangler.toml`) already runs, the same run 
    anyone else gets 404 and learns nothing. A moved server checks no flights and sends nothing.
 
 Assistants sign in again at the new address. Once all devices and guests have moved, run the workflow "Remove the old
-push server" (or delete the Worker in Cloudflare); later runs see that it is gone and do not create it again.
+push server" (or delete the Worker in Cloudflare); later runs see that it is gone and do not create it again. That
+workflow deletes nothing unless the new server exists with its password set and the old one is already a signpost.
+
+Changing `SERVER_NAME` again later works the same way: the run follows the signposts from the default name to the
+server that is really in use, moves from there, and points every earlier signpost to the newest address.
 

@@ -4,6 +4,9 @@ import { DurableObject } from "cloudflare:workers";
 import { createEngine } from "./core.mjs";
 import { pushViaFetch, pushViaRelay } from "./apns.mjs";
 
+// compared without giving away how much of it was right
+const sameText = (a, b) => { if (typeof a !== "string" || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+
 export class SkylogState extends DurableObject {
   async engine() {
     if (this._engine) return this._engine;
@@ -38,6 +41,7 @@ export class SkylogState extends DurableObject {
         await storage.put("sync:meta", { rev, chunks });
       },
     };
+    this._cfg = cfg;
     this._engine = createEngine({ cfg, state, sendPush, store, log: (...a) => console.log(...a),
                                   save: () => this.ctx.storage.put("state", state) });
     return this._engine;
@@ -47,15 +51,18 @@ export class SkylogState extends DurableObject {
     const engine = await this.engine();
     const url = new URL(request.url);
     if (url.pathname === "/__tick") { await engine.loop(); return new Response("ok"); }
+    // a signpost to itself is no move: such a setting is ignored instead of locking everyone out of the only server
+    if (this._cfg.movedTo && this._cfg.movedTo.replace(/\/+$/, "") === "https://" + url.host) this._cfg.movedTo = "";
     // Never over an unencrypted connection: a page is sent on to the safe address, everything else is refused,
     // so a password or sign-in can not travel in the clear.
     if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
       if (request.method === "GET" || request.method === "HEAD") return Response.redirect("https://" + url.host + url.pathname + url.search, 308);
       return Response.json({ error: "https only" }, { status: 400 });
     }
-    // only the upload of the sync document may be large; everything else is small by nature
-    // only the sync document and the hand-over to a new server (which carries it) may be large
-    const most = (url.pathname === "/data" && request.method === "PUT") || url.pathname === "/move/import" ? 4_600_000 : 300_000;
+    // only the sync document and the hand-over to a new server (which carries it) may be large – and only from the
+    // owner: everyone else is small by nature, so a stranger cannot make the server hold megabytes
+    const owner = !!this.env.SERVER_TOKEN && sameText(request.headers.get("authorization") || "", `Bearer ${this.env.SERVER_TOKEN}`);
+    const most = owner && ((url.pathname === "/data" && request.method === "PUT") || url.pathname === "/move/import") ? 4_600_000 : 300_000;
     if (Number(request.headers.get("content-length") || 0) > most * 4) return Response.json({ error: "too large" }, { status: 413 });
     let body = "";
     if (request.body) {

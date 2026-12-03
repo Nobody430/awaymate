@@ -40,7 +40,8 @@ enum MailWatcher {
 
     static func check(store: FlightStore, force: Bool = false, rescanDays: Int? = nil) async {
         // the manual check (force) also works when the automatic one is switched off
-        guard enabled || force, MailBox.isConnected, !running else { return }
+        // not while the stored flights could not be read yet: every known flight would look new
+        guard enabled || force, MailBox.isConnected, !running, !StoreLock.waiting else { return }
         // at most every 20 minutes – also after a failed attempt, so a mail the AI cannot read is not paid for on every launch
         let lastAttempt = UserDefaults.standard.object(forKey: "mailLastAttempt") as? Date
         if !force, let last = [lastCheck, lastAttempt].compactMap({ $0 }).max(), Date().timeIntervalSince(last) < 20 * 60 { return }
@@ -117,15 +118,25 @@ enum MailWatcher {
                     if var existing = store.flights.first(where: {
                         FlightStore.normalizedNumber($0.number) == FlightStore.normalizedNumber(c.number) && $0.date == Fmt.apiDate.string(from: c.date) }),
                        existing.normalizedStatus != .canceled {
-                        existing.status = "Canceled"
-                        store.update(existing)
-                        Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number) storniert"),
-                                      body: String(localized: "Laut einer neuen Mail wurde dein Flug am \(Fmt.day(c.date)) storniert."))
+                        // Anyone can write "your flight is cancelled". Only a mail that names the booking's own code
+                        // changes the flight; any other one is passed on as a hint and the flight stays as it is.
+                        let code = (c.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased()
+                        let inNotes = existing.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == code }
+                        if code.count >= 5, (existing.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased() == code || inNotes {
+                            existing.status = "Canceled"
+                            store.update(existing)
+                            Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number) storniert"),
+                                          body: String(localized: "Laut einer neuen Mail wurde dein Flug am \(Fmt.day(c.date)) storniert."))
+                        } else {
+                            Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number): Storno-Mail prüfen"),
+                                          body: String(localized: "Eine Mail meldet, dein Flug am \(Fmt.day(c.date)) sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline."))
+                        }
                     }
                     continue
                 }
-                // a flight the owner deleted stays deleted, whatever a later mail about it says
-                guard !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
+                // a flight the owner deleted stays deleted, whatever a later mail about it says – unless the owner
+                // asks to read the mails again, which is the way to get a flight back that was deleted by mistake
+                guard rescanDays != nil || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
                       !store.contains(number: c.number, date: c.date),
                       var flight = await ImportView.manualFlight(c) else { continue }
                 let route = String(localized: "\(flight.number) \(flight.departure.displayCity) → \(flight.arrival.displayCity) am \(Fmt.day(c.date))")
@@ -133,7 +144,7 @@ enum MailWatcher {
                 if let old = store.rebookedFlight(for: flight, stillBooked: stillBooked) {
                     let what = String(localized: "\(old.number) am \(Fmt.day(old.sortDate, old.departure.tz)) wurde umgebucht auf \(route)")
                     if autoAdd {
-                        store.delete([old.id])
+                        store.delete([old.id], dismiss: false)
                         store.add(flight)
                         Notifier.post(id: "mail-rebook-\(c.id)", title: String(localized: "✈️ Flug umgebucht"), body: what + String(localized: ". In Awaymate ersetzt."))
                     } else {

@@ -9,12 +9,15 @@ enum Compensation {
     ]
 
     /// Airlines licensed in the EU/EEA/CH (IATA codes) – relevant for flights *into* Europe.
+    /// Left out on purpose although they fly to Europe a lot: SM (Air Cairo), 3O (Air Arabia Maroc), BJ (Nouvelair),
+    /// HY (Uzbekistan Airways), HF (Air Côte d'Ivoire). They are licensed elsewhere, so the regulation covers their
+    /// flights out of Europe only – a flight into Europe with them must not be shown as a claim.
     static let europeanCarriers: Set<String> = [
         "LX", "WK", "2L", "GM", "DS", "LH", "OS", "SN", "EW", "4U", "EN", "DE", "X3", "U2", "EC", "FR", "RK", "W6",
         "W4", "W9", "VY", "IB", "I2", "UX", "V7", "AF", "KL", "HV", "TO", "EI", "AZ", "TP", "SK", "AY", "DY", "D8",
-        "LO", "OK", "A3", "OA", "BT", "FB", "RO", "LG", "XR", "OU", "JP", "SM", "NT", "BJ", "TB", "OR", "6B", "HF",
-        "FI", "OG", "WF", "DX", "N0", "H4", "YW", "PM", "NI", "S4", "HG", "3O",
-        "SS", "BF", "TX", "NO", "4Y", "DI", "E9", "PU", "LV", "UX", "2W", "HY",
+        "LO", "OK", "A3", "OA", "BT", "FB", "RO", "LG", "XR", "OU", "JP", "NT", "TB", "OR", "6B",
+        "FI", "OG", "WF", "DX", "N0", "H4", "YW", "PM", "NI", "S4", "HG",
+        "SS", "BF", "TX", "NO", "4Y", "DI", "E9", "PU", "LV", "UX", "2W",
     ]
 
     struct Result {

@@ -28,4 +28,16 @@ jobs:
           echo "::add-mask::$SERVER_NAME"
           oldname=$(grep -m1 '^name = ' wrangler.toml | sed 's/^name = "\(.*\)"/\1/')
           if [ "$oldname" = "$SERVER_NAME" ]; then echo "::error::SERVER_NAME is the default name. Nothing deleted."; exit 1; fi
+          if ! printf '%s' "$SERVER_NAME" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'; then
+            echo "::error::SERVER_NAME is not a valid name, so no server runs under it: the one under the default name is your only one. Nothing deleted."; exit 1
+          fi
+          # Deleting cannot be undone, so first the proof that the move really happened: a server under your own name
+          # exists and has its password, and the old one has been told where its phones and guests go now (that is
+          # only set once the new server has taken everything over).
+          if ! npx --yes wrangler@4.168.0 secret list --name "$SERVER_NAME" 2>/dev/null | grep -q '"SERVER_TOKEN"'; then
+            echo "::error::There is no working server under your SERVER_NAME yet. Run \"Deploy push server\" first. Nothing deleted."; exit 1
+          fi
+          if ! npx --yes wrangler@4.168.0 secret list --name "$oldname" 2>/dev/null | grep -q '"MOVED_TO"'; then
+            echo "::error::The server under the default name has not handed over to the new one (or does not exist any more). Run \"Deploy push server\" until it is green. Nothing deleted."; exit 1
+          fi
           npx --yes wrangler@4.168.0 delete --name "$oldname" --force 2>&1 | sed "s/$SERVER_NAME/***/g"

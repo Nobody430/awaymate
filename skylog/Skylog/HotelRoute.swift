@@ -141,7 +141,10 @@ enum HotelRoute {
 
     /// The address as a map understands it: without flat, floor or unit ("Depto 808"), with the city.
     static func streetAddress(_ b: TravelBooking) -> String {
-        let unit = #/^(depto|dpto|dto|departamento|piso|apt|apto|apartment|apartamento|appartement|unit|suite|floor|etage|stock|wohnung|interno|int|oficina|of|room|zimmer|nr|no|#)[\s.:#º°]*[\w-]*$/#.ignoresCase()
+        // A part is a unit only when the word is followed by a space, a dot or the like, or directly by a digit
+        // ("Piso 3", "Apt. 5B", "apt5", "#4"). A place that merely begins with such a word – Stockholm, Interlaken,
+        // Norway, Offenbach, the town of Apt – is part of the address and must stay.
+        let unit = #/^(?:(?:depto|dpto|dto|departamento|piso|apt|apto|apartment|apartamento|appartement|unit|suite|floor|etage|stock|wohnung|interno|int|oficina|of|room|zimmer|nr|no)(?:[\s.:#º°]+[\w-]*|\d[\w-]*)|#\s*[\w-]+)$/#.ignoresCase()
         var parts = b.address.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty && $0.wholeMatch(of: unit) == nil }
         if !b.city.isEmpty, !parts.contains(where: { $0.localizedCaseInsensitiveContains(b.city) }) { parts.append(b.city) }
@@ -256,7 +259,7 @@ enum HotelRoute {
                      body: String(localized: "Tippe in Awaymate auf \(f.number) für den Weg vom Flughafen zum Hotel."))
         }
         if let h = hotel(before: f, flights: flights), let dep = f.departure.best {
-            if let travel = travelToAirport[f.id.uuidString], let leave = leaveTime(f, travel: travel) {
+            if let travel = knownTravel(for: f, from: h), let leave = leaveTime(f, travel: travel) {
                 // the way is known: remind 20 minutes before it is time to go
                 schedule(ids[1], at: leave.addingTimeInterval(-20 * 60), title: String(localized: "\(f.number): In 20 Min. los zum Flughafen"),
                          body: String(localized: "Spätestens um \(Fmt.time(leave, f.departure.tz)) bei \(h.name) aufbrechen (\(Fmt.duration(Int(travel / 60))) bis \(f.departure.code))."))
@@ -276,6 +279,23 @@ enum HotelRoute {
         set { UserDefaults.standard.set(newValue, forKey: "travelToAirport") }
     }
 
+    /// The stay each of those times was measured from, per flight (see placeKey). Kept beside the times, so what an
+    /// older version stored can still be read.
+    private static var travelMeasuredFrom: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: "travelToAirportFrom") as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "travelToAirportFrom") }
+    }
+
+    /// The stored travel time to the airport – only when it was measured from this stay as it is now. After the stay
+    /// was replaced, or moved to another address, the old time says nothing about the new way.
+    private static func knownTravel(for f: Flight, from h: TravelBooking) -> Double? {
+        let key = f.id.uuidString
+        guard let travel = travelToAirport[key] else { return nil }
+        // a time an older version stored has no stay beside it: it is taken as it is until the way is looked up again
+        if let from = travelMeasuredFrom[key], from != placeKey(h) { return nil }
+        return travel
+    }
+
     /// Latest moment to leave: at the airport with the chosen buffer, plus 10 minutes in reserve.
     static func leaveTime(_ f: Flight, travel: TimeInterval) -> Date? {
         f.departure.best.map { $0.addingTimeInterval(-Double(AirportBuffer.minutes(for: f)) * 60 - travel - 10 * 60) }
@@ -284,10 +304,16 @@ enum HotelRoute {
     /// Remembers how long the way to the airport takes and sets the reminder to the exact time.
     static func noteTravel(_ travel: TimeInterval, for f: Flight, flights: [Flight]) {
         var all = travelToAirport
-        guard abs((all[f.id.uuidString] ?? 0) - travel) > 120 else { return }
-        if all.count > 60 { all = [:] }
-        all[f.id.uuidString] = travel
+        var origins = travelMeasuredFrom
+        let key = f.id.uuidString
+        // the stay the reminder will name; empty when there is none, so a stay added later does not inherit the time
+        let origin = hotel(before: f, flights: flights).map { placeKey($0) } ?? ""
+        guard abs((all[key] ?? 0) - travel) > 120 || origins[key] != origin else { return }
+        if all.count > 60 { all = [:]; origins = [:] }
+        all[key] = travel
+        origins[key] = origin
         travelToAirport = all
+        travelMeasuredFrom = origins
         scheduleReminders(for: f, flights: flights)
     }
 

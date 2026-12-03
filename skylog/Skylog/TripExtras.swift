@@ -336,13 +336,13 @@ struct TripCalendarFile: Transferable {
             // all-day events: the end date is exclusive, so a stay ends on the morning of the check-out day
             let end = b.kind == .hotel && b.endDay > b.startDay ? b.endDay
                 : (Calendar.current.date(byAdding: .day, value: 1, to: b.endDay) ?? b.endDay.addingTimeInterval(86400))
-            var note = [b.city]
-            if !b.bookingReference.isEmpty { note.append(String(localized: "Buchung \(b.bookingReference)")) }
+            // No booking code in here: the file is handed to family and friends, and the code together with the
+            // surname is all a hotel's or an airline's website asks for to change or cancel the booking.
             lines += ["BEGIN:VEVENT", "UID:\(b.id.uuidString)@awaymate", "DTSTAMP:\(now)",
                       "DTSTART;VALUE=DATE:\(dayFormat.string(from: b.startDay))", "DTEND;VALUE=DATE:\(dayFormat.string(from: end))",
                       "SUMMARY:" + escape((b.kind == .hotel ? "🏨 " : "") + b.name),
                       "LOCATION:" + escape(b.address.isEmpty ? b.city : b.address),
-                      "DESCRIPTION:" + escape(note.filter { !$0.isEmpty }.joined(separator: "\n")), "END:VEVENT"]
+                      "DESCRIPTION:" + escape(b.city), "END:VEVENT"]
         }
         lines.append("END:VCALENDAR")
         return TripCalendarFile(name: trip.name, text: lines.joined(separator: "\r\n") + "\r\n")
