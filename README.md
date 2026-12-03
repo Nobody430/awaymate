@@ -333,7 +333,7 @@ In nerd mode, with a mailbox connected:
   provider you chose.
 - **Mails cannot simply delete or change things:** a booking code only counts when it stands in the mail itself.
   A cancellation mail cancels a flight or removes a stay only if it names that booking's code; without it you get a
-  notification to check with the airline. A stay with an access note is marked as cancelled, never removed. A
+  notification to check with the airline (the same goes for a flight that carries no booking code, such as one you added by hand; a flight taken over from a mail keeps that mail's code). A stay with an access note is marked as cancelled, never removed. A
   re-booking mail replaces a flight only with the full, matching booking code, and a later mail changes a stored
   stay's dates or name only with the matching code – otherwise it only fills in what was empty. A mail with another booking code for the very same stay is
   noted: if the stored code is cancelled later, the stay stays under the new code (you booked it anew), and the

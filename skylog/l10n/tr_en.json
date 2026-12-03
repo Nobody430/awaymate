@@ -1360,7 +1360,8 @@
   " Deine bisherigen Flüge bleiben deshalb erhalten.": " Your existing flights are therefore kept.",
   " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Stays in the app – there is a booking with another code for the same dates.",
   "%@: wieder als geplant geführt": "%@: listed as scheduled again",
-  "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate."
+  "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate.",
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.": "An email says your flight on %@ has been cancelled. Awaymate does not know this flight’s booking code and cannot verify it – check directly with the airline."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

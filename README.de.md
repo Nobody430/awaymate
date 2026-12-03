@@ -339,7 +339,7 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   Code an den KI-Anbieter, den du gewählt hast.
 - **Mails können nicht einfach löschen oder ändern:** Ein Buchungscode zählt nur, wenn er in der Mail selbst steht.
   Eine Storno-Mail annulliert einen Flug oder entfernt eine Unterkunft nur, wenn sie den Code dieser Buchung nennt; ohne
-  ihn bekommst du eine Mitteilung, dass du es bei der Airline prüfen sollst. Eine Unterkunft mit Zugangshinweis wird als
+  ihn bekommst du eine Mitteilung, dass du es bei der Airline prüfen sollst (das gilt auch für einen Flug ohne gespeicherten Buchungscode, etwa einen von Hand erfassten; ein aus einer Mail übernommener Flug behält den Code dieser Mail). Eine Unterkunft mit Zugangshinweis wird als
   storniert markiert, nie entfernt. Eine Umbuchungs-Mail ersetzt einen Flug nur mit dem vollständigen, passenden
   Buchungscode, und eine spätere Mail ändert die Daten oder den Namen einer gespeicherten Unterkunft nur mit dem
   passenden Code – sonst ergänzt sie nur, was leer war. Eine Mail mit einem anderen Buchungscode für genau dieselbe Unterkunft wird

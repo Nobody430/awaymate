@@ -337,7 +337,7 @@ In modalità nerd, con una casella di posta collegata:
   sostituita. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto.
 - **Le mail non possono semplicemente cancellare o modificare:** un codice di prenotazione conta solo se sta nella mail
   stessa. Una mail di cancellazione cancella un volo o rimuove un alloggio solo se cita il codice di quella prenotazione;
-  senza quel codice ricevi una notifica che ti dice di verificare con la compagnia. Un alloggio con una nota di accesso
+  senza quel codice ricevi una notifica che ti dice di verificare con la compagnia (vale anche per un volo senza codice di prenotazione salvato, ad esempio inserito a mano; un volo ripreso da un'e-mail conserva il codice di quell'e-mail). Un alloggio con una nota di accesso
   viene segnato come cancellato, mai rimosso. Una mail di cambio sostituisce un volo solo con il codice di prenotazione
   completo e uguale, e una mail successiva modifica le date o il nome di un alloggio salvato solo con il codice uguale –
   altrimenti riempie soltanto ciò che era vuoto. Un'e-mail con un altro codice di prenotazione per lo stesso identico

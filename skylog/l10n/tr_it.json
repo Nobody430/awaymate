@@ -1360,7 +1360,8 @@
   " Deine bisherigen Flüge bleiben deshalb erhalten.": " I tuoi voli esistenti vengono quindi mantenuti.",
   " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Resta nell’app – per le stesse date c’è una prenotazione con un altro codice.",
   "%@: wieder als geplant geführt": "%@: di nuovo in programma",
-  "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "Il volo risultava cancellato; i dati di volo lo riportano di nuovo. Se non lo prendi, eliminalo in Awaymate."
+  "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "Il volo risultava cancellato; i dati di volo lo riportano di nuovo. Se non lo prendi, eliminalo in Awaymate.",
+  "Eine Mail meldet, dein Flug am %@ sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.": "Un’e-mail dice che il tuo volo del %@ è stato annullato. Awaymate non conosce il codice di prenotazione di questo volo e non può verificarlo – controlla direttamente con la compagnia aerea."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

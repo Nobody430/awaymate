@@ -19,6 +19,9 @@ export class SkylogState extends DurableObject {
     // MOVED_TO: this server has moved there (set by the deploy when a hidden server name is in use)
     const cfg = { movedTo: /^https:\/\/[a-z0-9.-]+$/.test(env.MOVED_TO || "") ? env.MOVED_TO : "", token: env.SERVER_TOKEN || "", faKey: env.FLIGHTAWARE_KEY || "", maxDevices: Number(env.MAX_DEVICES || 20),
                   pushMode: direct ? "direct" : relay ? "relay" : "off" };
+    // a signpost to itself, found out on an earlier call (see fetch): ignored from the start, so the minute checks
+    // do not stand still after a restart until someone calls the server again
+    if (cfg.movedTo && cfg.movedTo === "https://" + ((await this.ctx.storage.get("selfHost")) || "")) cfg.movedTo = "";
     const sendPush = (t, p, o) => direct ? pushViaFetch(creds, t, p, o) : relay ? pushViaRelay(relay, t, p, o)
       : Promise.resolve({ ok: false, status: 0, reason: "no push configured" });
     // Device sync document, stored in chunks (Durable Object values are size-limited)
@@ -52,7 +55,10 @@ export class SkylogState extends DurableObject {
     const url = new URL(request.url);
     if (url.pathname === "/__tick") { await engine.loop(); return new Response("ok"); }
     // a signpost to itself is no move: such a setting is ignored instead of locking everyone out of the only server
-    if (this._cfg.movedTo && this._cfg.movedTo.replace(/\/+$/, "") === "https://" + url.host) this._cfg.movedTo = "";
+    if (this._cfg.movedTo && this._cfg.movedTo.replace(/\/+$/, "") === "https://" + url.host) {
+      this._cfg.movedTo = "";
+      await this.ctx.storage.put("selfHost", url.host);
+    }
     // Never over an unencrypted connection: a page is sent on to the safe address, everything else is refused,
     // so a password or sign-in can not travel in the clear.
     if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {

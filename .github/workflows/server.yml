@@ -145,6 +145,8 @@ jobs:
               next=$(points_to "$cur")
               [ -z "$next" ] && break
               next="${next%/}"
+              # a signpost to itself is no move: this is the server in use
+              if [ "$next" = "$cur" ]; then break; fi
               if [ "$next" = "$new" ]; then cur="$new"; break; fi
               name="${next#https://}"; name="${name%%.*}"
               # only ever another server of this same account

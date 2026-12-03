@@ -336,7 +336,7 @@ En el modo nerd, con un buzón conectado:
   correo va, código incluido, al proveedor de IA que elegiste.
 - **Los correos no pueden borrar ni cambiar sin más:** un código de reserva solo cuenta si está en el propio correo. Un
   correo de cancelación solo cancela un vuelo o quita un alojamiento si nombra el código de esa reserva; sin él, recibes
-  una notificación para que lo compruebes con la aerolínea. Un alojamiento con nota de acceso se marca como cancelado,
+  una notificación para que lo compruebes con la aerolínea (lo mismo vale para un vuelo sin código de reserva guardado, por ejemplo uno añadido a mano; un vuelo tomado de un correo conserva el código de ese correo). Un alojamiento con nota de acceso se marca como cancelado,
   nunca se quita. Un correo de cambio solo sustituye un vuelo con el código de reserva completo y coincidente, y un
   correo posterior solo cambia las fechas o el nombre de un alojamiento guardado con el código coincidente; si no, solo
   rellena lo que estaba vacío. Un correo con otro código de reserva para exactamente el mismo alojamiento se anota: si más tarde

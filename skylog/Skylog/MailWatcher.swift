@@ -128,7 +128,8 @@ enum MailWatcher {
                         // changes the flight; any other one is passed on as a hint and the flight stays as it is.
                         let code = (c.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased()
                         let inNotes = existing.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == code }
-                        if code.count >= 5, (existing.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased() == code || inNotes {
+                        let stored = (existing.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased()
+                        if code.count >= 5, stored == code || inNotes {
                             existing.status = "Canceled"
                             // said here, with what the mail says – the push server does not announce it again
                             PushClient.noteToldCancelled(existing.id)
@@ -137,8 +138,13 @@ enum MailWatcher {
                             Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number) storniert"),
                                           body: String(localized: "Laut einer neuen Mail wurde dein Flug am \(Fmt.day(c.date)) storniert."))
                         } else {
-                            Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number): Storno-Mail prüfen"),
-                                          body: String(localized: "Eine Mail meldet, dein Flug am \(Fmt.day(c.date)) sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline."))
+                            // a flight added by hand or from the calendar carries no code: then the mail may well be
+                            // right, the app just cannot tell – and must not claim the mail lacks the code
+                            let day = Fmt.day(c.date)
+                            let body = code.count >= 5 && stored.isEmpty
+                                ? String(localized: "Eine Mail meldet, dein Flug am \(day) sei storniert. Awaymate kennt den Buchungscode dieses Flugs nicht und kann es nicht prüfen – schau direkt bei der Airline nach.")
+                                : String(localized: "Eine Mail meldet, dein Flug am \(day) sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.")
+                            Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number): Storno-Mail prüfen"), body: body)
                         }
                     }
                     continue

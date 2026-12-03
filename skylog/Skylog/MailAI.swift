@@ -29,7 +29,7 @@ enum MailAI {
         let provider: String
         /// How to get into a stay, when the mail says so (door code, key box)
         var access: String? = nil
-        let status: String
+        var status: String
         let guests: [String]
         let forwarded: Bool
         let mailIndex: Int
@@ -453,8 +453,37 @@ enum MailAI {
             if let existing = latest[k], existing.1.received > item.1.received { continue }
             latest[k] = item
         }
-        // oldest mail first: when two mails speak about the same stay, the newer one is applied last and wins
-        return latest.values.sorted { $0.1.received < $1.1.received }.compactMap { item -> TravelBooking? in
+        // Oldest mail first: when two mails speak about the same stay, the newer one is applied last and wins.
+        // A newer mail can also speak for a booking code without naming the same day: a refund that names no dates,
+        // a cancellation with another day, a change to other dates. Without this the earlier confirmation read in
+        // the same run would come in as a booking that no longer exists.
+        var kept: [(ExtractedBooking, OutlookMail.MailItem)] = []
+        for item in latest.values.sorted(by: { $0.1.received < $1.1.received }) {
+            let b = item.0
+            let code = b.bookingReference.uppercased().trimmingCharacters(in: .whitespaces)
+            let name = b.name.lowercased()
+            // what earlier mails said under the same code (and is still booked)
+            let earlier: [Int] = code.isEmpty ? [] : kept.indices.filter { i in
+                kept[i].0.kind == b.kind && kept[i].0.status != "cancelled" && kept[i].1.id != item.1.id
+                    && kept[i].0.bookingReference.uppercased().trimmingCharacters(in: .whitespaces) == code
+            }
+            if b.status == "cancelled", earlier.count == 1 {
+                // only when it can mean nothing else: one earlier entry under this code, and the cancellation names
+                // no day at all, or that entry's name with another day
+                let dateless = day.date(from: b.startDate) == nil
+                if dateless || kept[earlier[0]].0.name.lowercased() == name {
+                    kept[earlier[0]].0.status = "cancelled"
+                    continue
+                }
+            }
+            if b.status == "changed" {
+                // moved to other dates: what an earlier mail said about the same thing under this code is gone
+                let old = Set(earlier.filter { kept[$0].0.name.lowercased() == name && kept[$0].0.startDate != b.startDate })
+                if !old.isEmpty { kept = kept.enumerated().filter { !old.contains($0.offset) }.map { $0.element } }
+            }
+            kept.append(item)
+        }
+        return kept.compactMap { item -> TravelBooking? in
             let (b, mail) = item
             if !surnames.isEmpty, !b.guests.isEmpty,
                !b.guests.contains(where: { g in surnames.contains { g.lowercased().folding(options: .diacriticInsensitive, locale: nil).contains($0) } }) { return nil }

@@ -338,7 +338,7 @@ En mode nerd, avec une boîte mail connectée :
   compris, vers le fournisseur d'IA que tu as choisi.
 - **Les mails ne peuvent pas simplement supprimer ou modifier :** un code de réservation ne compte que s'il figure dans
   le mail lui-même. Un mail d'annulation n'annule un vol ou ne retire un hébergement que s'il cite le code de cette
-  réservation ; sans ce code, tu reçois une notification qui te dit de vérifier auprès de la compagnie. Un hébergement
+  réservation ; sans ce code, tu reçois une notification qui te dit de vérifier auprès de la compagnie (c'est pareil pour un vol sans code de réservation enregistré, par exemple saisi à la main ; un vol repris d'un e-mail garde le code de cet e-mail). Un hébergement
   avec une note d'accès est marqué comme annulé, jamais retiré. Un mail de changement ne remplace un vol qu'avec le code
   de réservation complet et identique, et un mail ultérieur ne modifie les dates ou le nom d'un hébergement enregistré
   qu'avec le code identique – sinon il ne fait que compléter ce qui était vide. Un mail avec un autre code de réservation pour exactement le même

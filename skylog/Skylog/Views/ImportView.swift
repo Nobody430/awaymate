@@ -288,10 +288,14 @@ struct ImportView: View {
             // "start over" is about flights only: stays (with their door codes) are merged, never wiped by an import
             var stays = 0
             for b in result.bookings where BookingStore.shared.upsert(b) && !b.cancelled { stays += 1 }
-            status = String(localized: "\(result.flights.count) Flüge erkannt – prüfen und importieren.")
-                + (stays > 0 ? String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") : "")
-                + (result.failedMails > 0 ? String(localized: " Achtung: \(result.failedMails) Mails konnten nicht gelesen werden (\(result.failure ?? String(localized: "KI-Fehler"))) – später nochmal scannen.") : "")
-                + (result.failedMails > 0 && replaceExisting ? String(localized: " Deine bisherigen Flüge bleiben deshalb erhalten.") : "")
+            var text = String(localized: "\(result.flights.count) Flüge erkannt – prüfen und importieren.")
+            if stays > 0 { text += String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") }
+            if result.failedMails > 0 {
+                let why = result.failure ?? String(localized: "KI-Fehler")
+                text += String(localized: " Achtung: \(result.failedMails) Mails konnten nicht gelesen werden (\(why)) – später nochmal scannen.")
+                if replaceExisting { text += String(localized: " Deine bisherigen Flüge bleiben deshalb erhalten.") }
+            }
+            status = text
         } catch {
             status = error.localizedDescription
         }
@@ -313,7 +317,13 @@ struct ImportView: View {
                 let near = abs(c.date.timeIntervalSinceNow) < 3 * 86400
                 guard near, FlightData.isConfigured else { throw APIError.notFound }
                 let results = try await FlightData.search(number: c.number, date: c.date)
-                let pick = results.first { c.airports.contains($0.departure.code) } ?? results[0]
+                guard var pick = results.first(where: { c.airports.contains($0.departure.code) }) ?? results.first else { throw APIError.notFound }
+                // the live record cannot know the booking code – the mail does. Without it a later cancellation
+                // mail for this very booking could not be matched to the flight.
+                if let ref = c.bookingReference?.trimmingCharacters(in: .whitespaces).uppercased(), !ref.isEmpty {
+                    pick.bookingReference = ref
+                    if pick.notes.isEmpty { pick.notes = String(localized: "Buchungscode: \(ref)") }
+                }
                 store.add(pick)
                 ok += 1
             } catch {

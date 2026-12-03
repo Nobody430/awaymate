@@ -373,6 +373,7 @@ enum IMAPMail {
             let found = try await session.command("UID SEARCH SINCE \(searchDate.string(from: since.addingTimeInterval(-86400)))")
             var uids = found.filter { $0.text.uppercased().hasPrefix("* SEARCH") }
                 .flatMap { $0.text.split(separator: " ").dropFirst(2).compactMap { Int($0) } }.sorted()
+            let began = Date()
             // Many mails: ask for the arrival times alone first and keep only what really came after `since` (the
             // search above counts whole days, one too many). Before, simply the newest 60 were read and the older
             // ones of a busy mailbox were never looked at.
@@ -393,11 +394,13 @@ enum IMAPMail {
                 uids = uids.filter { !dated.contains($0) || recent.contains($0) }
             }
             var mails: [OutlookMail.MailItem] = []
-            let began = Date()
             var read = 0
             for uid in uids.reversed() {
-                if read >= 250 || Date().timeIntervalSince(began) > 70 {
-                    DiagLog.add("mail", "Sehr viele neue Mails: \(uids.count - read) ältere wurden diesmal nicht gelesen")
+                // The newest 60 are always read to the end: on a slow connection the whole check then fails and is
+                // tried again later, instead of leaving the older half unread for good. Beyond them the reading
+                // stops in time (counted from the start, the arrival times above included) or after 250 mails.
+                if read >= 250 || (read >= 60 && Date().timeIntervalSince(began) > 70) {
+                    DiagLog.add("mail", "Sehr viele neue Mails: \(uids.count - read) ältere wurden nicht gelesen")
                     break
                 }
                 read += 1

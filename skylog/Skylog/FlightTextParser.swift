@@ -218,6 +218,24 @@ enum DocumentText {
         return out + (at < ns.length ? ns.substring(from: at) : "")
     }
 
+    /// Tags longer than the bounded patterns reach – a link with a very long address, a picture written into the
+    /// mail itself – cut out in one pass from the front. Left in, such a tag used up the room the mail's real text
+    /// gets when it is read. Only what clearly is a tag (a name followed by an attribute) is cut, up to its ">".
+    private static func withoutLongTags(_ s: String) -> String {
+        let ns = s as NSString
+        var out = "", at = 0
+        while at < ns.length {
+            let open = ns.range(of: "<[a-zA-Z][a-zA-Z0-9]{0,20}\\s{1,20}[a-zA-Z:-]{1,40}\\s{0,5}=", options: .regularExpression,
+                                range: NSRange(location: at, length: ns.length - at))
+            guard open.location != NSNotFound else { break }
+            let end = ns.range(of: ">", range: NSRange(location: open.location, length: ns.length - open.location))
+            guard end.location != NSNotFound else { break }
+            out += ns.substring(with: NSRange(location: at, length: open.location - at)) + " "
+            at = end.location + 1
+        }
+        return out + (at < ns.length ? ns.substring(from: at) : "")
+    }
+
     static func decodeMIME(_ whole: String) -> String {
         let raw = bounded(whole, 4_000_000)
         var out = decodeQuotedPrintable(raw)
@@ -261,6 +279,7 @@ enum DocumentText {
         var t = withoutBlocks(s)
         t = t.replacingOccurrences(of: "(?i)<br\\s*/?>|</p>|</tr>|</div>|</h\\d>|</li>", with: "\n", options: .regularExpression)
         t = t.replacingOccurrences(of: "<[^<>]{1,2000}>", with: " ", options: .regularExpression)
+        if t.contains("<") { t = withoutLongTags(t) }
         let entities = ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'",
                         "&ndash;": "–", "&mdash;": "—", "&rarr;": "→", "&auml;": "ä", "&ouml;": "ö", "&uuml;": "ü",
                         "&Auml;": "Ä", "&Ouml;": "Ö", "&Uuml;": "Ü", "&szlig;": "ß"]
