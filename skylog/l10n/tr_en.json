@@ -1358,7 +1358,9 @@
   "✈️ %@: Storno-Mail prüfen": "✈️ %@: check cancellation email",
   "Eine Mail meldet, dein Flug am %@ sei storniert. Sie nennt deinen Buchungscode nicht – prüfe es direkt bei der Airline.": "An email says your flight on %@ has been cancelled. It does not mention your booking code – check directly with the airline.",
   " Deine bisherigen Flüge bleiben deshalb erhalten.": " Your existing flights are therefore kept.",
-  " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Stays in the app – there is a booking with another code for the same dates."
+  " · Bleibt eingetragen – für denselben Zeitraum gibt es eine Buchung mit anderem Code.": " · Stays in the app – there is a booking with another code for the same dates.",
+  "%@: wieder als geplant geführt": "%@: listed as scheduled again",
+  "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.": "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

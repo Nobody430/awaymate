@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@: nuovo orario di arrivo";
 "%@: Terminal-Wechsel" = "%@: cambio terminal";
 "%@: Zubringer annulliert" = "%@: volo precedente cancellato";
+"%@: wieder als geplant geführt" = "%@: di nuovo in programma";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld documenti";
 "%lld Flug/Flüge erkannt." = "Voli riconosciuti: %lld.";
@@ -427,6 +428,7 @@
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "L’assistente vede lo stato dell’ultima sincronizzazione: voli, viaggi, prenotazioni, lista bagagli e lista «Prima della partenza». Non vede chiavi né documenti. I menu di Claude e ChatGPT cambiano spesso e possono avere altri nomi.";
 "Der Buchungscode wird dabei kopiert." = "Il codice di prenotazione viene copiato all’apertura.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Il volo %@, che doveva portare il tuo aereo, è stato cancellato. Possibile ritardo o cambio di aereo.";
+"Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Il volo risultava cancellato; i dati di volo lo riportano di nuovo. Se non lo prendi, eliminalo in Awaymate.";
 "Der Flug wurde umgeleitet." = "Il volo è stato dirottato.";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Il servizio di IA ha rifiutato la richiesta (%@).";
 "Der Mailserver antwortet nicht." = "Il server di posta non risponde.";

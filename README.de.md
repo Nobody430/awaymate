@@ -112,7 +112,8 @@ Details auf der Seite:
 - **Entschädigung nach EU 261/2004:** eine Einschätzung und ein Antragstext auf Deutsch oder Englisch.
 - **Umbuchungen:** Wenn eine neue E-Mail einen Flug ersetzt, fragt die App „Umbuchung: ersetzt … vom … . Ersetzen?“.
 - **Eine falsche Annullierung** lässt sich auf der Flugseite zurücknehmen: ⋯ → „Doch nicht annulliert“ fragt die
-  Datenquelle neu ab.
+  Datenquelle neu ab. Führen die Flugdaten einen Flug wieder als geplant, der als annulliert galt, sagt dir die App das, statt
+  ihn still zurückzuholen.
 
 ## Mitteilungen, Live-Aktivität und Widgets
 

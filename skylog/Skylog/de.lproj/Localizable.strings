@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@: Neue Ankunftszeit";
 "%@: Terminal-Wechsel" = "%@: Terminal-Wechsel";
 "%@: Zubringer annulliert" = "%@: Zubringer annulliert";
+"%@: wieder als geplant geführt" = "%@: wieder als geplant geführt";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld Dokumente";
 "%lld Flug/Flüge erkannt." = "%lld Flug/Flüge erkannt.";
@@ -427,6 +428,7 @@
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen.";
 "Der Buchungscode wird dabei kopiert." = "Der Buchungscode wird dabei kopiert.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel.";
+"Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.";
 "Der Flug wurde umgeleitet." = "Der Flug wurde umgeleitet.";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Der KI-Dienst hat die Anfrage abgelehnt (%@).";
 "Der Mailserver antwortet nicht." = "Der Mailserver antwortet nicht.";

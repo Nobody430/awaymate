@@ -111,7 +111,8 @@ Dettagli della pagina:
 - **Risarcimento secondo il regolamento UE 261/2004:** una valutazione e un testo di richiesta in tedesco o in inglese.
 - **Riprenotazioni:** quando una nuova e-mail sostituisce un volo, l'app chiede "sostituisce il volo … – sostituire?".
 - **Una cancellazione sbagliata** si annulla nella pagina del volo: ⋯ → "Non è stato cancellato" interroga di nuovo
-  la fonte dei dati.
+  la fonte dei dati. Se i dati di volo riportano di nuovo in programma un volo che risultava cancellato, l'app te lo dice invece di
+  farlo tornare in silenzio.
 
 ## Notifiche, Attività in tempo reale e widget
 

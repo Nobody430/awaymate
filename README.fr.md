@@ -111,7 +111,8 @@ Détails de la page :
 - **Indemnisation selon le règlement UE 261/2004 :** une évaluation et un texte de réclamation en allemand ou en anglais.
 - **Modifications de réservation :** quand un nouvel e-mail remplace un vol, l'app demande « remplace le vol … – remplacer ? ».
 - **Une annulation erronée** s'annule sur la page du vol : ⋯ → « Finalement pas annulé » interroge de nouveau la
-  source de données.
+  source de données. Si les données de vol annoncent de nouveau comme prévu un vol considéré comme annulé, l'app te le dit
+  au lieu de le faire revenir en silence.
 
 ## Notifications, Activité en direct et widgets
 

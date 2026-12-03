@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@: New arrival time";
 "%@: Terminal-Wechsel" = "%@: Terminal change";
 "%@: Zubringer annulliert" = "%@: Inbound flight cancelled";
+"%@: wieder als geplant geführt" = "%@: listed as scheduled again";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld documents";
 "%lld Flug/Flüge erkannt." = "%lld flight(s) detected.";
@@ -427,6 +428,7 @@
 "Der Assistent sieht den Stand des letzten Geräte-Abgleichs: Flüge, Reisen, Buchungen, Packliste und die Liste „Vor der Abreise“. Keys und Dokumente sieht er nicht. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen." = "The assistant sees the state of the last device sync: flights, trips, bookings, packing list and the “Before leaving” list. It does not see keys or documents. The menus of Claude and ChatGPT change often and may be named differently.";
 "Der Buchungscode wird dabei kopiert." = "The booking code is copied when you open it.";
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Flight %@, which was due to bring your aircraft, has been cancelled. Possible delay or aircraft change.";
+"Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate.";
 "Der Flug wurde umgeleitet." = "The flight was diverted.";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "The AI service refused the request (%@).";
 "Der Mailserver antwortet nicht." = "The mail server does not answer.";

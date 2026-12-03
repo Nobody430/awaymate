@@ -111,6 +111,8 @@ Details on the page:
 - **Compensation under EU 261/2004:** an assessment and a claim text in German or English.
 - **Re-bookings:** when a new email replaces a flight, the app asks "replaces flight … – replace?".
 - **A wrong cancellation** can be undone on the flight page: ⋯ → "Not cancelled after all" asks the data source again.
+  If the flight data lists a flight as scheduled again that counted as cancelled, the app tells you instead of
+  bringing it back silently.
 
 ## Notifications, Live Activity and widgets
 

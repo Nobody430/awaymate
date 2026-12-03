@@ -92,6 +92,12 @@ enum Notifier {
             default:
                 break
             }
+            // A flight that counted as cancelled (a mail said so, or the data source did) and is listed as running
+            // again comes back with its reminders and pushes. Not silently: the traveller may no longer be on it.
+            if oldStatus == .canceled && !newStatus.isFinal {
+                result.append(Change(title: String(localized: "\(n): wieder als geplant geführt"),
+                                     body: String(localized: "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.")))
+            }
         }
 
         if let g = new.departure.gate, g != old.departure.gate {

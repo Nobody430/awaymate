@@ -111,7 +111,8 @@ Detalles de la página:
 - **Compensación según el Reglamento UE 261/2004:** una valoración y un texto de reclamación en alemán o inglés.
 - **Cambios de reserva:** cuando un correo nuevo sustituye un vuelo, la app pregunta "sustituye al vuelo … – ¿reemplazar?".
 - **Una cancelación errónea** se deshace en la página del vuelo: ⋯ → "Al final no está cancelado" vuelve a consultar
-  la fuente de datos.
+  la fuente de datos. Si los datos de vuelo vuelven a listar como programado un vuelo que constaba como cancelado, la app te lo dice
+  en lugar de recuperarlo en silencio.
 
 ## Notificaciones, Live Activity y widgets
 
