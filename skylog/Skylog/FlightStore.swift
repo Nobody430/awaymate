@@ -531,9 +531,10 @@ final class FlightStore {
             let title = change.title.replacingOccurrences(of: "\(new.number): ", with: "").replacingOccurrences(of: "\(new.number) ", with: "")
             new.log(title.prefix(1).uppercased() + String(title.dropFirst()) + " – " + change.body)
         }
-        // with an own push server, the server sends these – don't notify twice
-        if notify && Settings.notifyChanges && !PushClient.isConfigured {
-            for change in changes {
+        // with an own push server, the server sends these – don't notify twice. What only the phone can know
+        // (a cancelled flight listed again) is said here in any case.
+        if notify && Settings.notifyChanges {
+            for change in changes where change.ownNotice || !PushClient.isConfigured {
                 Notifier.post(id: "\(new.id)-\(change.title)", title: change.title, body: change.body)
             }
         }

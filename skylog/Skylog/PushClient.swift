@@ -183,6 +183,27 @@ enum PushClient {
         return URL(string: base + path)
     }
 
+    /// Flights whose cancellation this phone announced itself (see MailWatcher). Everything else the data source
+    /// reports is announced by the server, also what the phone learnt first.
+    private static var toldCancelled: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "pushToldCancelled") ?? []) }
+        set { UserDefaults.standard.set(Array(Array(newValue).sorted().suffix(60)), forKey: "pushToldCancelled") }
+    }
+
+    static func noteToldCancelled(_ id: UUID) {
+        let here = Set(FlightStore.shared.flights.map { $0.id.uuidString })
+        var told = toldCancelled.filter { here.contains($0) }
+        told.insert(id.uuidString)
+        toldCancelled = told
+    }
+
+    /// The server said in its last answer that it handles flights reported as over (older servers would go on
+    /// watching a landed flight's aircraft).
+    private static var serverKnowsOver: Bool {
+        get { UserDefaults.standard.bool(forKey: "pushServerKnowsOver") }
+        set { UserDefaults.standard.set(newValue, forKey: "pushServerKnowsOver") }
+    }
+
     private static func payload(for f: Flight) -> [String: Any]? {
         guard let dep = f.departure.best else { return nil }
         let iso = ISO8601DateFormatter()
@@ -196,6 +217,8 @@ enum PushClient {
         // for the status page: cities and the originally planned times
         p["fromCity"] = f.departure.displayCity
         p["state"] = f.normalizedStatus.rawValue      // language-independent status for the status page
+        // a cancellation this phone has told its owner itself (it came by mail): the server does not say it again
+        if f.normalizedStatus == .canceled, toldCancelled.contains(f.id.uuidString) { p["told"] = true }
         if let s = f.departure.scheduled { p["depPlanned"] = iso.string(from: s) }
         if let s = f.arrival.scheduled { p["arrPlanned"] = iso.string(from: s) }
         if let cs = LiveADSB.callsign(for: f) { p["callsign"] = cs }
@@ -260,14 +283,19 @@ enum PushClient {
         let horizon = Date().addingTimeInterval(7 * 86400)
         let watched = FlightStore.shared.upcoming
             .filter { !$0.normalizedStatus.isFinal && ($0.departure.best ?? .distantFuture) < horizon }
+        // A flight that has just landed or was cancelled stays in the list while it still counts as upcoming (landed:
+        // 75 minutes, cancelled: until its departure time). The server still asks for the baggage belt, and it is the
+        // one to say a cancellation this phone learnt first – with a server set up the phone posts no notice itself.
+        let over: [Flight] = !serverKnowsOver ? [] : FlightStore.shared.upcoming
+            .filter { $0.normalizedStatus.isFinal && ($0.departure.best ?? .distantFuture) < horizon }
         // A flight with a public status link is always sent – weeks ahead, and landed or cancelled until a day after
         // its arrival. The page lives from this list: it should say "landed", not "this link has expired".
-        let watchedIDs = Set(watched.map(\.id))
+        let listedIDs = Set((watched + over).map(\.id))
         let dayAgo = Date().addingTimeInterval(-86400)
         let linked = FlightStore.shared.flights.filter {
-            $0.shareToken != nil && !watchedIDs.contains($0.id) && ($0.arrival.best ?? $0.departure.best ?? .distantPast) > dayAgo
+            $0.shareToken != nil && !listedIDs.contains($0.id) && ($0.arrival.best ?? $0.departure.best ?? .distantPast) > dayAgo
         }
-        let flights = (watched + linked).compactMap(payload(for:))
+        let flights = (watched + over + linked).compactMap(payload(for:))
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
@@ -320,6 +348,12 @@ enum PushClient {
             }
             if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 if let state = json["relay"] as? String { relayState = state }
+                let knowsOver = json["over"] as? Bool ?? false
+                if knowsOver != serverKnowsOver {
+                    serverKnowsOver = knowsOver
+                    // the list just sent was made without that knowledge: send it once more
+                    if knowsOver { scheduleSync() }
+                }
                 // the relay took a pass back (its key changed): forget exactly that one – a newer pass that arrived
                 // while this answer was on its way stays
                 if let spent = json["renewRelayTicket"] as? String {

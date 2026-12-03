@@ -492,15 +492,29 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const seen = dev.last[f.id];
     const depLast = newest(f.dep, seen?.dep), arrLast = newest(f.arr, seen?.arr);
     const until = Math.min(Math.max(arrLast, depLast + (arrLast === -Infinity ? 3 * 3600_000 : 0)), depLast + 48 * 3600_000) + 3 * 3600_000;
-    if (!dep || now < dep - 24 * 3600_000 || now > until) return false;
-    // A flight the phone reports as over is only in the list for its public page (the phone keeps sending a flight
-    // with a status link until a day after the arrival). Watching it on would pick up the aircraft on its next leg.
-    if (["arrived", "canceled", "diverted"].includes(f.state)) return false;
-
     const lang = dev.lang || "de";
     const L = (key, ...args) => t(lang, key, ...args);
+    // A flight the phone reports as cancelled or diverted is over: nothing is looked up for it any more (it stays in
+    // the phone's list for its public page and for this). One thing is still said – a cancellation the phone learnt
+    // first: with a server set up the phone leaves the telling to the server. /sync notes it when the flight turns
+    // to cancelled there, days ahead as well; the phone says so (`told`) when it has told it itself.
+    if (f.state === "canceled" || f.state === "diverted") {
+      const known = dev.last[f.id];
+      if (!known?.tellCancel) return false;
+      delete known.tellCancel;
+      const said = known.cancelTold || known.statusKey === "cancelled";
+      known.cancelTold = true;
+      known.statusKey = "cancelled";
+      known.final = true;
+      if (!said) await alert(deviceToken, L("cancelledTitle", shown(f.number)), L("cancelledBody"), f.id);
+      return true;
+    }
+    if (!dep || now < dep - 24 * 3600_000 || now > until) return false;
     // statusLabel = text from the app (already in the user's language); statusKey = set by this server
     const prev = dev.last[f.id] || { statusLabel: f.statusLabel || L("scheduled"), dep: f.dep, arr: f.arr, gate: f.gate, terminal: f.terminal };
+    // Landed, says the phone: the aircraft is not followed any further (it would be picked up on its next leg). What
+    // is left is the question for the baggage belt.
+    if (f.state === "arrived") { prev.landed = true; prev.inAir = false; }
     const snap = { ...prev };
     const msgs = [];
     let fetched = false;
@@ -521,7 +535,10 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         snap.arr = x.actual_in || x.estimated_in || x.scheduled_in || snap.arr;
         snap.faArr = !!(x.actual_in || x.estimated_in);          // an arrival time FlightAware worked out itself
         snap.on = x.actual_on || x.estimated_on || snap.on;      // touch-down (snap.arr is at the gate)
-        snap.gate = x.gate_origin || snap.gate;
+        // FlightAware's gate goes in when FlightAware itself says something new, not with every answer: the phone may
+        // know the gate from the airport's own data (it prefers that one), and the two would take turns otherwise.
+        if (x.gate_origin && (x.gate_origin !== snap.faGate || !snap.gate)) snap.gate = x.gate_origin;
+        if (x.gate_origin) snap.faGate = x.gate_origin;
         snap.terminal = x.terminal_origin || snap.terminal;
         snap.arrGate = x.gate_destination || snap.arrGate;
         snap.arrTerminal = x.terminal_destination || snap.arrTerminal;
@@ -606,10 +623,13 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       } catch (e) { log("fa pos", e.message); }
     }
 
-    // Change notifications
-    if (snap.gate && snap.gate !== prev.gate) {
-      msgs.push(prev.gate
-        ? [L("gateChangeTitle", shown(f.number)), L("gateChangeBody", snap.gate, prev.gate)]
+    // Change notifications. The gate is compared with the one that was last said, not with the one known: a gate the
+    // phone learnt first is in the picture already (see /sync) and still has to be said.
+    const toldGate = prev.toldGate !== undefined ? prev.toldGate : prev.gate;
+    if (snap.gate && snap.gate !== toldGate && !snap.inAir && !snap.landed && !cancelled) {
+      snap.toldGate = snap.gate;
+      msgs.push(toldGate
+        ? [L("gateChangeTitle", shown(f.number)), L("gateChangeBody", snap.gate, toldGate)]
         : [L("gateTitle", shown(f.number), snap.gate), snap.terminal ? L("gateBodyTerminal", snap.gate, snap.terminal) : L("gateBody", snap.gate)]);
     }
     // compare with the time the user was last told about, so creeping delays are noticed
@@ -1164,23 +1184,36 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         }
       }
       // What the phone has learnt since its last sync goes into the server's own picture of the flight – otherwise the
-      // server would go on with the times and the gate of its first look. Only what changed on the phone counts (the
-      // phone has shown that already, so nothing is announced again), and not against an answer the server just got itself.
+      // server would go on with the times and the gate of its first look. Only what changed on the phone counts, and
+      // not against an answer the server just got itself. It is taken as known, not as said: with a server set up the
+      // phone posts no notification of its own, so the next check announces a new time or gate (it compares with what
+      // was last said – that is noted here before the newer value goes in).
       for (const f of dev.flights) {
-        const snap = (dev.last || {})[f.id], old = before.get(f.id);
+        const old = before.get(f.id);
+        // The flight turned to cancelled on the phone: to be said by the next check, unless the phone did so itself
+        // (a flight that comes in cancelled the first time is no news).
+        if (old && f.state === "canceled" && old.state !== "canceled" && f.told !== true) {
+          dev.last ||= {};
+          dev.last[f.id] ||= { statusLabel: f.statusLabel, dep: f.dep, arr: f.arr, gate: f.gate, terminal: f.terminal };
+          dev.last[f.id].tellCancel = true;
+        }
+        const snap = (dev.last || {})[f.id];
         if (!snap || !old) continue;
+        if (f.state === "canceled" && f.told === true) snap.cancelTold = true;
         const fresh = Date.now() - (snap.faAt || 0) < 15 * MIN;
         if (!fresh && typeof f.dep === "string" && f.dep !== old.dep && !Number.isNaN(Date.parse(f.dep)) && !snap.leftGate && !snap.inAir && !snap.landed) {
-          snap.dep = f.dep; snap.toldDep = f.dep;
+          if (!snap.toldDep && snap.dep) snap.toldDep = snap.dep;
+          snap.dep = f.dep;
           const planned = Date.parse(f.depPlanned || "");
           if (!Number.isNaN(planned)) snap.delay = Math.round((Date.parse(f.dep) - planned) / MIN);
         }
         if (!fresh && typeof f.arr === "string" && f.arr !== old.arr && !Number.isNaN(Date.parse(f.arr)) && !snap.landed) snap.arr = f.arr;
-        for (const k of ["gate", "terminal"]) if (typeof f[k] === "string" && f[k] && (!snap[k] || (!fresh && f[k] !== old[k]))) snap[k] = f[k];
+        for (const k of ["gate", "terminal"]) if (typeof f[k] === "string" && f[k] && (!snap[k] || (!fresh && f[k] !== old[k]))) {
+          if (k === "gate" && snap.toldGate === undefined) snap.toldGate = snap.gate || "";
+          snap[k] = f[k];
+        }
         if (typeof f.statusLabel === "string" && f.statusLabel !== old.statusLabel) snap.statusLabel = f.statusLabel;
-        // a cancellation the phone already shows is not announced a second time by the server
-        if (f.state === "canceled") snap.cancelTold = true;
-        // … and a landing the phone knows of ends the flight in the server's picture too (it is not watched any more)
+        // a landing the phone knows of ends the flight in the server's picture too (the aircraft is not followed any more)
         if (f.state === "arrived") { snap.landed = true; snap.inAir = false; }
       }
       // only real push addresses, and not more than the phone has flights
@@ -1246,7 +1279,9 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       // `renewRelayTicket`: the pass the phone sent was taken back – the phone forgets exactly that one (not a newer one)
       const relay = cfg.pushMode !== "relay" ? cfg.pushMode : dev.relayTicket ? "ready" : "waiting";
       const renew = typeof body.relayTicket === "string" && isSpent(dev, body.relayTicket) ? body.relayTicket : null;
-      return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, ...(renew ? { renewRelayTicket: renew } : {}) }, after: loop };
+      // `over`: this server knows what to do with a flight the phone reports as landed or cancelled (belt, the
+      // cancellation notice) – the phone only keeps sending such flights to a server that says so
+      return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, over: true, ...(renew ? { renewRelayTicket: renew } : {}) }, after: loop };
     }
     if (req.method === "POST" && req.path === "/sync") return syncDevice(body, null);
 

@@ -40,7 +40,9 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 }
 
 enum Notifier {
-    struct Change { let title: String; let body: String }
+    /// `ownNotice`: something only the phone can know, so it is posted here also when a push server is set up
+    /// (everything else is then announced by the server).
+    struct Change { let title: String; let body: String; var ownNotice = false }
 
     static func requestAuthorization() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
@@ -96,7 +98,8 @@ enum Notifier {
             // again comes back with its reminders and pushes. Not silently: the traveller may no longer be on it.
             if oldStatus == .canceled && !newStatus.isFinal {
                 result.append(Change(title: String(localized: "\(n): wieder als geplant geführt"),
-                                     body: String(localized: "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.")))
+                                     body: String(localized: "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate."),
+                                     ownNotice: true))
             }
         }
 

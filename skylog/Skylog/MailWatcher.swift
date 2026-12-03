@@ -130,7 +130,10 @@ enum MailWatcher {
                         let inNotes = existing.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == code }
                         if code.count >= 5, (existing.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased() == code || inNotes {
                             existing.status = "Canceled"
+                            // said here, with what the mail says – the push server does not announce it again
+                            PushClient.noteToldCancelled(existing.id)
                             store.update(existing)
+                            Notifier.cancelReminders(for: existing)
                             Notifier.post(id: "mail-cancel-\(c.id)", title: String(localized: "✈️ \(c.number) storniert"),
                                           body: String(localized: "Laut einer neuen Mail wurde dein Flug am \(Fmt.day(c.date)) storniert."))
                         } else {
