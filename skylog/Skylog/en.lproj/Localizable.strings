@@ -443,7 +443,6 @@
 "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "The server did not accept the connector password. Save a new one here with 10 to 200 characters.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "The server did not accept the setting (error %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "The server did not answer (%@). It has to be up to date.";
-"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "The server could not be reached: the shared links are still live. They end as soon as the app reaches the server again.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Location is not available. Allow it in iPhone Settings under Awaymate → Location.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Diagnostic log";
@@ -481,6 +480,7 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Choose the “Personal” tier and accept the terms.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "The stay was not found on the map. Enter an address.";
 "Die Verbindung zum Mailserver wurde beendet." = "The connection to the mail server was closed.";
+"Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "The shared links are still live: the server has not yet confirmed that they ended. The app tells it again as soon as it reaches it.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "These things are on every new packing list. Enter them yourself, or ask your assistant in the chat to work them out from your answers. Swipe left to remove.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "These links work in the browser – nobody needs an app for them:";
 "Diesen Monat genutzt" = "Used this month";

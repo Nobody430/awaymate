@@ -443,7 +443,6 @@
 "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Il server non ha accettato la password del connettore. Salvane qui una nuova, da 10 a 200 caratteri.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Il server non ha accettato l’impostazione (errore %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Il server non ha risposto (%@). Deve essere aggiornato.";
-"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "Il server non era raggiungibile: i link condivisi sono ancora attivi. Termineranno non appena l’app raggiungerà di nuovo il server.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La posizione non è disponibile. Consentila nelle impostazioni dell'iPhone in Awaymate → Posizione.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Registro di diagnosi";
@@ -481,6 +480,7 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Scegli il livello “Personal” e accetta le condizioni.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "L’alloggio non è stato trovato sulla mappa. Inserisci un indirizzo.";
 "Die Verbindung zum Mailserver wurde beendet." = "La connessione al server di posta è stata chiusa.";
+"Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "I link condivisi sono ancora attivi: il server non ha ancora confermato la loro chiusura. L’app glielo comunica di nuovo appena lo raggiunge.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Queste cose compaiono in ogni nuova lista bagagli. Inseriscile tu, oppure chiedi al tuo assistente in chat di ricavarle dalle tue risposte. Scorri a sinistra per rimuovere.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Questi link funzionano nel browser – non serve nessuna app:";
 "Diesen Monat genutzt" = "Usato questo mese";

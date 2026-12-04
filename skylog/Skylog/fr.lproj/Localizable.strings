@@ -443,7 +443,6 @@
 "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Le serveur n’a pas accepté le mot de passe du connecteur. Enregistre ici un nouveau mot de passe de 10 à 200 caractères.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Le serveur n’a pas accepté le réglage (erreur %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Le serveur n’a pas répondu (%@). Il doit être à jour.";
-"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "Le serveur était injoignable : les liens partagés sont encore actifs. Ils prendront fin dès que l’app joindra de nouveau le serveur.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La position n'est pas disponible. Autorise-la dans les réglages de l'iPhone sous Awaymate → Position.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Journal de diagnostic";
@@ -481,6 +480,7 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Choisis le niveau « Personal » et accepte les conditions.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "L’hébergement n’a pas été trouvé sur la carte. Saisis une adresse.";
 "Die Verbindung zum Mailserver wurde beendet." = "La connexion au serveur de messagerie a été fermée.";
+"Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "Les liens partagés sont encore actifs : le serveur n’a pas encore confirmé leur fin. L’app le lui signale à nouveau dès qu’elle le joint.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Ces affaires figurent sur chaque nouvelle liste de bagages. Saisis-les toi-même ou demande à ton assistant dans la conversation de les déduire de tes réponses. Balaie vers la gauche pour retirer.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Ces liens fonctionnent dans le navigateur – personne n'a besoin d'une app pour cela :";
 "Diesen Monat genutzt" = "Utilisé ce mois-ci";

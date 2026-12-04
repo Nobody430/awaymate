@@ -220,15 +220,18 @@ enum DocumentText {
         return out + (at < ns.length ? ns.substring(from: at) : "")
     }
 
-    /// Tags longer than the bounded patterns reach – a link with a very long address, a picture written into the
-    /// mail itself – cut out in one pass from the front. Left in, such a tag used up the room the mail's real text
-    /// gets when it is read. Only what clearly is a tag (a name followed by an attribute) is cut, up to its ">".
+    private static let tagWithAttribute = try! NSRegularExpression(pattern: "<[a-zA-Z][a-zA-Z0-9]{0,20}\\s{1,20}[a-zA-Z:-]{1,40}\\s{0,5}=")
+
+    /// Tags with attributes, however long – also a link with a very long address or a picture written into the mail
+    /// itself, which the bounded patterns do not reach – cut out in one pass from the front. Left in, such a tag used
+    /// up the room the mail's real text gets when it is read. Only what clearly is a tag (a name followed by an
+    /// attribute) is cut, up to its ">". It has to run while every tag still has its own ">": afterwards the next
+    /// ">" could be any later one in the text, and real text would go with the tag.
     private static func withoutLongTags(_ s: String) -> String {
         let ns = s as NSString
         var out = "", at = 0
         while at < ns.length {
-            let open = ns.range(of: "<[a-zA-Z][a-zA-Z0-9]{0,20}\\s{1,20}[a-zA-Z:-]{1,40}\\s{0,5}=", options: .regularExpression,
-                                range: NSRange(location: at, length: ns.length - at))
+            let open = tagWithAttribute.rangeOfFirstMatch(in: s, options: [], range: NSRange(location: at, length: ns.length - at))
             guard open.location != NSNotFound else { break }
             let end = ns.range(of: ">", range: NSRange(location: open.location, length: ns.length - open.location))
             guard end.location != NSNotFound else { break }
@@ -280,8 +283,8 @@ enum DocumentText {
         guard s.range(of: "<[a-zA-Z/][^<>]{0,2000}>", options: .regularExpression) != nil else { return s }
         var t = withoutBlocks(s)
         t = t.replacingOccurrences(of: "(?i)<br\\s*/?>|</p>|</tr>|</div>|</h\\d>|</li>", with: "\n", options: .regularExpression)
+        t = withoutLongTags(t)
         t = t.replacingOccurrences(of: "<[^<>]{1,2000}>", with: " ", options: .regularExpression)
-        if t.contains("<") { t = withoutLongTags(t) }
         let entities = ["&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'",
                         "&ndash;": "–", "&mdash;": "—", "&rarr;": "→", "&auml;": "ä", "&ouml;": "ö", "&uuml;": "ü",
                         "&Auml;": "Ä", "&Ouml;": "Ö", "&Uuml;": "Ü", "&szlig;": "ß"]

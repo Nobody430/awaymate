@@ -277,7 +277,13 @@ struct BookingEditor: View {
                         // than the copy the sheet started from (a mail filled in the door code, another device
                         // corrected the address): writing the whole copy back undid that, and a door code that had
                         // arrived in the meantime was deleted on every device.
-                        if let original, let now = BookingStore.shared.bookings.first(where: { $0.id == booking.id }) {
+                        if let original {
+                            // removed in the meantime (on another device, by an assistant): it stays removed – writing
+                            // the sheet's copy back would bring the whole old entry up again
+                            guard let now = BookingStore.shared.bookings.first(where: { $0.id == booking.id }) else {
+                                dismiss()
+                                return
+                            }
                             var merged = now
                             if booking.kind != original.kind { merged.kind = booking.kind }
                             if booking.name != original.name { merged.name = booking.name }

@@ -103,7 +103,8 @@ Detalles de la página:
 - **Registro de cambios** por vuelo: cada cambio de puerta, hora y estado con su hora.
 - **"Gestionar reserva":** copia el código de reserva y abre una búsqueda de la página de reservas de la aerolínea.
 - **Documentos:** tarjeta de embarque, confirmación de reserva, cualquier PDF o imagen. El día de viaje aparecen arriba como
-  "Abrir tarjeta de embarque". Se guardan solo en el iPhone y desaparecen con el vuelo cuando lo eliminas.
+  "Abrir tarjeta de embarque". Se guardan solo en el iPhone y desaparecen con el vuelo cuando lo eliminas; si un vuelo se
+  cambia por otro, pasan al nuevo vuelo.
 - **Información del destino:** hora local, diferencia horaria, tiempo a la llegada, tipo de cambio, enchufes. El tipo
   de cambio parte de tu moneda: la de la región del iPhone, o la elegida en Ajustes → Casa.
 - **Condiciones en el aeropuerto de salida:** el tiempo a la hora de salida y los retrasos notificados (leves / importantes, con el motivo).

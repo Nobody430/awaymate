@@ -129,9 +129,11 @@ struct AssistantConnectorView: View {
     @State private var copied = false
     @State private var confirmRevoke = false
 
-    private var passwordOK: Bool {
-        password.count >= AssistantConnector.minimumLength && password.count <= AssistantConnector.maximumLength
-    }
+    /// Counted the way the server counts (an emoji is more than one there), or a password the app took for short
+    /// enough would be turned down by the server.
+    private var tooLong: Bool { password.utf16.count > AssistantConnector.maximumLength }
+
+    private var passwordOK: Bool { password.count >= AssistantConnector.minimumLength && !tooLong }
 
     /// Applies a change and shows the address only once the server has confirmed it. `resend`: nothing was changed,
     /// the stored setting goes out again with the time it was really set – so that merely opening this page cannot
@@ -178,7 +180,7 @@ struct AssistantConnectorView: View {
                     if password != AssistantConnector.password {
                         Button("Passwort speichern") { apply(newPassword: password) }.disabled(!passwordOK || busy)
                     }
-                    if password.count > AssistantConnector.maximumLength {
+                    if tooLong {
                         Text("Das Passwort darf höchstens 200 Zeichen lang sein.").font(.caption).foregroundStyle(.orange)
                     }
                 } header: {

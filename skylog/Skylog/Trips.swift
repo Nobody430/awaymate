@@ -244,6 +244,16 @@ final class TripStore {
             }) {
                 var trip = open
                 trip.end = max(trip.end, t.end)
+                // The checklist was made for the trip as it was. What the longer trip needs in addition comes in –
+                // and nothing the traveller removed from the list comes back.
+                if trip.end != open.end, let prep = trip.prep {
+                    let wasAbroad = flights(for: open, in: store).contains { AirportBuffer.isInternational($0) }
+                    let abroad = flights(for: trip, in: store).contains { AirportBuffer.isInternational($0) }
+                    let had = Set(TripPrep.items(days: open.days, abroad: wasAbroad).map(\.name))
+                    let names = Set(prep.map(\.name))
+                    let more = TripPrep.items(days: trip.days, abroad: abroad).filter { !had.contains($0.name) && !names.contains($0.name) }
+                    trip.prep = prep + more
+                }
                 upsert(trip)
                 continue
             }
@@ -386,13 +396,19 @@ enum FlightDocs {
     static func move(from old: UUID, to kept: UUID) {
         guard old != kept else { return }
         let files = (try? FileManager.default.contentsOfDirectory(at: place(old), includingPropertiesForKeys: nil)) ?? []
+        var left = false
         for file in files {
-            var target = folder(kept).appending(path: file.lastPathComponent)
-            if FileManager.default.fileExists(atPath: target.path()) {
-                target = folder(kept).appending(path: "\(Int(Date().timeIntervalSince1970))-\(file.lastPathComponent)")
+            // a name that is free at the new place: counted up until nothing is in the way
+            let name = file.lastPathComponent
+            var target = folder(kept).appending(path: name)
+            var n = 2
+            while FileManager.default.fileExists(atPath: target.path()), n < 500 {
+                target = folder(kept).appending(path: "\(n)-\(name)")
+                n += 1
             }
-            try? FileManager.default.moveItem(at: file, to: target)
+            if (try? FileManager.default.moveItem(at: file, to: target)) == nil { left = true }
         }
-        removeAll(for: old)
+        // a file that could not be moved stays where it is rather than being deleted along with the folder
+        if !left { removeAll(for: old) }
     }
 }

@@ -442,14 +442,34 @@ enum MailAI {
         // every name after the first may be the family name on the booking (Spanish and Latin American names have two)
         let nameParts = passengerName.lowercased().folding(options: .diacriticInsensitive, locale: nil).split(separator: " ").map(String.init)
         let surnames = nameParts.count > 1 ? Array(nameParts.dropFirst()) : nameParts
+        // A mail that does not count for the owner – another traveller's booking, or one forwarded without guest
+        // names – is left out before anything is compared: it must not cancel or replace what the owner's own
+        // mails say either.
+        func mine(_ b: ExtractedBooking) -> Bool {
+            if b.guests.isEmpty { return !b.forwarded }
+            if surnames.isEmpty { return true }
+            return b.guests.contains { g in
+                let folded = g.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+                return surnames.contains { folded.contains($0) }
+            }
+        }
+        // One booking code can cover several things – the ride out and the ride back, two hotels of one itinerary:
+        // the day and the name belong to the key, or the later one would replace the other.
+        func key(_ b: ExtractedBooking) -> String {
+            b.kind + "|" + (b.bookingReference.isEmpty ? "" : b.bookingReference.uppercased() + "|") + b.name.lowercased() + "|" + b.startDate
+        }
         var latest: [String: (ExtractedBooking, OutlookMail.MailItem)] = [:]
+        // When a mail first said "moved to these dates". A later reminder or receipt for the same dates replaces that
+        // mail in `latest` – what was booked before the move is gone all the same.
+        var movedAt: [String: Date] = [:]
         // the calendar day as written in the mail, at midnight UTC: read the same in every time zone
         day.timeZone = TimeZone(identifier: "UTC")
-        for item in items {
+        for item in items where mine(item.0) {
             let b = item.0
-            // One booking code can cover several things – the ride out and the ride back, two hotels of one itinerary:
-            // the day and the name belong to the key, or the later one would replace the other.
-            let k = b.kind + "|" + (b.bookingReference.isEmpty ? "" : b.bookingReference.uppercased() + "|") + b.name.lowercased() + "|" + b.startDate
+            let k = key(b)
+            if b.status == "changed" {
+                if let known = movedAt[k] { movedAt[k] = min(known, item.1.received) } else { movedAt[k] = item.1.received }
+            }
             if let existing = latest[k], existing.1.received > item.1.received { continue }
             latest[k] = item
         }
@@ -476,18 +496,18 @@ enum MailAI {
                     continue
                 }
             }
-            if b.status == "changed" {
-                // moved to other dates: what an earlier mail said about the same thing under this code is gone
-                let old = Set(earlier.filter { kept[$0].0.name.lowercased() == name && kept[$0].0.startDate != b.startDate })
-                if !old.isEmpty { kept = kept.enumerated().filter { !old.contains($0.offset) }.map { $0.element } }
+            if let moved = movedAt[key(b)] {
+                // Moved to other dates: what a mail from before the move said about the same thing under this code
+                // is gone – but only when it can mean nothing else. With several such entries (two stays in the same
+                // house under one code) all stay, and the store folds what overlaps.
+                let old = earlier.filter { kept[$0].0.name.lowercased() == name && kept[$0].0.startDate != b.startDate
+                                            && kept[$0].1.received < moved }
+                if old.count == 1 { kept.remove(at: old[0]) }
             }
             kept.append(item)
         }
         return kept.compactMap { item -> TravelBooking? in
             let (b, mail) = item
-            if !surnames.isEmpty, !b.guests.isEmpty,
-               !b.guests.contains(where: { g in surnames.contains { g.lowercased().folding(options: .diacriticInsensitive, locale: nil).contains($0) } }) { return nil }
-            if b.guests.isEmpty && b.forwarded { return nil }
             guard let start = day.date(from: b.startDate) else { return nil }
             let end = day.date(from: b.endDate) ?? start
             var found = TravelBooking(kind: TravelBooking.Kind(rawValue: b.kind) ?? .other, name: b.name, city: b.city, address: b.address,

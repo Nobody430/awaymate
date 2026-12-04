@@ -63,6 +63,20 @@ final class FlightStore {
         }
     }
 
+    /// The flight that took the place of one that vanished in a sync, when the re-booking was handled on another
+    /// device: new in the merged list, with the vanished flight's booking code, and on the same route or from or to
+    /// the same airport within a few days – the rule a re-booking is recognised by on the device that handles it.
+    private static func replacement(for old: Flight, in merged: [Flight], known: [UUID: Flight]) -> Flight? {
+        merged.first { new in
+            guard known[new.id] == nil, let ref = new.bookingReference?.uppercased(), ref.count >= 5 else { return false }
+            let inNotes = old.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == ref }
+            guard old.bookingReference?.uppercased() == ref || inNotes else { return false }
+            let days = abs(old.sortDate.timeIntervalSince(new.sortDate)) / 86400
+            let sameFrom = old.departure.code == new.departure.code, sameTo = old.arrival.code == new.arrival.code
+            return (sameFrom && sameTo && days <= 3) || ((sameFrom || sameTo) && days <= 2)
+        }
+    }
+
     // MARK: Connections
 
     /// The next own flight leaving from this flight's arrival airport within 24 h.
@@ -292,11 +306,17 @@ final class FlightStore {
             }
             let old = flights[i]
             f.id = old.id
-            f.notes = old.notes.isEmpty ? f.notes : old.notes
+            // A booking code the stored entry has stays, unless the owner typed another one into the form. A mail must
+            // not be able to put a code of its own onto a flight that is there already – neither into the field nor,
+            // as a note, next to it: a cancellation mail counts only when it names the flight's code.
+            let had = (old.bookingReference ?? "").trimmingCharacters(in: .whitespaces)
+            let brought = (f.bookingReference ?? "").trimmingCharacters(in: .whitespaces)
+            let foreign = !entered && !had.isEmpty && !brought.isEmpty && had.uppercased() != brought.uppercased()
+            f.notes = old.notes.isEmpty && !foreign ? f.notes : old.notes
             f.seat = old.seat.isEmpty ? f.seat : old.seat
             // what the stored entry carried and the new record cannot know stays: its public link, its booking code …
             if f.shareToken == nil { f.shareToken = old.shareToken }
-            if (f.bookingReference ?? "").isEmpty { f.bookingReference = old.bookingReference }
+            if brought.isEmpty || foreign { f.bookingReference = old.bookingReference }
             // … and the stamp of the last typed change. A note or booking code that comes new with this record counts as one.
             let typed = f.notes != old.notes || f.seat != old.seat || f.bookingReference != old.bookingReference
             f.edited = typed ? f.modified : old.edited
@@ -331,8 +351,13 @@ final class FlightStore {
         let before = Dictionary(flights.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for f in flights where !merged.contains(where: { $0.id == f.id }) {
             Notifier.cancelReminders(for: f)
-            // its documents are kept on this phone only: along to the entry it was folded into, otherwise gone with it
-            if let kept = merged.first(where: { Self.isSameFlight($0, f) }) { FlightDocs.move(from: f.id, to: kept.id) } else { FlightDocs.removeAll(for: f.id) }
+            // its documents are kept on this phone only: along to the entry it was folded into or re-booked to on
+            // another device, otherwise gone with it
+            if let kept = merged.first(where: { Self.isSameFlight($0, f) }) ?? Self.replacement(for: f, in: merged, known: before) {
+                FlightDocs.move(from: f.id, to: kept.id)
+            } else {
+                FlightDocs.removeAll(for: f.id)
+            }
         }
         // Gone because it was deleted on another device or by an assistant: remembered like a flight deleted here, or
         // the next mail about it would bring it back. Not when the flight is still there as another entry (two entries

@@ -103,7 +103,8 @@ Dettagli della pagina:
 - **Registro delle modifiche** per ogni volo: ogni cambio di gate, orario e stato con la relativa ora.
 - **"Gestisci prenotazione":** copia il codice di prenotazione e apre una ricerca della pagina prenotazioni della compagnia.
 - **Documenti:** carta d'imbarco, conferma di prenotazione, qualsiasi PDF o immagine. Il giorno del viaggio compaiono
-  in alto come "Apri carta d’imbarco". Restano solo sull'iPhone e spariscono con il volo quando lo elimini.
+  in alto come "Apri carta d’imbarco". Restano solo sull'iPhone e spariscono con il volo quando lo elimini; se un volo viene
+  riprenotato, passano al nuovo volo.
 - **Info sulla destinazione:** ora locale, differenza di fuso, meteo all'arrivo, tasso di cambio, prese elettriche. Il
   tasso di cambio parte dalla tua valuta: quella della regione dell'iPhone, o quella scelta in Impostazioni → Casa.
 - **Situazione all'aeroporto di partenza:** meteo all'ora della partenza e ritardi segnalati (lievi / forti, con il motivo).

@@ -48,9 +48,9 @@ struct SettingsView: View {
     @State private var dupes = 0
     @State private var junk = 0
 
-    /// Links were ended here, but the server has not heard of it yet.
+    /// Links were ended here, but the server has not confirmed it yet (not reached, or it turned the request down).
     private var linksStillLive: String {
-        String(localized: "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.")
+        String(localized: "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.")
     }
 
     private func recount() {
@@ -259,8 +259,9 @@ struct SettingsView: View {
                                     Task {
                                         await PushClient.sync()
                                         let cleared = await DeviceSync.clearServer()
-                                        // say it as it is: until the server has heard of it, the pages are still up
-                                        syncStatus = PushClient.revokesWaiting ? linksStillLive : cleared
+                                        // say it as it is: what became of the copy, and that the pages are still
+                                        // up until the server has heard of it
+                                        syncStatus = PushClient.revokesWaiting ? cleared + " " + linksStillLive : cleared
                                     }
                                 }
                                 Button("Abbrechen", role: .cancel) {}

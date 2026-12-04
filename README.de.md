@@ -104,7 +104,8 @@ Details auf der Seite:
 - **Änderungsprotokoll** pro Flug: jede Änderung von Gate, Zeit und Status mit ihrer Uhrzeit.
 - **„Buchung verwalten“:** kopiert den Buchungscode und öffnet eine Suche nach der Buchungsseite der Airline.
 - **Dokumente:** Bordkarte, Buchungsbestätigung, beliebige PDFs oder Bilder. Am Reisetag erscheinen sie zuoberst als
-  „Bordkarte öffnen“. Sie liegen nur auf dem iPhone und verschwinden mit dem Flug, wenn du ihn löschst.
+  „Bordkarte öffnen“. Sie liegen nur auf dem iPhone und verschwinden mit dem Flug, wenn du ihn löschst; wird ein Flug
+  umgebucht, wandern sie zum neuen Flug mit.
 - **Infos zum Ziel:** Ortszeit, Zeitunterschied, Wetter bei Ankunft, Wechselkurs, Steckdosen. Der
   Wechselkurs gilt ab deiner eigenen Währung: der der iPhone-Region oder der unter Einstellungen → Zuhause gewählten.
 - **Lage am Abflughafen:** Wetter zur Abflugzeit und gemeldete Verspätungen (leichte / grössere, mit Grund).

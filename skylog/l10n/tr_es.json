@@ -1366,7 +1366,7 @@
   "Das Passwort darf höchstens 200 Zeichen lang sein.": "La contraseña puede tener como máximo 200 caracteres.",
   "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.": "El conector sigue activado en tu servidor: un asistente que haya iniciado sesión puede seguir leyendo el estado de la última sincronización. Desactívalo aquí si no lo quieres.",
   "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.": "Un asistente ha guardado una nota de acceso que este dispositivo no puede abrir. Abre la reserva en otro de tus dispositivos, o descártala y pide al asistente que la guarde de nuevo.",
-  "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.": "No se pudo contactar con el servidor: los enlaces compartidos siguen activos. Terminarán en cuanto la app vuelva a contactar con el servidor."
+  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "Los enlaces compartidos siguen activos: el servidor aún no ha confirmado su cierre. La app se lo comunica de nuevo en cuanto lo alcanza."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

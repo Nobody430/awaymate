@@ -443,7 +443,6 @@
 "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Der Server hat die Einstellung nicht angenommen (Fehler %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein.";
-"Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht." = "Der Server war nicht erreichbar: Die geteilten Links laufen noch. Sie enden, sobald die App den Server wieder erreicht.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort.";
 "Deutsch" = "Deutsch";
 "Diagnose-Protokoll" = "Diagnose-Protokoll";
@@ -481,6 +480,7 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein.";
 "Die Verbindung zum Mailserver wurde beendet." = "Die Verbindung zum Mailserver wurde beendet.";
+"Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Diese Links funktionieren im Browser – niemand braucht dafür eine App:";
 "Diesen Monat genutzt" = "Diesen Monat genutzt";

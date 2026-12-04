@@ -103,7 +103,8 @@ Details on the page:
 - **Change log** per flight: every gate, time and status change with its time.
 - **"Manage booking":** copies the booking code and opens a search for the airline's booking page.
 - **Documents:** boarding pass, booking confirmation, any PDF or image. On the travel day they appear on top as
-  "Open boarding pass". They are kept on the phone only and go with the flight when you delete it.
+  "Open boarding pass". They are kept on the phone only and go with the flight when you delete it; when a flight is re-booked,
+  they move along to the new flight.
 - **Destination info:** local time, time difference, weather on arrival, exchange rate, power sockets. The
   exchange rate is shown from your own currency: the one of the iPhone's region, or the one chosen in Settings → Home.
 - **Conditions at the departure airport:** weather at departure time and reported delays (minor / major, with reason).

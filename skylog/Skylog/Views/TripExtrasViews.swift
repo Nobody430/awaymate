@@ -10,7 +10,13 @@ struct TripHintsSection: View {
     @AppStorage("hintsDone") private var doneRaw = ""
     @State private var showDone = false
 
-    private var done: Set<String> { Set(doneRaw.split(separator: "\n").map(String.init)) }
+    private var done: Set<String> {
+        Set(doneRaw.split(separator: "\n").map { line -> String in
+            // a tick from before the night hint was named by its end alone ("night-START-END") still counts
+            guard let mark = line.range(of: ":night-"), let cut = line[mark.upperBound...].lastIndex(of: "-") else { return String(line) }
+            return String(line[..<mark.upperBound]) + String(line[line.index(after: cut)...])
+        })
+    }
     private func key(_ issue: TripCheck.Issue) -> String { "\(tripID.uuidString):\(issue.id)" }
 
     private func toggle(_ issue: TripCheck.Issue) {

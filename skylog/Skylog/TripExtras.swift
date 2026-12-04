@@ -107,10 +107,10 @@ enum TripCheck {
                 let text = run.count == 1
                     ? String(localized: "Für die Nacht vom \(label(start)) auf den \(label(start + 1)) ist keine Unterkunft eingetragen.")
                     : String(localized: "Für \(run.count) Nächte ab dem \(label(start)) ist keine Unterkunft eingetragen.")
-                // Named after where the gap ends, and after its start only while that lies ahead: during the trip the
-                // first open night is "today" and moves on every day – a hint ticked off came back each morning.
+                // Named after where the gap ends, not where it starts: during the trip the first open night is
+                // "today" and moves on every day – a hint ticked off came back each morning, or on the day the gap began.
                 let end = (run.last ?? start) + 1
-                out.append(Issue(id: "night-\(start == from ? 0 : start)-\(end)", icon: "moon.zzz", text: text))
+                out.append(Issue(id: "night-\(end)", icon: "moon.zzz", text: text))
                 run = []
             }
             if last > from {
