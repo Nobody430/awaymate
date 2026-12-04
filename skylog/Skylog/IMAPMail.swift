@@ -381,7 +381,7 @@ enum IMAPMail {
             // search above counts whole days, one too many). Before, simply the newest 60 were read and the older
             // ones of a busy mailbox were never looked at.
             if uids.count > 60 {
-                var dated: Set<Int> = [], recent: Set<Int> = []
+                var times: [Int: Date] = [:], recent: Set<Int> = []
                 for start in stride(from: 0, to: uids.count, by: 200) {
                     let part = uids[start..<min(start + 200, uids.count)].map { String($0) }.joined(separator: ",")
                     guard let replies = try? await session.command("UID FETCH \(part) (INTERNALDATE)") else { break }
@@ -389,12 +389,19 @@ enum IMAPMail {
                         guard let uid = capture(r.text, "UID (\\d+)").flatMap({ Int($0) }),
                               let stamp = capture(r.text, "INTERNALDATE \"([^\"]+)\""),
                               let when = internalDate.date(from: stamp.trimmingCharacters(in: .whitespaces)) else { continue }
-                        dated.insert(uid)
+                        times[uid] = when
                         if when >= since, before.map({ when < $0 }) ?? true { recent.insert(uid) }
                     }
                 }
                 // a mail whose time could not be read stays in: its time is checked again when it is fetched
-                uids = uids.filter { !dated.contains($0) || recent.contains($0) }
+                uids = uids.filter { times[$0] == nil || recent.contains($0) }
+                // Read by arrival time, not by number: a mail moved into the inbox later has a high number and an
+                // old time. Where the reading stops must be a time before which nothing was left out, or the round
+                // that reads the older mails would miss some.
+                uids.sort { a, b in
+                    let first = times[a] ?? Date.distantFuture, second = times[b] ?? Date.distantFuture
+                    return first == second ? a < b : first < second
+                }
             }
             var mails: [OutlookMail.MailItem] = []
             var read = 0
