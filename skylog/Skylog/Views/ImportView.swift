@@ -305,7 +305,9 @@ struct ImportView: View {
         busy = true
         defer { busy = false }
         let todo = candidates.filter { selected.contains($0.id) }
+        var replaced: [Flight] = []
         if wipeOnImport, !todo.isEmpty {
+            replaced = store.flights
             store.deleteAll(dismiss: false)
             wipeOnImport = false
         }
@@ -336,6 +338,15 @@ struct ImportView: View {
                 }
             }
             selected.remove(c.id)
+        }
+        // "start over": a boarding pass or scan kept for a flight follows it to its new entry; what belonged to a
+        // flight that was not read in again goes with that flight
+        for old in replaced {
+            if let now = store.flights.first(where: { FlightStore.isSameFlight($0, old) }) {
+                FlightDocs.move(from: old.id, to: now.id)
+            } else {
+                FlightDocs.removeAll(for: old.id)
+            }
         }
         status = String(localized: "\(ok) Flüge mit Live-Daten")
             + (fallback > 0 ? String(localized: ", \(fallback) aus den Mail-Angaben importiert") : "")

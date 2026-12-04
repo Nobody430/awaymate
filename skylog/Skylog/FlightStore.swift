@@ -396,13 +396,14 @@ final class FlightStore {
     }
 
     /// `dismiss`: the owner wants them gone, so a later mail must not bring the ones still ahead back (as after
-    /// deleting a single flight). Not for "start over" in the mail import, which reads them in again right away.
+    /// deleting a single flight), and their documents go with them. Not for "start over" in the mail import, which
+    /// reads the flights in again right away and hands the documents on to the new entries.
     func deleteAll(dismiss: Bool = true) {
         if dismiss { Self.dismissed.formUnion(flights.filter { !$0.isPast }.map { Self.dismissKey($0.number, $0.date) }) }
         DeviceSync.noteDeleted(flights.map(\.id))
         flights.forEach { Notifier.cancelReminders(for: $0) }
         flights.forEach { PushClient.revokeShare($0.shareToken) }
-        flights.forEach { FlightDocs.removeAll(for: $0.id) }
+        if dismiss { flights.forEach { FlightDocs.removeAll(for: $0.id) } }
         flights = []
         save()
     }
