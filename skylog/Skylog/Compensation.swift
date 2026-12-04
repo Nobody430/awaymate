@@ -60,19 +60,28 @@ enum Compensation {
             return Result(status: .notEligible, amountEUR: 0, headline: String(localized: "Nicht abgedeckt"), details: details)
         }
 
-        let km = f.computedDistanceKm ?? 0
+        // The amount depends on the distance. Where it is not known (an airport without a position) the lowest
+        // amount is named as what it is – the least – instead of "250 €" as if the route were short.
+        let distance = f.computedDistanceKm
+        let km = distance ?? 0
+        let noDistance = String(localized: "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.")
+        let distanceNote: [String] = distance == nil ? [noDistance] : []
         let delay = arrivalDelayMinutes(f)
         let money = amount(distance: km, intraEurope: intraEurope, delayMinutes: delay)
         let caveat = String(localized: "Kein Anspruch bei aussergewöhnlichen Umständen (z.B. Unwetter, Fluglotsenstreik, Sicherheitsrisiko). Streiks des eigenen Airline-Personals zählen in der Regel nicht dazu.")
 
         switch f.normalizedStatus {
         case .canceled:
-            return Result(status: .possible, amountEUR: money, headline: String(localized: "Annullierung: bis zu \(money) €"),
-                          details: [String(localized: "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam."),
-                                    String(localized: "Zusätzlich: Recht auf Erstattung des Tickets oder Ersatzflug sowie Verpflegung/Hotel."), caveat])
+            let headline = distance == nil ? String(localized: "Annullierung: 250 bis 600 € möglich")
+                                           : String(localized: "Annullierung: bis zu \(money) €")
+            let lines: [String] = [String(localized: "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam."),
+                                   String(localized: "Zusätzlich: Recht auf Erstattung des Tickets oder Ersatzflug sowie Verpflegung/Hotel."), caveat]
+            return Result(status: .possible, amountEUR: money, headline: headline, details: distanceNote + lines)
         case .diverted:
-            return Result(status: .possible, amountEUR: money, headline: String(localized: "Umleitung: evtl. bis zu \(money) €"),
-                          details: [String(localized: "Massgeblich ist die Verspätung am ursprünglichen Ziel."), caveat])
+            let headline = distance == nil ? String(localized: "Umleitung: evtl. 250 bis 600 €")
+                                           : String(localized: "Umleitung: evtl. bis zu \(money) €")
+            let lines: [String] = [String(localized: "Massgeblich ist die Verspätung am ursprünglichen Ziel."), caveat]
+            return Result(status: .possible, amountEUR: money, headline: headline, details: distanceNote + lines)
         default:
             break
         }
@@ -82,10 +91,12 @@ enum Compensation {
                           details: [String(localized: "Sobald die tatsächliche Ankunftszeit bekannt ist, wird erneut geprüft.")])
         }
         if delay >= 180 {
-            return Result(status: .eligible, amountEUR: money,
-                          headline: String(localized: "Anspruch wahrscheinlich: \(money) € pro Person"),
+            let headline = distance == nil ? String(localized: "Anspruch wahrscheinlich: mindestens 250 € pro Person")
+                                           : String(localized: "Anspruch wahrscheinlich: \(money) € pro Person")
+            let distanceLine = distance == nil ? noDistance : String(localized: "Distanz \(Fmt.km(km)) → \(money) €.")
+            return Result(status: .eligible, amountEUR: money, headline: headline,
                           details: [String(localized: "Ankunft \(Fmt.duration(delay)) zu spät (ab 3 Stunden besteht Anspruch)."),
-                                    String(localized: "Distanz \(Fmt.km(km)) → \(money) €."), caveat,
+                                    distanceLine, caveat,
                                     String(localized: "Frist: in der Schweiz und Deutschland meist bis 3 Jahre, je nach Land unterschiedlich.")])
         }
         return Result(status: .notEligible, amountEUR: 0,

@@ -377,9 +377,51 @@ final class BookingStore {
         HotelRoute.replan()
     }
 
+    /// What a mail says about the way in never counts by itself: it waits on the stay, locked, as a proposal until
+    /// the owner has seen it there and said yes – like a note an assistant stored. Anyone can send a mail.
+    /// Not offered: what the stay holds already, what is waiting already, what the owner decided about before.
+    /// A stay that is new here starts without any way in, whatever the mail said.
+    private func offer(_ text: String?, to stay: inout TravelBooking, isNew: Bool) {
+        let offered = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !offered.isEmpty, offered != (stay.access ?? "") else { return }
+        if !isNew {
+            if AccessSeal.wasDecided(mailText: offered, for: stay.id) { return }
+            // One note waits at a time. A mail's newer word takes the place of a mail's older one; what an assistant
+            // stored, or what this device cannot open, is not pushed aside by a mail.
+            if let waiting = stay.accessSealed {
+                guard let note = AccessSeal.read(waiting), note.origin == .mail, note.text != offered else { return }
+            }
+        }
+        guard let sealed = AccessSeal.sealFromMail(offered) else {
+            DiagLog.add("mail", "Zugangshinweis aus einer Mail nicht vorgemerkt: der Schlüsselbund ist gerade nicht verfügbar")
+            return
+        }
+        stay.accessSealed = sealed
+        if AccessSeal.announce(sealed) {
+            Notifier.post(id: "access-\(stay.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
+                          body: AccessSeal.notice(.mail, stay: stay.name))
+        }
+    }
+
+    /// The stored entry a change notice moved to dates that no longer touch its old ones (then nothing counts as
+    /// "the same" any more): the notice names the booking's own code, and exactly one entry carries that code and
+    /// name. With several – two stays in one house, the ride out and back – none is taken.
+    func movedEntry(for b: TravelBooking) -> Int? {
+        let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
+        guard code.count >= 4, !b.cancelled, b.camp == nil else { return nil }
+        let name = b.name.lowercased()
+        let old = bookings.indices.filter { i in
+            bookings[i].kind == b.kind && !bookings[i].cancelled && bookings[i].camp == nil
+                && bookings[i].bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code
+                && bookings[i].name.lowercased() == name
+        }
+        return old.count == 1 ? old[0] : nil
+    }
+
     /// Adds or updates (same booking reference/name + start date). Cancelled bookings remove an existing entry.
+    /// `moved`: a mail called these dates a change of the booking (see `movedEntry`).
     @discardableResult
-    func upsert(_ b: TravelBooking) -> Bool {
+    func upsert(_ b: TravelBooking, moved: Bool = false) -> Bool {
         let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
         if b.cancelled {
             let before = bookings.count
@@ -427,6 +469,8 @@ final class BookingStore {
            bookings[i].bookingReference.trimmingCharacters(in: .whitespaces).uppercased() != code {
             match = nil
         }
+        // moved to other dates by a later mail: the old dates must not stay behind as a stay of their own
+        if match == nil, moved { match = movedEntry(for: b) }
         if let i = match {
             // Only a mail that names the stay's own booking code may change what is stored (new dates, another
             // address). Any other mail about "the same" stay – same name and day is all it takes, and anyone can
@@ -454,10 +498,11 @@ final class BookingStore {
                 // next to the portal's – or the stay booked anew. Nothing is replaced, the code is noted.
                 if code.count >= 4, !stored.isEmpty { noteOtherCode(code, for: bookings[i].id) }
             }
-            // A mail fills in the way in when there is none yet. It never replaces one that is there: that one was
-            // typed or accepted by the owner, and a mail can come from anyone.
-            if !(bookings[i].access ?? "").isEmpty { updated.access = bookings[i].access }
+            // A mail never enters or replaces the way in: what is stored was typed or accepted by the owner, and a
+            // mail can come from anyone. What it says waits as a proposal (see `offer`).
+            updated.access = bookings[i].access
             updated.accessSealed = bookings[i].accessSealed
+            offer(b.access, to: &updated, isNew: false)
             updated.modified = bookings[i].modified
             if updated == bookings[i] { return false }     // nothing new – no second notification
             updated.modified = Date()
@@ -466,7 +511,9 @@ final class BookingStore {
         } else {
             var new = b
             new.modified = Date()
-            if !(new.access ?? "").isEmpty { changedCodes.insert(new.id) }
+            new.access = nil
+            new.accessSealed = nil
+            offer(b.access, to: &new, isNew: true)
             bookings.append(new)
         }
         bookings.sort { $0.start < $1.start }

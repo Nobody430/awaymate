@@ -109,7 +109,7 @@ Details on the page:
   exchange rate is shown from your own currency: the one of the iPhone's region, or the one chosen in Settings → Home.
 - **Conditions at the departure airport:** weather at departure time and reported delays (minor / major, with reason).
 - **Train and bus** from and to your home stop (Switzerland).
-- **Compensation under EU 261/2004:** an assessment and a claim text in German or English.
+- **Compensation under EU 261/2004:** an assessment and a claim text in German or English. If the flight distance is not known, the app names the range (250 to 600 €) instead of one amount.
 - **Re-bookings:** when a new email replaces a flight, the app asks "replaces flight … – replace?".
 - **A wrong cancellation** can be undone on the flight page: ⋯ → "Not cancelled after all" asks the data source again.
   If the flight data lists a flight as scheduled again that counted as cancelled, the app tells you instead of
@@ -140,7 +140,7 @@ assigned by hand.
 
 - **Trips create themselves.** Flights that belong together become a trip: a new flight extends the open trip when it
   departs where the last one landed. Further suggestions are listed on top of the Trips tab; the **+** creates a trip
-  by hand.
+  by hand. A trip you delete does not come back by itself; only a new flight makes one again.
 - **The timeline** ("Ablauf") shows flight, stay, flight, stay … in order. Between two stops it shows the way from the
   last one (airport → stay, stay → stay, stay → airport) with public transport, taxi and walking times. During a trip, what is already behind you is folded away ("Show past entries" brings it back), and the page scrolls to what comes next.
 - **Hints:** nights without a stay, overlapping stays, another airport for the next flight, very late or early
@@ -189,7 +189,7 @@ from a shared PDF, from your assistant, or are entered by hand in a trip ("Add s
   booking code and their dates touch, when name and place match with a check-in at most a day apart, or when a stay
   has the very same check-in and check-out in the same city and the names share a telling word (one mail carries the
   listing's original title, another a translated one). Two different booking codes are two bookings (two nights booked one after the other, a ticket out and one back) –
-  except for a stay with the very same nights: a hotel's own number next to the portal's.
+  except for a stay with the very same nights: a hotel's own number next to the portal's. When a later mail moves a stay or a rental car to entirely different dates, the existing entry moves along instead of a second one appearing – if the mail names the booking code and exactly one entry fits.
 - **Access note:** how to get in – door code, key box, the host's note. It is shown in large letters on the booking
   page and on the ["Now" card](#the-now-card). It is never part of the shared trip page. It is kept in the iPhone's
   keychain, not in the app's bookings file and not on the push server. The text cannot be selected; "Copy access"
@@ -329,9 +329,9 @@ In nerd mode, with a mailbox connected:
   With a Microsoft account the junk folder is left out too, and the automatic check also skips deleted mails.
 - **Without an AI key** only flights are recognised, for free. **With an AI key** (Claude or OpenAI) the text of
   mails that look like travel is read by the AI, which also finds stays and rides. Names are taken as written, not translated.
-- **The way in:** with an AI key, a stay's way in (door code, key box) is taken from the booking mail into the access
-  note if none is stored yet; one that is there is never replaced. The mail text, code included, goes to the AI
-  provider you chose.
+- **The way in:** with an AI key, the app finds a stay's way in (door code, key box) in the booking mail. It never
+  enters it by itself: it waits on the stay as a proposal ("From an email") until you have looked at it and confirmed
+  it with "Save note" – an email can come from anyone. The mail text, code included, goes to the AI provider you chose.
 - **Mails cannot simply delete or change things:** a booking code only counts when it stands in the mail itself.
   A cancellation mail cancels a flight or removes a stay only if it names that booking's code; without it you get a
   notification to check with the airline (the same goes for a flight that carries no booking code, such as one you added by hand; a flight taken over from a mail keeps that mail's code). A stay with an access note is marked as cancelled, never removed. A
@@ -765,8 +765,8 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
 - **Deleted stays deleted:** once the copy is taken off the server, no other device puts it back by itself; each
   switches its sync off and says so. The server itself refuses uploads until a device restarts the sync on purpose:
   by switching it on again or with "sync now".
-- **Door codes from mails:** with an AI key, a stay's way in (door code, key box) is taken from the booking mail into the
-  access note, if none is stored yet; one that is there is never replaced by a mail. The mail text goes to the AI provider
+- **Door codes from mails:** with an AI key, the app finds a stay's way in (door code, key box) in the booking mail. A mail
+  never enters or replaces anything: the note waits, locked, as a proposal until you confirm it on the stay. The mail text goes to the AI provider
   you chose, code included. Notes on packing- and checklist items reach an assistant only with "share codes".
 - **The personal profile is synced only if you say so.** "Sync the personal profile too" is off by default: the profile
   with its health details then stays on the phone and is taken off the server. Switched on, it is readable on your

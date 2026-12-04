@@ -248,12 +248,14 @@
 "Anmeldung …" = "Anmeldung …";
 "Annehmen" = "Annehmen";
 "Annulliert" = "Annulliert";
+"Annullierung: 250 bis 600 € möglich" = "Annullierung: 250 bis 600 € möglich";
 "Annullierung: bis zu %lld €" = "Annullierung: bis zu %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "Anschluss %@ wird voraussichtlich verpasst";
 "Anschlussflug" = "Anschlussflug";
 "Ansehen" = "Ansehen";
 "Ansicht" = "Ansicht";
 "Anspruch wahrscheinlich: %lld € pro Person" = "Anspruch wahrscheinlich: %lld € pro Person";
+"Anspruch wahrscheinlich: mindestens 250 € pro Person" = "Anspruch wahrscheinlich: mindestens 250 € pro Person";
 "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam." = "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam.";
 "Anstehend" = "Anstehend";
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten.";
@@ -292,6 +294,7 @@
 "Aus dem Kalender" = "Aus dem Kalender";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Aus den Antworten ergibt sich nichts Besonderes.";
 "Aus der Zwischenablage einfügen" = "Aus der Zwischenablage einfügen";
+"Aus einer Mail" = "Aus einer Mail";
 "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert.";
 "Ausführlich" = "Ausführlich";
@@ -343,6 +346,7 @@
 "Briefkasten leeren lassen oder Post zurückbehalten" = "Briefkasten leeren lassen oder Post zurückbehalten";
 "Buchung" = "Buchung";
 "Buchung %@" = "Buchung %@";
+"Buchung geändert: %@" = "Buchung geändert: %@";
 "Buchung hinzufügen" = "Buchung hinzufügen";
 "Buchung löschen" = "Buchung löschen";
 "Buchung verwalten" = "Buchung verwalten";
@@ -455,6 +459,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "Die KI hat beim letzten Mal keinen Inhalt geliefert.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: ";
 "Die KI in der App liest nur noch neue Reise-Mails und geteilte PDFs (Flüge, Hotels, Mietwagen, Züge) – das, was von selbst im Hintergrund laufen soll. Jede Mail verbraucht etwas Guthaben bei deinem KI-Anbieter; ohne Reise-Mails kostet es nichts. Reiseplan, Packliste und Profil macht dein Assistent im Chat über den Connector, ohne zusätzliche Kosten." = "Die KI in der App liest nur noch neue Reise-Mails und geteilte PDFs (Flüge, Hotels, Mietwagen, Züge) – das, was von selbst im Hintergrund laufen soll. Jede Mail verbraucht etwas Guthaben bei deinem KI-Anbieter; ohne Reise-Mails kostet es nichts. Reiseplan, Packliste und Profil macht dein Assistent im Chat über den Connector, ohne zusätzliche Kosten.";
@@ -509,7 +514,6 @@
 "Eigene Währung" = "Eigene Währung";
 "Eigener Push-Server (gratis)" = "Eigener Push-Server (gratis)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.";
-"Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen." = "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat.";
@@ -622,6 +626,7 @@
 "Für die Analyse werden die Texte der Reise-Mails an Anthropic geschickt; sie werden nicht zum Training verwendet." = "Für die Analyse werden die Texte der Reise-Mails an Anthropic geschickt; sie werden nicht zum Training verwendet.";
 "Für die Nacht vom %@ auf den %@ ist keine Unterkunft eingetragen." = "Für die Nacht vom %@ auf den %@ ist keine Unterkunft eingetragen.";
 "Für die Reiseplanung brauchst du einen KI-Key (Einstellungen → KI-Erkennung)." = "Für die Reiseplanung brauchst du einen KI-Key (Einstellungen → KI-Erkennung).";
+"Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein." = "Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein.";
 "Gang" = "Gang";
 "Gate" = "Gate";
 "Gate %@" = "Gate %@";
@@ -699,6 +704,7 @@
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)";
 "Hinkommen" = "Hinkommen";
+"Hinweis eintragen" = "Hinweis eintragen";
 "Hinweise" = "Hinweise";
 "Hinzufügen" = "Hinzufügen";
 "Hinzufügen …" = "Hinzufügen …";
@@ -724,6 +730,7 @@
 "In der Luft · Landung %@" = "In der Luft · Landung %@";
 "In der Woche davor" = "In der Woche davor";
 "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei)." = "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei).";
+"In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen." = "In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen.";
 "Infos" = "Infos";
 "Innenplan (Karten)" = "Innenplan (Karten)";
 "Interessen" = "Interessen";
@@ -885,6 +892,7 @@
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models.";
 "Monat" = "Monat";
 "Morgens (5–9 Uhr)" = "Morgens (5–9 Uhr)";
+"Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist." = "Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist.";
 "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht." = "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht.";
 "Nach" = "Nach";
 "Nach (Code, z.B. BKK)" = "Nach (Code, z.B. BKK)";
@@ -1181,6 +1189,7 @@
 "Um die Erde" = "Um die Erde";
 "Umbuchung: ersetzt %@ vom %@" = "Umbuchung: ersetzt %@ vom %@";
 "Umgeleitet" = "Umgeleitet";
+"Umleitung: evtl. 250 bis 600 €" = "Umleitung: evtl. 250 bis 600 €";
 "Umleitung: evtl. bis zu %lld €" = "Umleitung: evtl. bis zu %lld €";
 "Unbekannter Flughafen-Code" = "Unbekannter Flughafen-Code";
 "Unerwartete Antwort vom Server." = "Unerwartete Antwort vom Server.";

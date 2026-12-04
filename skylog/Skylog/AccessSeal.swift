@@ -2,7 +2,8 @@ import CryptoKit
 import Foundation
 import Security
 
-/// The lock for access notes that an assistant stores through the connector.
+/// The lock for access notes that did not come from the owner: one an assistant stores through the connector, and
+/// one a mail brings. Neither counts until the owner has seen it on the stay's page and said yes.
 ///
 /// This device makes a key pair. The public half goes into the sync document; the server locks a door code with it
 /// the moment an assistant hands one over, so the server never keeps a readable copy. The private half stays in the
@@ -11,6 +12,11 @@ import Security
 enum AccessSeal {
     private static let service = "com.nobody430.skylog.accesskey"
     private static let info = Data("awaymate access v1".utf8)
+    /// What the app itself locks after reading a mail carries another label than what the server locks for an
+    /// assistant: the page can then say where a note came from, and neither can pass for the other.
+    private static let mailInfo = Data("awaymate access v1 mail".utf8)
+
+    enum Origin { case assistant, mail }
 
     private static func base() -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
@@ -81,16 +87,56 @@ enum AccessSeal {
     }
 
     /// Opens what the server locked. nil when no key of this device fits (then the note stays where it is).
-    static func open(_ sealed: String) -> String? {
+    static func open(_ sealed: String) -> String? { read(sealed)?.text }
+
+    /// Opens a locked note and says where it came from. nil when no key of this device fits.
+    static func read(_ sealed: String) -> (text: String, origin: Origin)? {
         guard let data = Data(base64Encoded: sealed), data.count >= 65 + 12 + 16 else { return nil }
         let oncePublic = Data(data.prefix(65)), rest = Data(data.dropFirst(65))
         guard let theirs = try? P256.KeyAgreement.PublicKey(x963Representation: oncePublic),
               let box = try? AES.GCM.SealedBox(combined: rest) else { return nil }
         for key in keys.values {
             guard let shared = try? key.sharedSecretFromKeyAgreement(with: theirs) else { continue }
-            let secret = shared.hkdfDerivedSymmetricKey(using: SHA256.self, salt: oncePublic, sharedInfo: info, outputByteCount: 32)
-            if let plain = try? AES.GCM.open(box, using: secret) { return String(decoding: plain, as: UTF8.self) }
+            let labels: [(Data, Origin)] = [(info, .assistant), (mailInfo, .mail)]
+            for (label, origin) in labels {
+                let secret = shared.hkdfDerivedSymmetricKey(using: SHA256.self, salt: oncePublic, sharedInfo: label, outputByteCount: 32)
+                if let plain = try? AES.GCM.open(box, using: secret) { return (String(decoding: plain, as: UTF8.self), origin) }
+            }
         }
         return nil
+    }
+
+    /// Locks a way in that a mail brought, the way the server locks an assistant's note, with a key of this device:
+    /// it waits on the stay as a proposal. nil when the keychain is not available right now.
+    static func sealFromMail(_ text: String) -> String? {
+        guard let name = keys.keys.sorted().first ?? make(), let raw = Data(base64Encoded: name),
+              let mine = try? P256.KeyAgreement.PublicKey(x963Representation: raw) else { return nil }
+        let once = P256.KeyAgreement.PrivateKey()
+        let oncePublic = once.publicKey.x963Representation
+        guard let shared = try? once.sharedSecretFromKeyAgreement(with: mine) else { return nil }
+        let secret = shared.hkdfDerivedSymmetricKey(using: SHA256.self, salt: oncePublic, sharedInfo: mailInfo, outputByteCount: 32)
+        guard let box = try? AES.GCM.seal(Data(text.utf8), using: secret), let locked = box.combined else { return nil }
+        return (oncePublic + locked).base64EncodedString()
+    }
+
+    // A way in from a mail that the owner already decided about for this stay (entered or discarded) is not offered
+    // again when the mail is read once more or a second mail repeats it. Only a fingerprint is kept.
+    private static func mailMark(_ text: String, _ stay: UUID) -> String { mark("mail|" + stay.uuidString + "|" + text) }
+    static func wasDecided(mailText: String, for stay: UUID) -> Bool { list("accessHandled").contains(mailMark(mailText, stay)) }
+    static func decided(mailText: String, for stay: UUID) {
+        UserDefaults.standard.set(Array((list("accessHandled") + [mailMark(mailText, stay)]).suffix(200)), forKey: "accessHandled")
+    }
+
+    /// A mail's note that brings nothing new to this device: the stay holds the same text here, or the owner decided
+    /// about it here.
+    static func isKnown(_ text: String, from origin: Origin, stored: String, stay: UUID) -> Bool {
+        origin == .mail && (text == stored || wasDecided(mailText: text, for: stay))
+    }
+
+    /// The notification that a note waits on a stay, by where it came from. It never names the note itself.
+    static func notice(_ origin: Origin, stay name: String) -> String {
+        origin == .mail
+            ? String(localized: "In einer Mail zu \(name) steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen.")
+            : String(localized: "Ein Assistent hat bei \(name) einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen.")
     }
 }

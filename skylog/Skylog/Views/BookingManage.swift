@@ -82,8 +82,10 @@ struct BookingEditor: View {
     @State private var booking: TravelBooking
     @State private var showingAddress = false
     @State private var showingAccess = false
-    /// Proposals from an assistant the owner decided about in this sheet; they count once the stay is saved
+    /// Proposals (from an assistant or a mail) the owner decided about in this sheet; they count once the stay is saved
     @State private var decided: [String] = []
+    /// What a mail proposed and the owner decided about here: not offered again when the mail is read once more
+    @State private var decidedMail: [String] = []
     @State private var notFound = false
     @State private var noAddress = false
     /// A stay that already had a code when the sheet opened keeps it covered until Face ID; one typed in here stays visible
@@ -180,10 +182,14 @@ struct BookingEditor: View {
                             Button { Task { await lock.unlock() } } label: { Label("Code anzeigen", systemImage: CodeLock.symbol) }
                             if let p = lock.problem { Text(p).font(.footnote).foregroundStyle(.secondary) }
                         } else {
-                        if let sealed = booking.accessSealed, let proposal = AccessSeal.open(sealed) {
-                            // an assistant stored this through the connector; it only counts after a yes here
+                        if let sealed = booking.accessSealed, let note = AccessSeal.read(sealed) {
+                            // An assistant stored this through the connector, or a mail named it: it only counts
+                            // after a yes here. Nothing from outside enters a way in by itself.
+                            let proposal = note.text
+                            let fromMail = note.origin == .mail
                             VStack(alignment: .leading, spacing: 8) {
-                                Label("Von einem Assistenten hinterlegt", systemImage: "sparkles").font(.subheadline.weight(.semibold))
+                                Label(fromMail ? String(localized: "Aus einer Mail") : String(localized: "Von einem Assistenten hinterlegt"),
+                                      systemImage: fromMail ? "envelope" : "sparkles").font(.subheadline.weight(.semibold))
                                 if proposal.isEmpty {
                                     Text("Er möchte den bisherigen Zugangshinweis entfernen.").font(.subheadline)
                                 } else {
@@ -192,16 +198,22 @@ struct BookingEditor: View {
                                 if !(booking.access ?? "").isEmpty, !proposal.isEmpty {
                                     Text("Bisher: \(booking.access ?? "")").font(.caption).foregroundStyle(.secondary).opacity(scenePhase == .active ? 1 : 0)
                                 }
+                                if fromMail {
+                                    Text("Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist.")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
                                 HStack {
-                                    Button("Übernehmen") {
+                                    Button(fromMail ? String(localized: "Hinweis eintragen") : String(localized: "Übernehmen")) {
                                         booking.access = proposal.isEmpty ? nil : proposal
                                         booking.accessSealed = nil
                                         decided.append(sealed)
+                                        if fromMail { decidedMail.append(proposal) }
                                     }
                                     .buttonStyle(.borderedProminent)
                                     Button("Verwerfen", role: .destructive) {
                                         booking.accessSealed = nil
                                         decided.append(sealed)
+                                        if fromMail { decidedMail.append(proposal) }
                                     }
                                     .buttonStyle(.bordered)
                                 }
@@ -209,7 +221,7 @@ struct BookingEditor: View {
                         } else if let sealed = booking.accessSealed {
                             // locked with a key this device does not hold (set up anew, keychain not carried over)
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.")
+                                Text("Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein.")
                                     .font(.subheadline)
                                 Button("Verwerfen", role: .destructive) {
                                     booking.accessSealed = nil
@@ -305,7 +317,10 @@ struct BookingEditor: View {
                         // otherwise it shows up again instead of getting lost
                         let text = kept.access ?? ""
                         let (inVault, sure) = AccessVault.read(booking.id)
-                        if sure && (text.isEmpty ? inVault == nil : inVault == text) { decided.forEach(AccessSeal.handled) }
+                        if sure && (text.isEmpty ? inVault == nil : inVault == text) {
+                            decided.forEach(AccessSeal.handled)
+                            decidedMail.forEach { AccessSeal.decided(mailText: $0, for: booking.id) }
+                        }
                         dismiss()
                     }
                     .disabled(booking.name.trimmingCharacters(in: .whitespaces).isEmpty)

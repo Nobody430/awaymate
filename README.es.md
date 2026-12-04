@@ -109,7 +109,7 @@ Detalles de la página:
   de cambio parte de tu moneda: la de la región del iPhone, o la elegida en Ajustes → Casa.
 - **Condiciones en el aeropuerto de salida:** el tiempo a la hora de salida y los retrasos notificados (leves / importantes, con el motivo).
 - **Tren y autobús** desde y hasta tu parada de casa (Suiza).
-- **Compensación según el Reglamento UE 261/2004:** una valoración y un texto de reclamación en alemán o inglés.
+- **Compensación según el Reglamento UE 261/2004:** una valoración y un texto de reclamación en alemán o inglés. Si no se conoce la distancia del vuelo, la app indica el rango (de 250 a 600 €) en lugar de un importe fijo.
 - **Cambios de reserva:** cuando un correo nuevo sustituye un vuelo, la app pregunta "sustituye al vuelo … – ¿reemplazar?".
 - **Una cancelación errónea** se deshace en la página del vuelo: ⋯ → "Al final no está cancelado" vuelve a consultar
   la fuente de datos. Si los datos de vuelo vuelven a listar como programado un vuelo que constaba como cancelado, la app te lo dice
@@ -140,7 +140,7 @@ asignar nada a mano.
 
 - **Los viajes se crean solos.** Los vuelos que van juntos se convierten en un viaje: un vuelo nuevo amplía el viaje abierto cuando
   sale de donde aterrizó el último. Otras sugerencias aparecen en la parte superior de la pestaña Viajes; el **+** crea un viaje
-  a mano.
+  a mano. Un viaje que borras no vuelve solo; solo un vuelo nuevo crea otro.
 - **La cronología** ("Itinerario") muestra vuelo, alojamiento, vuelo, alojamiento … en orden. Entre dos paradas muestra el camino desde la
   anterior (aeropuerto → alojamiento, alojamiento → alojamiento, alojamiento → aeropuerto) con los tiempos en transporte público, en taxi y a pie. Durante el viaje, lo ya pasado queda plegado («Mostrar entradas pasadas» lo recupera) y la página baja hasta lo siguiente.
 - **Avisos:** noches sin alojamiento, alojamientos que se solapan, otro aeropuerto para el siguiente vuelo, llegadas muy tardías o muy
@@ -190,7 +190,7 @@ de un PDF compartido, de tu asistente, o se introducen a mano en un viaje ("Aña
   código de reserva y sus fechas se tocan, cuando el nombre y el lugar coinciden con una entrada con un día de diferencia como máximo, o cuando un alojamiento
   tiene exactamente la misma entrada y la misma salida en la misma ciudad y los nombres comparten una palabra significativa (un correo trae el
   título original del anuncio, otro uno traducido). Dos códigos de reserva distintos son dos reservas (dos noches reservadas una tras otra, un billete de ida y otro de
-  vuelta), salvo en un alojamiento con exactamente las mismas noches: el número propio del hotel junto al del portal.
+  vuelta), salvo en un alojamiento con exactamente las mismas noches: el número propio del hotel junto al del portal. Si un correo posterior mueve un alojamiento o un coche de alquiler a fechas totalmente distintas, la entrada existente se mueve en lugar de crearse una segunda, siempre que el correo cite el código de reserva y solo una entrada encaje.
 - **Nota de acceso:** cómo entrar: código de la puerta, caja de llaves, la nota del anfitrión. Se muestra en letras grandes en la página de la
   reserva y en la [tarjeta "Ahora"](#la-tarjeta-ahora). Nunca forma parte de la página compartida del viaje. Se guarda en
   el llavero del iPhone, no en el archivo de reservas de la app ni en el servidor push. El texto no se puede
@@ -332,9 +332,10 @@ En el modo nerd, con un buzón conectado:
   salta además los correos eliminados.
 - **Sin una clave de IA** solo se reconocen los vuelos, gratis. **Con una clave de IA** (Claude u OpenAI) el texto de los
   correos que parecen de viaje lo lee la IA, que también encuentra alojamientos y trayectos. Los nombres se toman tal como están escritos, sin traducir.
-- **El acceso:** con una clave de IA, el acceso de un alojamiento (código de puerta, caja de llaves) se toma del correo
-  de reserva y pasa a la nota de acceso si aún no hay ninguna; una nota existente nunca se sustituye. El texto del
-  correo va, código incluido, al proveedor de IA que elegiste.
+- **El acceso:** con una clave de IA, la app encuentra el acceso de un alojamiento (código de puerta, caja de llaves) en el
+  correo de reserva. Nunca lo guarda por sí sola: espera en el alojamiento como propuesta («De un correo») hasta que
+  lo hayas visto y confirmado con «Guardar la nota»; un correo puede venir de cualquiera. El texto del correo va,
+  código incluido, al proveedor de IA que elegiste.
 - **Los correos no pueden borrar ni cambiar sin más:** un código de reserva solo cuenta si está en el propio correo. Un
   correo de cancelación solo cancela un vuelo o quita un alojamiento si nombra el código de esa reserva; sin él, recibes
   una notificación para que lo compruebes con la aerolínea (lo mismo vale para un vuelo sin código de reserva guardado, por ejemplo uno añadido a mano; un vuelo tomado de un correo conserva el código de ese correo). Un alojamiento con nota de acceso se marca como cancelado,
@@ -776,9 +777,9 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
 - **Lo borrado sigue borrado:** una vez quitada la copia del servidor, ningún otro dispositivo la vuelve a subir por su
   cuenta; cada uno desactiva su sincronización y lo indica. El propio servidor rechaza las subidas hasta que un dispositivo
   reinicia la sincronización a propósito: al reactivarla o con «sincronizar ahora».
-- **Códigos de puerta desde los correos:** con una clave de IA, el acceso de un alojamiento (código de puerta, caja de
-  llaves) se toma del correo de reserva y pasa a la nota de acceso si aún no hay ninguna; una nota existente nunca se
-  sustituye por un correo. El texto del correo va, código incluido, al proveedor de IA que elegiste. Las notas de las
+- **Códigos de puerta desde los correos:** con una clave de IA, la app encuentra el acceso de un alojamiento (código de puerta, caja de
+  llaves) en el correo de reserva. Un correo nunca guarda ni sustituye nada: la nota espera, cerrada, como propuesta hasta que la
+  confirmes en el alojamiento. El texto del correo va, código incluido, al proveedor de IA que elegiste. Las notas de las
   listas solo las ve un asistente con «compartir códigos».
 - **El perfil personal solo se sincroniza si tú quieres.** «Sincronizar también el perfil personal» está desactivado por
   defecto: el perfil con datos de salud se queda en el teléfono y se retira del servidor. Activado, queda legible en tu

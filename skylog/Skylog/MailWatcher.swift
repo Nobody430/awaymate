@@ -92,7 +92,11 @@ enum MailWatcher {
                     // a mail about a stay that is already there (a reminder, a receipt, an update) is no new booking
                     // (a stay kept as cancelled does not count: booked again, it is a new booking)
                     let known = BookingStore.shared.bookings.contains { $0.isSame(as: b) && !$0.cancelled }
-                    guard BookingStore.shared.upsert(b) else { continue }
+                    // a later mail moved the stay to dates that no longer touch the old ones: it is the booking that
+                    // is there already, with new dates
+                    let moved = result.moved.contains(b.id)
+                    let shifted = moved && !known && BookingStore.shared.movedEntry(for: b) != nil
+                    guard BookingStore.shared.upsert(b, moved: moved) else { continue }
                     if known && !b.cancelled {
                         DiagLog.add("mail", "Bestehende Buchung ergänzt: \(b.kind.label)")
                         continue
@@ -100,7 +104,8 @@ enum MailWatcher {
                     // a cancellation that leaves the stay in place: another booking code is known for the same dates
                     // (booked anew before the old booking was cancelled)
                     let lives = b.cancelled && BookingStore.shared.bookings.contains { $0.isSame(as: b) && !$0.cancelled }
-                    let title = b.cancelled ? String(localized: "\(b.kind.label) storniert") : String(localized: "Neue Buchung: \(b.kind.label)")
+                    let title = b.cancelled ? String(localized: "\(b.kind.label) storniert")
+                        : shifted ? String(localized: "Buchung geändert: \(b.kind.label)") : String(localized: "Neue Buchung: \(b.kind.label)")
                     // the same booking always gets the same notification, so a second mail replaces it instead of
                     // adding one more; the id is a checksum and says nothing about the booking itself
                     let id = SHA256.hash(data: Data(b.key.utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()

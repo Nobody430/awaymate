@@ -228,7 +228,13 @@ final class TripStore {
     func createFromFlights(_ store: FlightStore) {
         var known = UserDefaults.standard.stringArray(forKey: "autoTrips") ?? []
         let home = HotelRoute.homeAirport
+        let gone = DeviceSync.deleted
+        let covered = Set(trips.flatMap { flights(for: $0, in: store).map(\.id) })
         for t in suggestions(from: store) {
+            // A trip the traveller deleted does not come back from its flights. Only a flight that was not part of
+            // it makes a new trip. (The suggestion's own flights: the free ones between its first and its last.)
+            let legs = store.flights.filter { !covered.contains($0.id) && $0.sortDate >= t.start.addingTimeInterval(-60) && $0.sortDate <= t.end }
+            if !legs.isEmpty, legs.allSatisfy({ gone[Self.declinedMark($0.id).uuidString] != nil }) { continue }
             // The return flight often arrives later than the outbound one (another mail, another day): it belongs to the
             // trip that is still open – one that has not come back to where it started – instead of starting a second one.
             // Only when the new flights really carry on from where that trip stands: they start at the airport
@@ -270,6 +276,10 @@ final class TripStore {
         }
     }
 
+    /// Mark for "a trip with this flight was deleted", remembered like a deletion (and carried to the other devices
+    /// with them): an id made from the flight's own id, which stays the same when the airline moves the times.
+    private static func declinedMark(_ flight: UUID) -> UUID { autoID("deleted-with-flight-" + flight.uuidString) }
+
     private static func autoID(_ key: String) -> UUID {
         let hash = Array(SHA256.hash(data: Data(("awaymate-trip-" + key).utf8)))
         return UUID(uuid: (hash[0], hash[1], hash[2], hash[3], hash[4], hash[5], hash[6], hash[7],
@@ -303,9 +313,12 @@ final class TripStore {
     func delete(_ ids: [UUID]) {
         // a deleted trip's public page ends with it – also where another device still lists the trip
         for t in trips where ids.contains(t.id) { PushClient.revokeShare(t.shareToken) }
+        // Its flights stay. Without a note the next look at the flights would make a new trip of them – at once
+        // when the trip was made by hand, and after any change of the first flight's time otherwise.
+        let marks = trips.filter { ids.contains($0.id) }.flatMap { flights(for: $0, in: FlightStore.shared) }.map { Self.declinedMark($0.id) }
         trips.removeAll { ids.contains($0.id) }
         save()
-        DeviceSync.noteDeleted(ids)
+        DeviceSync.noteDeleted(ids + marks)
     }
 
     /// Result of a sync with the other devices.

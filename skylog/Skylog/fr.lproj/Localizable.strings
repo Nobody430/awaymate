@@ -248,12 +248,14 @@
 "Anmeldung …" = "Connexion…";
 "Annehmen" = "Accepter";
 "Annulliert" = "Annulé";
+"Annullierung: 250 bis 600 € möglich" = "Annulation : 250 à 600 € possibles";
 "Annullierung: bis zu %lld €" = "Annulation : jusqu'à %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "La correspondance %@ sera probablement manquée";
 "Anschlussflug" = "Vol de correspondance";
 "Ansehen" = "Voir";
 "Ansicht" = "Affichage";
 "Anspruch wahrscheinlich: %lld € pro Person" = "Droit probable : %lld € par personne";
+"Anspruch wahrscheinlich: mindestens 250 € pro Person" = "Droit probable : au moins 250 € par personne";
 "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam." = "Droit à indemnisation si l'annulation a été annoncée moins de 14 jours avant le départ et que le réacheminement est arrivé trop tard.";
 "Anstehend" = "À venir";
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Part des vols arrivés avec moins de 15 min de retard. Uniquement les vols dont les heures réelles sont connues.";
@@ -292,6 +294,7 @@
 "Aus dem Kalender" = "Depuis le calendrier";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Rien de particulier ne ressort des réponses.";
 "Aus der Zwischenablage einfügen" = "Coller depuis le presse-papiers";
+"Aus einer Mail" = "Tiré d’un e-mail";
 "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Désactivé : ton profil avec les données de santé reste uniquement sur cet appareil et est retiré du serveur. Activé : il est conservé en clair sur ton serveur pour que tes autres appareils et un assistant puissent l’utiliser.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Désactivé : l’app ne montre que ce qui fonctionne sans configuration. Les clés saisies restent enregistrées.";
 "Ausführlich" = "Détaillé";
@@ -343,6 +346,7 @@
 "Briefkasten leeren lassen oder Post zurückbehalten" = "Faire vider la boîte aux lettres ou retenir le courrier";
 "Buchung" = "Réservation";
 "Buchung %@" = "Réservation %@";
+"Buchung geändert: %@" = "Réservation modifiée : %@";
 "Buchung hinzufügen" = "Ajouter une réservation";
 "Buchung löschen" = "Supprimer la réservation";
 "Buchung verwalten" = "Gérer la réservation";
@@ -455,6 +459,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "Le voyage en camping se termine avec la dernière nuit enregistrée. La prochaine nuit que tu enregistres commence un nouveau voyage.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "Le fichier est seulement lu sur cet iPhone et n'est pas conservé. Seuls les pays où tu as séjourné sont repris, pas les lieux. Les menus de Google Maps peuvent porter un nom légèrement différent.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Les droits des passagers aériens de l'UE s'appliquent aux départs de l'UE/EEE/Suisse et aux vols vers ces pays avec une compagnie européenne.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "La distance du vol n’est pas connue. Selon la distance, c’est 250, 400 ou 600 € par personne – actualise le vol et Awaymate calcule précisément.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "La dernière fois, l'IA n'a renvoyé aucun contenu.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "L'IA n'a pas fourni de plan exploitable. Réessaie ou choisis un autre modèle d'IA dans les Réglages.\n\nRéponse : ";
 "Die KI in der App liest nur noch neue Reise-Mails und geteilte PDFs (Flüge, Hotels, Mietwagen, Züge) – das, was von selbst im Hintergrund laufen soll. Jede Mail verbraucht etwas Guthaben bei deinem KI-Anbieter; ohne Reise-Mails kostet es nichts. Reiseplan, Packliste und Profil macht dein Assistent im Chat über den Connector, ohne zusätzliche Kosten." = "L’IA dans l’app ne lit plus que les nouveaux e-mails de voyage et les PDF partagés (vols, hôtels, voitures de location, trains) – ce qui doit tourner tout seul en arrière-plan. Chaque e-mail consomme un peu de crédit chez ton fournisseur d’IA ; sans e-mails de voyage, cela ne coûte rien. Plan de voyage, liste de bagages et profil sont faits par ton assistant dans la conversation via le connecteur, sans frais supplémentaires.";
@@ -509,7 +514,6 @@
 "Eigene Währung" = "Ta monnaie";
 "Eigener Push-Server (gratis)" = "Serveur push personnel (gratuit)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "Un assistant a enregistré une note d’accès pour %@. Ouvre l’hébergement pour la voir et l’accepter.";
-"Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen." = "Un assistant a déposé une note d’accès que cet appareil ne peut pas ouvrir. Ouvre la réservation sur un autre de tes appareils – ou rejette-la et demande à l’assistant de la déposer à nouveau.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "L'import d'une boîte mail avec un modèle mini ne coûte en général que quelques centimes.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la sécurité. Avant de commander, regarde la destination affichée par l'app de transport.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "Une suggestion de ton assistant – vérifie sur place les horaires, les prix et la situation sécuritaire. Fais-le modifier dans la conversation.";
@@ -622,6 +626,7 @@
 "Für die Analyse werden die Texte der Reise-Mails an Anthropic geschickt; sie werden nicht zum Training verwendet." = "Pour l'analyse, le texte des e-mails de voyage est envoyé à Anthropic ; il n'est pas utilisé pour l'entraînement.";
 "Für die Nacht vom %@ auf den %@ ist keine Unterkunft eingetragen." = "Aucun hébergement n’est saisi pour la nuit du %@ au %@.";
 "Für die Reiseplanung brauchst du einen KI-Key (Einstellungen → KI-Erkennung)." = "Pour planifier un voyage, il te faut une clé IA (Réglages → Détection IA).";
+"Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein." = "Une note d’accès attend pour cette réservation, mais cet appareil ne peut pas l’ouvrir. Ouvre la réservation sur un autre de tes appareils – ou rejette-la et saisis la note à la main.";
 "Gang" = "Couloir";
 "Gate" = "Porte";
 "Gate %@" = "Porte %@";
@@ -699,6 +704,7 @@
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Colle ici p. ex. les souvenirs de ChatGPT (Paramètres → Personnalisation → Gérer les souvenirs) ou de Claude : habitudes, santé, loisirs, appareils… Envoyé à l'IA uniquement pour la liste de bagages et la planification du voyage.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Aller : %@ → %@, arrivée au plus tard à %@ (%lld min avant le départ)";
 "Hinkommen" = "S’y rendre";
+"Hinweis eintragen" = "Enregistrer la note";
 "Hinweise" = "Remarques";
 "Hinzufügen" = "Ajouter";
 "Hinzufügen …" = "Ajouter…";
@@ -724,6 +730,7 @@
 "In der Luft · Landung %@" = "En vol · Atterrissage %@";
 "In der Woche davor" = "La semaine précédente";
 "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei)." = "Aucun lieu trouvé dans ce fichier. Il doit s'agir de l'export des trajets de Google Maps (un fichier .json).";
+"In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen." = "Un e-mail concernant %@ contient une note d’accès. Ouvre l’hébergement pour la voir et l’enregistrer.";
 "Infos" = "Infos";
 "Innenplan (Karten)" = "Plan intérieur (Plans)";
 "Interessen" = "Centres d'intérêt";
@@ -885,6 +892,7 @@
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Modèle : par défaut « gpt-5-mini » (économique). Noms de modèles actuels sur platform.openai.com/docs/models.";
 "Monat" = "Mois";
 "Morgens (5–9 Uhr)" = "Matin (5 h–9 h)";
+"Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist." = "Veux-tu l’enregistrer ? Un e-mail peut venir de n’importe qui – ne l’enregistre que s’il vient vraiment de ton hébergement.";
 "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht." = "FlightAware peut demander une carte de crédit. Avec la limite de 5 $, rien n'est débité.";
 "Nach" = "À";
 "Nach (Code, z.B. BKK)" = "À (code, p. ex. BKK)";
@@ -1181,6 +1189,7 @@
 "Um die Erde" = "Tour de la Terre";
 "Umbuchung: ersetzt %@ vom %@" = "Modification : remplace %@ du %@";
 "Umgeleitet" = "Dérouté";
+"Umleitung: evtl. 250 bis 600 €" = "Déroutement : éventuellement 250 à 600 €";
 "Umleitung: evtl. bis zu %lld €" = "Déroutement : éventuellement jusqu'à %lld €";
 "Unbekannter Flughafen-Code" = "Code d'aéroport inconnu";
 "Unerwartete Antwort vom Server." = "Réponse inattendue du serveur.";

@@ -334,6 +334,9 @@ enum MailAI {
         /// Which mails those were, and whether the reason passes by itself (overload, network, no credit)
         var failedIDs: [String] = []
         var transient = false
+        /// Stays (ids in `bookings`) whose dates a mail called a change of the booking: they take the place of the
+        /// entry stored under the same code, also when the new dates no longer touch the old ones.
+        var moved: Set<UUID> = []
     }
 
     /// One batch; if it fails (bad JSON, too long), the mails are tried one by one so a single odd mail doesn't lose six.
@@ -429,13 +432,17 @@ enum MailAI {
 
         // overload, rate limit and network trouble pass; a mail the AI cannot turn into an answer fails again
         let transient = (lastError as? AIClient.Failure).map { $0.retryable || $0.fatal } ?? (lastError is URLError)
-        return ExtractResult(flights: flights, bookings: convertBookings(foundBookings),
-                             failedMails: failedIDs.count, failure: failedIDs.isEmpty ? nil : lastError?.localizedDescription,
-                             failedIDs: failedIDs, transient: transient)
+        let converted = convertBookings(foundBookings)
+        var result = ExtractResult(flights: flights, bookings: converted.bookings,
+                                   failedMails: failedIDs.count, failure: failedIDs.isEmpty ? nil : lastError?.localizedDescription,
+                                   failedIDs: failedIDs, transient: transient)
+        result.moved = converted.moved
+        return result
     }
 
     /// Newest mail per booking wins; only bookings with the owner as guest (if a name is set).
-    static func convertBookings(_ items: [(ExtractedBooking, OutlookMail.MailItem)]) -> [TravelBooking] {
+    /// `moved`: the stays among them whose dates a mail called a change of the booking.
+    static func convertBookings(_ items: [(ExtractedBooking, OutlookMail.MailItem)]) -> (bookings: [TravelBooking], moved: Set<UUID>) {
         let day = DateFormatter()
         day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
@@ -511,17 +518,30 @@ enum MailAI {
             }
             kept.append(item)
         }
-        return kept.compactMap { item -> TravelBooking? in
+        // The same thing under the same code on several days in these mails (a second stay in the same house): what
+        // is stored may be the other one, so none of them counts as "the stored entry, moved".
+        func thing(_ b: ExtractedBooking) -> String {
+            b.kind + "|" + b.bookingReference.uppercased().trimmingCharacters(in: .whitespaces) + "|" + b.name.lowercased()
+        }
+        var days: [String: Set<String>] = [:]
+        for item in kept where item.0.status != "cancelled" { days[thing(item.0), default: []].insert(item.0.startDate) }
+        var movedIDs: Set<UUID> = []
+        let bookings = kept.compactMap { item -> TravelBooking? in
             let (b, mail) = item
             guard let start = day.date(from: b.startDate) else { return nil }
             let end = day.date(from: b.endDate) ?? start
             var found = TravelBooking(kind: TravelBooking.Kind(rawValue: b.kind) ?? .other, name: b.name, city: b.city, address: b.address,
                                       start: start, end: max(end, start), bookingReference: b.bookingReference,
                                       provider: b.provider.isEmpty ? mail.from : b.provider, cancelled: b.status == "cancelled")
-            // the way in, when the mail tells it – it goes into the keychain like a code typed by hand
+            // the way in, when the mail tells it – it is never entered by itself: the store keeps it as a proposal
+            // the owner has to accept on the stay's page
             let way = (b.access ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if found.kind == .hotel, !way.isEmpty { found.access = String(way.prefix(500)) }
+            // a stay or rental a mail moved to these dates (rides are left out: the ride out and the ride back carry
+            // the same code and often the same name)
+            if [.hotel, .car].contains(found.kind), movedAt[key(b)] != nil, days[thing(b)]?.count == 1 { movedIDs.insert(found.id) }
             return found
         }
+        return (bookings, movedIDs)
     }
 }

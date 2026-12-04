@@ -110,7 +110,7 @@ Details auf der Seite:
   Wechselkurs gilt ab deiner eigenen Währung: der der iPhone-Region oder der unter Einstellungen → Zuhause gewählten.
 - **Lage am Abflughafen:** Wetter zur Abflugzeit und gemeldete Verspätungen (leichte / grössere, mit Grund).
 - **Zug und Bus** von und zu deiner Heimat-Haltestelle (Schweiz).
-- **Entschädigung nach EU 261/2004:** eine Einschätzung und ein Antragstext auf Deutsch oder Englisch.
+- **Entschädigung nach EU 261/2004:** eine Einschätzung und ein Antragstext auf Deutsch oder Englisch. Ist die Flugdistanz nicht bekannt, nennt die App die Spanne (250 bis 600 €) statt eines festen Betrags.
 - **Umbuchungen:** Wenn eine neue E-Mail einen Flug ersetzt, fragt die App „Umbuchung: ersetzt … vom … . Ersetzen?“.
 - **Eine falsche Annullierung** lässt sich auf der Flugseite zurücknehmen: ⋯ → „Doch nicht annulliert“ fragt die
   Datenquelle neu ab. Führen die Flugdaten einen Flug wieder als geplant, der als annulliert galt, sagt dir die App das, statt
@@ -142,7 +142,7 @@ von Hand zugeordnet werden.
 
 - **Reisen entstehen von selbst.** Flüge, die zusammengehören, werden zu einer Reise: Ein neuer Flug verlängert die offene Reise, wenn er
   dort abfliegt, wo der letzte gelandet ist. Weitere Vorschläge stehen oben im Tab Reisen; mit dem **+** legst du eine Reise
-  von Hand an.
+  von Hand an. Eine Reise, die du löschst, kommt nicht von selbst zurück; erst ein neuer Flug lässt wieder eine entstehen.
 - **Der Ablauf** zeigt Flug, Unterkunft, Flug, Unterkunft … in der richtigen Reihenfolge. Zwischen zwei Stationen zeigt er den Weg von der
   letzten (Flughafen → Unterkunft, Unterkunft → Unterkunft, Unterkunft → Flughafen) mit den Zeiten für ÖV, Taxi und zu Fuss. Während der Reise ist Vergangenes eingeklappt («vergangene Einträge zeigen» holt es zurück), und die Seite springt zu dem, was als Nächstes kommt.
 - **Hinweise:** Nächte ohne Unterkunft, sich überschneidende Unterkünfte, ein anderer Flughafen für den nächsten Flug, sehr späte oder frühe
@@ -193,7 +193,7 @@ aus einem geteilten PDF, von deinem Assistenten oder werden in einer Reise von H
   Buchungscode haben und ihre Daten sich berühren, wenn Name und Ort übereinstimmen und der Check-in höchstens einen Tag auseinanderliegt, oder wenn eine Unterkunft
   genau denselben Check-in und Check-out in derselben Stadt hat und die Namen ein aussagekräftiges Wort gemeinsam haben (eine E-Mail enthält den
   Originaltitel des Inserats, eine andere einen übersetzten). Zwei verschiedene Buchungscodes sind zwei Buchungen (zwei Nächte, die nacheinander gebucht wurden, ein Ticket hin
-  und eines zurück) – ausser bei einer Unterkunft mit genau denselben Nächten: der eigenen Nummer des Hotels neben der des Portals.
+  und eines zurück) – ausser bei einer Unterkunft mit genau denselben Nächten: der eigenen Nummer des Hotels neben der des Portals. Verschiebt eine spätere Mail eine Unterkunft oder einen Mietwagen auf ganz andere Daten, wandert der bestehende Eintrag mit, statt dass ein zweiter entsteht – wenn die Mail den Buchungscode nennt und genau ein Eintrag dazu passt.
 - **Zugangshinweis:** wie du hineinkommst – Türcode, Schlüsselbox, der Hinweis des Gastgebers. Er steht in grosser Schrift auf der Buchungsseite
   und auf der [„Jetzt“-Karte](#die-jetzt-karte). Er ist nie Teil der geteilten Reiseseite. Er liegt im Schlüsselbund des
   iPhones, nicht in der Buchungsdatei der App und nicht auf dem Push-Server. Der Text lässt sich nicht markieren;
@@ -335,9 +335,10 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   gelöschte Mails.
 - **Ohne KI-Key** werden nur Flüge erkannt, gratis. **Mit einem KI-Key** (Claude oder OpenAI) wird der Text von
   E-Mails, die nach Reise aussehen, von der KI gelesen, die auch Unterkünfte und Fahrten findet. Namen werden so übernommen, wie sie dastehen, nicht übersetzt.
-- **Der Zugang:** Mit einem KI-Key wird der Zugang einer Unterkunft (Türcode, Schlüsselbox) aus der Buchungsmail in den
-  Zugangshinweis übernommen, wenn noch keiner hinterlegt ist; ein vorhandener wird nie ersetzt. Der Mailtext geht samt
-  Code an den KI-Anbieter, den du gewählt hast.
+- **Der Zugang:** Mit einem KI-Key findet die App den Zugang einer Unterkunft (Türcode, Schlüsselbox) in der Buchungsmail. Sie
+  trägt ihn nie von selbst ein: Er wartet bei der Unterkunft als Vorschlag («Aus einer Mail»), bis du ihn angesehen und
+  mit «Hinweis eintragen» bestätigt hast – eine Mail kann von jedem kommen. Der Mailtext geht samt Code an den
+  KI-Anbieter, den du gewählt hast.
 - **Mails können nicht einfach löschen oder ändern:** Ein Buchungscode zählt nur, wenn er in der Mail selbst steht.
   Eine Storno-Mail annulliert einen Flug oder entfernt eine Unterkunft nur, wenn sie den Code dieser Buchung nennt; ohne
   ihn bekommst du eine Mitteilung, dass du es bei der Airline prüfen sollst (das gilt auch für einen Flug ohne gespeicherten Buchungscode, etwa einen von Hand erfassten; ein aus einer Mail übernommener Flug behält den Code dieser Mail). Eine Unterkunft mit Zugangshinweis wird als
@@ -781,8 +782,8 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
 - **Gelöscht bleibt gelöscht:** Ist die Kopie vom Server genommen, lädt kein anderes Gerät sie von selbst wieder hoch; jedes
   schaltet seinen Abgleich aus und sagt das. Der Server selbst lehnt Uploads ab, bis ein Gerät den Abgleich bewusst neu
   startet: durch Wiedereinschalten oder mit «Jetzt abgleichen».
-- **Türcodes aus Mails:** Mit KI-Schlüssel wird der Zugang einer Unterkunft (Türcode, Schlüsselbox) aus der Buchungsmail in den
-  Zugangshinweis übernommen, wenn noch keiner hinterlegt ist; ein vorhandener wird von einer Mail nie ersetzt. Der Mailtext geht
+- **Türcodes aus Mails:** Mit KI-Schlüssel findet die App den Zugang einer Unterkunft (Türcode, Schlüsselbox) in der Buchungsmail. Eine Mail
+  trägt nie etwas ein und ersetzt nie etwas: Der Hinweis wartet verschlossen als Vorschlag, bis du ihn bei der Unterkunft bestätigst. Der Mailtext geht
   dabei samt Code an den KI-Anbieter, den du gewählt hast. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur mit
   «Persönliches mitgeben».
 - **Das persönliche Profil wird nur abgeglichen, wenn du es willst.** «Persönliches Profil mit abgleichen» ist standardmässig

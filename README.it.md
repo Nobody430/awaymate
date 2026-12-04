@@ -109,7 +109,7 @@ Dettagli della pagina:
   tasso di cambio parte dalla tua valuta: quella della regione dell'iPhone, o quella scelta in Impostazioni → Casa.
 - **Situazione all'aeroporto di partenza:** meteo all'ora della partenza e ritardi segnalati (lievi / forti, con il motivo).
 - **Treno e autobus** da e verso la tua fermata di casa (Svizzera).
-- **Risarcimento secondo il regolamento UE 261/2004:** una valutazione e un testo di richiesta in tedesco o in inglese.
+- **Risarcimento secondo il regolamento UE 261/2004:** una valutazione e un testo di richiesta in tedesco o in inglese. Se la distanza del volo non è nota, l'app indica l'intervallo (da 250 a 600 €) invece di un importo fisso.
 - **Riprenotazioni:** quando una nuova e-mail sostituisce un volo, l'app chiede "sostituisce il volo … – sostituire?".
 - **Una cancellazione sbagliata** si annulla nella pagina del volo: ⋯ → "Non è stato cancellato" interroga di nuovo
   la fonte dei dati. Se i dati di volo riportano di nuovo in programma un volo che risultava cancellato, l'app te lo dice invece di
@@ -140,7 +140,7 @@ bisogna assegnare nulla a mano.
 
 - **I viaggi si creano da soli.** I voli che vanno insieme diventano un viaggio: un nuovo volo prolunga il viaggio aperto
   se parte da dove è atterrato l'ultimo. Altre proposte sono elencate in cima alla scheda Viaggi; il **+** crea un
-  viaggio a mano.
+  viaggio a mano. Un viaggio che elimini non torna da solo; solo un nuovo volo ne crea di nuovo uno.
 - **La sequenza** ("Programma") mostra volo, alloggio, volo, alloggio … in ordine. Tra due tappe mostra il tragitto
   dall'ultima (aeroporto → alloggio, alloggio → alloggio, alloggio → aeroporto) con i tempi di mezzi pubblici, taxi e a piedi. Durante il viaggio ciò che è già passato è ripiegato («Mostra voci passate» lo riporta), e la pagina scorre fino a ciò che viene dopo.
 - **Avvisi:** notti senza alloggio, alloggi che si sovrappongono, un altro aeroporto per il volo successivo, arrivi
@@ -191,7 +191,7 @@ Le prenotazioni arrivano dalle e-mail, da un PDF condiviso, dal tuo assistente, 
   un giorno, oppure quando un alloggio ha esattamente lo stesso check-in e check-out nella stessa città e i nomi hanno in
   comune una parola significativa (un'e-mail riporta il titolo originale dell'annuncio, un'altra quello tradotto). Due codici
   di prenotazione diversi sono due prenotazioni (due notti prenotate una dopo l'altra, un biglietto di andata e uno di
-  ritorno) – tranne per un alloggio con esattamente le stesse notti: il numero proprio dell'hotel accanto a quello del portale.
+  ritorno) – tranne per un alloggio con esattamente le stesse notti: il numero proprio dell'hotel accanto a quello del portale. Se una mail successiva sposta un alloggio o un'auto a noleggio a date del tutto diverse, la voce esistente si sposta invece di crearne una seconda – se la mail cita il codice di prenotazione e vi corrisponde una sola voce.
 - **Nota di accesso:** come si entra – codice della porta, cassetta delle chiavi, il messaggio dell'host. Viene mostrata
   in grande nella pagina della prenotazione e nella [scheda "Adesso"](#la-scheda-adesso). Non fa mai parte della pagina del viaggio condivisa.
   È conservata nel portachiavi dell'iPhone, non nel file delle prenotazioni dell'app e non sul server push. Il testo non
@@ -333,9 +333,10 @@ In modalità nerd, con una casella di posta collegata:
   salta anche le e-mail eliminate.
 - **Senza una chiave IA** vengono riconosciuti solo i voli, gratis. **Con una chiave IA** (Claude o OpenAI) il testo delle
   e-mail che sembrano di viaggio viene letto dall'IA, che trova anche alloggi e spostamenti. I nomi vengono presi come sono scritti, non tradotti.
-- **L'accesso:** con una chiave IA, l'accesso di un alloggio (codice della porta, cassetta delle chiavi) viene ripreso
-  dalla mail di prenotazione nella nota di accesso, se non ce n'è ancora una; una nota esistente non viene mai
-  sostituita. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto.
+- **L'accesso:** con una chiave IA, l'app trova l'accesso di un alloggio (codice della porta, cassetta delle chiavi) nella
+  mail di prenotazione. Non lo salva mai da sola: resta in attesa sull'alloggio come proposta («Da un'e-mail») finché
+  non l'hai guardato e confermato con «Salva la nota» – un'e-mail può arrivare da chiunque. Il testo della mail va,
+  codice compreso, al fornitore di IA che hai scelto.
 - **Le mail non possono semplicemente cancellare o modificare:** un codice di prenotazione conta solo se sta nella mail
   stessa. Una mail di cancellazione cancella un volo o rimuove un alloggio solo se cita il codice di quella prenotazione;
   senza quel codice ricevi una notifica che ti dice di verificare con la compagnia (vale anche per un volo senza codice di prenotazione salvato, ad esempio inserito a mano; un volo ripreso da un'e-mail conserva il codice di quell'e-mail). Un alloggio con una nota di accesso
@@ -777,9 +778,9 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
 - **Eliminato resta eliminato:** tolta la copia dal server, nessun altro dispositivo la ricarica da solo; ciascuno disattiva
   la propria sincronizzazione e lo dice. Il server stesso rifiuta i caricamenti finché un dispositivo non riavvia di
   proposito la sincronizzazione: riattivandola o con «sincronizza ora».
-- **Codici della porta dalle mail:** con una chiave IA, l'accesso di un alloggio (codice della porta, cassetta delle chiavi)
-  viene ripreso dalla mail di prenotazione nella nota di accesso, se non ce n'è ancora una; una nota esistente non viene mai
-  sostituita da una mail. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto. Le note delle liste
+- **Codici della porta dalle mail:** con una chiave IA, l'app trova l'accesso di un alloggio (codice della porta, cassetta delle chiavi)
+  nella mail di prenotazione. Una mail non salva e non sostituisce mai nulla: la nota resta in attesa, chiusa, come proposta finché non la confermi
+  sull'alloggio. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto. Le note delle liste
   sono visibili a un assistente solo con "Includi i codici di prenotazione".
 - **Il profilo personale si sincronizza solo se lo vuoi.** «Sincronizza anche il profilo personale» è disattivato per
   impostazione predefinita: il profilo con i dati sanitari resta sul telefono e viene tolto dal server. Attivato, è

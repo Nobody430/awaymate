@@ -1365,8 +1365,17 @@
   "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.": "The server did not accept the connector password. Save a new one here with 10 to 200 characters.",
   "Das Passwort darf höchstens 200 Zeichen lang sein.": "The password may be at most 200 characters long.",
   "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.": "The connector is still switched on at your server: a signed-in assistant can go on reading the state of the last sync. Switch it off here if you do not want that.",
-  "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.": "An assistant stored an access note that this device cannot open. Open the booking on another of your devices – or discard it and ask the assistant to store it again.",
-  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "The shared links are still live: the server has not yet confirmed that they ended. The app tells it again as soon as it reaches it."
+  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "The shared links are still live: the server has not yet confirmed that they ended. The app tells it again as soon as it reaches it.",
+  "Aus einer Mail": "From an email",
+  "Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist.": "Do you want to save this? An email can come from anyone – only save it if it really is from your stay.",
+  "Hinweis eintragen": "Save note",
+  "In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen.": "An email about %@ contains an access note. Open the stay to look at it and save it.",
+  "Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein.": "An access note is waiting for this booking that this device cannot open. Open the booking on another of your devices – or discard it and enter the note by hand.",
+  "Buchung geändert: %@": "Booking changed: %@",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "The flight distance is not known. Depending on the distance it is €250, €400 or €600 per person – refresh the flight and Awaymate works it out exactly.",
+  "Annullierung: 250 bis 600 € möglich": "Cancellation: €250 to €600 possible",
+  "Umleitung: evtl. 250 bis 600 €": "Diversion: possibly €250 to €600",
+  "Anspruch wahrscheinlich: mindestens 250 € pro Person": "Claim likely: at least €250 per person"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

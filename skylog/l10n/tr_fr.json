@@ -1365,8 +1365,17 @@
   "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.": "Le serveur n’a pas accepté le mot de passe du connecteur. Enregistre ici un nouveau mot de passe de 10 à 200 caractères.",
   "Das Passwort darf höchstens 200 Zeichen lang sein.": "Le mot de passe peut compter 200 caractères au maximum.",
   "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.": "Le connecteur est encore activé sur ton serveur : un assistant connecté peut continuer à lire l’état de la dernière synchronisation. Désactive-le ici si tu ne le veux pas.",
-  "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.": "Un assistant a déposé une note d’accès que cet appareil ne peut pas ouvrir. Ouvre la réservation sur un autre de tes appareils – ou rejette-la et demande à l’assistant de la déposer à nouveau.",
-  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "Les liens partagés sont encore actifs : le serveur n’a pas encore confirmé leur fin. L’app le lui signale à nouveau dès qu’elle le joint."
+  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "Les liens partagés sont encore actifs : le serveur n’a pas encore confirmé leur fin. L’app le lui signale à nouveau dès qu’elle le joint.",
+  "Aus einer Mail": "Tiré d’un e-mail",
+  "Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist.": "Veux-tu l’enregistrer ? Un e-mail peut venir de n’importe qui – ne l’enregistre que s’il vient vraiment de ton hébergement.",
+  "Hinweis eintragen": "Enregistrer la note",
+  "In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen.": "Un e-mail concernant %@ contient une note d’accès. Ouvre l’hébergement pour la voir et l’enregistrer.",
+  "Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein.": "Une note d’accès attend pour cette réservation, mais cet appareil ne peut pas l’ouvrir. Ouvre la réservation sur un autre de tes appareils – ou rejette-la et saisis la note à la main.",
+  "Buchung geändert: %@": "Réservation modifiée : %@",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "La distance du vol n’est pas connue. Selon la distance, c’est 250, 400 ou 600 € par personne – actualise le vol et Awaymate calcule précisément.",
+  "Annullierung: 250 bis 600 € möglich": "Annulation : 250 à 600 € possibles",
+  "Umleitung: evtl. 250 bis 600 €": "Déroutement : éventuellement 250 à 600 €",
+  "Anspruch wahrscheinlich: mindestens 250 € pro Person": "Droit probable : au moins 250 € par personne"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

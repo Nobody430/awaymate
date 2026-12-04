@@ -291,9 +291,12 @@ enum DeviceSync {
                     // the owner has seen it on the phone and said yes (the stay's page shows it).
                     if b.accessSealed == nil, let sealed = waiting[b.id] ?? nil, !AccessSeal.wasHandled(sealed) { b.accessSealed = sealed }
                     if let sealed = b.accessSealed, AccessSeal.wasHandled(sealed) { b.accessSealed = nil }
-                    if let sealed = b.accessSealed, AccessSeal.open(sealed) != nil, AccessSeal.announce(sealed) {
+                    // (not announced: a mail's note that says what this device holds already or what was decided
+                    // here – another of the owner's devices read the same mail)
+                    if let sealed = b.accessSealed, let note = AccessSeal.read(sealed),
+                       !AccessSeal.isKnown(note.text, from: note.origin, stored: own, stay: b.id), AccessSeal.announce(sealed) {
                         Notifier.post(id: "access-\(b.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
-                                      body: String(localized: "Ein Assistent hat bei \(b.name) einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen."))
+                                      body: AccessSeal.notice(note.origin, stay: b.name))
                     }
                     return b
                 }

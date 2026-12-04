@@ -248,12 +248,14 @@
 "Anmeldung …" = "Signing in …";
 "Annehmen" = "Accept";
 "Annulliert" = "Cancelled";
+"Annullierung: 250 bis 600 € möglich" = "Cancellation: €250 to €600 possible";
 "Annullierung: bis zu %lld €" = "Cancellation: up to €%lld";
 "Anschluss %@ wird voraussichtlich verpasst" = "Connection %@ will probably be missed";
 "Anschlussflug" = "Connecting flight";
 "Ansehen" = "Look";
 "Ansicht" = "View";
 "Anspruch wahrscheinlich: %lld € pro Person" = "Claim likely: €%lld per person";
+"Anspruch wahrscheinlich: mindestens 250 € pro Person" = "Claim likely: at least €250 per person";
 "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam." = "You are entitled if the cancellation was announced less than 14 days before departure and the alternative transport arrived too late.";
 "Anstehend" = "Upcoming";
 "Anteil der Flüge mit weniger als 15 Min. Verspätung bei der Ankunft. Nur Flüge mit bekannten Ist-Zeiten." = "Share of flights arriving less than 15 min late. Only flights with known actual times.";
@@ -292,6 +294,7 @@
 "Aus dem Kalender" = "From the calendar";
 "Aus den Antworten ergibt sich nichts Besonderes." = "Nothing special follows from the answers.";
 "Aus der Zwischenablage einfügen" = "Paste from clipboard";
+"Aus einer Mail" = "From an email";
 "Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können." = "Off: your profile with health details stays on this device only and is removed from the server. On: it is kept readable on your server so your other devices and an assistant can use it.";
 "Aus: Die App zeigt nur, was ohne Einrichtung funktioniert. Deine eingetragenen Schlüssel bleiben gespeichert." = "Off: the app only shows what works without any setup. The keys you entered stay saved.";
 "Ausführlich" = "Detailed";
@@ -343,6 +346,7 @@
 "Briefkasten leeren lassen oder Post zurückbehalten" = "Have the letterbox emptied or mail held";
 "Buchung" = "Booking";
 "Buchung %@" = "Booking %@";
+"Buchung geändert: %@" = "Booking changed: %@";
 "Buchung hinzufügen" = "Add booking";
 "Buchung löschen" = "Delete booking";
 "Buchung verwalten" = "Manage booking";
@@ -455,6 +459,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "The camping trip ends with the last night logged. The next night you log starts a new trip.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "The file is only read on this iPhone and not kept. Only the countries you stayed in are taken over, not the individual places. The menu items in Google Maps may be named slightly differently.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "EU air passenger rights apply to departures from the EU/EEA/Switzerland and to flights there with a European airline.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "The flight distance is not known. Depending on the distance it is €250, €400 or €600 per person – refresh the flight and Awaymate works it out exactly.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "The AI returned no content last time.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "The AI did not return a usable plan. Please try again or choose a different AI model in Settings.\n\nResponse: ";
 "Die KI in der App liest nur noch neue Reise-Mails und geteilte PDFs (Flüge, Hotels, Mietwagen, Züge) – das, was von selbst im Hintergrund laufen soll. Jede Mail verbraucht etwas Guthaben bei deinem KI-Anbieter; ohne Reise-Mails kostet es nichts. Reiseplan, Packliste und Profil macht dein Assistent im Chat über den Connector, ohne zusätzliche Kosten." = "The AI in the app only reads new travel mails and shared PDFs (flights, hotels, rental cars, trains) – what is meant to run by itself in the background. Every mail uses a little credit with your AI provider; without travel mails it costs nothing. Trip plan, packing list and profile are done by your assistant in the chat through the connector, at no extra cost.";
@@ -509,7 +514,6 @@
 "Eigene Währung" = "Own currency";
 "Eigener Push-Server (gratis)" = "Own push server (free)";
 "Ein Assistent hat bei %@ einen Zugangshinweis hinterlegt. Öffne die Unterkunft, um ihn anzusehen und zu übernehmen." = "An assistant stored an access note for %@. Open the stay to look at it and accept it.";
-"Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen." = "An assistant stored an access note that this device cannot open. Open the booking on another of your devices – or discard it and ask the assistant to store it again.";
 "Ein Postfach-Import mit einem Mini-Modell kostet meist nur ein paar Cent." = "A mailbox import with a mini model usually costs just a few cents.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Schau vor dem Bestellen auf das Ziel, das die Fahr-App anzeigt." = "A suggestion from your assistant – check opening hours, prices and safety on site. Before ordering, look at the destination the ride app shows.";
 "Ein Vorschlag deines Assistenten – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen. Ändern lässt du ihn im Chat." = "A suggestion by your assistant – check opening hours, prices and the safety situation on site. Have it changed in the chat.";
@@ -622,6 +626,7 @@
 "Für die Analyse werden die Texte der Reise-Mails an Anthropic geschickt; sie werden nicht zum Training verwendet." = "For the analysis, the text of your travel emails is sent to Anthropic; it is not used for training.";
 "Für die Nacht vom %@ auf den %@ ist keine Unterkunft eingetragen." = "No stay is entered for the night from %@ to %@.";
 "Für die Reiseplanung brauchst du einen KI-Key (Einstellungen → KI-Erkennung)." = "Trip planning needs an AI key (Settings → AI recognition).";
+"Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein." = "An access note is waiting for this booking that this device cannot open. Open the booking on another of your devices – or discard it and enter the note by hand.";
 "Gang" = "Aisle";
 "Gate" = "Gate";
 "Gate %@" = "Gate %@";
@@ -699,6 +704,7 @@
 "Hier z.B. die Erinnerungen aus ChatGPT (Einstellungen → Personalisierung → Erinnerungen verwalten) oder Claude einfügen: Gewohnheiten, Gesundheit, Hobbys, Geräte … Wird nur für Packliste und Reiseplanung an die KI geschickt." = "Paste e.g. your memories from ChatGPT (Settings → Personalization → Manage memories) or Claude here: habits, health, hobbies, devices … Only sent to the AI for the packing list and trip planning.";
 "Hin: %@ → %@, Ankunft spätestens %@ (%lld Min vor Abflug)" = "Outbound: %@ → %@, arrive by %@ at the latest (%lld min before departure)";
 "Hinkommen" = "Getting there";
+"Hinweis eintragen" = "Save note";
 "Hinweise" = "Notes";
 "Hinzufügen" = "Add";
 "Hinzufügen …" = "Add …";
@@ -724,6 +730,7 @@
 "In der Luft · Landung %@" = "In the air · Landing %@";
 "In der Woche davor" = "In the week before";
 "In dieser Datei wurden keine Orte gefunden. Es muss der Export der Zeitachse aus Google Maps sein (eine .json-Datei)." = "No places were found in this file. It has to be the Timeline export from Google Maps (a .json file).";
+"In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen." = "An email about %@ contains an access note. Open the stay to look at it and save it.";
 "Infos" = "Info";
 "Innenplan (Karten)" = "Indoor map (Maps)";
 "Interessen" = "Interests";
@@ -885,6 +892,7 @@
 "Modell: Standard ist „gpt-5-mini“ (günstig). Aktuelle Modellnamen unter platform.openai.com/docs/models." = "Model: the default is “gpt-5-mini” (low-cost). Current model names at platform.openai.com/docs/models.";
 "Monat" = "Month";
 "Morgens (5–9 Uhr)" = "Morning (5–9)";
+"Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist." = "Do you want to save this? An email can come from anyone – only save it if it really is from your stay.";
 "Möglicherweise verlangt FlightAware eine Kreditkarte. Mit dem 5-$-Limit wird nichts abgebucht." = "FlightAware may ask for a credit card. With the $5 limit nothing will be charged.";
 "Nach" = "To";
 "Nach (Code, z.B. BKK)" = "To (code, e.g. BKK)";
@@ -1181,6 +1189,7 @@
 "Um die Erde" = "Around the Earth";
 "Umbuchung: ersetzt %@ vom %@" = "Rebooking: replaces %@ on %@";
 "Umgeleitet" = "Diverted";
+"Umleitung: evtl. 250 bis 600 €" = "Diversion: possibly €250 to €600";
 "Umleitung: evtl. bis zu %lld €" = "Diversion: possibly up to €%lld";
 "Unbekannter Flughafen-Code" = "Unknown airport code";
 "Unerwartete Antwort vom Server." = "Unexpected response from the server.";

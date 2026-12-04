@@ -109,7 +109,7 @@ Détails de la page :
   taux de change part de ta monnaie : celle de la région de l'iPhone, ou celle choisie dans Réglages → Domicile.
 - **Conditions à l'aéroport de départ :** météo à l'heure du départ et retards signalés (légers / importants, avec la raison).
 - **Train et bus** depuis et vers ton arrêt de domicile (Suisse).
-- **Indemnisation selon le règlement UE 261/2004 :** une évaluation et un texte de réclamation en allemand ou en anglais.
+- **Indemnisation selon le règlement UE 261/2004 :** une évaluation et un texte de réclamation en allemand ou en anglais. Si la distance du vol n'est pas connue, l'app indique la fourchette (250 à 600 €) au lieu d'un montant fixe.
 - **Modifications de réservation :** quand un nouvel e-mail remplace un vol, l'app demande « remplace le vol … – remplacer ? ».
 - **Une annulation erronée** s'annule sur la page du vol : ⋯ → « Finalement pas annulé » interroge de nouveau la
   source de données. Si les données de vol annoncent de nouveau comme prévu un vol considéré comme annulé, l'app te le dit
@@ -140,7 +140,7 @@ attribuer à la main.
 
 - **Les voyages se créent tout seuls.** Les vols qui vont ensemble deviennent un voyage : un nouveau vol prolonge le voyage en cours quand il
   part de là où le dernier a atterri. D'autres suggestions sont listées en haut de l'onglet Voyages ; le **+** crée un voyage
-  à la main.
+  à la main. Un voyage que tu supprimes ne revient pas tout seul ; seul un nouveau vol en crée un à nouveau.
 - **La chronologie** (« Déroulement ») montre vol, hébergement, vol, hébergement … dans l'ordre. Entre deux étapes, elle montre le chemin depuis la
   précédente (aéroport → hébergement, hébergement → hébergement, hébergement → aéroport) avec les temps en transports publics, en taxi et à pied. Pendant le voyage, ce qui est passé est replié (« Afficher les entrées passées » le fait revenir), et la page défile jusqu'à ce qui vient ensuite.
 - **Remarques :** nuits sans hébergement, hébergements qui se chevauchent, autre aéroport pour le vol suivant, arrivées très tardives ou très
@@ -191,7 +191,7 @@ d'un PDF partagé, de ton assistant, ou sont saisies à la main dans un voyage (
   code de réservation et que leurs dates se touchent, quand le nom et le lieu correspondent avec une arrivée à un jour d'écart au plus, ou quand un hébergement
   a exactement la même arrivée et le même départ dans la même ville et que les noms partagent un mot caractéristique (un e-mail porte
   le titre original de l'annonce, un autre un titre traduit). Deux codes de réservation différents sont deux réservations (deux nuits réservées l'une après l'autre, un billet aller
-  et un billet retour) – sauf pour un hébergement aux mêmes nuits exactement : le numéro propre de l'hôtel à côté de celui du portail.
+  et un billet retour) – sauf pour un hébergement aux mêmes nuits exactement : le numéro propre de l'hôtel à côté de celui du portail. Si un mail ultérieur déplace un hébergement ou une voiture de location à de tout autres dates, l'entrée existante suit au lieu qu'une deuxième apparaisse – si le mail cite le code de réservation et qu'une seule entrée y correspond.
 - **Note d'accès :** comment entrer – code de porte, boîte à clés, remarque de l'hôte. Elle est affichée en grand sur la page de la
   réservation et sur la [carte « Maintenant »](#la-carte-maintenant). Elle ne fait jamais partie de la page de voyage partagée.
   Elle est conservée dans le trousseau de l'iPhone, pas dans le fichier des réservations de l'app ni sur le serveur push.
@@ -334,9 +334,10 @@ En mode nerd, avec une boîte mail connectée :
   automatique ignore aussi les e-mails supprimés.
 - **Sans clé IA**, seuls les vols sont reconnus, gratuitement. **Avec une clé IA** (Claude ou OpenAI), le texte des
   e-mails qui ressemblent à du voyage est lu par l'IA, qui trouve aussi les hébergements et les trajets. Les noms sont repris tels qu'ils sont écrits, pas traduits.
-- **L'accès :** avec une clé IA, l'accès d'un hébergement (code de porte, boîte à clés) est repris du mail de réservation
-  dans la note d'accès s'il n'y en a pas encore ; une note existante n'est jamais remplacée. Le texte du mail part, code
-  compris, vers le fournisseur d'IA que tu as choisi.
+- **L'accès :** avec une clé IA, l'app trouve l'accès d'un hébergement (code de porte, boîte à clés) dans le mail de
+  réservation. Elle ne l'enregistre jamais d'elle-même : il attend sur l'hébergement comme proposition (« Tiré d'un
+  e-mail ») jusqu'à ce que tu l'aies vu et confirmé avec « Enregistrer la note » – un e-mail peut venir de n'importe
+  qui. Le texte du mail part, code compris, vers le fournisseur d'IA que tu as choisi.
 - **Les mails ne peuvent pas simplement supprimer ou modifier :** un code de réservation ne compte que s'il figure dans
   le mail lui-même. Un mail d'annulation n'annule un vol ou ne retire un hébergement que s'il cite le code de cette
   réservation ; sans ce code, tu reçois une notification qui te dit de vérifier auprès de la compagnie (c'est pareil pour un vol sans code de réservation enregistré, par exemple saisi à la main ; un vol repris d'un e-mail garde le code de cet e-mail). Un hébergement
@@ -785,8 +786,8 @@ Secrets de l'éditeur pour le relais et pour le serveur de l'éditeur : `CLOUDFL
 - **Supprimé reste supprimé :** une fois la copie retirée du serveur, aucun autre appareil ne la renvoie de lui-même ; chacun
   désactive sa synchronisation et le signale. Le serveur lui-même refuse les envois tant qu'un appareil ne relance pas
   volontairement la synchronisation : en la réactivant ou avec « synchroniser maintenant ».
-- **Codes de porte tirés des mails :** avec une clé d'IA, l'accès d'un hébergement (code de porte, boîte à clés) est repris du
-  mail de réservation dans la note d'accès s'il n'y en a pas encore ; une note existante n'est jamais remplacée par un mail.
+- **Codes de porte tirés des mails :** avec une clé d'IA, l'app trouve l'accès d'un hébergement (code de porte, boîte à clés) dans le
+  mail de réservation. Un mail n'enregistre et ne remplace jamais rien : la note attend, verrouillée, comme proposition jusqu'à ce que tu la confirmes sur l'hébergement.
   Le texte du mail part, code compris, vers le fournisseur d'IA que tu as choisi. Les notes des listes ne sont visibles pour
   un assistant qu'avec « partager les codes ».
 - **Le profil personnel n'est synchronisé que si tu le veux.** « Synchroniser aussi le profil personnel » est désactivé par

@@ -1365,8 +1365,17 @@
   "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.": "Il server non ha accettato la password del connettore. Salvane qui una nuova, da 10 a 200 caratteri.",
   "Das Passwort darf höchstens 200 Zeichen lang sein.": "La password può avere al massimo 200 caratteri.",
   "Der Connector ist auf deinem Server noch eingeschaltet: Ein angemeldeter Assistent kann weiter den Stand des letzten Abgleichs lesen. Schalte ihn hier aus, wenn du das nicht willst.": "Il connettore è ancora attivo sul tuo server: un assistente connesso può continuare a leggere lo stato dell’ultima sincronizzazione. Disattivalo qui se non lo vuoi.",
-  "Ein Assistent hat einen Zugangshinweis hinterlegt, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und bitte den Assistenten, ihn nochmals zu hinterlegen.": "Un assistente ha salvato una nota di accesso che questo dispositivo non può aprire. Apri la prenotazione su un altro dei tuoi dispositivi – oppure scartala e chiedi all’assistente di salvarla di nuovo.",
-  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "I link condivisi sono ancora attivi: il server non ha ancora confermato la loro chiusura. L’app glielo comunica di nuovo appena lo raggiunge."
+  "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.": "I link condivisi sono ancora attivi: il server non ha ancora confermato la loro chiusura. L’app glielo comunica di nuovo appena lo raggiunge.",
+  "Aus einer Mail": "Da un’e-mail",
+  "Möchtest du das eintragen? Eine Mail kann von jedem kommen – trag es nur ein, wenn sie wirklich von deiner Unterkunft ist.": "Vuoi salvarla? Un’e-mail può arrivare da chiunque – salvala solo se viene davvero dal tuo alloggio.",
+  "Hinweis eintragen": "Salva la nota",
+  "In einer Mail zu %@ steht ein Zugangshinweis. Öffne die Unterkunft, um ihn anzusehen und einzutragen.": "Un’e-mail su %@ contiene una nota di accesso. Apri l’alloggio per vederla e salvarla.",
+  "Für diese Buchung wartet ein Zugangshinweis, den dieses Gerät nicht öffnen kann. Öffne die Buchung auf einem anderen deiner Geräte – oder verwirf ihn und trag den Hinweis von Hand ein.": "Per questa prenotazione è in attesa una nota di accesso che questo dispositivo non può aprire. Apri la prenotazione su un altro dei tuoi dispositivi – oppure scartala e inserisci la nota a mano.",
+  "Buchung geändert: %@": "Prenotazione modificata: %@",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "La distanza del volo non è nota. A seconda della distanza sono 250, 400 o 600 € a persona – aggiorna il volo e Awaymate calcola con precisione.",
+  "Annullierung: 250 bis 600 € möglich": "Cancellazione: da 250 a 600 € possibili",
+  "Umleitung: evtl. 250 bis 600 €": "Dirottamento: eventualmente da 250 a 600 €",
+  "Anspruch wahrscheinlich: mindestens 250 € pro Person": "Diritto probabile: almeno 250 € a persona"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

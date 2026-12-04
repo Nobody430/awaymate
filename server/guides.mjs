@@ -72,7 +72,7 @@ Claude (Anthropic): https://console.anthropic.com/ → create an account → "Bi
 OpenAI: https://platform.openai.com/ → "Billing": add credit → "API keys" → "Create new secret key" → copy it.
 
 In Awaymate: Einstellungen → KI-Erkennung (AI recognition) → choose the provider → paste the key.
-The text of travel emails is then sent to that provider as it is – including a door code, if the mail contains one. From a booking mail the app also takes a stay's way in (door code, key box) into the stay's access note, if none is stored yet; it never replaces one that is there.` },
+The text of travel emails is then sent to that provider as it is – including a door code, if the mail contains one. From a booking mail the app also finds a stay's way in (door code, key box), but never enters it by itself: it waits on the stay as a proposal until the owner has looked at it and confirmed it there ("Hinweis eintragen"); a mail never replaces a note that is there.` },
 
   calendar: { title: "Calendar", text: `Einstellungen → "Flüge & Hotels in den Kalender eintragen" (Write flights & hotels into the calendar). iOS asks for full calendar access. Entries are kept up to date and removed again when a flight is cancelled or deleted. Switching the option off removes everything the app wrote.
 
