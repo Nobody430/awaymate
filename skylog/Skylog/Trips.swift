@@ -231,10 +231,6 @@ final class TripStore {
         let gone = DeviceSync.deleted
         let covered = Set(trips.flatMap { flights(for: $0, in: store).map(\.id) })
         for t in suggestions(from: store) {
-            // A trip the traveller deleted does not come back from its flights. Only a flight that was not part of
-            // it makes a new trip. (The suggestion's own flights: the free ones between its first and its last.)
-            let legs = store.flights.filter { !covered.contains($0.id) && $0.sortDate >= t.start.addingTimeInterval(-60) && $0.sortDate <= t.end }
-            if !legs.isEmpty, legs.allSatisfy({ gone[Self.declinedMark($0.id).uuidString] != nil }) { continue }
             // The return flight often arrives later than the outbound one (another mail, another day): it belongs to the
             // trip that is still open – one that has not come back to where it started – instead of starting a second one.
             // Only when the new flights really carry on from where that trip stands: they start at the airport
@@ -263,6 +259,11 @@ final class TripStore {
                 upsert(trip)
                 continue
             }
+            // A trip the traveller deleted does not come back from its flights: only a flight that was not part of
+            // it makes a new trip. (The suggestion's own flights: the free ones between its first and its last.)
+            // Its flights may still join a trip that is open, above – that is not the deleted trip coming back.
+            let own = store.flights.filter { !covered.contains($0.id) && $0.sortDate >= t.start.addingTimeInterval(-60) && $0.sortDate <= t.end }
+            if !own.isEmpty, own.allSatisfy({ gone[Self.declinedMark($0.id).uuidString] != nil }) { continue }
             let key = String(Int(t.start.timeIntervalSince1970 / 3600))
             guard !known.contains(key) else { continue }
             known.append(key)

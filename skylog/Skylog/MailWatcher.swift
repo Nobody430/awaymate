@@ -94,8 +94,8 @@ enum MailWatcher {
                     let known = BookingStore.shared.bookings.contains { $0.isSame(as: b) && !$0.cancelled }
                     // a later mail moved the stay to dates that no longer touch the old ones: it is the booking that
                     // is there already, with new dates
-                    let moved = result.moved.contains(b.id)
-                    let shifted = moved && !known && BookingStore.shared.movedEntry(for: b) != nil
+                    let moved = result.moved[b.id]
+                    let shifted = !known && moved.map { BookingStore.shared.movedEntry(for: b, at: $0) != nil } == true
                     guard BookingStore.shared.upsert(b, moved: moved) else { continue }
                     if known && !b.cancelled {
                         DiagLog.add("mail", "Bestehende Buchung ergänzt: \(b.kind.label)")

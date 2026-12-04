@@ -281,22 +281,44 @@ enum DeviceSync {
                 // else that writes the document, cannot replace or remove one). What goes up carries no code.
                 let mine = Dictionary(local.bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
                 let waiting = Dictionary(remoteDoc.bookings.map { ($0.id, $0.accessSealed) }, uniquingKeysWith: { a, _ in a })
+                // the notes that waited on this device before the merge
+                let here = Dictionary(local.bookings.map { ($0.id, $0.accessSealed) }, uniquingKeysWith: { a, _ in a })
                 merged.bookings = merged.bookings.map { booking in
                     var b = booking
                     let own = mine[b.id] ?? ""
                     b.access = own.isEmpty ? nil : own
+                    let theirs: String? = waiting[b.id] ?? nil
+                    let ours: String? = here[b.id] ?? nil
                     // a note an assistant stored arrives locked; it must not get lost when this device's copy of the
                     // booking is the newer one
                     // It stays locked and waits: nothing an assistant stored replaces or removes a door code until
                     // the owner has seen it on the phone and said yes (the stay's page shows it).
-                    if b.accessSealed == nil, let sealed = waiting[b.id] ?? nil, !AccessSeal.wasHandled(sealed) { b.accessSealed = sealed }
+                    if b.accessSealed == nil, let sealed = theirs, !AccessSeal.wasHandled(sealed) { b.accessSealed = sealed }
+                    // A note this device took from a mail before it had synced does not push aside what waits on the
+                    // server from an assistant (or what this device cannot open): that one stays.
+                    if let kept = b.accessSealed, let sealed = theirs, sealed != kept, !AccessSeal.wasHandled(sealed),
+                       AccessSeal.read(kept)?.origin == .mail, AccessSeal.read(sealed)?.origin != .mail {
+                        b.accessSealed = sealed
+                    }
+                    // A note this device took from a mail and has not yet sent up must not get lost when the server's
+                    // copy of the stay is the newer one (changed meanwhile by an assistant or another device) – unless
+                    // the stay holds that very text here by now (accepted on another device, carried by the keychain).
+                    if b.accessSealed == nil, let sealed = ours, AccessSeal.isUnsent(sealed), !AccessSeal.wasHandled(sealed),
+                       AccessSeal.read(sealed)?.text != own {
+                        b.accessSealed = sealed
+                    }
                     if let sealed = b.accessSealed, AccessSeal.wasHandled(sealed) { b.accessSealed = nil }
                     // (not announced: a mail's note that says what this device holds already or what was decided
                     // here – another of the owner's devices read the same mail)
                     if let sealed = b.accessSealed, let note = AccessSeal.read(sealed),
                        !AccessSeal.isKnown(note.text, from: note.origin, stored: own, stay: b.id), AccessSeal.announce(sealed) {
-                        Notifier.post(id: "access-\(b.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
-                                      body: AccessSeal.notice(note.origin, stay: b.name))
+                        // nor the very text that waited here already under this device's own lock
+                        let before = ours.flatMap { $0 == sealed ? nil : AccessSeal.read($0) }
+                        let repeated = note.origin == .mail && before?.origin == .mail && before?.text == note.text
+                        if !repeated {
+                            Notifier.post(id: "access-\(b.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
+                                          body: AccessSeal.notice(note.origin, stay: b.name))
+                        }
                     }
                     return b
                 }
@@ -332,6 +354,8 @@ enum DeviceSync {
                     continue
                 }
                 if !unchanged { lastUpload = Date() }
+                // what the server holds now: these locked notes got there
+                AccessSeal.sent((unchanged ? remoteDoc.bookings : up.bookings).compactMap(\.accessSealed))
                 DiagLog.detail("sync", unchanged ? "nichts hochzuladen" : "hochgeladen, \(text.utf8.count) Bytes")
                 // The upload took a moment. What was added, changed or deleted on this device meanwhile must survive:
                 // merge once more with the stores as they are now instead of writing the older snapshot back.

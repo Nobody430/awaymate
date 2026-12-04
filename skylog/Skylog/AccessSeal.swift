@@ -121,10 +121,40 @@ enum AccessSeal {
 
     // A way in from a mail that the owner already decided about for this stay (entered or discarded) is not offered
     // again when the mail is read once more or a second mail repeats it. Only a fingerprint is kept.
-    private static func mailMark(_ text: String, _ stay: UUID) -> String { mark("mail|" + stay.uuidString + "|" + text) }
-    static func wasDecided(mailText: String, for stay: UUID) -> Bool { list("accessHandled").contains(mailMark(mailText, stay)) }
+    // The fingerprint is made with a secret from the keychain: the list lies in the preferences, which are part of a
+    // backup, and a short door code must not be guessable from it. One per key this device holds, the first is kept.
+    private static func mailMarks(_ text: String, _ stay: UUID) -> [String] {
+        let message = Data(("mail|" + stay.uuidString + "|" + text).utf8)
+        let label = Data("awaymate decided v1".utf8)
+        return keys.sorted { $0.key < $1.key }.map { entry -> String in
+            let secret = SymmetricKey(data: Data(SHA256.hash(data: entry.value.rawRepresentation + label)))
+            let code = Data(HMAC<SHA256>.authenticationCode(for: message, using: secret))
+            return code.prefix(8).map { String(format: "%02x", $0) }.joined()
+        }
+    }
+    static func wasDecided(mailText: String, for stay: UUID) -> Bool {
+        let known = list("accessHandled")
+        return mailMarks(mailText, stay).contains { known.contains($0) }
+    }
     static func decided(mailText: String, for stay: UUID) {
-        UserDefaults.standard.set(Array((list("accessHandled") + [mailMark(mailText, stay)]).suffix(200)), forKey: "accessHandled")
+        // without a key (the keychain is not available right now) nothing is remembered: the text may be offered once more
+        guard let first = mailMarks(mailText, stay).first else { return }
+        UserDefaults.standard.set(Array((list("accessHandled") + [first]).suffix(200)), forKey: "accessHandled")
+    }
+
+    // Notes this device locked itself (from a mail) and has not yet seen arrive on the server. Until then the sync
+    // stands up for them: a newer copy of the stay from the server carries no note and would drop them otherwise.
+    static func isUnsent(_ sealed: String) -> Bool { list("accessUnsent").contains(mark(sealed)) }
+    static func unsent(_ sealed: String) {
+        UserDefaults.standard.set(Array((list("accessUnsent") + [mark(sealed)]).suffix(50)), forKey: "accessUnsent")
+    }
+    /// The server holds these notes now.
+    static func sent(_ sealed: [String]) {
+        let before = list("accessUnsent")
+        guard !before.isEmpty else { return }
+        let arrived = Set(sealed.map { mark($0) })
+        let left = before.filter { !arrived.contains($0) }
+        if left.count != before.count { UserDefaults.standard.set(left, forKey: "accessUnsent") }
     }
 
     /// A mail's note that brings nothing new to this device: the stay holds the same text here, or the owner decided

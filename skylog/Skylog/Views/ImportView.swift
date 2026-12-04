@@ -228,7 +228,7 @@ struct ImportView: View {
         guard let result = try? await MailAI.extractAll([document], progress: { _ in }) else { return }
         merge(result.flights)
         var stays = 0
-        for b in result.bookings where BookingStore.shared.upsert(b, moved: result.moved.contains(b.id)) && !b.cancelled { stays += 1 }
+        for b in result.bookings where BookingStore.shared.upsert(b, moved: result.moved[b.id]) && !b.cancelled { stays += 1 }
         if stays > 0 { status = (status ?? "") + String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") }
     }
 
@@ -287,7 +287,7 @@ struct ImportView: View {
             merge(result.flights, ignoreStored: wipeOnImport)
             // "start over" is about flights only: stays (with their door codes) are merged, never wiped by an import
             var stays = 0
-            for b in result.bookings where BookingStore.shared.upsert(b, moved: result.moved.contains(b.id)) && !b.cancelled { stays += 1 }
+            for b in result.bookings where BookingStore.shared.upsert(b, moved: result.moved[b.id]) && !b.cancelled { stays += 1 }
             var text = String(localized: "\(result.flights.count) Flüge erkannt – prüfen und importieren.")
             if stays > 0 { text += String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") }
             if result.failedMails > 0 {

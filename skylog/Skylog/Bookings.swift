@@ -397,6 +397,7 @@ final class BookingStore {
             return
         }
         stay.accessSealed = sealed
+        AccessSeal.unsent(sealed)
         if AccessSeal.announce(sealed) {
             Notifier.post(id: "access-\(stay.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
                           body: AccessSeal.notice(.mail, stay: stay.name))
@@ -406,7 +407,10 @@ final class BookingStore {
     /// The stored entry a change notice moved to dates that no longer touch its old ones (then nothing counts as
     /// "the same" any more): the notice names the booking's own code, and exactly one entry carries that code and
     /// name. With several – two stays in one house, the ride out and back – none is taken.
-    func movedEntry(for b: TravelBooking) -> Int? {
+    /// `when`: when that notice was received. It only counts when it is newer than what is stored (a change mail
+    /// that is read late, after a newer one, must not move the stay back), and when the new dates lie clear of the
+    /// old ones: back to back is a second stay, not a move.
+    func movedEntry(for b: TravelBooking, at when: Date) -> Int? {
         let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
         guard code.count >= 4, !b.cancelled, b.camp == nil else { return nil }
         let name = b.name.lowercased()
@@ -415,13 +419,18 @@ final class BookingStore {
                 && bookings[i].bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code
                 && bookings[i].name.lowercased() == name
         }
-        return old.count == 1 ? old[0] : nil
+        guard old.count == 1 else { return nil }
+        let was = bookings[old[0]]
+        guard (was.modified ?? .distantPast) < when else { return nil }
+        let apart = TravelBooking.dayIndex(b.start) > TravelBooking.dayIndex(was.end)
+            || TravelBooking.dayIndex(b.end) < TravelBooking.dayIndex(was.start)
+        return apart ? old[0] : nil
     }
 
     /// Adds or updates (same booking reference/name + start date). Cancelled bookings remove an existing entry.
-    /// `moved`: a mail called these dates a change of the booking (see `movedEntry`).
+    /// `moved`: a mail called these dates a change of the booking, and when it was received (see `movedEntry`).
     @discardableResult
-    func upsert(_ b: TravelBooking, moved: Bool = false) -> Bool {
+    func upsert(_ b: TravelBooking, moved: Date? = nil) -> Bool {
         let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
         if b.cancelled {
             let before = bookings.count
@@ -470,7 +479,7 @@ final class BookingStore {
             match = nil
         }
         // moved to other dates by a later mail: the old dates must not stay behind as a stay of their own
-        if match == nil, moved { match = movedEntry(for: b) }
+        if match == nil, let moved { match = movedEntry(for: b, at: moved) }
         if let i = match {
             // Only a mail that names the stay's own booking code may change what is stored (new dates, another
             // address). Any other mail about "the same" stay – same name and day is all it takes, and anyone can

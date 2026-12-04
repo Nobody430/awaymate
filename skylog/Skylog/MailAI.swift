@@ -334,9 +334,10 @@ enum MailAI {
         /// Which mails those were, and whether the reason passes by itself (overload, network, no credit)
         var failedIDs: [String] = []
         var transient = false
-        /// Stays (ids in `bookings`) whose dates a mail called a change of the booking: they take the place of the
-        /// entry stored under the same code, also when the new dates no longer touch the old ones.
-        var moved: Set<UUID> = []
+        /// Stays (ids in `bookings`) whose dates a mail called a change of the booking, with the time that mail was
+        /// received: they take the place of the entry stored under the same code, also when the new dates no
+        /// longer touch the old ones.
+        var moved: [UUID: Date] = [:]
     }
 
     /// One batch; if it fails (bad JSON, too long), the mails are tried one by one so a single odd mail doesn't lose six.
@@ -441,8 +442,8 @@ enum MailAI {
     }
 
     /// Newest mail per booking wins; only bookings with the owner as guest (if a name is set).
-    /// `moved`: the stays among them whose dates a mail called a change of the booking.
-    static func convertBookings(_ items: [(ExtractedBooking, OutlookMail.MailItem)]) -> (bookings: [TravelBooking], moved: Set<UUID>) {
+    /// `moved`: the stays among them whose dates a mail called a change of the booking, and when it was received.
+    static func convertBookings(_ items: [(ExtractedBooking, OutlookMail.MailItem)]) -> (bookings: [TravelBooking], moved: [UUID: Date]) {
         let day = DateFormatter()
         day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
@@ -524,8 +525,11 @@ enum MailAI {
             b.kind + "|" + b.bookingReference.uppercased().trimmingCharacters(in: .whitespaces) + "|" + b.name.lowercased()
         }
         var days: [String: Set<String>] = [:]
-        for item in kept where item.0.status != "cancelled" { days[thing(item.0), default: []].insert(item.0.startDate) }
-        var movedIDs: Set<UUID> = []
+        // (a receipt or refund without a day names no stay and does not count)
+        for item in kept where item.0.status != "cancelled" && day.date(from: item.0.startDate) != nil {
+            days[thing(item.0), default: []].insert(item.0.startDate)
+        }
+        var movedIDs: [UUID: Date] = [:]
         let bookings = kept.compactMap { item -> TravelBooking? in
             let (b, mail) = item
             guard let start = day.date(from: b.startDate) else { return nil }
@@ -539,7 +543,7 @@ enum MailAI {
             if found.kind == .hotel, !way.isEmpty { found.access = String(way.prefix(500)) }
             // a stay or rental a mail moved to these dates (rides are left out: the ride out and the ride back carry
             // the same code and often the same name)
-            if [.hotel, .car].contains(found.kind), movedAt[key(b)] != nil, days[thing(b)]?.count == 1 { movedIDs.insert(found.id) }
+            if [.hotel, .car].contains(found.kind), let since = movedAt[key(b)], days[thing(b)]?.count == 1 { movedIDs[found.id] = since }
             return found
         }
         return (bookings, movedIDs)
