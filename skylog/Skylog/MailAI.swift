@@ -462,11 +462,15 @@ enum MailAI {
         // When a mail first said "moved to these dates". A later reminder or receipt for the same dates replaces that
         // mail in `latest` – what was booked before the move is gone all the same.
         var movedAt: [String: Date] = [:]
+        // Which entries each mail names. An entry whose own mail also lists the changed entry's day is another ride
+        // or stay under the code (the ride back, a second stay in the same house) – not that entry's earlier version.
+        var named: [String: Set<String>] = [:]
         // the calendar day as written in the mail, at midnight UTC: read the same in every time zone
         day.timeZone = TimeZone(identifier: "UTC")
         for item in items where mine(item.0) {
             let b = item.0
             let k = key(b)
+            named[item.1.id, default: []].insert(k)
             if b.status == "changed" {
                 if let known = movedAt[k] { movedAt[k] = min(known, item.1.received) } else { movedAt[k] = item.1.received }
             }
@@ -496,12 +500,13 @@ enum MailAI {
                     continue
                 }
             }
-            if let moved = movedAt[key(b)] {
+            let own = key(b)
+            if let moved = movedAt[own] {
                 // Moved to other dates: what a mail from before the move said about the same thing under this code
                 // is gone – but only when it can mean nothing else. With several such entries (two stays in the same
                 // house under one code) all stay, and the store folds what overlaps.
                 let old = earlier.filter { kept[$0].0.name.lowercased() == name && kept[$0].0.startDate != b.startDate
-                                            && kept[$0].1.received < moved }
+                                            && kept[$0].1.received < moved && named[kept[$0].1.id]?.contains(own) != true }
                 if old.count == 1 { kept.remove(at: old[0]) }
             }
             kept.append(item)

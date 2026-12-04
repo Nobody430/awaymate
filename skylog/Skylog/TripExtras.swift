@@ -13,6 +13,9 @@ enum TripCheck {
         let icon: String
         let text: String
         var serious = false
+        /// A night without a stay: the first night of the gap (day index). The hint is named by where the gap ends;
+        /// a tick counts while the gap does not begin earlier than when it was set.
+        var since: Int? = nil
     }
 
     private static let utc = TimeZone(identifier: "UTC")!
@@ -110,7 +113,7 @@ enum TripCheck {
                 // Named after where the gap ends, not where it starts: during the trip the first open night is
                 // "today" and moves on every day – a hint ticked off came back each morning, or on the day the gap began.
                 let end = (run.last ?? start) + 1
-                out.append(Issue(id: "night-\(end)", icon: "moon.zzz", text: text))
+                out.append(Issue(id: "night-\(end)", icon: "moon.zzz", text: text, since: start))
                 run = []
             }
             if last > from {

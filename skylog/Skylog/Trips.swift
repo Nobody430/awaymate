@@ -373,7 +373,9 @@ enum FlightDocs {
         let scoped = source.startAccessingSecurityScopedResource()
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         var target = folder(id).appending(path: source.lastPathComponent)
-        if FileManager.default.fileExists(atPath: target.path()) {
+        // the path as it is on disk: the default form writes a space as "%20", and a name with a space or an umlaut
+        // was never found
+        if FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) {
             target = folder(id).appending(path: "\(Int(Date().timeIntervalSince1970))-\(source.lastPathComponent)")
         }
         return (try? FileManager.default.copyItem(at: source, to: target)) != nil
@@ -402,7 +404,7 @@ enum FlightDocs {
             let name = file.lastPathComponent
             var target = folder(kept).appending(path: name)
             var n = 2
-            while FileManager.default.fileExists(atPath: target.path()), n < 500 {
+            while FileManager.default.fileExists(atPath: target.path(percentEncoded: false)), n < 500 {
                 target = folder(kept).appending(path: "\(n)-\(name)")
                 n += 1
             }

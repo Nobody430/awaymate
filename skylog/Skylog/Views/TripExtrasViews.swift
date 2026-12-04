@@ -19,9 +19,26 @@ struct TripHintsSection: View {
     }
     private func key(_ issue: TripCheck.Issue) -> String { "\(tripID.uuidString):\(issue.id)" }
 
+    /// A night hint is stored with the first night of its gap ("…@<day>"): the tick counts while the gap has not
+    /// grown at the front. Time passing only moves the first night later, so a ticked hint does not come back by
+    /// itself – a stay that falls away in front of the gap brings it back.
+    private func isDone(_ issue: TripCheck.Issue, in ticks: Set<String>) -> Bool {
+        let k = key(issue)
+        if ticks.contains(k) { return true }
+        guard let since = issue.since else { return false }
+        return ticks.contains { line in
+            guard line.hasPrefix(k + "@"), let stored = Int(line.dropFirst(k.count + 1)) else { return false }
+            return since >= stored
+        }
+    }
+
     private func toggle(_ issue: TripCheck.Issue) {
         var d = done
-        if d.contains(key(issue)) { d.remove(key(issue)) } else { d.insert(key(issue)) }
+        let k = key(issue)
+        let was = isDone(issue, in: d)
+        // whatever was stored for this hint goes, also an outdated tick for a gap that has grown since
+        d = d.filter { $0 != k && !$0.hasPrefix(k + "@") }
+        if !was { d.insert(issue.since.map { "\(k)@\($0)" } ?? k) }
         // what was ticked off for trips that no longer exist is dropped, so the list does not grow for ever
         let trips = Set(TripStore.shared.trips.map { $0.id.uuidString })
         d = d.filter { trips.contains(String($0.prefix(36))) }
@@ -29,8 +46,9 @@ struct TripHintsSection: View {
     }
 
     var body: some View {
-        let open = issues.filter { !done.contains(key($0)) }
-        let read = issues.filter { done.contains(key($0)) }
+        let ticks = done
+        let open = issues.filter { !isDone($0, in: ticks) }
+        let read = issues.filter { isDone($0, in: ticks) }
         if !issues.isEmpty {
             Section {
                 ForEach(open) { row($0, isRead: false) }
