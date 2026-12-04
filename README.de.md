@@ -171,7 +171,7 @@ von Hand zugeordnet werden.
   Woche davor, am Abreisetag). Sie wächst mit der Länge der Reise und bei Reisen ins Ausland; auch als PDF.
 - **Landesinfo:** pro Land der Reise Notrufnummern, Steckdosen, Währung und Kurs, Zeitunterschied,
   Trinkgeld. Alles ausser dem Kurs geht auch ohne Internet.
-- **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen.
+- **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen. Erster und letzter Tag einer Reise sind Kalendertage: sie bleiben dieselben, auch wenn du in eine andere Zeitzone fliegst. Ein Flug gehört zu der Reise, an deren Tagen er abfliegt – gezählt wird der Tag am Abflughafen.
 - **Plan für den Reisetag:** am Flughafen sein, Gepäckaufgabe, Boarding, Abflug, Landung, Gepäck, mit automatischem Puffer.
 - **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
 

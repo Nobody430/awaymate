@@ -254,8 +254,8 @@ struct TripPlanView: View {
     private func targets(_ plan: TripPlan, _ trip: Trip, except spot: Spot) -> [String] {
         var keys: Set<String> = [today, TripPlan.dayKey(Date().addingTimeInterval(86400))]
         for d in plan.days where d.date >= today { keys.insert(d.date) }
-        var day = max(trip.start, Date())
-        while day <= trip.end, keys.count < 16 { keys.insert(TripPlan.dayKey(day)); day = day.addingTimeInterval(86400) }
+        var day = max(trip.firstDay, TripDay.today)
+        while day <= trip.lastDay, keys.count < 16 { keys.insert(TripDay.key(day)); day += 1 }
         let current = plan.days.indices.contains(spot.day) ? plan.days[spot.day].date : ""
         return keys.filter { $0 != current }.sorted()
     }

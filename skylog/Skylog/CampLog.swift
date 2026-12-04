@@ -106,14 +106,15 @@ enum CampLog {
         // a stay booked past today ends today – unless tonight was just logged
         if TravelBooking.dayIndex(last.end) > TravelBooking.dayIndex(nextDay(today)) { last.end = nextDay(today); BookingStore.shared.store(last) }
         let store = TripStore.shared
-        if var trip = store.trips.first(where: { $0.start <= last.endDay && $0.end >= last.startDay }), trip.end > last.endDay {
+        // (a trip's days and a stay's days are calendar days, counted alike)
+        let from = TravelBooking.dayIndex(last.start), until = TravelBooking.dayIndex(last.end)
+        if var trip = store.trips.first(where: { $0.firstDay <= until && $0.lastDay >= from }), trip.lastDay > until {
             // Only a trip that is nothing but the camper tour ends with its last night. A planned trip the camper is
             // one part of goes on: with a flight on a later day, or a stay that lasts longer, it keeps its end.
-            let dayAfter = Calendar.current.date(byAdding: .day, value: 1, to: last.endDay) ?? last.endDay.addingTimeInterval(86400)
-            let laterFlight = store.flights(for: trip, in: FlightStore.shared).contains { $0.sortDate >= dayAfter }
-            let laterStay = BookingStore.shared.bookings(for: trip).contains { !$0.cancelled && $0.endDay > last.endDay }
+            let laterFlight = store.flights(for: trip, in: FlightStore.shared).contains { $0.departureDay > until }
+            let laterStay = BookingStore.shared.bookings(for: trip).contains { !$0.cancelled && TravelBooking.dayIndex($0.end) > until }
             if !laterFlight && !laterStay {
-                trip.end = last.endDay
+                trip.end = TripDay.stored(until)
                 store.upsert(trip)
             }
         }
@@ -175,13 +176,15 @@ enum CampLog {
     /// Nights on the road belong to a trip: the one that covers today is stretched, otherwise a new one begins.
     private static func coverByTrip(_ entry: TravelBooking, fresh: Bool = false) {
         let store = TripStore.shared
-        let day = entry.startDay, end = entry.endDay
-        if !fresh, var trip = store.trips.first(where: { $0.start <= nextDay(day) && $0.end >= day.addingTimeInterval(-86400) }) {
-            guard trip.end < end else { return }
-            trip.end = end
+        // (a trip's days and a stay's days are calendar days, counted alike)
+        let day = TravelBooking.dayIndex(entry.start), end = TravelBooking.dayIndex(entry.end)
+        if !fresh, var trip = store.trips.first(where: { $0.firstDay <= day + 1 && $0.lastDay >= day - 1 }) {
+            guard trip.lastDay < end else { return }
+            trip.end = TripDay.stored(end)
             store.upsert(trip)
         } else {
-            store.upsert(Trip(name: String(localized: "Unterwegs \(day.formatted(.dateTime.month(.wide).year()))"), start: day, end: end))
+            store.upsert(Trip(name: String(localized: "Unterwegs \(entry.startDay.formatted(.dateTime.month(.wide).year()))"),
+                              start: TripDay.stored(day), end: TripDay.stored(end)))
         }
     }
 }

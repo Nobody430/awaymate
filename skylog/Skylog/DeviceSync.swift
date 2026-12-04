@@ -155,12 +155,16 @@ enum DeviceSync {
             guard let gone = gone[id.uuidString] else { return true }
             return gone < finalDeletions && stamp(modified) > gone
         }
-        func combine<T: Identifiable>(_ a: [T], _ b: [T], modified: (T) -> Date?) -> [T] where T.ID == UUID {
+        // `prefer`: which of two copies with the very same time of change is taken, where that matters (the local
+        // one otherwise)
+        func combine<T: Identifiable>(_ a: [T], _ b: [T], modified: (T) -> Date?,
+                                      prefer: (T, T) -> Bool = { _, _ in false }) -> [T] where T.ID == UUID {
             var byID: [UUID: T] = [:]
             var order: [UUID] = []
             for item in a + b {
                 if let existing = byID[item.id] {
-                    if stamp(modified(item)) > stamp(modified(existing)) { byID[item.id] = item }
+                    let new = stamp(modified(item)), old = stamp(modified(existing))
+                    if new > old || (new == old && prefer(item, existing)) { byID[item.id] = item }
                 } else {
                     byID[item.id] = item
                     order.append(item.id)
@@ -168,7 +172,7 @@ enum DeviceSync {
             }
             return order.compactMap { byID[$0] }.filter { alive($0.id, modified($0)) }
         }
-        out.flights = combine(local.flights, remote.flights) { $0.modified ?? $0.lastUpdated }
+        out.flights = combine(local.flights, remote.flights, modified: { $0.modified ?? $0.lastUpdated })
         // Seat, notes and booking code are typed by a person or stored by an assistant; everything else changes with
         // every automatic refresh. The copy that loses as a whole still wins for these three when they were typed
         // later there – otherwise a refresh on the phone would silently undo what an assistant just stored.
@@ -186,8 +190,18 @@ enum DeviceSync {
             f.modified = Date()
             return f
         }
-        out.trips = combine(local.trips, remote.trips) { $0.modified }
-        out.bookings = combine(local.bookings, remote.bookings) { $0.modified }
+        // A trip stored the old way (as moments) is turned into days by each device for itself, without counting as
+        // a change. Where two copies of the same age differ in that, every device takes the same one: days rather
+        // than moments, and of two the one that begins earlier (then the one that ends later) – so the devices end
+        // up with one answer instead of each keeping its own.
+        out.trips = combine(local.trips, remote.trips, modified: { $0.modified }, prefer: { new, old in
+            let a = TripDay.isDay(new.start) && TripDay.isDay(new.end), b = TripDay.isDay(old.start) && TripDay.isDay(old.end)
+            if a != b { return a }
+            guard a else { return false }
+            if new.firstDay != old.firstDay { return new.firstDay < old.firstDay }
+            return new.lastDay > old.lastDay
+        })
+        out.bookings = combine(local.bookings, remote.bookings, modified: { $0.modified })
         // the same flight entered on two devices independently: keep the better one
         var kept: [Flight] = []
         for f in out.flights.sorted(by: { stamp($0.modified ?? $0.lastUpdated) > stamp($1.modified ?? $1.lastUpdated) }) {

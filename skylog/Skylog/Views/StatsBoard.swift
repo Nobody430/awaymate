@@ -358,7 +358,7 @@ struct StayStats {
     func count(_ kind: TravelBooking.Kind) -> Int { rides.filter { $0.kind == kind }.count }
     var carDays: Int { rides.filter { $0.kind == .car }.reduce(0) { $0 + max(1, nights($1)) } }
 
-    func days(_ t: Trip) -> Int { max(1, Int((t.end.timeIntervalSince(t.start) / 86400).rounded()) + 1) }
+    func days(_ t: Trip) -> Int { t.days }
     var longestTrip: Trip? { trips.max { days($0) < days($1) } }
 }
 
@@ -402,8 +402,8 @@ struct StatsView: View {
         if !includeUpcoming { all = all.filter { TravelBooking.dayIndex($0.start) <= today } }
         if let year { all = all.filter { calendar.component(.year, from: $0.startDay) == year } }
         var trips = TripStore.shared.trips
-        if !includeUpcoming { trips = trips.filter { $0.start <= Date() } }
-        if let year { trips = trips.filter { calendar.component(.year, from: $0.start) == year } }
+        if !includeUpcoming { trips = trips.filter { $0.firstDay <= today } }
+        if let year { trips = trips.filter { calendar.component(.year, from: $0.startDay) == year } }
         return StayStats(stays: all.filter { $0.kind == .hotel }, rides: all.filter { $0.kind != .hotel && $0.kind != .activity && $0.kind != .other },
                          trips: trips, cutoff: includeUpcoming ? nil : today)
     }

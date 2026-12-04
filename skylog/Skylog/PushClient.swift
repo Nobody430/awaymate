@@ -271,7 +271,7 @@ enum PushClient {
                 }
             }
             // the trip's last day: the public link ends a day after it, also when the trip has nothing in it yet
-            return ["token": trip.shareToken ?? "", "name": trip.name, "end": Fmt.apiDate.string(from: trip.end), "items": items,
+            return ["token": trip.shareToken ?? "", "name": trip.name, "end": TripDay.key(trip.lastDay), "items": items,
                     "tz": TimeZone.current.identifier]
         }
     }

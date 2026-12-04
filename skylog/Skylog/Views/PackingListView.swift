@@ -84,7 +84,7 @@ struct PackingListView: View {
                     .disabled(done == trip.packing.count)
                     Button {
                         let groups = PackCategory.allCases.map { c in (title: c.label, items: trip.packing.filter { $0.group == c }) }
-                        let subtitle = "\(trip.start.formatted(date: .abbreviated, time: .omitted)) – \(trip.end.formatted(date: .abbreviated, time: .omitted)) · " + String(localized: "Reise: \(trip.days) Tage")
+                        let subtitle = "\(trip.startDay.formatted(date: .abbreviated, time: .omitted)) – \(trip.endDay.formatted(date: .abbreviated, time: .omitted)) · " + String(localized: "Reise: \(trip.days) Tage")
                         if let url = ChecklistPDF.make(title: String(localized: "Packliste – \(trip.name)"), subtitle: subtitle, groups: groups, days: trip.days) {
                             sharedPDF = SharedFile(url: url)
                         }

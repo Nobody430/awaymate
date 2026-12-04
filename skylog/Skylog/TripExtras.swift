@@ -39,13 +39,13 @@ enum TripCheck {
 
         // Passport
         let abroad = flights.contains { AirportBuffer.isInternational($0) }
-        if abroad, trip.end > now, let expiry = Passport.expiry {
+        if abroad, !trip.isOver, let expiry = Passport.expiry {
             let text = expiry.formatted(date: .abbreviated, time: .omitted)
-            if expiry < trip.end {
+            if expiry < trip.endDay {
                 // an id of its own: ticked off as "less than six months" must not hide this more serious one
                 out.append(Issue(id: "pass-expired", icon: "person.text.rectangle",
                                  text: String(localized: "Dein Pass läuft am \(text) ab, also vor dem Ende dieser Reise."), serious: true))
-            } else if let limit = Calendar.current.date(byAdding: .month, value: 6, to: trip.end), expiry < limit {
+            } else if let limit = Calendar.current.date(byAdding: .month, value: 6, to: trip.endDay), expiry < limit {
                 out.append(Issue(id: "pass", icon: "person.text.rectangle",
                                  text: String(localized: "Dein Pass ist am Ende dieser Reise weniger als 6 Monate gültig (bis \(text)). Viele Länder verlangen 6 Monate.")))
             }
@@ -92,7 +92,7 @@ enum TripCheck {
 
         // Nights without a place to sleep (only when stays are tracked at all)
         if !hotels.isEmpty {
-            var first = day(trip.start, .current), last = day(trip.end, .current)
+            var first = trip.firstDay, last = trip.lastDay
             if let f = flights.first, let arr = f.arrival.best ?? f.arrival.scheduled { first = day(arr, f.arrival.tz) }
             if let l = flights.last, flights.count > 1, let dep = l.departure.best ?? l.departure.scheduled,
                l.arrival.code == flights[0].departure.code || l.arrival.code == HotelRoute.homeAirport {

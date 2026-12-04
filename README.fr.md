@@ -169,7 +169,7 @@ attribuer à la main.
   semaine qui précède, le jour même). Elle s'allonge avec la durée du voyage et pour les voyages à l'étranger ; aussi en PDF.
 - **Infos pays :** pour chaque pays du voyage, numéros d'urgence, prises électriques, monnaie et taux, décalage horaire,
   pourboire. Tout fonctionne hors ligne, sauf le taux.
-- **Durée du voyage** en jours et en nuits, pour compter les médicaments et les vêtements.
+- **Durée du voyage** en jours et en nuits, pour compter les médicaments et les vêtements. Le premier et le dernier jour d'un voyage sont des jours du calendrier : ils restent les mêmes quand tu changes de fuseau horaire. Un vol fait partie du voyage pendant les jours duquel il décolle – c'est le jour à l'aéroport de départ qui compte.
 - **Plan du jour du voyage :** être à l'aéroport, dépose des bagages, embarquement, départ, atterrissage, bagages, avec une marge automatique.
 - **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app. La page du voyage montre où tu es et où en est le voyage, les chiffres en un coup d'œil, tous les vols sur une carte (chargée seulement quand on la touche, car elle vient d'autres fournisseurs ; de même sur la page d'un vol) et le voyage jour par jour ; les jours passés sont repliés. D'un hébergement elle montre le nom et la ville, jamais l'adresse ni le code de porte. Elle s'affiche dans la langue du navigateur (en anglais si ce n'est aucune des cinq) ; en bas, on peut changer de langue.
 

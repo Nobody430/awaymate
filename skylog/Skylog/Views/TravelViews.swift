@@ -279,11 +279,7 @@ struct TripsView: View {
 
     /// The trip going on today, if any: opened straight away when the app starts.
     private var currentTrip: Trip? {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
-        return trips.trips
-            .filter { cal.startOfDay(for: $0.start) <= today && today <= cal.startOfDay(for: $0.end) }
-            .min { $0.end < $1.end }
+        trips.trips.filter { $0.isOn }.min { $0.lastDay < $1.lastDay }
     }
 
     var body: some View {
@@ -308,7 +304,7 @@ struct TripsView: View {
                                 HStack {
                                     VStack(alignment: .leading) {
                                         Text(t.name).font(.headline)
-                                        Text("\(t.start.formatted(date: .abbreviated, time: .omitted)) – \(t.end.formatted(date: .abbreviated, time: .omitted))")
+                                        Text("\(t.startDay.formatted(date: .abbreviated, time: .omitted)) – \(t.endDay.formatted(date: .abbreviated, time: .omitted))")
                                             .font(.caption).foregroundStyle(.secondary)
                                     }
                                     Spacer()
@@ -324,7 +320,7 @@ struct TripsView: View {
                         NavigationLink(value: TripLink(id: t.id)) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t.name).font(.headline)
-                                Text("\(t.start.formatted(date: .abbreviated, time: .omitted)) – \(t.end.formatted(date: .abbreviated, time: .omitted)) · \(t.days) Tage · \(trips.flights(for: t, in: flights).count) Flüge · Packliste \(t.packing.filter(\.done).count)/\(t.packing.count)")
+                                Text("\(t.startDay.formatted(date: .abbreviated, time: .omitted)) – \(t.endDay.formatted(date: .abbreviated, time: .omitted)) · \(t.days) Tage · \(trips.flights(for: t, in: flights).count) Flüge · Packliste \(t.packing.filter(\.done).count)/\(t.packing.count)")
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -347,7 +343,7 @@ struct TripsView: View {
                 ToolbarItem(placement: .topBarLeading) { if nerd || MailBox.isConnected { MailSyncButton() } }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button { editing = Trip(name: "", start: Date(), end: Date().addingTimeInterval(7 * 86400)) } label: {
+                        Button { editing = Trip(name: "", start: TripDay.stored(TripDay.today), end: TripDay.stored(TripDay.today + 7)) } label: {
                             Label("Neue Reise", systemImage: "suitcase")
                         }
                         Button { loggingNight = true } label: { Label("Heute Nacht hier (Camping)", systemImage: "tent") }
@@ -382,12 +378,20 @@ struct TripEditor: View {
 
     private func abroad(_ t: Trip) -> Bool { TripStore.shared.flights(for: t, in: flights).contains { AirportBuffer.isInternational($0) } }
 
+    // The pickers show and take a day in the phone's time zone; the trip keeps it as a calendar day (see TripDay).
+    private var from: Binding<Date> {
+        Binding(get: { trip.startDay }, set: { trip.start = TripDay.stored(local: $0) })
+    }
+    private var to: Binding<Date> {
+        Binding(get: { trip.endDay }, set: { trip.end = TripDay.stored(local: $0) })
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 TextField("Name (z.B. Buenos Aires)", text: $trip.name)
-                DatePicker("Von", selection: $trip.start, displayedComponents: .date)
-                DatePicker("Bis", selection: $trip.end, in: trip.start..., displayedComponents: .date)
+                DatePicker("Von", selection: from, displayedComponents: .date)
+                DatePicker("Bis", selection: to, in: trip.startDay..., displayedComponents: .date)
                 TextField("Notizen (Hotel, Adresse, …)", text: $trip.notes, axis: .vertical)
             }
             .navigationTitle("Reise")
@@ -522,7 +526,7 @@ struct TripDetailView: View {
                         Image(systemName: "calendar").font(.title2).foregroundStyle(Theme.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(trip.days) Tage · \(trip.nights) Nächte").font(.headline)
-                            Text("\(trip.start.formatted(date: .abbreviated, time: .omitted)) – \(trip.end.formatted(date: .abbreviated, time: .omitted))")
+                            Text("\(trip.startDay.formatted(date: .abbreviated, time: .omitted)) – \(trip.endDay.formatted(date: .abbreviated, time: .omitted))")
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
@@ -623,9 +627,7 @@ struct TripDetailView: View {
                 // while the trip is on, go straight to what comes next on the timeline
                 guard !jumped else { return }
                 jumped = true
-                let cal = Calendar.current
-                let today = cal.startOfDay(for: Date())
-                guard cal.startOfDay(for: trip.start) <= today, today <= cal.startOfDay(for: trip.end) else { return }
+                guard trip.isOn else { return }
                 let rows = TripRow.rows(TripStep.timeline(flights: store.flights(for: trip, in: flights), bookings: bookingStore.bookings(for: trip)))
                 guard let next = rows.dropFirst(TripRow.pastCount(rows)).first else { return }
                 try? await Task.sleep(for: .milliseconds(350))
@@ -635,7 +637,7 @@ struct TripDetailView: View {
             .navigationTitle(trip.name)
             .onAppear {
                 // the checklist for home exists from the start, so its count shows without opening it first
-                if trip.prep == nil, trip.end >= Date() {
+                if trip.prep == nil, !trip.isOver {
                     var t = trip
                     t.prep = TripPrep.items(days: t.days, abroad: store.flights(for: t, in: flights).contains { AirportBuffer.isInternational($0) })
                     store.upsert(t, touch: false)
@@ -644,9 +646,9 @@ struct TripDetailView: View {
             .toolbar { Button("Bearbeiten") { editing = true } }
             .sheet(isPresented: $editing) { TripEditor(trip: trip) }
             .sheet(item: $editingBooking) { BookingEditor(booking: $0) }
-            .sheet(isPresented: $addingCamp) { BookingEditor(start: min(max(trip.start, Date()), trip.end), camp: true) }
+            .sheet(isPresented: $addingCamp) { BookingEditor(start: min(max(trip.startDay, Date()), trip.endDay), camp: true) }
             .sheet(item: $showingAddress) { AddressCardView(booking: $0) }
-            .sheet(isPresented: $addingBooking) { BookingEditor(start: max(trip.start, Date()) > trip.end ? trip.start : max(trip.start, Date())) }
+            .sheet(isPresented: $addingBooking) { BookingEditor(start: trip.isOn ? Date() : trip.startDay) }
         }
     }
 }

@@ -243,7 +243,7 @@ enum TripReminders {
             for trip in trips {
                 let pack = trip.packing.filter { !$0.done }.count, prep = (trip.prep ?? []).filter { !$0.done }.count
                 guard pack + prep > 0,
-                      let day = cal.date(byAdding: .day, value: -3, to: cal.startOfDay(for: trip.start)),
+                      let day = cal.date(byAdding: .day, value: -3, to: trip.startDay),
                       let at = cal.date(bySettingHour: 18, minute: 0, second: 0, of: day), at.timeIntervalSinceNow > 60 else { continue }
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "\(trip.name) in 3 Tagen")

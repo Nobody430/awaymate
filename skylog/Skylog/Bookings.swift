@@ -568,10 +568,9 @@ final class BookingStore {
         mergeDuplicates()       // another device may still hold both copies
     }
 
+    /// The bookings of a trip: those whose days touch the trip's days (both are calendar days, counted alike).
     func bookings(for trip: Trip) -> [TravelBooking] {
-        let cal = Calendar.current
-        let start = cal.startOfDay(for: trip.start)
-        let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: trip.end)) ?? trip.end
-        return bookings.filter { $0.startDay < end && $0.endDay >= start }
+        let first = trip.firstDay, last = trip.lastDay
+        return bookings.filter { TravelBooking.dayIndex($0.start) <= last && TravelBooking.dayIndex($0.end) >= first }
     }
 }

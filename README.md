@@ -167,7 +167,7 @@ assigned by hand.
   week before, on the day). It grows with the length of the trip and with trips abroad; also as a PDF.
 - **Country info:** per country of the trip, emergency numbers, power sockets, currency and rate, time difference,
   tipping. Everything except the rate works offline.
-- **Trip length** in days and nights, for counting medication and clothes.
+- **Trip length** in days and nights, for counting medication and clothes. The first and last day of a trip are calendar days: they stay the same when you fly into another time zone. A flight belongs to the trip on whose days it departs – counted is the day at the departure airport.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
 - **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 

@@ -34,17 +34,19 @@ const dayIn = (ms, tz) => {
 };
 /** A time zone the phone named, if it is one. */
 const zone = (tz) => (typeof tz === "string" && tz.length <= 64 && dayIn(0, tz) ? tz : null);
-/** First and last day of a trip as the phone shows them. A trip is stored as two moments, not as days: one the app
- *  made from flights starts with its first departure and ends with its last arrival, one made by hand carries the
- *  time of day it was made at. The phone reads the days in its own time zone (`tz`, which it tells the server).
- *  Without that: a day this server wrote is stored at noon UTC; a moment that is a flight's departure or arrival
- *  counts in that airport's time; anything else by the UTC calendar. */
+/** First and last day of a trip as the phone shows them. A trip's days are calendar days, stored as noon UTC of the
+ *  date – by the app and by this server alike – and mean that date wherever the phone is. A build of the app from
+ *  before that stored two moments instead: a trip made from flights began with its first departure and ended with
+ *  its last arrival, one made by hand carried the time of day it was made at; such a phone reads them in its own
+ *  time zone (`tz`, which it tells the server), and so does this until the app has turned them into days. Without
+ *  a time zone: a moment that is a flight's departure or arrival counts in that airport's time; anything else by
+ *  the UTC calendar. */
 function tripDays(t, flights, tz) {
   const one = (iso, arriving) => {
     const ms = Date.parse(iso);
     if (Number.isNaN(ms)) return null;
+    if (ms % 86400e3 === 43200e3) return new Date(ms).toISOString().slice(0, 10);
     if (tz) return dayIn(ms, tz);
-    if (/T12:00:00Z$/.test(String(iso))) return String(iso).slice(0, 10);
     for (const f of flights) {
       const e = (arriving ? f.arrival : f.departure) || {};
       if (!e.timeZone) continue;
@@ -186,7 +188,13 @@ function read(name, args, doc, codes, tz) {
     // What belongs to a trip is decided by days, as on the phone: a flight that leaves on one of its days, a booking
     // that touches one of them. (Not by hours around it – the flight of the next trip two days later is not part of it.)
     const { from, to } = tripDays(t, flights, tz);
-    const flightDay = (f) => (tz && flightTime(f) ? dayIn(flightTime(f), tz) : null) || f.date || new Date(flightTime(f)).toISOString().slice(0, 10);
+    // (a flight's day is the day at the airport it leaves from, so the answer does not depend on where the phone is)
+    const flightDay = (f) => {
+      const at = Date.parse(f.departure?.scheduled || f.departure?.revised || "");
+      if (Number.isNaN(at)) return f.date || null;
+      const z = zone(f.departure?.timeZone) || tz;
+      return (z && dayIn(at, z)) || f.date || new Date(at).toISOString().slice(0, 10);
+    };
     const inside = (a, b) => !!from && !!to && !!a && !!b && a <= to && b >= from;
     return { id: t.id, name: t.name, from, to, notes: t.notes || undefined,
              flights: scoped(flights.filter((f) => inside(flightDay(f), flightDay(f))), "all", flightTime).map(flight),

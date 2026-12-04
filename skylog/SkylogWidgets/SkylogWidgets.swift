@@ -173,14 +173,15 @@ struct TripCountdownProvider: TimelineProvider {
         let cal = Calendar.current
         let day = cal.startOfDay(for: date)
         let days = { (a: Date, b: Date) in cal.dateComponents([.day], from: cal.startOfDay(for: a), to: cal.startOfDay(for: b)).day ?? 0 }
-        let trips = SharedStore.readTrips().filter { cal.startOfDay(for: $0.end) >= day }.sorted { $0.start < $1.start }
-        if let now = trips.first(where: { cal.startOfDay(for: $0.start) <= day }) {
+        // (a trip's days are calendar days, the same wherever the phone is – see TripDay)
+        let trips = SharedStore.readTrips().filter { $0.endDay >= day }.sorted { $0.startDay < $1.startDay }
+        if let now = trips.first(where: { $0.startDay <= day }) {
             return TripCountdownEntry(date: date, trip: now, running: true, days: 0,
-                                      dayOfTrip: days(now.start, day) + 1, totalDays: days(now.start, now.end) + 1)
+                                      dayOfTrip: days(now.startDay, day) + 1, totalDays: days(now.startDay, now.endDay) + 1)
         }
         if let next = trips.first {
-            return TripCountdownEntry(date: date, trip: next, running: false, days: days(day, next.start),
-                                      dayOfTrip: 0, totalDays: days(next.start, next.end) + 1)
+            return TripCountdownEntry(date: date, trip: next, running: false, days: days(day, next.startDay),
+                                      dayOfTrip: 0, totalDays: days(next.startDay, next.endDay) + 1)
         }
         return TripCountdownEntry(date: date, trip: nil, running: false, days: 0, dayOfTrip: 0, totalDays: 0)
     }
@@ -192,7 +193,7 @@ struct TripCountdownView: View {
 
     private var dates: String {
         guard let t = entry.trip else { return "" }
-        return "\(t.start.formatted(.dateTime.day().month(.abbreviated))) – \(t.end.formatted(.dateTime.day().month(.abbreviated)))"
+        return "\(t.startDay.formatted(.dateTime.day().month(.abbreviated))) – \(t.endDay.formatted(.dateTime.day().month(.abbreviated)))"
     }
     private var bigNumber: String { entry.running ? "\(entry.dayOfTrip)" : "\(entry.days)" }
     private var caption: String {

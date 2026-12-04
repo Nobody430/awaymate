@@ -168,7 +168,7 @@ asignar nada a mano.
   semana anterior, el día de la salida). Crece con la duración del viaje y con los viajes al extranjero; también como PDF.
 - **Info del país:** por cada país del viaje, números de emergencia, enchufes, moneda y tipo de cambio, diferencia horaria,
   propinas. Todo menos el tipo de cambio funciona sin conexión.
-- **Duración del viaje** en días y noches, para calcular medicación y ropa.
+- **Duración del viaje** en días y noches, para calcular medicación y ropa. El primer y el último día de un viaje son días del calendario: siguen siendo los mismos cuando vuelas a otra zona horaria. Un vuelo pertenece al viaje en cuyos días despega; cuenta el día en el aeropuerto de salida.
 - **Plan del día de viaje:** estar en el aeropuerto, entrega de equipaje, embarque, salida, aterrizaje, equipaje, con un margen automático.
 - **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa (se carga solo al tocarlo, porque viene de otros proveedores; igual en la página de un vuelo) y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
 

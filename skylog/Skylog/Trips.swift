@@ -141,6 +141,8 @@ struct TripPlan: Codable, Hashable {
 struct Trip: Identifiable, Codable, Hashable {
     var id = UUID()
     var name: String
+    /// First and last day: calendar days, stored as noon UTC of the date (see TripDay). Read them through
+    /// `firstDay` / `lastDay` or `startDay` / `endDay`, never as moments.
     var start: Date
     var end: Date
     var notes = ""
@@ -154,11 +156,19 @@ struct Trip: Identifiable, Codable, Hashable {
     var prep: [PackItem]? = nil
 
     /// Calendar days of the trip, first and last day included (for counting medication, clothes …).
-    var days: Int {
-        let cal = Calendar.current
-        return max(1, (cal.dateComponents([.day], from: cal.startOfDay(for: start), to: cal.startOfDay(for: end)).day ?? 0) + 1)
-    }
+    var days: Int { max(1, lastDay - firstDay + 1) }
     var nights: Int { days - 1 }
+
+    /// First and last day as numbers (days since 1970): the same in every time zone.
+    var firstDay: Int { TripDay.index(start) }
+    var lastDay: Int { max(TripDay.index(start), TripDay.index(end)) }
+    /// Start of the first and of the last day in the phone's time zone (for display, date pickers, reminders).
+    var startDay: Date { TripDay.local(firstDay) }
+    var endDay: Date { TripDay.local(lastDay) }
+    /// Its last day is over.
+    var isOver: Bool { lastDay < TripDay.today }
+    /// Today is one of its days.
+    var isOn: Bool { firstDay <= TripDay.today && TripDay.today <= lastDay }
 
     /// The standard list plus the things from the traveller's own profile.
     static func defaultPacking() -> [PackItem] {
@@ -213,10 +223,10 @@ final class TripStore {
     /// The trips still ahead (or under way) for the countdown widget: only name, days and the number of flights.
     func shareWithWidget() {
         guard !locked else { return }
-        let today = Calendar.current.startOfDay(for: Date())
-        let list = trips.filter { Calendar.current.startOfDay(for: $0.end) >= today }
-            .sorted { $0.start < $1.start }.prefix(5)
-            .map { WidgetTrip(name: $0.name, start: $0.start, end: $0.end, flights: flights(for: $0, in: FlightStore.shared).count) }
+        let list = trips.filter { !$0.isOver }
+            .sorted { $0.firstDay < $1.firstDay }.prefix(5)
+            .map { WidgetTrip(name: $0.name, start: TripDay.stored($0.firstDay), end: TripDay.stored($0.lastDay),
+                              flights: flights(for: $0, in: FlightStore.shared).count) }
         let next = Array(list)
         guard next != SharedStore.readTrips() else { return }
         SharedStore.writeTrips(next)
@@ -226,29 +236,32 @@ final class TripStore {
     /// Turns flights that belong together into trips by themselves. A trip the user deleted is not created again;
     /// it stays a suggestion.
     func createFromFlights(_ store: FlightStore) {
+        settleDays(store)
         var known = UserDefaults.standard.stringArray(forKey: "autoTrips") ?? []
         let home = HotelRoute.homeAirport
         let gone = DeviceSync.deleted
         let covered = Set(trips.flatMap { flights(for: $0, in: store).map(\.id) })
-        for t in suggestions(from: store) {
+        for group in flightGroups(from: store) {
+            let t = group.trip
             // The return flight often arrives later than the outbound one (another mail, another day): it belongs to the
             // trip that is still open – one that has not come back to where it started – instead of starting a second one.
             // Only when the new flights really carry on from where that trip stands: they start at the airport
             // its last flight landed at. A one-way trip does not swallow the next, unrelated one.
-            let next = store.flights.filter { abs($0.sortDate.timeIntervalSince(t.start)) < 60 }.min { $0.sortDate < $1.sortDate }
+            let next = store.flights.filter { abs($0.sortDate.timeIntervalSince(group.from)) < 60 }.min { $0.sortDate < $1.sortDate }
             if let next, let open = trips.first(where: { trip in
-                let gap = t.start.timeIntervalSince(trip.end)
-                guard t.start > trip.start, gap > -86400, gap < 21 * 86400 else { return false }
+                // (counted in days: the new flights begin after the trip's first day and at most three weeks after its last)
+                let gap = t.firstDay - trip.lastDay
+                guard t.firstDay >= trip.firstDay, gap >= -1, gap <= 21 else { return false }
                 let legs = flights(for: trip, in: store)
                 guard let first = legs.first, let last = legs.last else { return false }
                 return last.arrival.code != first.departure.code && (home.isEmpty || last.arrival.code != home)
                     && next.departure.code == last.arrival.code
             }) {
                 var trip = open
-                trip.end = max(trip.end, t.end)
+                if t.lastDay > trip.lastDay { trip.end = TripDay.stored(t.lastDay) }
                 // The checklist was made for the trip as it was. What the longer trip needs in addition comes in –
                 // and nothing the traveller removed from the list comes back.
-                if trip.end != open.end, let prep = trip.prep {
+                if trip.lastDay != open.lastDay, let prep = trip.prep {
                     let wasAbroad = flights(for: open, in: store).contains { AirportBuffer.isInternational($0) }
                     let abroad = flights(for: trip, in: store).contains { AirportBuffer.isInternational($0) }
                     let had = Set(TripPrep.items(days: open.days, abroad: wasAbroad).map(\.name))
@@ -262,9 +275,10 @@ final class TripStore {
             // A trip the traveller deleted does not come back from its flights: only a flight that was not part of
             // it makes a new trip. (The suggestion's own flights: the free ones between its first and its last.)
             // Its flights may still join a trip that is open, above – that is not the deleted trip coming back.
-            let own = store.flights.filter { !covered.contains($0.id) && $0.sortDate >= t.start.addingTimeInterval(-60) && $0.sortDate <= t.end }
+            let own = store.flights.filter { !covered.contains($0.id) && $0.sortDate >= group.from.addingTimeInterval(-60) && $0.sortDate <= group.to }
             if !own.isEmpty, own.allSatisfy({ gone[Self.declinedMark($0.id).uuidString] != nil }) { continue }
-            let key = String(Int(t.start.timeIntervalSince1970 / 3600))
+            // (named by the moment of the first departure, as every build did: the same trip on every device)
+            let key = String(Int(group.from.timeIntervalSince1970 / 3600))
             guard !known.contains(key) else { continue }
             known.append(key)
             UserDefaults.standard.set(Array(known.suffix(200)), forKey: "autoTrips")
@@ -289,7 +303,7 @@ final class TripStore {
 
     /// New things from the travel profile go onto the packing lists of all trips that are still ahead.
     func addEssentials(_ items: [PackItem]) {
-        for var trip in trips where trip.end >= Date() {
+        for var trip in trips where !trip.isOver {
             let existing = Set(trip.packing.map { $0.name.lowercased() })
             let new = items.filter { !existing.contains($0.name.lowercased()) }
             guard !new.isEmpty else { continue }
@@ -301,7 +315,7 @@ final class TripStore {
     /// `touch: false` for changes the app makes by itself (e.g. creating the checklist for home): they must not
     /// look newer than what the user changed on another device.
     func upsert(_ trip: Trip, touch: Bool = true) {
-        var t = trip
+        var t = settled(trip, FlightStore.shared.flights)
         if touch { t.modified = Date() }
         if let i = trips.firstIndex(where: { $0.id == t.id }) { trips[i] = t } else { trips.append(t) }
         trips.sort { $0.start > $1.start }
@@ -324,21 +338,88 @@ final class TripStore {
 
     /// Result of a sync with the other devices.
     func replaceAll(_ merged: [Trip]) {
-        let sorted = merged.sorted { $0.start > $1.start }
+        // (a trip that a device with an earlier build stored as moments becomes days here, and goes up that way)
+        let flights = FlightStore.shared.flights
+        let fixed = merged.map { settled($0, flights) }
+        if fixed != merged { DeviceSync.scheduleSync() }
+        let sorted = fixed.sorted { $0.start > $1.start }
         guard sorted != trips else { return }
         trips = sorted
         save()
     }
 
-    func flights(for trip: Trip, in store: FlightStore) -> [Flight] {
+    /// Trips stored the old way (as moments) become days – once. From then on they stay where they are, whatever
+    /// time zone the phone is in.
+    func settleDays(_ store: FlightStore) {
+        guard !locked, !store.locked else { return }
+        let fixed = trips.map { settled($0, store.flights) }
+        guard fixed != trips else { return }
+        trips = fixed.sorted { $0.start > $1.start }
+        save()
+        DeviceSync.scheduleSync()
+    }
+
+    /// A trip with its first and last day in the form of days (see TripDay). One that an earlier build stored as
+    /// moments is worked out once: a moment that is a flight's departure or arrival means the day at that airport;
+    /// any other one the day it falls on in the phone's time zone right now – the day the traveller has been seeing.
+    private func settled(_ trip: Trip, _ flights: [Flight]) -> Trip {
+        guard !TripDay.isDay(trip.start) || !TripDay.isDay(trip.end) else { return trip }
+        var first = Self.day(trip.start, arriving: false, flights)
+        var last = Self.day(trip.end, arriving: true, flights)
+        // No flight leaves the trip by this: what the old way of counting (the phone's own days) took as part of it
+        // stays part of it.
         let cal = Calendar.current
-        let start = cal.startOfDay(for: trip.start)
-        let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: trip.end)) ?? trip.end
-        return store.flights.filter { $0.sortDate >= start && $0.sortDate < end }.sorted { $0.sortDate < $1.sortDate }
+        let from = cal.startOfDay(for: trip.start)
+        let to = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: trip.end)) ?? trip.end
+        for f in flights where f.sortDate >= from && f.sortDate < to {
+            first = min(first, f.departureDay)
+            last = max(last, f.departureDay)
+        }
+        var t = trip
+        t.start = TripDay.stored(first)
+        t.end = TripDay.stored(max(first, last))
+        return t
+    }
+
+    private static func day(_ moment: Date, arriving: Bool, _ flights: [Flight]) -> Int {
+        guard !TripDay.isDay(moment) else { return TripDay.index(moment) }
+        for f in flights {
+            let place = arriving ? f.arrival : f.departure
+            var times: [Date?] = [place.scheduled, place.revised, place.predicted, place.runway]
+            if !arriving { times.append(f.sortDate) }
+            let hit = times.contains { time in
+                guard let time else { return false }
+                return abs(time.timeIntervalSince(moment)) < 60
+            }
+            if hit { return TripDay.index(moment, in: place.tz) }
+        }
+        return TripDay.index(moment)
+    }
+
+    /// The flights of a trip: those that depart on one of its days – the day at the departure airport, so the answer
+    /// is the same wherever the phone is.
+    func flights(for trip: Trip, in store: FlightStore) -> [Flight] {
+        let first = trip.firstDay, last = trip.lastDay
+        let lower = Double(first) * 86400, upper = Double(last + 1) * 86400
+        return store.flights.filter { f in
+            // (time zones lie between 12 hours behind UTC and 14 ahead: most flights are clearly in or out, and
+            // only one near the first or the last day needs its airport's own day)
+            let s = f.sortDate.timeIntervalSince1970
+            guard s >= lower - 14 * 3600, s < upper + 12 * 3600 else { return false }
+            if s >= lower + 12 * 3600, s < upper - 14 * 3600 { return true }
+            let day = f.departureDay
+            return day >= first && day <= last
+        }
+        .sorted { $0.sortDate < $1.sortDate }
     }
 
     /// Suggests trips from flights that are not yet part of a trip (flights within 21 days of each other).
     func suggestions(from store: FlightStore) -> [Trip] {
+        flightGroups(from: store).map { $0.trip }
+    }
+
+    /// The suggestions, each with the moments its flights begin and end at.
+    private func flightGroups(from store: FlightStore) -> [(trip: Trip, from: Date, to: Date)] {
         let covered = Set(trips.flatMap { flights(for: $0, in: store).map(\.id) })
         let free = store.flights.filter { !covered.contains($0.id) }.sorted { $0.sortDate < $1.sortDate }
         let home = HotelRoute.homeAirport
@@ -354,7 +435,7 @@ final class TripStore {
             let origin = groups[groups.count - 1][0].departure.code
             closed = f.arrival.code == origin || (!home.isEmpty && f.arrival.code == home)
         }
-        return groups.map { g in
+        return groups.map { g -> (trip: Trip, from: Date, to: Date) in
             // name: where you stayed longest (largest gap between landing and the next departure), not just the middle flight
             var best = g[0].arrival.displayCity
             var longest: TimeInterval = -1
@@ -362,11 +443,24 @@ final class TripStore {
                 let stay = g[i + 1].sortDate.timeIntervalSince(f.arrival.best ?? f.sortDate)
                 if stay > longest && f.arrival.code != g[0].departure.code { longest = stay; best = f.arrival.displayCity }
             }
-            return Trip(name: best, start: g.first!.sortDate, end: g.last!.arrival.best ?? g.last!.sortDate)
+            let from = g[0].sortDate, ending = g[g.count - 1]
+            let to = ending.arrival.best ?? ending.sortDate
+            // The trip's days are those at the airports: from the day of the first departure there to the day of the
+            // last arrival there – and no flight of the group outside them, whatever the date line does.
+            let days = g.map { $0.departureDay }
+            let first = days.min() ?? TripDay.index(from)
+            var last = days.max() ?? first
+            if let landed = ending.arrival.best { last = max(last, TripDay.index(landed, in: ending.arrival.tz)) }
+            return (trip: Trip(name: best, start: TripDay.stored(first), end: TripDay.stored(last)), from: from, to: to)
         }
         // only trips that are still ahead or running – past flights need no suggestion
-        .filter { $0.end >= Date() }
+        .filter { $0.to >= Date() }
     }
+}
+
+extension Flight {
+    /// The calendar day it departs on, at the departure airport (days since 1970, see TripDay).
+    var departureDay: Int { TripDay.index(sortDate, in: departure.tz) }
 }
 
 /// Files (boarding passes, bookings, …) stored per flight.

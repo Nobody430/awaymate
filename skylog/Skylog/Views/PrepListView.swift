@@ -105,7 +105,7 @@ struct PrepListView: View {
     }
 
     private func subtitle(_ trip: Trip) -> String {
-        "\(trip.start.formatted(date: .abbreviated, time: .omitted)) – \(trip.end.formatted(date: .abbreviated, time: .omitted)) · " + String(localized: "Reise: \(trip.days) Tage")
+        "\(trip.startDay.formatted(date: .abbreviated, time: .omitted)) – \(trip.endDay.formatted(date: .abbreviated, time: .omitted)) · " + String(localized: "Reise: \(trip.days) Tage")
     }
 
     private func addItem() {

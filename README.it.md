@@ -168,7 +168,7 @@ bisogna assegnare nulla a mano.
   tempo, nella settimana prima, il giorno stesso). Cresce con la durata del viaggio e con i viaggi all'estero; anche in PDF.
 - **Info paese:** per ogni paese del viaggio, numeri di emergenza, prese elettriche, valuta e cambio, differenza di fuso,
   mancia. Tutto tranne il cambio funziona offline.
-- **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti.
+- **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti. Il primo e l'ultimo giorno di un viaggio sono giorni di calendario: restano gli stessi anche quando voli in un altro fuso orario. Un volo fa parte del viaggio nei cui giorni decolla – conta il giorno all'aeroporto di partenza.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
 - **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 

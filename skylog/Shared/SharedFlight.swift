@@ -50,12 +50,72 @@ enum SharedStore {
     }
 }
 
-/// A trip as the countdown widget needs it: name, first and last day (calendar days in the phone's time zone).
+/// The first and last day of a trip are calendar days ("10 Nov"), wherever the phone is. A day is stored as noon UTC
+/// of that date: every build and the server read that as the same date in (nearly) any time zone. Builds before this
+/// stored moments instead – a first departure, a last arrival, the time of day a trip was made at – and read them in
+/// the phone's own time zone, so after a long flight a trip began or ended a day off. Such a moment is still
+/// understood (`index`), and the app turns it into a day the first time it sees it (TripStore.settleDays).
+enum TripDay {
+    private static var utc: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return c
+    }
+
+    /// Stored in the form of a day (noon UTC)?
+    static func isDay(_ d: Date) -> Bool {
+        d.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) == 43200
+    }
+
+    /// The calendar day (days since 1970) a stored trip date means.
+    static func index(_ d: Date) -> Int {
+        let t = d.timeIntervalSince1970
+        let rest = t.truncatingRemainder(dividingBy: 86400)
+        // noon UTC is a day; so is midnight UTC, which the server wrote for a phone so far east that noon would not do
+        if rest == 43200 || rest == 0 { return Int(floor(t / 86400)) }
+        // a moment from an earlier build: the day it falls on here
+        return index(d, in: .current)
+    }
+
+    /// The calendar day of a moment in a time zone.
+    static func index(_ moment: Date, in zone: TimeZone) -> Int {
+        Int(floor((moment.timeIntervalSince1970 + Double(zone.secondsFromGMT(for: moment))) / 86400))
+    }
+
+    /// Today, here.
+    static var today: Int { index(Date(), in: .current) }
+
+    /// A day in the form it is stored in.
+    static func stored(_ index: Int) -> Date { Date(timeIntervalSince1970: Double(index) * 86400 + 43200) }
+
+    /// The day a date picker or "now" means in the phone's time zone, in the stored form.
+    static func stored(local: Date) -> Date { stored(index(local, in: .current)) }
+
+    /// Start of that calendar day in the phone's current time zone (for display, date pickers and counting).
+    static func local(_ index: Int) -> Date {
+        let c = utc.dateComponents([.year, .month, .day], from: stored(index))
+        var here = Calendar(identifier: .gregorian)
+        here.timeZone = .current
+        return here.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) ?? stored(index)
+    }
+
+    /// "2026-11-10"
+    static func key(_ index: Int) -> String {
+        let c = utc.dateComponents([.year, .month, .day], from: stored(index))
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+}
+
+/// A trip as the countdown widget needs it: name, first and last day (as the app stores them, see TripDay).
 struct WidgetTrip: Codable, Hashable {
     var name: String
     var start: Date
     var end: Date
     var flights: Int
+
+    /// Start of the first and of the last day in the phone's time zone.
+    var startDay: Date { TripDay.local(TripDay.index(start)) }
+    var endDay: Date { TripDay.local(TripDay.index(end)) }
 }
 
 extension SharedStore {
