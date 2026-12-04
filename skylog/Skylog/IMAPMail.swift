@@ -359,9 +359,10 @@ enum IMAPMail {
         return String(text[r])
     }
 
-    /// Mails received since a date, newest first, each cut off after 150 kB. A very full mailbox is read as far as
-    /// 250 mails and about a minute reach. Nothing is marked as read.
-    static func recentMails(since: Date) async throws -> [OutlookMail.MailItem] {
+    /// Mails received since a date (with `before`: and earlier than that), newest first, each cut off after 150 kB.
+    /// A very full mailbox is read as far as 250 mails and about a minute reach; `cut` then says how far back the
+    /// reading got, and the older mails are read in a later round. Nothing is marked as read.
+    static func recentMails(since: Date, before: Date? = nil) async throws -> (mails: [OutlookMail.MailItem], cut: Date?) {
         let user = IMAPAccount.user, password = IMAPAccount.password
         let session = IMAPSession(host: IMAPAccount.host, port: IMAPAccount.port)
         defer { session.close() }
@@ -369,8 +370,10 @@ enum IMAPMail {
             try await session.open()
             try await session.command("LOGIN \(IMAPSession.quoted(user)) \(IMAPSession.quoted(password))")
             try await session.command("EXAMINE INBOX")
-            // SINCE knows days only; a day earlier, and the exact time is checked below
-            let found = try await session.command("UID SEARCH SINCE \(searchDate.string(from: since.addingTimeInterval(-86400)))")
+            // SINCE and BEFORE know days only; a day earlier and two later, and the exact time is checked below
+            var search = "UID SEARCH SINCE \(searchDate.string(from: since.addingTimeInterval(-86400)))"
+            if let before { search += " BEFORE \(searchDate.string(from: before.addingTimeInterval(2 * 86400)))" }
+            let found = try await session.command(search)
             var uids = found.filter { $0.text.uppercased().hasPrefix("* SEARCH") }
                 .flatMap { $0.text.split(separator: " ").dropFirst(2).compactMap { Int($0) } }.sorted()
             let began = Date()
@@ -387,7 +390,7 @@ enum IMAPMail {
                               let stamp = capture(r.text, "INTERNALDATE \"([^\"]+)\""),
                               let when = internalDate.date(from: stamp.trimmingCharacters(in: .whitespaces)) else { continue }
                         dated.insert(uid)
-                        if when >= since { recent.insert(uid) }
+                        if when >= since, before.map({ when < $0 }) ?? true { recent.insert(uid) }
                     }
                 }
                 // a mail whose time could not be read stays in: its time is checked again when it is fetched
@@ -395,12 +398,16 @@ enum IMAPMail {
             }
             var mails: [OutlookMail.MailItem] = []
             var read = 0
+            // how far back the reading got, and where it stopped when it did not get through
+            var oldest: Date?
+            var cut: Date?
             for uid in uids.reversed() {
                 // The newest 60 are always read to the end: on a slow connection the whole check then fails and is
                 // tried again later, instead of leaving the older half unread for good. Beyond them the reading
                 // stops in time (counted from the start, the arrival times above included) or after 250 mails.
                 if read >= 250 || (read >= 60 && Date().timeIntervalSince(began) > 70) {
-                    DiagLog.add("mail", "Sehr viele neue Mails: \(uids.count - read) ältere wurden nicht gelesen")
+                    DiagLog.add("mail", "Sehr viele neue Mails: \(uids.count - read) ältere folgen in der nächsten Runde")
+                    cut = oldest
                     break
                 }
                 read += 1
@@ -410,14 +417,15 @@ enum IMAPMail {
                 if let r = reply.text.range(of: "INTERNALDATE \""), let end = reply.text[r.upperBound...].firstIndex(of: "\""),
                    let d = internalDate.date(from: reply.text[r.upperBound..<end].trimmingCharacters(in: .whitespaces)) {
                     received = d
+                    oldest = min(oldest ?? d, d)
                 }
-                guard received >= since else { continue }
+                guard received >= since, before.map({ received < $0 }) ?? true else { continue }
                 let m = MIME.parse(raw)
                 mails.append(OutlookMail.MailItem(id: "imap-" + (m.id ?? "\(user)-\(uid)"), subject: m.subject, from: m.from,
                                                   received: received, text: m.text))
             }
             _ = try? await session.command("LOGOUT")
-            return mails
+            return (mails, cut)
         }
     }
 }
@@ -427,8 +435,9 @@ enum IMAPMail {
 enum MailBox {
     static var isConnected: Bool { IMAPAccount.isConnected || OutlookAuth.shared.isConnected }
 
-    static func recentMails(since: Date) async throws -> [OutlookMail.MailItem] {
-        if IMAPAccount.isConnected { return try await IMAPMail.recentMails(since: since) }
-        return try await OutlookMail.recentMails(since: since)
+    /// `cut`: the mailbox was too full to be read through; mails older than this time are still unread.
+    static func recentMails(since: Date, before: Date? = nil) async throws -> (mails: [OutlookMail.MailItem], cut: Date?) {
+        if IMAPAccount.isConnected { return try await IMAPMail.recentMails(since: since, before: before) }
+        return try await OutlookMail.recentMails(since: since, before: before)
     }
 }

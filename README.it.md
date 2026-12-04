@@ -198,7 +198,8 @@ Le prenotazioni arrivano dalle e-mail, da un PDF condiviso, dal tuo assistente, 
   si può selezionare; «Copia l'accesso» lo copia in modo che resti su questo telefono e sparisca dopo dieci minuti. Il codice stesso compare solo dopo Face ID (o il codice dell'iPhone) e resta visibile cinque minuti o finché lasci l'app; si può disattivare nelle Impostazioni. Su un iPhone senza codice resta coperto e l'app spiega perché.
 - **Scheda dell'indirizzo:** nome e indirizzo in grande da mostrare a un autista; funziona senza connessione.
 - **Meteo:** per ogni alloggio la previsione dei suoi giorni a parole ("da 16 a 29 gradi, quasi niente pioggia") e giorno per giorno.
-- **Calendario:** alloggi e voli possono essere scritti nel calendario dell'iPhone e lì vengono tenuti aggiornati.
+- **Calendario:** alloggi e voli possono essere scritti nel calendario dell'iPhone e lì vengono tenuti aggiornati. Se due dei tuoi
+  dispositivi scrivono nello stesso calendario, il secondo riprende la voce già presente invece di crearne un doppione.
 
 ## Come arrivare: percorsi e corse
 
@@ -348,8 +349,8 @@ In modalità nerd, con una casella di posta collegata:
   prenotazione. La notizia di una cancellazione o di una modifica viene creduta solo
   se arriva da una mail che l'IA ha letto singolarmente, non da una letta insieme ad altre.
 - **Controllo automatico** in background, e un pulsante che controlla subito o rilegge gli ultimi 30 giorni (cosa che
-  fa tornare anche un volo che hai eliminato per sbaglio). Di una casella molto piena vengono lette al massimo 250
-  e-mail per controllo.
+  fa tornare anche un volo che hai eliminato per sbaglio). Una casella molto piena viene letta a tappe: prima le
+  250 e-mail più recenti, le più vecchie ai controlli successivi, finché non resta più nulla.
 - **Robustezza:** un'e-mail illeggibile non blocca le altre; un'e-mail fallita due volte non viene inviata di nuovo.
 
 ## Condividere con famiglia e amici

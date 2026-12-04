@@ -197,7 +197,8 @@ de un PDF compartido, de tu asistente, o se introducen a mano en un viaje ("Aña
   seleccionar; «Copiar el acceso» lo copia de modo que se queda en este teléfono y desaparece a los diez minutos. El código en sí solo aparece tras Face ID (o el código del iPhone) y sigue visible cinco minutos o hasta que sales de la app; se puede desactivar en Ajustes. En un iPhone sin código sigue oculto y la app explica por qué.
 - **Tarjeta de dirección:** nombre y dirección en letras grandes para enseñársela a un conductor; funciona sin conexión.
 - **Tiempo:** para cada alojamiento, la previsión de sus días en palabras ("de 16 a 29 grados, apenas lluvia") y día a día.
-- **Calendario:** los alojamientos y los vuelos se pueden escribir en el calendario del iPhone y allí se mantienen actualizados.
+- **Calendario:** los alojamientos y los vuelos se pueden escribir en el calendario del iPhone y allí se mantienen actualizados. Si dos de
+  tus dispositivos escriben en el mismo calendario, el segundo toma la entrada que ya está en lugar de crear un duplicado.
 
 ## Cómo llegar: rutas y trayectos
 
@@ -346,8 +347,8 @@ En el modo nerd, con un buzón conectado:
   dice. Un alojamiento que se vuelve a reservar tras su cancelación entra como reserva nueva. La noticia de una cancelación o de un cambio solo se cree si viene de un correo que la IA
   leyó por separado, no de uno leído junto con otros.
 - **Comprobación automática** en segundo plano, y un botón que comprueba al momento o vuelve a leer los últimos 30 días
-  (lo que también recupera un vuelo que borraste por error). De un buzón muy lleno se leen como máximo 250 correos por
-  comprobación.
+  (lo que también recupera un vuelo que borraste por error). Un buzón muy lleno se lee por rondas: primero los 250
+  correos más recientes, los más antiguos en las comprobaciones siguientes, hasta que no quede nada.
 - **Robustez:** un correo ilegible no bloquea a los demás; un correo que ha fallado dos veces no se vuelve a enviar.
 
 ## Compartir con familia y amigos

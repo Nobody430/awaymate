@@ -256,14 +256,17 @@ enum OutlookMail {
         msg.isDraft == true || msg.parentFolderId.map(own.contains) == true
     }
 
-    /// Mails received since a date (for the periodic background check).
-    static func recentMails(since: Date) async throws -> [MailItem] {
+    /// Mails received since a date, with `before`: and earlier than that (for the periodic background check).
+    /// `cut`: there were more than could be read in one go; mails older than this time are still unread.
+    static func recentMails(since: Date, before: Date? = nil) async throws -> (mails: [MailItem], cut: Date?) {
         let token = try await OutlookAuth.shared.validToken()
         let own = try await ownFolders(token, watching: true)
         let iso = ISO8601DateFormatter()
         var comps = URLComponents(string: "https://graph.microsoft.com/v1.0/me/messages")!
+        var filter = "receivedDateTime ge \(iso.string(from: since))"
+        if let before { filter += " and receivedDateTime lt \(iso.string(from: before))" }
         comps.queryItems = [
-            URLQueryItem(name: "$filter", value: "receivedDateTime ge \(iso.string(from: since))"),
+            URLQueryItem(name: "$filter", value: filter),
             URLQueryItem(name: "$orderby", value: "receivedDateTime desc"),
             URLQueryItem(name: "$select", value: "subject,receivedDateTime,body,from,parentFolderId,isDraft"),
             // small pages: Outlook answers 502/504 when a page with full mail texts gets too large
@@ -272,6 +275,7 @@ enum OutlookMail {
         var next: URL? = comps.url
         var mails: [MailItem] = []
         var pages = 0
+        var oldest: Date?
         while let url = next, pages < 20 {
             var request = URLRequest(url: url)
             request.timeoutInterval = 45
@@ -285,6 +289,9 @@ enum OutlookMail {
             }
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw MailError.http((response as? HTTPURLResponse)?.statusCode ?? 0) }
             let page = try JSONDecoder().decode(Page.self, from: data)
+            for msg in page.value {
+                if let when = msg.receivedDateTime.flatMap({ iso.date(from: $0) }) { oldest = min(oldest ?? when, when) }
+            }
             for msg in page.value where !isOwn(msg, own) {
                 mails.append(MailItem(
                     id: msg.id, subject: msg.subject ?? "",
@@ -295,8 +302,13 @@ enum OutlookMail {
             next = page.nextLink.flatMap(URL.init(string:))
             pages += 1
         }
-        if next != nil { DiagLog.add("mail", "Sehr viele neue Mails: nur die neuesten \(mails.count) wurden diesmal gelesen") }
-        return mails
+        // more than 20 pages: the older ones are read in a later round, from where this one stopped
+        var cut: Date?
+        if next != nil {
+            DiagLog.add("mail", "Sehr viele neue Mails: die neuesten \(mails.count) wurden gelesen, die älteren folgen in der nächsten Runde")
+            cut = oldest
+        }
+        return (mails, cut)
     }
 
     /// Fetches all mails matching the travel queries (deduplicated), newest first.

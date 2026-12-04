@@ -199,7 +199,8 @@ d'un PDF partagé, de ton assistant, ou sont saisies à la main dans un voyage (
   disparaisse après dix minutes. Le code lui-même n'apparaît qu'après Face ID (ou le code de l'iPhone) et reste visible cinq minutes ou jusqu'à ce que tu quittes l'app ; cela se désactive dans les Réglages. Sur un iPhone sans code, il reste masqué et l'app explique pourquoi.
 - **Carte d'adresse :** nom et adresse en grand, à montrer à un chauffeur ; fonctionne sans connexion.
 - **Météo :** pour chaque hébergement, la prévision de ses jours en mots (« 16 à 29 degrés, presque pas de pluie ») et jour par jour.
-- **Calendrier :** les hébergements et les vols peuvent être inscrits dans le calendrier de l'iPhone et y sont tenus à jour.
+- **Calendrier :** les hébergements et les vols peuvent être inscrits dans le calendrier de l'iPhone et y sont tenus à jour. Si deux
+  de tes appareils écrivent dans le même calendrier, le second reprend l'entrée déjà présente au lieu d'en créer un doublon.
 
 ## Itinéraires et courses pour s'y rendre
 
@@ -349,8 +350,8 @@ En mode nerd, avec une boîte mail connectée :
   nouvelle réservation. L'annonce d'une annulation ou d'une
   modification n'est crue que si elle vient d'un mail que l'IA a lu séparément, pas d'un mail lu avec d'autres.
 - **Vérification automatique** en arrière-plan, et un bouton qui vérifie tout de suite ou relit les 30 derniers jours (ce
-  qui fait aussi revenir un vol que tu as supprimé par erreur). D'une boîte mail très pleine, 250 e-mails au plus sont
-  lus par vérification.
+  qui fait aussi revenir un vol que tu as supprimé par erreur). Une boîte mail très pleine est lue par étapes : d'abord
+  les 250 e-mails les plus récents, les plus anciens aux vérifications suivantes, jusqu'à ce qu'il n'en reste plus.
 - **Robustesse :** un e-mail illisible ne bloque pas les autres ; un e-mail qui a échoué deux fois n'est pas renvoyé.
 
 ## Partager avec la famille et les amis

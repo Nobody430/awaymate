@@ -200,7 +200,8 @@ aus einem geteilten PDF, von deinem Assistenten oder werden in einer Reise von H
   «Zugang kopieren» kopiert ihn so, dass er auf diesem Telefon bleibt und nach zehn Minuten weg ist. Den Code selbst zeigt die App erst nach Face ID (oder dem Code des iPhones); danach bleibt er fünf Minuten sichtbar oder bis du die App verlässt. Das lässt sich in den Einstellungen ausschalten. Auf einem iPhone ohne Code bleibt er verdeckt, und die App sagt, warum.
 - **Adresskarte:** Name und Adresse in grosser Schrift, um sie einem Fahrer hinzuhalten; geht auch ohne Verbindung.
 - **Wetter:** für jede Unterkunft die Vorhersage für ihre Tage in Worten („16 bis 29 Grad, kaum Regen“) und Tag für Tag.
-- **Kalender:** Unterkünfte und Flüge können in den iPhone-Kalender eingetragen werden und bleiben dort aktuell.
+- **Kalender:** Unterkünfte und Flüge können in den iPhone-Kalender eingetragen werden und bleiben dort aktuell. Schreiben zwei
+  deiner Geräte in denselben Kalender, übernimmt das zweite den Eintrag, der schon da ist, statt einen doppelten anzulegen.
 
 ## Hinkommen: Routen und Fahrten
 
@@ -350,8 +351,8 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   Buchung herein. Die Nachricht von einer Stornierung oder Änderung wird nur einer
   Mail geglaubt, die die KI einzeln gelesen hat, nicht einer, die zusammen mit anderen gelesen wurde.
 - **Automatische Prüfung** im Hintergrund und ein Knopf, der sofort prüft oder die letzten 30 Tage erneut liest (das
-  holt auch einen Flug zurück, den du aus Versehen gelöscht hast). Von einem sehr vollen Postfach werden pro Prüfung
-  höchstens 250 Mails gelesen.
+  holt auch einen Flug zurück, den du aus Versehen gelöscht hast). Ein sehr volles Postfach wird in Runden gelesen: zuerst
+  die neuesten 250 Mails, die älteren bei den nächsten Prüfungen, bis nichts mehr offen ist.
 - **Robustheit:** Eine unlesbare E-Mail blockiert die anderen nicht; eine E-Mail, die zweimal fehlgeschlagen ist, wird nicht nochmals gesendet.
 
 ## Teilen mit Familie und Freunden

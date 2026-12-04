@@ -14,6 +14,24 @@ enum MailWatcher {
 
     private static var running = false
 
+    /// The stretch of a very full mailbox that is still unread: the mails from `from` up to `until`.
+    private struct Backlog { var from: Date; var until: Date; var rescan: Bool }
+    private static var backlog: Backlog? {
+        get {
+            guard let stored = UserDefaults.standard.dictionary(forKey: "mailBacklog"),
+                  let from = stored["from"] as? Date, let until = stored["until"] as? Date, from < until else { return nil }
+            return Backlog(from: from, until: until, rescan: stored["rescan"] as? Bool ?? false)
+        }
+        set {
+            guard let left = newValue, left.from < left.until else {
+                UserDefaults.standard.removeObject(forKey: "mailBacklog")
+                return
+            }
+            let stored: [String: Any] = ["from": left.from, "until": left.until, "rescan": left.rescan]
+            UserDefaults.standard.set(stored, forKey: "mailBacklog")
+        }
+    }
+
     /// Shown in the settings so a silently failing watcher is noticed.
     static var lastError: String? { UserDefaults.standard.string(forKey: "mailWatchError") }
     private static func seenFailure(_ e: Error) {
@@ -43,25 +61,71 @@ enum MailWatcher {
         // not while the stored flights could not be read yet: every known flight would look new
         guard enabled || force, MailBox.isConnected, !running, !StoreLock.waiting else { return }
         // at most every 20 minutes – also after a failed attempt, so a mail the AI cannot read is not paid for on every launch
+        // (sooner while older mails of a very full mailbox are still waiting to be read)
         let lastAttempt = UserDefaults.standard.object(forKey: "mailLastAttempt") as? Date
-        if !force, let last = [lastCheck, lastAttempt].compactMap({ $0 }).max(), Date().timeIntervalSince(last) < 20 * 60 { return }
+        let pause: TimeInterval = backlog == nil ? 20 * 60 : 3 * 60
+        if !force, let last = [lastCheck, lastAttempt].compactMap({ $0 }).max(), Date().timeIntervalSince(last) < pause { return }
         running = true
         defer { running = false }
-        var attempted: [String] = []
 
         let since = rescanDays.map { Date().addingTimeInterval(-Double($0) * 86400) }
             ?? (lastCheck ?? Date().addingTimeInterval(-7 * 86400)).addingTimeInterval(-10 * 60)
+        let rescan = rescanDays != nil
+        let first = await pass(store: store, since: since, before: nil, rescan: rescan, newest: true)
+        // A very full mailbox is read newest first, as far as the reader gets. The older mails are not given up: the
+        // stretch that is left is remembered and read in further rounds – one with every check, several when the
+        // traveller asked for the check.
+        // (a second more than where the reading stopped: mails of that very second are looked at again, and the
+        // list of mails already read keeps them from being used twice)
+        if let cut = first.cut {
+            let known = backlog, stop = cut.addingTimeInterval(1)
+            backlog = Backlog(from: min(known?.from ?? since, since), until: max(known?.until ?? stop, stop),
+                              rescan: rescan || known?.rescan == true)
+        }
+        // (not while the newest mails are still open: the mailbox did not answer, or a mail is to be tried again)
+        guard first.settled else { return }
+        var rounds = force ? 4 : 1
+        while rounds > 0, let left = backlog {
+            rounds -= 1
+            let more = await pass(store: store, since: left.from, before: left.until, rescan: left.rescan, newest: false)
+            // not settled: the same stretch again next time
+            guard more.settled else { break }
+            // a round that got no further ends it – it must not go round in circles
+            if let cut = more.cut, cut.addingTimeInterval(1) < left.until {
+                backlog = Backlog(from: left.from, until: cut.addingTimeInterval(1), rescan: left.rescan)
+                DiagLog.add("mail", "Ältere Mails nachgelesen bis \(cut.formatted(date: .abbreviated, time: .shortened)); weitere folgen")
+            } else {
+                backlog = nil
+                DiagLog.add("mail", "Ältere Mails des vollen Postfachs sind nachgelesen")
+            }
+        }
+    }
+
+    /// One reading of the mailbox: the mails between `since` and `before` (or now), and what comes of them.
+    /// `newest`: this is the stretch up to now, so the time of the last check moves on with it.
+    /// Result – settled: the mailbox answered and nothing in the stretch is left to be tried again.
+    /// cut: the reading stopped at this time; older mails of the stretch are still unread.
+    private static func pass(store: FlightStore, since: Date, before: Date?, rescan: Bool, newest: Bool) async -> (settled: Bool, cut: Date?) {
+        var attempted: [String] = []
+        var settled = false
+        var cut: Date?
         do {
             let started = Date()
-            let mails = try await MailBox.recentMails(since: since)
+            let fetched = try await MailBox.recentMails(since: since, before: before)
+            let mails = fetched.mails
+            cut = fetched.cut
             // Don't send the same mail to the AI twice (overlap window, repeated checks)
             var seen = Set(UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? [])
-            let relevant = MailAI.relevant(mails).filter { rescanDays != nil || !seen.contains($0.id) }
+            let relevant = MailAI.relevant(mails).filter { rescan || !seen.contains($0.id) }
             DiagLog.detail("mail", "\(mails.count) Mails geholt, \(relevant.count) davon neu und reiserelevant")
-            guard !relevant.isEmpty else { lastCheck = started; return }
+            guard !relevant.isEmpty else {
+                if newest { lastCheck = started }
+                return (true, cut)
+            }
             // lastCheck and the processed list only move forward once the mails were really read (below)
             func markProcessed() {
-                lastCheck = started
+                if newest { lastCheck = started }
+                settled = true
                 seen.formUnion(relevant.map(\.id))
                 let ordered = (UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []) + relevant.map(\.id)
                 UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
@@ -80,7 +144,8 @@ enum MailWatcher {
                 if !result.transient { done += twiceFailed(result.failedIDs) }
                 remember(done)
                 if Set(done).isSuperset(of: attempted) {
-                    lastCheck = started
+                    if newest { lastCheck = started }
+                    settled = true
                     UserDefaults.standard.removeObject(forKey: "mailWatchError")
                 } else {
                     // lastCheck stays, so the mails still open are fetched again at the next check
@@ -156,7 +221,7 @@ enum MailWatcher {
                 }
                 // a flight the owner deleted stays deleted, whatever a later mail about it says – unless the owner
                 // asks to read the mails again, which is the way to get a flight back that was deleted by mistake
-                guard rescanDays != nil || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
+                guard rescan || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
                       !store.contains(number: c.number, date: c.date),
                       var flight = await ImportView.manualFlight(c) else { continue }
                 let route = String(localized: "\(flight.number) \(flight.departure.displayCity) → \(flight.arrival.displayCity) am \(Fmt.day(c.date))")
@@ -197,6 +262,7 @@ enum MailWatcher {
             // Network trouble, overload and a bad key cost nothing and are simply tried again.
             if let f = error as? AIClient.Failure, !f.fatal, !f.retryable { remember(twiceFailed(attempted)) }
         }
+        return (settled, cut)
     }
 
     private static func remember(_ ids: [String]) {

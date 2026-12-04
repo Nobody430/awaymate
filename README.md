@@ -196,7 +196,8 @@ from a shared PDF, from your assistant, or are entered by hand in a trip ("Add s
   copies it so that it stays on this phone and is gone after ten minutes. The code itself appears only after Face ID (or the iPhone's passcode) and stays visible for five minutes or until you leave the app; this can be switched off in Settings. On an iPhone without a passcode the code stays covered and the app says why.
 - **Address card:** name and address in large letters to hold up to a driver; works without a connection.
 - **Weather:** for each stay the forecast of its days in words ("16 to 29 degrees, hardly any rain") and day by day.
-- **Calendar:** stays and flights can be written into the iPhone calendar and are kept up to date there.
+- **Calendar:** stays and flights can be written into the iPhone calendar and are kept up to date there. When two of your
+  devices write into the same calendar, the second takes the entry that is already there instead of adding a double.
 
 ## Getting there: routes and rides
 
@@ -341,7 +342,8 @@ In nerd mode, with a mailbox connected:
   notification says so. A stay booked again after its cancellation comes in as a new booking. News of a
   cancellation or change is believed only from a mail the AI read on its own, not from one read together with others.
 - **Automatic check** in the background, and a button that checks right away or re-reads the last 30 days (which also
-  brings back a flight you deleted by mistake). A very full mailbox is read as far as 250 mails per check.
+  brings back a flight you deleted by mistake). A very full mailbox is read in rounds: the newest 250
+  mails first, the older ones with the next checks, until nothing is left.
 - **Robustness:** one unreadable mail does not block the others; a mail that failed twice is not sent again.
 
 ## Sharing with family and friends
