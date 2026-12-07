@@ -85,7 +85,10 @@ enum Notifier {
                 result.append(Change(title: String(localized: "\(n) ist gelandet"), body: String(localized: "Willkommen in \(new.arrival.displayCity)!") + (new.arrival.baggageBelt.map { String(localized: " Gepäckband \($0).") } ?? "")))
                 let comp = Compensation.check(new)
                 if comp.status == .eligible {
-                    result.append(Change(title: String(localized: "\(n): \(comp.amountEUR) € Entschädigung möglich"), body: String(localized: "Ankunft über 3 Stunden zu spät – in Awaymate den Antrag erstellen.")))
+                    // (an unknown distance leaves only the least it can be)
+                    let title = comp.exact ? String(localized: "\(n): \(comp.amountEUR) € Entschädigung möglich")
+                                           : String(localized: "\(n): mindestens \(comp.amountEUR) € Entschädigung möglich")
+                    result.append(Change(title: title, body: String(localized: "Ankunft über 3 Stunden zu spät – in Awaymate den Antrag erstellen.")))
                 }
             case .canceled:
                 result.append(Change(title: String(localized: "\(n) annulliert"), body: String(localized: "Dein Flug nach \(new.arrival.displayCity) wurde annulliert.")))

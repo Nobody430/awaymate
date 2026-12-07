@@ -112,7 +112,10 @@ struct FlightCard: View {
                 FlightProgressBar(progress: flight.progress())
             }
             if flight.isPast, Compensation.check(flight).status == .eligible {
-                Label("Entschädigung möglich: \(Compensation.check(flight).amountEUR) €", systemImage: "eurosign.circle.fill")
+                let claim = Compensation.check(flight)
+                let text: LocalizedStringKey = claim.exact ? "Entschädigung möglich: \(claim.amountEUR) €"
+                                                           : "Entschädigung möglich: mindestens \(claim.amountEUR) €"
+                Label(text, systemImage: "eurosign.circle.fill")
                     .font(.caption.weight(.semibold)).foregroundStyle(.green)
             }
             HStack {

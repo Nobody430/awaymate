@@ -186,6 +186,21 @@ final class BookingStore {
         set { UserDefaults.standard.set(newValue, forKey: "bookingOtherCodes") }
     }
 
+    /// When the newest change notice that spoke for a stay was received, by the stay's id – also a notice that
+    /// changed nothing because the stay stood on its dates already (`modified` does not move then). Kept on this
+    /// device only. An older notice that is read after it must not move the stay (see `movedEntry`).
+    private static var heard: [String: Double] {
+        get { UserDefaults.standard.dictionary(forKey: "bookingHeard") as? [String: Double] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "bookingHeard") }
+    }
+
+    private func noteHeard(_ when: Date, for id: UUID) {
+        let here = Set(bookings.map { $0.id.uuidString })
+        var all = Self.heard.filter { here.contains($0.key) }
+        all[id.uuidString] = max(all[id.uuidString] ?? 0, when.timeIntervalSince1970)
+        if all != Self.heard { Self.heard = all }
+    }
+
     private func noteOtherCode(_ code: String, for id: UUID) {
         let here = Set(bookings.map { $0.id.uuidString })
         var others = Self.otherCodes.filter { here.contains($0.key) }
@@ -424,7 +439,9 @@ final class BookingStore {
         }
         guard old.count == 1 else { return nil }
         let was = bookings[old[0]]
-        guard (was.modified ?? .distantPast) < when else { return nil }
+        // newer than what is stored, and newer than the last notice that confirmed the dates the stay stands on
+        let spoken = Date(timeIntervalSince1970: Self.heard[was.id.uuidString] ?? 0)
+        guard max(was.modified ?? .distantPast, spoken) < when else { return nil }
         let apart = TravelBooking.dayIndex(b.start) > TravelBooking.dayIndex(was.end)
             || TravelBooking.dayIndex(b.end) < TravelBooking.dayIndex(was.start)
         return apart ? old[0] : nil
@@ -516,6 +533,8 @@ final class BookingStore {
             updated.accessSealed = bookings[i].accessSealed
             offer(b.access, to: &updated, isNew: false)
             updated.modified = bookings[i].modified
+            // (a change notice naming the dates the stay stands on changes nothing – that it spoke is kept all the same)
+            if trusted, let moved { noteHeard(moved, for: bookings[i].id) }
             if updated == bookings[i] { return false }     // nothing new – no second notification
             updated.modified = Date()
             if (updated.access ?? "") != (bookings[i].access ?? "") { changedCodes.insert(updated.id) }

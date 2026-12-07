@@ -26,6 +26,8 @@ enum Compensation {
         let amountEUR: Int
         let headline: String
         let details: [String]
+        /// false: the distance is not known, so `amountEUR` is the least it can be, not the amount itself
+        var exact = true
     }
 
     static func arrivalDelayMinutes(_ f: Flight) -> Int? {
@@ -64,7 +66,11 @@ enum Compensation {
         // amount is named as what it is – the least – instead of "250 €" as if the route were short.
         let distance = f.computedDistanceKm
         let km = distance ?? 0
-        let noDistance = String(localized: "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.")
+        // (within Europe it never goes beyond 400 €)
+        let top = intraEurope ? 400 : 600
+        let noDistance = intraEurope
+            ? String(localized: "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.")
+            : String(localized: "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.")
         let distanceNote: [String] = distance == nil ? [noDistance] : []
         let delay = arrivalDelayMinutes(f)
         let money = amount(distance: km, intraEurope: intraEurope, delayMinutes: delay)
@@ -72,16 +78,16 @@ enum Compensation {
 
         switch f.normalizedStatus {
         case .canceled:
-            let headline = distance == nil ? String(localized: "Annullierung: 250 bis 600 € möglich")
+            let headline = distance == nil ? String(localized: "Annullierung: 250 bis \(top) € möglich")
                                            : String(localized: "Annullierung: bis zu \(money) €")
             let lines: [String] = [String(localized: "Anspruch, wenn die Annullierung weniger als 14 Tage vor Abflug mitgeteilt wurde und die Ersatzbeförderung zu spät ankam."),
                                    String(localized: "Zusätzlich: Recht auf Erstattung des Tickets oder Ersatzflug sowie Verpflegung/Hotel."), caveat]
-            return Result(status: .possible, amountEUR: money, headline: headline, details: distanceNote + lines)
+            return Result(status: .possible, amountEUR: money, headline: headline, details: distanceNote + lines, exact: distance != nil)
         case .diverted:
-            let headline = distance == nil ? String(localized: "Umleitung: evtl. 250 bis 600 €")
+            let headline = distance == nil ? String(localized: "Umleitung: evtl. 250 bis \(top) €")
                                            : String(localized: "Umleitung: evtl. bis zu \(money) €")
             let lines: [String] = [String(localized: "Massgeblich ist die Verspätung am ursprünglichen Ziel."), caveat]
-            return Result(status: .possible, amountEUR: money, headline: headline, details: distanceNote + lines)
+            return Result(status: .possible, amountEUR: money, headline: headline, details: distanceNote + lines, exact: distance != nil)
         default:
             break
         }
@@ -97,7 +103,8 @@ enum Compensation {
             return Result(status: .eligible, amountEUR: money, headline: headline,
                           details: [String(localized: "Ankunft \(Fmt.duration(delay)) zu spät (ab 3 Stunden besteht Anspruch)."),
                                     distanceLine, caveat,
-                                    String(localized: "Frist: in der Schweiz und Deutschland meist bis 3 Jahre, je nach Land unterschiedlich.")])
+                                    String(localized: "Frist: in der Schweiz und Deutschland meist bis 3 Jahre, je nach Land unterschiedlich.")],
+                          exact: distance != nil)
         }
         return Result(status: .notEligible, amountEUR: 0,
                       headline: delay > 0 ? String(localized: "Verspätung \(Fmt.duration(delay)) – unter 3 h") : String(localized: "Pünktlich"),
@@ -144,6 +151,12 @@ enum Compensation {
         let total = result.amountEUR * max(c.passengers, 1)
         let route = "\(f.departure.displayCity) (\(f.departure.code)) – \(f.arrival.displayCity) (\(f.arrival.code))"
         let cancelled = f.normalizedStatus == .canceled
+        // Without a known distance the amount is not known either: the letter then asks for what the regulation
+        // lays down for the distance, instead of naming the lowest amount as if it were the claim.
+        let claimEN = result.exact ? "compensation of EUR \(result.amountEUR) per passenger, i.e. EUR \(total) in total"
+                                   : "the compensation laid down in Article 7(1) for the distance of this flight (EUR 250, 400 or 600 per passenger)"
+        let claimDE = result.exact ? "eine Ausgleichszahlung von EUR \(result.amountEUR) pro Person zu, insgesamt EUR \(total)"
+                                   : "die in Art. 7 Abs. 1 für die Distanz dieses Fluges vorgesehene Ausgleichszahlung zu (EUR 250, 400 oder 600 pro Person)"
         if english {
             return """
             \(c.name)
@@ -160,7 +173,7 @@ enum Compensation {
             \(cancelled ? "The flight was cancelled." : "The flight arrived at the final destination \(delay) late.")
 
             Under Articles 5, 6 and 7 of Regulation (EC) No 261/2004 and the case law of the Court of Justice of the EU (C-402/07 Sturgeon, C-581/10 Nelson), \
-            I am entitled to compensation of EUR \(result.amountEUR) per passenger, i.e. EUR \(total) in total.
+            I am entitled to \(claimEN).
 
             Please transfer the amount within 14 days to:
             Account holder: \(c.name)
@@ -187,7 +200,7 @@ enum Compensation {
         \(cancelled ? "Der Flug wurde annulliert." : "Der Flug erreichte das Endziel mit einer Verspätung von \(delay).")
 
         Gemäss Art. 5, 6 und 7 der Verordnung (EG) Nr. 261/2004 sowie der Rechtsprechung des EuGH (C-402/07 Sturgeon, C-581/10 Nelson) \
-        steht mir eine Ausgleichszahlung von EUR \(result.amountEUR) pro Person zu, insgesamt EUR \(total).
+        steht mir \(claimDE).
 
         Bitte überweisen Sie den Betrag innert 14 Tagen auf folgendes Konto:
         Kontoinhaber: \(c.name)

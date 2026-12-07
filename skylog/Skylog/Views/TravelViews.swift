@@ -63,7 +63,8 @@ struct ClaimView: View {
                         .font(.footnote)
                         .textSelection(.enabled)
                 } header: {
-                    Text("Antrag – Gesamt \(result.amountEUR * claimant.passengers) €")
+                    result.exact ? Text("Antrag – Gesamt \(result.amountEUR * claimant.passengers) €")
+                                 : Text("Antrag – Gesamt mindestens \(result.amountEUR * claimant.passengers) €")
                 } footer: {
                     Text("Am besten über das Online-Formular der Airline einreichen (Text hineinkopieren). Kein Rechtsrat – bei Ablehnung helfen Schlichtungsstellen oder Fluggastportale.")
                 }
