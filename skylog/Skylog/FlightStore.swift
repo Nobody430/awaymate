@@ -754,6 +754,7 @@ final class FlightStore {
         liveBusy.insert(id)
         defer { liveBusy.remove(id) }
         if let cs = LiveADSB.callsign(for: f) {
+            let asked = Date()
             var fix = await LiveADSB.lookup(callsign: cs)
             var via = "cs=\(cs)"
             // No hit under the published callsign: try the aircraft itself. While it may still be flying the
@@ -770,7 +771,9 @@ final class FlightStore {
                 if let byReg = await LiveADSB.lookup(registration: reg), byReg.onGround || previousLegOver { fix = byReg }
             }
             guard var current = flight(id) else { return }
-            DiagLog.add("adsb", "\(f.number) \(via) " + (fix.map { String(format: "%.3f/%.3f %@ boden=%@", $0.position.lat, $0.position.lon, $0.position.source, $0.onGround ? "ja" : "nein") } ?? "kein Treffer"))
+            // "no aircraft found" and "nobody answered" are two different things when something has to be looked into
+            let nothing = LiveADSB.lastAnswer >= asked ? "kein Treffer" : "keine Antwort vom Positionsdienst"
+            DiagLog.add("adsb", "\(f.number) \(via) " + (fix.map { String(format: "%.3f/%.3f %@ boden=%@", $0.position.lat, $0.position.lon, $0.position.source, $0.onGround ? "ja" : "nein") } ?? nothing))
             let notes = LiveADSB.apply(fix, to: &current)
             if fix != nil || !notes.isEmpty {
                 for n in notes { current.log(n.takeoff ? String(localized: "Gestartet (Live-Position)") : String(localized: "Gelandet (Live-Position)")) }

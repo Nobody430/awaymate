@@ -82,7 +82,9 @@ enum Secrets {
         flush()
         let d = UserDefaults.standard
         for key in names {
-            guard let old = d.string(forKey: key), !old.isEmpty else { continue }
+            guard let old = d.string(forKey: key) else { continue }
+            // an empty entry holds nothing to move; it only made the diagnosis report an old copy
+            if old.isEmpty { d.removeObject(forKey: key); continue }
             if write(old, key), read(key).0 == old {
                 d.removeObject(forKey: key)
                 lock.lock(); cache[key] = old; lock.unlock()

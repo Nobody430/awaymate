@@ -100,7 +100,9 @@ enum DiagLog {
         var out = "Protokollstufe \(level.label), Gerät \(UIDevice.current.model), Stromsparmodus \(yes(ProcessInfo.processInfo.isLowPowerModeEnabled))\n"
         // secrets: in the keychain, and whether an older copy is still in the settings file
         let secrets = Secrets.names.sorted().map { key -> String in
-            let has = !Secrets.get(key).isEmpty, old = d.object(forKey: key) != nil
+            // (an empty entry is no copy of anything)
+            let has = !Secrets.get(key).isEmpty, left = d.object(forKey: key)
+            let old = left != nil && (left as? String) != ""
             return "\(key)=\(has ? "ja" : "–")\(old ? " (Altkopie in Einstellungen!)" : "")"
         }
         out += "Schlüsselbund: " + secrets.joined(separator: ", ") + "\n"
