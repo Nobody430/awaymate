@@ -38,7 +38,7 @@ enum YearReview {
     }
 
     enum Card: Int, CaseIterable, Identifiable {
-        case intro, flights, distance, map, countries, records, favourites, punctual, ground, summary
+        case intro, flights, distance, compare, map, air, countries, clock, records, odd, favourites, punctual, carbon, ground, persona, summary
 
         var id: Int { rawValue }
 
@@ -46,13 +46,107 @@ enum YearReview {
         var tint: Color {
             switch self {
             case .intro, .map, .summary: Board.accent
-            case .flights, .punctual: Color(red: 1.0, green: 0.74, blue: 0.27)
-            case .distance, .ground: Color(red: 0.31, green: 0.86, blue: 0.73)
-            case .countries: Color(red: 1.0, green: 0.47, blue: 0.56)
-            case .records: Color(red: 0.69, green: 0.56, blue: 1.0)
-            case .favourites: Color(red: 0.6, green: 0.88, blue: 0.42)
+            case .flights, .punctual, .odd: Color(red: 1.0, green: 0.74, blue: 0.27)
+            case .distance, .ground, .compare: Color(red: 0.31, green: 0.86, blue: 0.73)
+            case .countries, .persona: Color(red: 1.0, green: 0.47, blue: 0.56)
+            case .records, .clock: Color(red: 0.69, green: 0.56, blue: 1.0)
+            case .favourites, .carbon: Color(red: 0.6, green: 0.88, blue: 0.42)
+            case .air: Color(red: 0.45, green: 0.75, blue: 1.0)
             }
         }
+    }
+}
+
+/// The year told in comparisons and oddities: rounded, rough, for the fun of it.
+struct YearFun {
+    typealias Moment = (flight: Flight, minute: Int, at: Date)
+
+    let km: Double
+    let minutes: Int
+    /// CO₂ only, one seat in economy – a rough figure, said as such on the card
+    let carbonKg: Double
+    /// Hours the clock was put forward and back, flight by flight
+    let forward: Int
+    let back: Int
+    let jump: (flight: Flight, hours: Int)?
+    /// Departures by the clock at the airport; the day begins at 03:00, so a flight at 01:30 is a late one
+    let earliest: Moment?
+    let latest: Moment?
+    let timed: Int
+    let before7: Int
+    let night: Int
+    let weekend: Int
+    let unlucky: Int
+    /// Flights of 4000 km and more, and of less than 800 km
+    let long: Int
+    let short: Int
+    /// The longest time without a flight
+    let gap: (days: Int, from: Date, to: Date)?
+    /// Which of several lines a card says: the same every time the review of this year is opened
+    let seed: Int
+
+    init(flights: [Flight], year: Int) {
+        var cal = YearReview.calendar
+        var kg = 0.0, fwd = 0.0, bck = 0.0
+        var far = 0, near = 0, early = 0, late = 0, free = 0, bad = 0
+        var moments: [Moment] = []
+        var biggest: (flight: Flight, hours: Int)?
+        for f in flights {
+            if let d = f.computedDistanceKm {
+                kg += d * (d < 1500 ? 0.14 : 0.10)
+                if d >= 4000 { far += 1 }
+                if d < 800 { near += 1 }
+            }
+            // (an airport without a known time zone would be taken for the phone's own)
+            if f.departure.timeZone != nil, f.arrival.timeZone != nil {
+                let at = f.sortDate
+                let shift = Double(f.arrival.tz.secondsFromGMT(for: at) - f.departure.tz.secondsFromGMT(for: at)) / 3600
+                if shift > 0 { fwd += shift } else { bck -= shift }
+                let whole = Int(shift.rounded())
+                if whole != 0, abs(whole) > abs(biggest?.hours ?? 0) { biggest = (flight: f, hours: whole) }
+            }
+            if let at = f.departure.scheduled ?? f.departure.best, f.departure.timeZone != nil {
+                cal.timeZone = f.departure.tz
+                let c = cal.dateComponents([.hour, .minute, .weekday, .day], from: at)
+                let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+                moments.append((flight: f, minute: minute, at: at))
+                if minute >= 3 * 60, minute < 7 * 60 { early += 1 }
+                if minute >= 22 * 60 || minute < 3 * 60 { late += 1 }
+                if c.weekday == 1 || c.weekday == 7 { free += 1 }
+                if c.weekday == 6, c.day == 13 { bad += 1 }
+            }
+        }
+        func order(_ m: Moment) -> Int { (m.minute + 21 * 60) % 1440 }
+        let first = moments.min { order($0) < order($1) }
+        let last = moments.max { order($0) < order($1) }
+        let apart = moments.count >= 2 && first?.flight.id != last?.flight.id
+        let dated = flights.map(\.sortDate).filter { $0.timeIntervalSince1970 > 86400 * 366 }.sorted()
+        var widest: (days: Int, from: Date, to: Date)?
+        for (a, b) in zip(dated, dated.dropFirst()) {
+            let days = Int(b.timeIntervalSince(a) / 86400)
+            if days >= 7, days > (widest?.days ?? 0) { widest = (days: days, from: a, to: b) }
+        }
+        km = flights.compactMap(\.computedDistanceKm).reduce(0, +)
+        minutes = FlightStats(flights: flights).minutes
+        carbonKg = kg
+        forward = Int(fwd.rounded())
+        back = Int(bck.rounded())
+        jump = biggest
+        earliest = apart ? first : nil
+        latest = apart ? last : nil
+        timed = moments.count
+        before7 = early
+        night = late
+        weekend = free
+        unlucky = bad
+        long = far
+        short = near
+        gap = widest
+        seed = year &* 31 &+ flights.count
+    }
+
+    func pick(_ lines: [String], _ salt: Int = 0) -> String {
+        lines.isEmpty ? "" : lines[abs((seed &+ salt) % lines.count)]
     }
 }
 
@@ -73,6 +167,7 @@ struct YearReviewData: Identifiable {
     let topAirport: Top?
     let topRoute: Top?
     let topType: Top?
+    let fun: YearFun
     /// The cards there is something to say on, in their order
     let cards: [YearReview.Card]
 
@@ -81,6 +176,24 @@ struct YearReviewData: Identifiable {
     var hasContent: Bool { flights.count > 0 || nights > 0 }
     var first: Flight? { flights.flights.first }
     var last: Flight? { flights.flights.count > 1 ? flights.flights.last : nil }
+
+    /// What kind of traveller the year shows: the trait that stands out most, or else how much was flown.
+    enum Persona { case early, night, weekend, longHaul, hopper, loyal, explorer, frequent, regular, easy }
+    var persona: Persona {
+        let all = Double(max(flights.count, 1)), known = Double(max(fun.timed, 1))
+        var scores: [(kind: Persona, score: Double)] = []
+        if fun.timed >= 3 {
+            scores.append((kind: .early, score: Double(fun.before7) / known - 0.35))
+            scores.append((kind: .night, score: Double(fun.night) / known - 0.35))
+            scores.append((kind: .weekend, score: Double(fun.weekend) / known - 0.55))
+        }
+        scores.append((kind: .longHaul, score: Double(fun.long) / all - 0.4))
+        if flights.count >= 4 { scores.append((kind: .hopper, score: Double(fun.short) / all - 0.6)) }
+        if flights.count >= 5, let top = topAirline { scores.append((kind: .loyal, score: Double(top.count) / all - 0.75)) }
+        scores.append((kind: .explorer, score: Double(fresh.count) / 6 - 0.34))
+        if let best = scores.max(by: { $0.score < $1.score }), best.score > 0 { return best.kind }
+        return flights.count >= 40 ? .frequent : flights.count >= 12 ? .regular : .easy
+    }
 
     /// Share of the year's days spent away, in percent.
     var nightsShare: Int? {
@@ -118,6 +231,7 @@ struct YearReviewData: Identifiable {
         let plane = top(stats.top({ [$0.aircraftModel] }, limit: 1))
 
         let timed = stats.arrivalDelays.count
+        let fun = YearFun(flights: mine, year: year)
         let drawn = !DotWorldMap.routes(mine).isEmpty
         func has(_ card: YearReview.Card) -> Bool {
             switch card {
@@ -130,10 +244,16 @@ struct YearReviewData: Identifiable {
             case .favourites: return airline != nil || airport != nil
             case .punctual: return timed >= 3
             case .ground: return stays.totalNights > 0
+            case .compare: return fun.km >= 500
+            case .air: return fun.minutes >= 120
+            case .clock: return fun.forward + fun.back >= 3
+            case .odd: return fun.earliest != nil || fun.gap != nil
+            case .carbon: return fun.carbonKg >= 50
+            case .persona: return stats.count >= 3
             }
         }
         return YearReviewData(year: year, flights: stats, planned: mine.filter { !$0.isPast }.count, fresh: fresh, stays: stays,
-                              topAirline: airline, topAirport: airport, topRoute: route, topType: plane,
+                              topAirline: airline, topAirport: airport, topRoute: route, topType: plane, fun: fun,
                               cards: YearReview.Card.allCases.filter(has))
     }
 }
@@ -289,6 +409,7 @@ struct YearReviewCard: View {
 
     private var tint: Color { card.tint }
     private var stats: FlightStats { data.flights }
+    private var fun: YearFun { data.fun }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -321,6 +442,12 @@ struct YearReviewCard: View {
         case .punctual: String(localized: "Pünktlichkeit")
         case .ground: String(localized: "Unterwegs")
         case .summary: String(localized: "Mein Reisejahr \(String(data.year))")
+        case .compare: String(localized: "Anders gesagt")
+        case .air: String(localized: "Über den Wolken")
+        case .clock: String(localized: "Zeitreise")
+        case .odd: String(localized: "Kurios")
+        case .carbon: String(localized: "Fussabdruck")
+        case .persona: String(localized: "Dein Reisetyp")
         }
     }
 
@@ -347,6 +474,12 @@ struct YearReviewCard: View {
         case .punctual: punctualCard
         case .ground: groundCard
         case .summary: summaryCard
+        case .compare: compareCard
+        case .air: airCard
+        case .clock: clockCard
+        case .odd: oddCard
+        case .carbon: carbonCard
+        case .persona: personaCard
         }
     }
 
@@ -370,6 +503,25 @@ struct YearReviewCard: View {
     private func small(_ text: String) -> some View {
         Text(verbatim: text).font(Board.mono(11)).foregroundStyle(Board.dim).fixedSize(horizontal: false, vertical: true)
     }
+
+    /// The line a card ends on.
+    private func punch(_ text: String) -> some View {
+        Text(verbatim: text).font(Board.mono(15, .semibold)).foregroundStyle(Board.fg).lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 22)
+            .modifier(ReviewReveal(step: 3, live: live))
+    }
+
+    private func decimal(_ value: Double, _ digits: Int = 1) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)))
+    }
+    private func whole(_ value: Double) -> String { Int(value.rounded()).formatted() }
+    /// A number of days, in years once it is more than one.
+    private func span(_ days: Double) -> String {
+        days >= 365 ? String(localized: "\(decimal(days / 365)) Jahre") : self.days(max(Int(days.rounded()), 1))
+    }
+    private func signed(_ hours: Int) -> String { (hours > 0 ? "+" : hours < 0 ? "−" : "") + "\(abs(hours)) h" }
+    private func flightLine(_ f: Flight) -> String { "\(f.number) · \(route(f))" }
 
     private func row(_ label: String, _ value: String, _ note: String? = nil) -> ReviewRow {
         ReviewRow(label: label, value: value, note: note, tint: tint)
@@ -443,11 +595,181 @@ struct YearReviewCard: View {
         return VStack(alignment: .leading, spacing: 0) {
             hero(Fmt.km(km))
             rows {
-                row(String(localized: "Um die Erde"), (km / 40_075).formatted(.number.precision(.fractionLength(1))) + " ×")
-                row(String(localized: "Weg zum Mond"), String(format: "%.0f %%", km / 384_400 * 100))
                 row(String(localized: "In der Luft"), Fmt.countdown(Double(stats.minutes) * 60))
                 if measured > 0 { row(String(localized: "Im Schnitt pro Flug"), Fmt.km(km / Double(measured))) }
+                row(String(localized: "Pro Tag des Jahres"), Fmt.km(km / 365))
+                if fun.long > 0 { row(String(localized: "Flüge über 4000 km"), String(fun.long)) }
             }
+        }
+    }
+
+    // MARK: The cards that say it another way
+
+    private var compareCard: some View {
+        let km = fun.km
+        let around = km / 40_075
+        let station = max(Int((km / 27_600 * 60).rounded()), 1)
+        let big = around >= 1 ? decimal(around) + " ×" : "\(Int((around * 100).rounded())) %"
+        let under = around >= 1 ? String(localized: "um die Erde") : String(localized: "einer Runde um die Erde")
+        let lines = [
+            around >= 1 ? String(localized: "Die Erde ist rund. Du hast es nachgeprüft.")
+                : String(localized: "Für die ganze Runde fehlt noch ein Stück. Nächstes Jahr."),
+            String(localized: "Und das alles im Sitzen."),
+            String(localized: "Luftlinie, versteht sich. Die Umwege gab es gratis dazu.")
+        ]
+        return VStack(alignment: .leading, spacing: 0) {
+            hero(big)
+            caption(under)
+            rows {
+                row(String(localized: "Zu Fuss"), span(km / 40), String(localized: "Bei acht Stunden Marsch am Tag"))
+                row(String(localized: "Mit dem Velo"), span(km / 120), String(localized: "Bei 120 km am Tag, ohne Ruhetag"))
+                row(String(localized: "Die Raumstation"), Fmt.duration(station), String(localized: "Länger braucht sie für deine Strecke nicht"))
+                if km >= 38_440 {
+                    row(String(localized: "Weg zum Mond"), "\(Int((km / 384_400 * 100).rounded())) %")
+                } else {
+                    row(String(localized: "Marathons"), whole(km / 42.195))
+                }
+            }
+            punch(fun.pick(lines))
+        }
+    }
+
+    private var airCard: some View {
+        let m = Double(fun.minutes)
+        let hours = String(Int((m / 60).rounded()))
+        let share = m / 525_600 * 100
+        let lines = [
+            String(localized: "Tomatensaft schmeckt nur dort oben."),
+            String(localized: "\(hours) Stunden Flugmodus. Niemand konnte dich erreichen."),
+            String(localized: "Bei der Landung klatscht heute fast niemand mehr. Schade eigentlich.")
+        ]
+        return VStack(alignment: .leading, spacing: 0) {
+            hero(Fmt.countdown(m * 60))
+            caption(String(localized: "in der Luft"))
+            rows {
+                row(String(localized: "Fussballspiele"), whole(m / 90), String(localized: "Ohne Nachspielzeit"))
+                row(String(localized: "Spielfilme"), whole(m / 110), String(localized: "Mit Abspann"))
+                row(String(localized: "Nächte Schlaf"), decimal(m / 480), String(localized: "Acht Stunden am Stück – auf dem Papier"))
+                row(String(localized: "Anteil des Jahres"), decimal(share, share < 1 ? 2 : 1) + " %")
+            }
+            punch(fun.pick(lines, 1))
+        }
+    }
+
+    private var clockCard: some View {
+        let net = fun.forward - fun.back
+        let verdict = net == 0 ? String(localized: "Alles brav zurückgegeben.")
+            : net > 0 ? String(localized: "Diese Stunden schuldet dir das Jahr noch.") : String(localized: "Geschenkte Stunden. Behalte sie.")
+        let lines = [
+            String(localized: "Dein Körper hat bei keiner davon mitgemacht."),
+            String(localized: "Die innere Uhr führt darüber Buch."),
+            String(localized: "Jetlag ist Fernweh mit Verspätung.")
+        ]
+        return VStack(alignment: .leading, spacing: 0) {
+            hero("\(fun.forward + fun.back) h")
+            caption(String(localized: "an der Uhr gedreht"))
+            rows {
+                row(String(localized: "Vorgestellt"), signed(fun.forward))
+                row(String(localized: "Zurückgestellt"), signed(-fun.back))
+                if let j = fun.jump { row(String(localized: "Grösster Sprung"), signed(j.hours), flightLine(j.flight)) }
+                row(String(localized: "Unter dem Strich"), signed(net), verdict)
+            }
+            punch(fun.pick(lines, 2))
+        }
+    }
+
+    private var oddCard: some View {
+        let early = fun.earliest, late = fun.latest, gap = fun.gap
+        let pause = gap.map { "\(Fmt.day($0.from)) – \(Fmt.day($0.to))" }
+        return VStack(alignment: .leading, spacing: 0) {
+            if let early {
+                hero(Fmt.time(early.at, early.flight.departure.tz))
+                caption(String(localized: "Frühester Abflug") + " · " + flightLine(early.flight))
+            } else if let gap {
+                hero(days(gap.days))
+                caption(String(localized: "Längste Pause am Boden"))
+            }
+            rows {
+                if let late { row(String(localized: "Spätester Abflug"), Fmt.time(late.at, late.flight.departure.tz), flightLine(late.flight)) }
+                if early != nil, let gap { row(String(localized: "Längste Pause am Boden"), days(gap.days), pause) }
+                if fun.before7 > 0 { row(String(localized: "Vor 7 Uhr abgeflogen"), times(fun.before7), String(localized: "Der Wecker weiss Bescheid")) }
+                if fun.night > 0 { row(String(localized: "Nachtflüge"), times(fun.night)) }
+                if fun.weekend > 0 { row(String(localized: "Am Wochenende"), times(fun.weekend)) }
+                if fun.unlucky > 0 { row(String(localized: "Freitag, der 13."), times(fun.unlucky), String(localized: "Und trotzdem gelandet")) }
+            }
+        }
+    }
+
+    private var carbonCard: some View {
+        let kg = fun.carbonKg
+        let big = kg >= 1000 ? decimal(kg / 1000) + " t" : whole(kg) + " kg"
+        return VStack(alignment: .leading, spacing: 0) {
+            hero(big)
+            caption(String(localized: "CO₂, grob geschätzt"))
+            rows {
+                row(String(localized: "Bäume"), whole(kg / 22), String(localized: "So viele brauchen ein Jahr, um das wieder zu binden"))
+                row(String(localized: "Mit dem Auto"), Fmt.km(kg / 0.17), String(localized: "So weit käme ein Benziner mit gleich viel CO₂"))
+                row(String(localized: "Cheeseburger"), whole(kg / 3), String(localized: "Als Vergleich, nicht als Menüvorschlag"))
+                small(String(localized: "Grobe Schätzung: nur CO₂, ein Platz in der Economy. Was Flüge in der Höhe sonst noch bewirken, ist nicht mitgezählt."))
+                    .padding(.top, 12)
+            }
+        }
+    }
+
+    private var personaCard: some View {
+        let count = stats.count, timed = fun.timed
+        let mostly = data.topAirline?.count ?? 0, airline = data.topAirline?.name ?? ""
+        let name: String, why: String, line: String
+        switch data.persona {
+        case .early:
+            name = String(localized: "Frühaufsteher")
+            why = String(localized: "\(fun.before7) von \(timed) Abflügen vor 7 Uhr")
+            line = String(localized: "Während andere noch schlafen, stehst du schon am Gate.")
+        case .night:
+            name = String(localized: "Nachteule")
+            why = String(localized: "\(fun.night) von \(timed) Abflügen in der Nacht")
+            line = String(localized: "Wenn der Flughafen leer wird, fängt deine Reise an.")
+        case .weekend:
+            name = String(localized: "Wochenend-Flieger")
+            why = String(localized: "\(fun.weekend) von \(timed) Abflügen am Wochenende")
+            line = String(localized: "Freitag Feierabend, Samstag woanders.")
+        case .longHaul:
+            name = String(localized: "Langstrecken-Profi")
+            why = String(localized: "\(fun.long) von \(count) Flügen über 4000 km")
+            line = String(localized: "Unter zwei Filmen und einer Mahlzeit steigst du gar nicht erst ein.")
+        case .hopper:
+            name = String(localized: "Kurzstrecken-Hüpfer")
+            why = String(localized: "\(fun.short) von \(count) Flügen unter 800 km")
+            line = String(localized: "Kaum oben, schon wieder unten. Für den Tomatensaft reicht es knapp.")
+        case .loyal:
+            name = String(localized: "Treue Seele")
+            why = String(localized: "\(mostly) von \(count) Flügen mit \(airline)")
+            line = String(localized: "Die Crew kennt bald deinen Namen.")
+        case .explorer:
+            name = String(localized: "Entdecker")
+            why = String(localized: "\(data.fresh.count) neue Länder in einem Jahr")
+            line = String(localized: "Dein Pass hatte ein gutes Jahr.")
+        case .frequent:
+            name = String(localized: "Vielflieger")
+            why = String(localized: "\(count) Flüge in einem Jahr")
+            line = String(localized: "Die Sicherheitskontrolle schaffst du mit geschlossenen Augen.")
+        case .regular:
+            name = String(localized: "Stammgast am Gate")
+            why = String(localized: "\(count) Flüge in einem Jahr")
+            line = String(localized: "Den Weg zum Gate findest du auch ohne Schilder.")
+        case .easy:
+            name = String(localized: "Geniesser")
+            why = String(localized: "\(count) Flüge in einem Jahr")
+            line = String(localized: "Wenige Flüge, dafür die richtigen.")
+        }
+        return VStack(alignment: .leading, spacing: 0) {
+            hero(name)
+            caption(why)
+            Text(verbatim: line)
+                .font(Board.mono(19, .semibold)).foregroundStyle(Board.fg).lineSpacing(5)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 30)
+                .modifier(ReviewReveal(step: 2, live: live))
         }
     }
 

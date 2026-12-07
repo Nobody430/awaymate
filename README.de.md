@@ -312,14 +312,22 @@ Vollbild zum Durchtippen: rechts tippen für die nächste, links für die vorher
 |---|---|
 | Start | das Jahr, erster und letzter Flug |
 | Flüge | Anzahl Flüge, wie viele noch geplant sind, stärkster Monat, meiste Flüge an einem Tag, Flüge pro Monat |
-| Strecke | Kilometer, Mal um die Erde, Anteil des Wegs zum Mond, Zeit in der Luft, Schnitt pro Flug |
+| Strecke | Kilometer, Zeit in der Luft, Schnitt pro Flug, Kilometer pro Tag des Jahres, Flüge über 4000 km |
+| Anders gesagt | die Strecke in Vergleichen: Runden um die Erde, zu Fuss, mit dem Velo, die Raumstation, der Mond oder Marathons |
 | Strecken | die Strecken und Flughäfen des Jahres auf der Punktekarte |
+| Über den Wolken | die Zeit in der Luft in Fussballspielen, Spielfilmen, Nächten Schlaf und als Anteil des Jahres |
 | Länder | Anzahl Länder, ihre Codes als Stempel, die in diesem Jahr neuen Länder, Kontinente |
+| Zeitreise | um wie viele Stunden die Uhr vor- und zurückgestellt wurde, der grösste Sprung, was unter dem Strich bleibt |
 | Rekorde | längster und kürzester Flug, nördlichster / südlichster / östlichster / westlichster Flughafen, grösste Verspätung |
+| Kurios | frühester und spätester Abflug, längste Pause am Boden, Abflüge vor 7 Uhr, Nachtflüge, Wochenende, Freitag der 13. |
 | Am häufigsten | Airline, Flughafen, Strecke, Flugzeugtyp, liebster Wochentag |
 | Pünktlichkeit | Anteil der Ankünfte mit weniger als 15 Minuten Verspätung, durch Verspätung verlorene Zeit, grösste Verspätung |
+| Fussabdruck | das CO₂ der Flüge als grobe Schätzung (nur CO₂, ein Platz in der Economy), verglichen mit Bäumen, Autofahrt und Cheeseburgern |
 | Unterwegs | Nächte auswärts, Anteil des Jahres, Reisen, längste Reise, längster Aufenthalt, Städte, Nächte mit dem Camper |
+| Dein Reisetyp | was das Jahr über dich sagt, zum Beispiel Frühaufsteher, Nachteule, Langstrecken-Profi oder Entdecker |
 | Zusammenfassung | die wichtigsten Zahlen des Jahres auf einer Karte |
+
+Die Karten mit Vergleichen enden auf einem Satz, der von Jahr zu Jahr ein anderer sein kann.
 
 Der Rückblick gilt dem ganzen Jahr: Flüge und Nächte, die **noch geplant sind, zählen immer mit**, egal wie „Geplante
 mitzählen“ steht; annullierte Flüge nie. Eine Karte entfällt, wenn es zu ihr nichts zu sagen gibt (die Pünktlichkeit zum

@@ -312,14 +312,22 @@ bas pour fermer.
 |---|---|
 | Début | l'année, premier et dernier vol |
 | Vols | nombre de vols, combien sont encore prévus, mois le plus chargé, le plus de vols en un jour, vols par mois |
-| Distance | kilomètres, tours de la Terre, part du chemin vers la Lune, temps passé en l'air, moyenne par vol |
+| Distance | kilomètres, temps passé en l'air, moyenne par vol, kilomètres par jour de l'année, vols de plus de 4000 km |
+| Autrement dit | la distance en comparaisons : tours de la Terre, à pied, à vélo, la station spatiale, la Lune ou des marathons |
 | Trajets | les trajets et les aéroports de l'année sur la carte de points |
+| Au-dessus des nuages | le temps passé en l'air en matchs de foot, longs-métrages, nuits de sommeil et en part de l'année |
 | Pays | nombre de pays, leurs codes en tampons, les pays nouveaux cette année-là, continents |
+| Voyage dans le temps | de combien d'heures l'horloge a été avancée et reculée, le plus grand saut, ce qu'il en reste au final |
 | Records | vol le plus long et le plus court, aéroport le plus au nord / au sud / à l'est / à l'ouest, plus grand retard |
+| Curiosités | départ le plus matinal et le plus tardif, plus longue pause au sol, départs avant 7 h, vols de nuit, week-end, vendredi 13 |
 | Le plus souvent | compagnie, aéroport, trajet, type d'avion, jour préféré |
 | Ponctualité | part des arrivées avec moins de 15 minutes de retard, temps perdu à cause des retards, plus grand retard |
+| Empreinte | le CO₂ des vols en estimation grossière (CO₂ seul, un siège en classe économique), comparé à des arbres, un trajet en voiture et des cheeseburgers |
 | En voyage | nuits hors de chez toi, part de l'année, voyages, voyage le plus long, séjour le plus long, villes, nuits en camping-car |
+| Ton profil de voyageur | ce que l'année dit de toi, par exemple lève-tôt, oiseau de nuit, pro du long-courrier ou explorateur |
 | Résumé | les principaux chiffres de l'année sur une seule carte |
+
+Les cartes de comparaisons se terminent par une phrase qui peut changer d'une année à l'autre.
 
 La rétrospective porte sur l'année entière : les vols et les nuits **encore prévus comptent toujours**, quel que soit le réglage
 de « Compter les prévus » ; les vols annulés jamais. Une carte est omise quand il n'y a rien à en dire (la ponctualité, par exemple,

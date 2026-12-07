@@ -308,14 +308,22 @@ cards, full screen, to tap through: tap right for the next one, left for the pre
 |---|---|
 | Start | the year, first and last flight |
 | Flights | number of flights, how many are still planned, busiest month, most flights in one day, flights per month |
-| Distance | kilometres, times round the Earth, share of the way to the Moon, time in the air, average per flight |
+| Distance | kilometres, time in the air, average per flight, kilometres per day of the year, flights over 4000 km |
+| Put another way | the distance in comparisons: laps round the Earth, on foot, by bike, the space station, the Moon or marathons |
 | Routes | the routes and airports of the year on the map of dots |
+| Above the clouds | the time in the air in football matches, feature films, nights of sleep and as a share of the year |
 | Countries | number of countries, their codes as stamps, the countries new in that year, continents |
+| Time travel | by how many hours the clock was put forward and back, the biggest jump, what is left all in all |
 | Records | longest and shortest flight, northernmost / southernmost / easternmost / westernmost airport, longest delay |
+| Oddities | earliest and latest departure, longest break on the ground, departures before 7 a.m., night flights, weekend, Friday the 13th |
 | Most often | airline, airport, route, aircraft type, favourite weekday |
 | Punctuality | share of arrivals less than 15 minutes late, time lost to delays, longest delay |
+| Footprint | the CO₂ of the flights as a rough estimate (CO₂ only, one seat in economy), compared with trees, a car journey and cheeseburgers |
 | On the road | nights away, share of the year, trips, longest trip, longest stay, cities, nights by camper |
+| Your traveller type | what the year says about you, for example early bird, night owl, long-haul pro or explorer |
 | Summary | the main figures of the year on one card |
+
+The cards with comparisons end on a line that can be a different one from year to year.
 
 The review is about the whole year: flights and nights that are **still planned always count**, whatever "count
 planned ones" is set to; cancelled flights never do. A card is left out when there is nothing to say on it

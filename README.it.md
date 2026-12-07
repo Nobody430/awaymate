@@ -310,14 +310,22 @@ schermo da sfogliare: tocca a destra per la successiva, a sinistra per la preced
 |---|---|
 | Inizio | l'anno, primo e ultimo volo |
 | Voli | numero di voli, quanti sono ancora in programma, mese più intenso, più voli in un giorno, voli per mese |
-| Distanza | chilometri, giri della Terra, quota del tragitto verso la Luna, tempo in volo, media per volo |
+| Distanza | chilometri, tempo in volo, media per volo, chilometri per giorno dell'anno, voli oltre 4000 km |
+| In altre parole | la distanza in paragoni: giri della Terra, a piedi, in bici, la stazione spaziale, la Luna o maratone |
 | Tratte | le tratte e gli aeroporti dell'anno sulla mappa a punti |
+| Sopra le nuvole | il tempo in volo in partite di calcio, film, notti di sonno e come quota dell'anno |
 | Paesi | numero di paesi, i loro codici come timbri, i paesi nuovi in quell'anno, continenti |
+| Viaggio nel tempo | di quante ore l'orologio è stato spostato avanti e indietro, il salto più grande, cosa resta in totale |
 | Record | volo più lungo e più corto, aeroporto più a nord / a sud / a est / a ovest, ritardo maggiore |
+| Curiosità | partenza più mattiniera e più tarda, pausa più lunga a terra, partenze prima delle 7, voli notturni, fine settimana, venerdì 13 |
 | Più spesso | compagnia, aeroporto, tratta, tipo di aereo, giorno preferito |
 | Puntualità | quota di arrivi con meno di 15 minuti di ritardo, tempo perso per i ritardi, ritardo maggiore |
+| Impronta | la CO₂ dei voli come stima approssimativa (solo CO₂, un posto in economy), paragonata ad alberi, un viaggio in auto e cheeseburger |
 | In viaggio | notti fuori casa, quota dell'anno, viaggi, viaggio più lungo, soggiorno più lungo, città, notti in camper |
+| Il tuo tipo di viaggiatore | cosa dice l'anno di te, per esempio mattiniero, nottambulo, professionista del lungo raggio o esploratore |
 | Riassunto | le cifre principali dell'anno su un'unica scheda |
+
+Le schede con i paragoni finiscono con una frase che può cambiare di anno in anno.
 
 Il riepilogo riguarda l'anno intero: i voli e le notti **ancora in programma contano sempre**, comunque sia impostato
 "Conta i pianificati"; i voli cancellati mai. Una scheda viene omessa quando non c'è nulla da dire (la puntualità, per

@@ -310,14 +310,22 @@ cerrar.
 |---|---|
 | Inicio | el año, primer y último vuelo |
 | Vuelos | número de vuelos, cuántos están aún previstos, mes más intenso, más vuelos en un día, vuelos por mes |
-| Distancia | kilómetros, vueltas a la Tierra, parte del camino a la Luna, tiempo en el aire, media por vuelo |
+| Distancia | kilómetros, tiempo en el aire, media por vuelo, kilómetros por día del año, vuelos de más de 4000 km |
+| Dicho de otro modo | la distancia en comparaciones: vueltas a la Tierra, a pie, en bici, la estación espacial, la Luna o maratones |
 | Rutas | las rutas y los aeropuertos del año en el mapa de puntos |
+| Sobre las nubes | el tiempo en el aire en partidos de fútbol, películas, noches de sueño y como parte del año |
 | Países | número de países, sus códigos como sellos, los países nuevos de ese año, continentes |
+| Viaje en el tiempo | cuántas horas se adelantó y se atrasó el reloj, el mayor salto, lo que queda en total |
 | Récords | vuelo más largo y más corto, aeropuerto más al norte / al sur / al este / al oeste, mayor retraso |
+| Curiosidades | salida más temprana y más tardía, pausa más larga en tierra, salidas antes de las 7, vuelos nocturnos, fin de semana, viernes 13 |
 | Lo más frecuente | aerolínea, aeropuerto, ruta, tipo de avión, día preferido |
 | Puntualidad | parte de las llegadas con menos de 15 minutos de retraso, tiempo perdido por retrasos, mayor retraso |
+| Huella | el CO₂ de los vuelos como estimación aproximada (solo CO₂, un asiento en turista), comparado con árboles, un viaje en coche y hamburguesas con queso |
 | De viaje | noches fuera, parte del año, viajes, viaje más largo, estancia más larga, ciudades, noches en autocaravana |
+| Tu tipo de viajero | lo que el año dice de ti, por ejemplo madrugador, noctámbulo, profesional del largo recorrido o explorador |
 | Resumen | las cifras principales del año en una sola tarjeta |
+
+Las tarjetas con comparaciones acaban con una frase que puede cambiar de un año a otro.
 
 El resumen trata del año entero: los vuelos y las noches **aún previstos cuentan siempre**, esté como esté "Contar los
 planificados"; los vuelos cancelados nunca. Una tarjeta se omite cuando no hay nada que decir (la puntualidad, por ejemplo,
