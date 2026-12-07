@@ -387,7 +387,9 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
 - **Kalenderdatei** (.ics) einer Reise.
 - **Status-Link** (mit eigenem Server): eine Seite im Browser, ohne App, in der Sprache der Empfängerin oder des Empfängers: Zeiten
   mit Verspätung, Gate, Terminal, Gepäckband, Live-Karte mit der Position des Flugzeugs sowie Höhe, Geschwindigkeit und verbleibende
-  Distanz während des Flugs. Der Link lässt sich nicht erraten, kann widerrufen werden, endet, wenn du den Flug löschst,
+  Distanz während des Flugs. Darunter steht der **Verlauf**: jede Mitteilung, die der Server zu diesem Flug verschickt hat
+  (Gate, neue Abflugzeit, Boarding, Gate verlassen, Start, Landung, Gepäckband, Annullierung), mit ihrer Zeit, die neueste
+  zuoberst. Der Link lässt sich nicht erraten, kann widerrufen werden, endet, wenn du den Flug löschst,
   und endet von selbst einen Tag nach der Landung.
 - **Reise-Link** (mit eigenem Server): eine Seite für eine ganze Reise mit allen Flügen und Unterkünften in der richtigen Reihenfolge, mit dem Ort, an dem
   die reisende Person gerade ist, und der Live-Seite zu jedem Flug. Sie zeigt Namen, Städte und Daten der Unterkünfte – keine

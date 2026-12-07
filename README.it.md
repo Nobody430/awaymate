@@ -385,7 +385,9 @@ In modalità nerd, con una casella di posta collegata:
 - **File calendario** (.ics) di un viaggio.
 - **Link di stato** (con il tuo server): una pagina nel browser, senza bisogno dell'app, nella lingua di chi la riceve: orari
   con ritardo, gate, terminal, nastro bagagli, mappa live con la posizione dell'aereo, e altitudine, velocità e distanza
-  rimanente durante il volo. Il link non si può indovinare, può essere revocato, finisce quando elimini il volo e
+  rimanente durante il volo. Sotto c'è la **cronologia**: ogni notifica che il server ha inviato per questo volo (gate,
+  nuovo orario di partenza, imbarco, uscita dal gate, decollo, atterraggio, nastro bagagli, cancellazione), con il suo
+  orario, la più recente in alto. Il link non si può indovinare, può essere revocato, finisce quando elimini il volo e
   scade da solo un giorno dopo l'atterraggio.
 - **Link del viaggio** (con il tuo server): una pagina per un intero viaggio con tutti i voli e gli alloggi in ordine, dove
   si trova il viaggiatore in questo momento e la pagina live di ogni volo. Mostra nomi, città e date degli alloggi – niente

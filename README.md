@@ -378,7 +378,9 @@ In nerd mode, with a mailbox connected:
 - **Calendar file** (.ics) of a trip.
 - **Status link** (with your own server): a page in the browser, no app needed, in the recipient's language: times
   with delay, gate, terminal, baggage belt, live map with the plane's position, and altitude, speed and remaining
-  distance during the flight. The link cannot be guessed, can be revoked, ends when you delete the flight, and ends
+  distance during the flight. Below that comes the **history**: every notification the server has sent about the
+  flight (gate, new departure time, boarding, leaving the gate, take-off, landing, baggage belt, cancellation), each
+  with its time, the newest first. The link cannot be guessed, can be revoked, ends when you delete the flight, and ends
   by itself a day after the landing.
 - **Trip link** (with your own server): one page for a whole trip with all flights and stays in order, where the
   traveller is right now, and the live page for every flight. It shows the names, cities and dates of stays – no

@@ -384,7 +384,9 @@ En el modo nerd, con un buzón conectado:
 - **Archivo de calendario** (.ics) de un viaje.
 - **Enlace de estado** (con tu propio servidor): una página en el navegador, sin necesidad de la app, en el idioma de quien la recibe: horas
   con retraso, puerta, terminal, cinta de equipaje, mapa en directo con la posición del avión, y altitud, velocidad y distancia
-  restante durante el vuelo. El enlace no se puede adivinar, se puede revocar, termina cuando borras el vuelo y
+  restante durante el vuelo. Debajo está el **historial**: cada notificación que el servidor ha enviado sobre este vuelo
+  (puerta, nueva hora de salida, embarque, salida de la puerta, despegue, aterrizaje, cinta de equipaje, cancelación),
+  con su hora, la más reciente arriba. El enlace no se puede adivinar, se puede revocar, termina cuando borras el vuelo y
   caduca solo un día después del aterrizaje.
 - **Enlace del viaje** (con tu propio servidor): una página para un viaje entero con todos los vuelos y alojamientos en orden, dónde está
   el viajero en este momento, y la página en directo de cada vuelo. Muestra los nombres, las ciudades y las fechas de los alojamientos: ni

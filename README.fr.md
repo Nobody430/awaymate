@@ -387,7 +387,9 @@ En mode nerd, avec une boîte mail connectée :
 - **Fichier calendrier** (.ics) d'un voyage.
 - **Lien de statut** (avec ton propre serveur) : une page dans le navigateur, sans app, dans la langue du destinataire : horaires
   avec retard, porte, terminal, tapis à bagages, carte en direct avec la position de l'avion, et altitude, vitesse et distance
-  restante pendant le vol. Le lien ne peut pas être deviné, peut être révoqué, prend fin quand tu supprimes le vol, et
+  restante pendant le vol. En dessous figure l'**historique** : chaque notification que le serveur a envoyée pour ce vol
+  (porte, nouvelle heure de départ, embarquement, départ de la porte, décollage, atterrissage, tapis à bagages, annulation),
+  avec son heure, la plus récente en premier. Le lien ne peut pas être deviné, peut être révoqué, prend fin quand tu supprimes le vol, et
   expire de lui-même un jour après l'atterrissage.
 - **Lien de voyage** (avec ton propre serveur) : une seule page pour tout un voyage avec tous les vols et hébergements dans l'ordre, l'endroit où
   le voyageur se trouve à l'instant, et la page en direct de chaque vol. Elle montre les noms, les villes et les dates des hébergements – pas
