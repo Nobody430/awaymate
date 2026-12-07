@@ -352,7 +352,9 @@ final class TripStore {
     /// time zone the phone is in.
     func settleDays(_ store: FlightStore) {
         guard !locked, !store.locked else { return }
-        let fixed = trips.map { settled($0, store.flights) }
+        let first = !UserDefaults.standard.bool(forKey: "tripDaysSettled")
+        let fixed = trips.map { settled($0, store.flights, first: first) }
+        if first { UserDefaults.standard.set(true, forKey: "tripDaysSettled") }
         guard fixed != trips else { return }
         trips = fixed.sorted { $0.start > $1.start }
         save()
@@ -362,10 +364,10 @@ final class TripStore {
     /// A trip with its first and last day in the form of days (see TripDay). One that an earlier build stored as
     /// moments is worked out once: a moment that is a flight's departure or arrival means the day at that airport;
     /// any other one the day it falls on in the phone's time zone right now – the day the traveller has been seeing.
-    private func settled(_ trip: Trip, _ flights: [Flight]) -> Trip {
-        guard !TripDay.isDay(trip.start) || !TripDay.isDay(trip.end) else { return trip }
-        var first = Self.day(trip.start, arriving: false, flights)
-        var last = Self.day(trip.end, arriving: true, flights)
+    private func settled(_ trip: Trip, _ flights: [Flight], first pass: Bool = false) -> Trip {
+        guard !Self.isDay(trip.start, first: pass) || !Self.isDay(trip.end, first: pass) else { return trip }
+        var first = Self.day(trip.start, arriving: false, flights, first: pass)
+        var last = Self.day(trip.end, arriving: true, flights, first: pass)
         // No flight leaves the trip by this: what the old way of counting (the phone's own days) took as part of it
         // stays part of it.
         let cal = Calendar.current
@@ -381,8 +383,16 @@ final class TripStore {
         return t
     }
 
-    private static func day(_ moment: Date, arriving: Bool, _ flights: [Flight]) -> Int {
-        guard !TripDay.isDay(moment) else { return TripDay.index(moment) }
+    /// Is this stored value a day? The very first time this build looks at a phone's trips there is one case where
+    /// noon UTC is none: on a phone twelve hours ahead of UTC (New Zealand in winter, Fiji) it is the phone's own
+    /// midnight, which is how the earlier build wrote the days of the camper log. (The server never writes noon
+    /// for a phone that far east.) Taken for a day it would be the day before.
+    private static func isDay(_ d: Date, first: Bool) -> Bool {
+        TripDay.isDay(d) && !(first && TimeZone.current.secondsFromGMT(for: d) == 43200)
+    }
+
+    private static func day(_ moment: Date, arriving: Bool, _ flights: [Flight], first: Bool) -> Int {
+        guard !isDay(moment, first: first) else { return TripDay.index(moment) }
         for f in flights {
             let place = arriving ? f.arrival : f.departure
             var times: [Date?] = [place.scheduled, place.revised, place.predicted, place.runway]
@@ -393,7 +403,8 @@ final class TripStore {
             }
             if hit { return TripDay.index(moment, in: place.tz) }
         }
-        return TripDay.index(moment)
+        // (noon UTC that is no day is the phone's own midnight, see isDay)
+        return TripDay.isDay(moment) ? TripDay.index(moment, in: .current) : TripDay.index(moment)
     }
 
     /// The flights of a trip: those that depart on one of its days – the day at the departure airport, so the answer
