@@ -188,11 +188,13 @@ function read(name, args, doc, codes, tz) {
     // What belongs to a trip is decided by days, as on the phone: a flight that leaves on one of its days, a booking
     // that touches one of them. (Not by hours around it – the flight of the next trip two days later is not part of it.)
     const { from, to } = tripDays(t, flights, tz);
-    // (a flight's day is the day at the airport it leaves from, so the answer does not depend on where the phone is)
+    // (a flight's day is the day at the airport it leaves from, so the answer does not depend on where the phone is –
+    // for a trip an earlier build still holds as moments it is the phone's day, as that trip's own days are)
+    const inDays = [t.start, t.end].every((x) => Date.parse(x) % 86400e3 === 43200e3);
     const flightDay = (f) => {
       const at = Date.parse(f.departure?.scheduled || f.departure?.revised || "");
       if (Number.isNaN(at)) return f.date || null;
-      const z = zone(f.departure?.timeZone) || tz;
+      const z = (inDays ? zone(f.departure?.timeZone) : null) || tz || zone(f.departure?.timeZone);
       return (z && dayIn(at, z)) || f.date || new Date(at).toISOString().slice(0, 10);
     };
     const inside = (a, b) => !!from && !!to && !!a && !!b && a <= to && b >= from;
