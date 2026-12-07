@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@: nueva hora de llegada";
 "%@: Terminal-Wechsel" = "%@: cambio de terminal";
 "%@: Zubringer annulliert" = "%@: vuelo anterior cancelado";
+"%@: mindestens %lld € Entschädigung möglich" = "%@: posible indemnización de al menos %lld €";
 "%@: wieder als geplant geführt" = "%@: vuelve a figurar como programado";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld documentos";
@@ -251,6 +252,7 @@
 "Anmeldung …" = "Iniciando sesión…";
 "Annehmen" = "Aceptar";
 "Annulliert" = "Cancelado";
+"Annullierung: 250 bis %lld € möglich" = "Cancelación: de 250 a %lld € posibles";
 "Annullierung: 250 bis 600 € möglich" = "Cancelación: de 250 a 600 € posibles";
 "Annullierung: bis zu %lld €" = "Cancelación: hasta %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "Probablemente perderás la conexión %@";
@@ -267,6 +269,7 @@
 "Antippen zum Ändern, nach links wischen zum Löschen." = "Toca para cambiar, desliza a la izquierda para borrar.";
 "Antrag erstellen" = "Crear reclamación";
 "Antrag – Gesamt %lld €" = "Reclamación – Total %lld €";
+"Antrag – Gesamt mindestens %lld €" = "Reclamación – Total al menos %lld €";
 "Antwort sprechen" = "Dictar la respuesta";
 "Antwort zu lang – bitte nochmal versuchen." = "Respuesta demasiado larga: inténtalo de nuevo.";
 "Anzahl" = "Cantidad";
@@ -466,6 +469,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "El viaje de camping termina con la última noche registrada. La próxima noche que registres empieza un viaje nuevo.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "El archivo solo se lee en este iPhone y no se guarda. Solo se toman los países en los que has estado, no los lugares. Los menús de Google Maps pueden llamarse de forma algo distinta.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Los derechos de los pasajeros aéreos de la UE se aplican a las salidas desde la UE/EEE/Suiza y a los vuelos hacia allí con una aerolínea europea.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "No se conoce la distancia del vuelo. Según la distancia son 250 o 400 € por persona: actualiza el vuelo y Awaymate lo calcula con exactitud.";
 "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "No se conoce la distancia del vuelo. Según la distancia son 250, 400 o 600 € por persona: actualiza el vuelo y Awaymate lo calcula con exactitud.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "La última vez la IA no devolvió ningún contenido.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "La IA no ha devuelto un plan utilizable. Inténtalo de nuevo o elige otro modelo de IA en Ajustes.\n\nRespuesta: ";
@@ -553,6 +557,7 @@
 "Entschädigung" = "Indemnización";
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Solo hay indemnización a partir de 3 horas de retraso en la llegada.";
 "Entschädigung möglich: %lld €" = "Posible indemnización: %lld €";
+"Entschädigung möglich: mindestens %lld €" = "Posible indemnización: al menos %lld €";
 "Entspannt" = "Relajado";
 "Er möchte den bisherigen Zugangshinweis entfernen." = "Quiere eliminar la nota de acceso actual.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Recordatorios (check-in, embarque, aterrizaje)";
@@ -1208,6 +1213,7 @@
 "Um die Erde" = "Vueltas al mundo";
 "Umbuchung: ersetzt %@ vom %@" = "Cambio de reserva: sustituye a %@ del %@";
 "Umgeleitet" = "Desviado";
+"Umleitung: evtl. 250 bis %lld €" = "Desvío: quizá de 250 a %lld €";
 "Umleitung: evtl. 250 bis 600 €" = "Desvío: quizá de 250 a 600 €";
 "Umleitung: evtl. bis zu %lld €" = "Desvío: quizá hasta %lld €";
 "Unbekannter Flughafen-Code" = "Código de aeropuerto desconocido";

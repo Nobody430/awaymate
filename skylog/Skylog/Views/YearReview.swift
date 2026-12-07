@@ -106,7 +106,7 @@ struct YearReviewData: Identifiable {
         let booked = TripStore.shared.trips.flatMap { BookingStore.shared.bookings(for: $0) }
             .filter { !$0.cancelled && seen.insert($0.id).inserted }
             .filter { cal.component(.year, from: $0.startDay) == year }
-        let trips = TripStore.shared.trips.filter { cal.component(.year, from: $0.start) == year }
+        let trips = TripStore.shared.trips.filter { cal.component(.year, from: $0.startDay) == year }
         let stays = StayStats(stays: booked.filter { $0.kind == .hotel },
                               rides: booked.filter { $0.kind != .hotel && $0.kind != .activity && $0.kind != .other },
                               trips: trips, cutoff: nil)

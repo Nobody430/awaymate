@@ -1395,7 +1395,13 @@
   "1 Nacht": "1 noche",
   "Flug": "Vuelo",
   "Nacht auswärts": "Noche fuera",
-  "Flugstrecke": "Ruta"
+  "Flugstrecke": "Ruta",
+  "Annullierung: 250 bis %lld € möglich": "Cancelación: de 250 a %lld € posibles",
+  "Umleitung: evtl. 250 bis %lld €": "Desvío: quizá de 250 a %lld €",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "No se conoce la distancia del vuelo. Según la distancia son 250 o 400 € por persona: actualiza el vuelo y Awaymate lo calcula con exactitud.",
+  "%@: mindestens %lld € Entschädigung möglich": "%@: posible indemnización de al menos %lld €",
+  "Entschädigung möglich: mindestens %lld €": "Posible indemnización: al menos %lld €",
+  "Antrag – Gesamt mindestens %lld €": "Reclamación – Total al menos %lld €"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",

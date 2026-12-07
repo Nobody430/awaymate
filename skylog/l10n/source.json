@@ -1395,7 +1395,13 @@
   "1 Nacht",
   "Flug",
   "Nacht auswärts",
-  "Flugstrecke"
+  "Flugstrecke",
+  "Annullierung: 250 bis %lld € möglich",
+  "Umleitung: evtl. 250 bis %lld €",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.",
+  "%@: mindestens %lld € Entschädigung möglich",
+  "Entschädigung möglich: mindestens %lld €",
+  "Antrag – Gesamt mindestens %lld €"
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

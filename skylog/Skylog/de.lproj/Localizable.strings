@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@: Neue Ankunftszeit";
 "%@: Terminal-Wechsel" = "%@: Terminal-Wechsel";
 "%@: Zubringer annulliert" = "%@: Zubringer annulliert";
+"%@: mindestens %lld € Entschädigung möglich" = "%@: mindestens %lld € Entschädigung möglich";
 "%@: wieder als geplant geführt" = "%@: wieder als geplant geführt";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld Dokumente";
@@ -251,6 +252,7 @@
 "Anmeldung …" = "Anmeldung …";
 "Annehmen" = "Annehmen";
 "Annulliert" = "Annulliert";
+"Annullierung: 250 bis %lld € möglich" = "Annullierung: 250 bis %lld € möglich";
 "Annullierung: 250 bis 600 € möglich" = "Annullierung: 250 bis 600 € möglich";
 "Annullierung: bis zu %lld €" = "Annullierung: bis zu %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "Anschluss %@ wird voraussichtlich verpasst";
@@ -267,6 +269,7 @@
 "Antippen zum Ändern, nach links wischen zum Löschen." = "Antippen zum Ändern, nach links wischen zum Löschen.";
 "Antrag erstellen" = "Antrag erstellen";
 "Antrag – Gesamt %lld €" = "Antrag – Gesamt %lld €";
+"Antrag – Gesamt mindestens %lld €" = "Antrag – Gesamt mindestens %lld €";
 "Antwort sprechen" = "Antwort sprechen";
 "Antwort zu lang – bitte nochmal versuchen." = "Antwort zu lang – bitte nochmal versuchen.";
 "Anzahl" = "Anzahl";
@@ -466,6 +469,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.";
 "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "Die KI hat beim letzten Mal keinen Inhalt geliefert.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: ";
@@ -553,6 +557,7 @@
 "Entschädigung" = "Entschädigung";
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft.";
 "Entschädigung möglich: %lld €" = "Entschädigung möglich: %lld €";
+"Entschädigung möglich: mindestens %lld €" = "Entschädigung möglich: mindestens %lld €";
 "Entspannt" = "Entspannt";
 "Er möchte den bisherigen Zugangshinweis entfernen." = "Er möchte den bisherigen Zugangshinweis entfernen.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Erinnerungen (Check-in, Boarding, Landung)";
@@ -1208,6 +1213,7 @@
 "Um die Erde" = "Um die Erde";
 "Umbuchung: ersetzt %@ vom %@" = "Umbuchung: ersetzt %@ vom %@";
 "Umgeleitet" = "Umgeleitet";
+"Umleitung: evtl. 250 bis %lld €" = "Umleitung: evtl. 250 bis %lld €";
 "Umleitung: evtl. 250 bis 600 €" = "Umleitung: evtl. 250 bis 600 €";
 "Umleitung: evtl. bis zu %lld €" = "Umleitung: evtl. bis zu %lld €";
 "Unbekannter Flughafen-Code" = "Unbekannter Flughafen-Code";

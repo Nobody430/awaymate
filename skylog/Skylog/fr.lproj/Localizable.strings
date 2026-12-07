@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@ : nouvelle heure d'arrivée";
 "%@: Terminal-Wechsel" = "%@ : changement de terminal";
 "%@: Zubringer annulliert" = "%@ : vol précédent annulé";
+"%@: mindestens %lld € Entschädigung möglich" = "%@ : indemnisation possible d’au moins %lld €";
 "%@: wieder als geplant geführt" = "%@ : de nouveau annoncé comme prévu";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld documents";
@@ -251,6 +252,7 @@
 "Anmeldung …" = "Connexion…";
 "Annehmen" = "Accepter";
 "Annulliert" = "Annulé";
+"Annullierung: 250 bis %lld € möglich" = "Annulation : 250 à %lld € possibles";
 "Annullierung: 250 bis 600 € möglich" = "Annulation : 250 à 600 € possibles";
 "Annullierung: bis zu %lld €" = "Annulation : jusqu'à %lld €";
 "Anschluss %@ wird voraussichtlich verpasst" = "La correspondance %@ sera probablement manquée";
@@ -267,6 +269,7 @@
 "Antippen zum Ändern, nach links wischen zum Löschen." = "Touche pour modifier, balaie vers la gauche pour supprimer.";
 "Antrag erstellen" = "Créer la demande";
 "Antrag – Gesamt %lld €" = "Demande – total %lld €";
+"Antrag – Gesamt mindestens %lld €" = "Demande – total d’au moins %lld €";
 "Antwort sprechen" = "Dicter la réponse";
 "Antwort zu lang – bitte nochmal versuchen." = "Réponse trop longue – réessaie.";
 "Anzahl" = "Nombre";
@@ -466,6 +469,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "Le voyage en camping se termine avec la dernière nuit enregistrée. La prochaine nuit que tu enregistres commence un nouveau voyage.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "Le fichier est seulement lu sur cet iPhone et n'est pas conservé. Seuls les pays où tu as séjourné sont repris, pas les lieux. Les menus de Google Maps peuvent porter un nom légèrement différent.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "Les droits des passagers aériens de l'UE s'appliquent aux départs de l'UE/EEE/Suisse et aux vols vers ces pays avec une compagnie européenne.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "La distance du vol n’est pas connue. Selon la distance, c’est 250 ou 400 € par personne – actualise le vol et Awaymate calcule précisément.";
 "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "La distance du vol n’est pas connue. Selon la distance, c’est 250, 400 ou 600 € par personne – actualise le vol et Awaymate calcule précisément.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "La dernière fois, l'IA n'a renvoyé aucun contenu.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "L'IA n'a pas fourni de plan exploitable. Réessaie ou choisis un autre modèle d'IA dans les Réglages.\n\nRéponse : ";
@@ -553,6 +557,7 @@
 "Entschädigung" = "Indemnisation";
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Une indemnisation n'est due qu'à partir de 3 heures de retard à l'arrivée.";
 "Entschädigung möglich: %lld €" = "Indemnisation possible : %lld €";
+"Entschädigung möglich: mindestens %lld €" = "Indemnisation possible : au moins %lld €";
 "Entspannt" = "Détendu";
 "Er möchte den bisherigen Zugangshinweis entfernen." = "Il souhaite supprimer la note d’accès actuelle.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Rappels (enregistrement, embarquement, atterrissage)";
@@ -1208,6 +1213,7 @@
 "Um die Erde" = "Tour de la Terre";
 "Umbuchung: ersetzt %@ vom %@" = "Modification : remplace %@ du %@";
 "Umgeleitet" = "Dérouté";
+"Umleitung: evtl. 250 bis %lld €" = "Déroutement : éventuellement 250 à %lld €";
 "Umleitung: evtl. 250 bis 600 €" = "Déroutement : éventuellement 250 à 600 €";
 "Umleitung: evtl. bis zu %lld €" = "Déroutement : éventuellement jusqu'à %lld €";
 "Unbekannter Flughafen-Code" = "Code d'aéroport inconnu";

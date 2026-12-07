@@ -1395,7 +1395,13 @@
   "1 Nacht": "1 night",
   "Flug": "Flight",
   "Nacht auswärts": "Night away",
-  "Flugstrecke": "Route"
+  "Flugstrecke": "Route",
+  "Annullierung: 250 bis %lld € möglich": "Cancellation: €250 to €%lld possible",
+  "Umleitung: evtl. 250 bis %lld €": "Diversion: possibly €250 to €%lld",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "The flight distance is not known. Depending on the distance it is €250 or €400 per person – refresh the flight and Awaymate works it out exactly.",
+  "%@: mindestens %lld € Entschädigung möglich": "%@: at least €%lld compensation possible",
+  "Entschädigung möglich: mindestens %lld €": "Compensation possible: at least €%lld",
+  "Antrag – Gesamt mindestens %lld €": "Claim – total at least €%lld"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " No flight scheduled",

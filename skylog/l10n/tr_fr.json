@@ -1395,7 +1395,13 @@
   "1 Nacht": "1 nuit",
   "Flug": "Vol",
   "Nacht auswärts": "Nuit ailleurs",
-  "Flugstrecke": "Trajet"
+  "Flugstrecke": "Trajet",
+  "Annullierung: 250 bis %lld € möglich": "Annulation : 250 à %lld € possibles",
+  "Umleitung: evtl. 250 bis %lld €": "Déroutement : éventuellement 250 à %lld €",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "La distance du vol n’est pas connue. Selon la distance, c’est 250 ou 400 € par personne – actualise le vol et Awaymate calcule précisément.",
+  "%@: mindestens %lld € Entschädigung möglich": "%@ : indemnisation possible d’au moins %lld €",
+  "Entschädigung möglich: mindestens %lld €": "Indemnisation possible : au moins %lld €",
+  "Antrag – Gesamt mindestens %lld €": "Demande – total d’au moins %lld €"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

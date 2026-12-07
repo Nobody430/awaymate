@@ -1395,7 +1395,13 @@
   "1 Nacht": "1 notte",
   "Flug": "Volo",
   "Nacht auswärts": "Notte fuori casa",
-  "Flugstrecke": "Tratta"
+  "Flugstrecke": "Tratta",
+  "Annullierung: 250 bis %lld € möglich": "Cancellazione: da 250 a %lld € possibili",
+  "Umleitung: evtl. 250 bis %lld €": "Dirottamento: eventualmente da 250 a %lld €",
+  "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau.": "La distanza del volo non è nota. A seconda della distanza sono 250 o 400 € a persona – aggiorna il volo e Awaymate calcola con precisione.",
+  "%@: mindestens %lld € Entschädigung möglich": "%@: possibile risarcimento di almeno %lld €",
+  "Entschädigung möglich: mindestens %lld €": "Possibile risarcimento: almeno %lld €",
+  "Antrag – Gesamt mindestens %lld €": "Richiesta – totale almeno %lld €"
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Nessun volo in programma",

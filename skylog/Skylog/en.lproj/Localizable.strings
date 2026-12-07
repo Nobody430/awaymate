@@ -76,6 +76,7 @@
 "%@: Neue Ankunftszeit" = "%@: New arrival time";
 "%@: Terminal-Wechsel" = "%@: Terminal change";
 "%@: Zubringer annulliert" = "%@: Inbound flight cancelled";
+"%@: mindestens %lld € Entschädigung möglich" = "%@: at least €%lld compensation possible";
 "%@: wieder als geplant geführt" = "%@: listed as scheduled again";
 "%lld" = "%lld";
 "%lld Dokumente" = "%lld documents";
@@ -251,6 +252,7 @@
 "Anmeldung …" = "Signing in …";
 "Annehmen" = "Accept";
 "Annulliert" = "Cancelled";
+"Annullierung: 250 bis %lld € möglich" = "Cancellation: €250 to €%lld possible";
 "Annullierung: 250 bis 600 € möglich" = "Cancellation: €250 to €600 possible";
 "Annullierung: bis zu %lld €" = "Cancellation: up to €%lld";
 "Anschluss %@ wird voraussichtlich verpasst" = "Connection %@ will probably be missed";
@@ -267,6 +269,7 @@
 "Antippen zum Ändern, nach links wischen zum Löschen." = "Tap to change, swipe left to delete.";
 "Antrag erstellen" = "Create claim";
 "Antrag – Gesamt %lld €" = "Claim – total €%lld";
+"Antrag – Gesamt mindestens %lld €" = "Claim – total at least €%lld";
 "Antwort sprechen" = "Speak your answer";
 "Antwort zu lang – bitte nochmal versuchen." = "Response too long – please try again.";
 "Anzahl" = "Count";
@@ -466,6 +469,7 @@
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "The camping trip ends with the last night logged. The next night you log starts a new trip.";
 "Die Datei wird nur auf diesem iPhone gelesen und nicht gespeichert. Übernommen werden allein die Länder, in denen du dich aufgehalten hast, nicht die einzelnen Orte. Die Menüpunkte in Google Maps können leicht anders heissen." = "The file is only read on this iPhone and not kept. Only the countries you stayed in are taken over, not the individual places. The menu items in Google Maps may be named slightly differently.";
 "Die EU-Fluggastrechte gelten für Abflüge aus EU/EWR/Schweiz und für Flüge dorthin mit einer europäischen Airline." = "EU air passenger rights apply to departures from the EU/EEA/Switzerland and to flights there with a European airline.";
+"Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250 oder 400 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "The flight distance is not known. Depending on the distance it is €250 or €400 per person – refresh the flight and Awaymate works it out exactly.";
 "Die Flugdistanz ist nicht bekannt. Je nach Distanz sind es 250, 400 oder 600 € pro Person – aktualisiere den Flug, dann rechnet Awaymate genau." = "The flight distance is not known. Depending on the distance it is €250, €400 or €600 per person – refresh the flight and Awaymate works it out exactly.";
 "Die KI hat beim letzten Mal keinen Inhalt geliefert." = "The AI returned no content last time.";
 "Die KI hat keinen brauchbaren Plan geliefert. Bitte nochmal versuchen oder in den Einstellungen ein anderes KI-Modell wählen.\n\nAntwort: " = "The AI did not return a usable plan. Please try again or choose a different AI model in Settings.\n\nResponse: ";
@@ -553,6 +557,7 @@
 "Entschädigung" = "Compensation";
 "Entschädigung gibt es erst ab 3 Stunden Verspätung bei Ankunft." = "Compensation is only due from a 3-hour delay on arrival.";
 "Entschädigung möglich: %lld €" = "Compensation possible: €%lld";
+"Entschädigung möglich: mindestens %lld €" = "Compensation possible: at least €%lld";
 "Entspannt" = "Relaxed";
 "Er möchte den bisherigen Zugangshinweis entfernen." = "It wants to remove the current access note.";
 "Erinnerungen (Check-in, Boarding, Landung)" = "Reminders (check-in, boarding, landing)";
@@ -1208,6 +1213,7 @@
 "Um die Erde" = "Around the Earth";
 "Umbuchung: ersetzt %@ vom %@" = "Rebooking: replaces %@ on %@";
 "Umgeleitet" = "Diverted";
+"Umleitung: evtl. 250 bis %lld €" = "Diversion: possibly €250 to €%lld";
 "Umleitung: evtl. 250 bis 600 €" = "Diversion: possibly €250 to €600";
 "Umleitung: evtl. bis zu %lld €" = "Diversion: possibly up to €%lld";
 "Unbekannter Flughafen-Code" = "Unknown airport code";
