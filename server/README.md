@@ -61,7 +61,8 @@ With `Authorization: Bearer <SERVER_TOKEN>`:
 Without a password:
 
 - `GET /s/<code>`: the status page of a shared flight (HTML, language from `Accept-Language`, map with
-  Leaflet/OpenStreetMap, refreshes every minute).
+  Leaflet/OpenStreetMap, refreshes every minute). Below the status it lists the history: every notification this
+  server has sent about the flight, with its time, in the reader's language (at most the last 30).
 - `GET /t/<code>`: the page of a shared trip with all flights and stays in order and where the traveller is right
   now. `GET /t/<code>/<flight id>` is the status page of one of its flights while the server is watching it.
 

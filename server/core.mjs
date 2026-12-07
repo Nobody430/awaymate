@@ -85,15 +85,15 @@ const TEXTS = {
 // Texts of the public status page (link shared with family & friends)
 const PAGE = {
   de: { tripNow: "Jetzt", tripFlying: "Im Flug {0} nach {1}", tripAt: "In {0}", tripNext: "Nächster Flug: {0} am {1}", tripOver: "Die Reise ist zu Ende.", tripLive: "Live", tripTitle: "Reise", alt: "Höhe", spd: "Geschwindigkeit", left: "Noch", climb: "steigt", desc: "sinkt", live: "Live-Position, Stand {0}", est: "Geschätzte Position (keine Live-Daten)", title: "Flugstatus", dep: "Abflug", arr: "Ankunft", gate: "Gate", terminal: "Terminal", belt: "Gepäckband", delay: "{0} Min. später",
-        onTime: "pünktlich", updated: "Stand {0}", local: "Ortszeit", ended: "Dieser Link ist abgelaufen oder ungültig.", by: "Geteilt mit Awaymate", reload: "Die Seite aktualisiert sich jede Minute." },
+        onTime: "pünktlich", updated: "Stand {0}", local: "Ortszeit", ended: "Dieser Link ist abgelaufen oder ungültig.", by: "Geteilt mit Awaymate", reload: "Die Seite aktualisiert sich jede Minute.", history: "Verlauf" },
   en: { tripNow: "Now", tripFlying: "On flight {0} to {1}", tripAt: "In {0}", tripNext: "Next flight: {0} on {1}", tripOver: "The trip is over.", tripLive: "Live", tripTitle: "Trip", alt: "Altitude", spd: "Speed", left: "Remaining", climb: "climbing", desc: "descending", live: "Live position as of {0}", est: "Estimated position (no live data)", title: "Flight status", dep: "Departure", arr: "Arrival", gate: "Gate", terminal: "Terminal", belt: "Baggage belt", delay: "{0} min late",
-        onTime: "on time", updated: "As of {0}", local: "local time", ended: "This link has expired or is invalid.", by: "Shared with Awaymate", reload: "This page refreshes every minute." },
+        onTime: "on time", updated: "As of {0}", local: "local time", ended: "This link has expired or is invalid.", by: "Shared with Awaymate", reload: "This page refreshes every minute.", history: "History" },
   fr: { tripNow: "Maintenant", tripFlying: "En vol {0} vers {1}", tripAt: "À {0}", tripNext: "Prochain vol : {0} le {1}", tripOver: "Le voyage est terminé.", tripLive: "En direct", tripTitle: "Voyage", alt: "Altitude", spd: "Vitesse", left: "Restant", climb: "en montée", desc: "en descente", live: "Position en direct à {0}", est: "Position estimée (pas de données en direct)", title: "Statut du vol", dep: "Départ", arr: "Arrivée", gate: "Porte", terminal: "Terminal", belt: "Tapis à bagages", delay: "{0} min de retard",
-        onTime: "à l'heure", updated: "Mis à jour à {0}", local: "heure locale", ended: "Ce lien a expiré ou n'est pas valide.", by: "Partagé avec Awaymate", reload: "La page s'actualise chaque minute." },
+        onTime: "à l'heure", updated: "Mis à jour à {0}", local: "heure locale", ended: "Ce lien a expiré ou n'est pas valide.", by: "Partagé avec Awaymate", reload: "La page s'actualise chaque minute.", history: "Historique" },
   it: { tripNow: "Adesso", tripFlying: "In volo {0} per {1}", tripAt: "A {0}", tripNext: "Prossimo volo: {0} il {1}", tripOver: "Il viaggio è finito.", tripLive: "Live", tripTitle: "Viaggio", alt: "Quota", spd: "Velocità", left: "Mancano", climb: "in salita", desc: "in discesa", live: "Posizione in tempo reale alle {0}", est: "Posizione stimata (nessun dato in tempo reale)", title: "Stato del volo", dep: "Partenza", arr: "Arrivo", gate: "Gate", terminal: "Terminal", belt: "Nastro bagagli", delay: "{0} min di ritardo",
-        onTime: "in orario", updated: "Aggiornato alle {0}", local: "ora locale", ended: "Questo link è scaduto o non è valido.", by: "Condiviso con Awaymate", reload: "La pagina si aggiorna ogni minuto." },
+        onTime: "in orario", updated: "Aggiornato alle {0}", local: "ora locale", ended: "Questo link è scaduto o non è valido.", by: "Condiviso con Awaymate", reload: "La pagina si aggiorna ogni minuto.", history: "Cronologia" },
   es: { tripNow: "Ahora", tripFlying: "En el vuelo {0} a {1}", tripAt: "En {0}", tripNext: "Próximo vuelo: {0} el {1}", tripOver: "El viaje ha terminado.", tripLive: "En directo", tripTitle: "Viaje", alt: "Altitud", spd: "Velocidad", left: "Faltan", climb: "ascendiendo", desc: "descendiendo", live: "Posición en directo a las {0}", est: "Posición estimada (sin datos en directo)", title: "Estado del vuelo", dep: "Salida", arr: "Llegada", gate: "Puerta", terminal: "Terminal", belt: "Cinta de equipaje", delay: "{0} min de retraso",
-        onTime: "a tiempo", updated: "Actualizado a las {0}", local: "hora local", ended: "Este enlace ha caducado o no es válido.", by: "Compartido con Awaymate", reload: "La página se actualiza cada minuto." },
+        onTime: "a tiempo", updated: "Actualizado a las {0}", local: "hora local", ended: "Este enlace ha caducado o no es válido.", by: "Compartido con Awaymate", reload: "La página se actualiza cada minuto.", history: "Historial" },
 };
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // texts of the trip page for friends and family
@@ -322,6 +322,61 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
   const alert = (deviceToken, title, body, flightId) =>
     push(deviceToken, { aps: { alert: { title, body }, sound: "default", "thread-id": flightId } }, { type: "alert" });
 
+  // ---------- what was said about a flight ----------
+  // A notification is kept as what it says, not as its text: title and body are each [key, ...arguments] of a text
+  // above. A time goes in as { iso, tz } and is written out when the text is made – the phone's way for the push,
+  // the reader's way on the public page, which shows these notifications as the flight's history in the reader's
+  // own language.
+  const HISTORY = 30;
+  function words(part, lang, h12) {
+    if (!Array.isArray(part) || typeof part[0] !== "string") return "";
+    const [key, ...args] = part;
+    // (only a text the server has – a name every object carries, such as "constructor", is none)
+    if (!Object.hasOwn(TEXTS.en, key) && !Object.hasOwn(TEXTS.de, key)) return "";
+    return t(lang, key, ...args.map((a) => (a && typeof a === "object" ? fmtTime(a.iso, a.tz, lang, h12) : a)));
+  }
+  /** Adds notifications to a flight's history: the newest last, the oldest go when it gets long. */
+  function remember(dev, id, said, at) {
+    if (!said.length) return;
+    // kept beside the flight's snapshot, not in it: what the server knows and says must not depend on the history
+    dev.said ||= {};
+    const sofar = Array.isArray(dev.said[id]) ? dev.said[id] : [];
+    dev.said[id] = [...sofar, ...said.map((m) => ({ at, t: m.title, b: m.body }))].slice(-HISTORY);
+  }
+  const cancelNote = (f) => ({ title: ["cancelledTitle", shown(f.number)], body: ["cancelledBody"] });
+  const cancelNoted = (dev, id) => {
+    const sofar = (dev.said || {})[id];
+    return (Array.isArray(sofar) ? sofar : []).some((x) => Array.isArray(x?.t) && x.t[0] === "cancelledTitle");
+  };
+  /** The entry of a phone now stands for another flight (rebooked in place: other number, route or day). */
+  function otherFlight(was, is) {
+    const number = (n) => String(n || "").replace(/\s+/g, "").toUpperCase();
+    if (number(was.number) !== number(is.number)) return true;
+    for (const k of ["from", "to"]) if (was[k] && is[k] && was[k] !== is[k]) return true;
+    const before = Date.parse(was.depPlanned || ""), now = Date.parse(is.depPlanned || "");
+    return !Number.isNaN(before) && !Number.isNaN(now) && Math.abs(now - before) >= 12 * 3600_000;
+  }
+  /** What has been said about a flight, out of the histories of every phone that shows it under one link. A phone
+   *  that comes back under a new push address (a new phone, a restored one) starts an entry of its own, and the
+   *  page must not lose what the earlier one was told. The same words said to several phones count once, at the
+   *  earliest time; what was said twice to one phone stays twice. Oldest first. */
+  function saidSoFar(lists) {
+    const byText = new Map();
+    for (const list of lists) {
+      const nth = new Map();
+      for (const x of Array.isArray(list) ? list.slice(-HISTORY) : []) {
+        if (!x || !Number.isFinite(x.at) || Math.abs(x.at) > 8.64e15 || !Array.isArray(x.t) || !Array.isArray(x.b)) continue;
+        const key = JSON.stringify([x.t, x.b]);
+        const i = nth.get(key) || 0;
+        nth.set(key, i + 1);
+        const times = byText.get(key) || [];
+        if (!times[i] || x.at < times[i].at) times[i] = x;
+        byText.set(key, times);
+      }
+    }
+    return [...byText.values()].flat().filter(Boolean).sort((a, b) => a.at - b.at).slice(-HISTORY);
+  }
+
   // Live Activity content-state must match FlightActivityAttributes.ContentState (dates = seconds since 2001-01-01).
   const refDate = (iso) => (iso ? (Date.parse(iso) - Date.UTC(2001, 0, 1)) / 1000 : null);
   function liveUpdate(liveToken, snap, lang, f) {
@@ -506,7 +561,11 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       known.cancelTold = true;
       known.statusKey = "cancelled";
       known.final = true;
-      if (!said) await alert(deviceToken, L("cancelledTitle", shown(f.number)), L("cancelledBody"), f.id);
+      if (!said) {
+        const note = cancelNote(f);
+        remember(dev, f.id, [note], now);
+        await alert(deviceToken, words(note.title, lang, dev.h12), words(note.body, lang, dev.h12), f.id);
+      }
       return true;
     }
     if (!dep || now < dep - 24 * 3600_000 || now > until) return false;
@@ -516,6 +575,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     // is left is the question for the baggage belt.
     if (f.state === "arrived") { prev.landed = true; prev.inAir = false; }
     const snap = { ...prev };
+    // what is to be said this time: { title, body }, each [key, ...arguments] (see `words`)
     const msgs = [];
     let fetched = false;
 
@@ -546,9 +606,9 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         // a delay that was taken back is 0 again (0 is an answer, not a missing one)
         snap.delay = typeof x.departure_delay === "number" ? Math.round(x.departure_delay / 60) : snap.delay || 0;
         if (x.diverted) snap.statusKey = "diverted";
-        if (x.actual_out && !prev.leftGate) { snap.leftGate = true; snap.statusKey = "leftGate"; msgs.push([L("leftGateTitle"), L("leftGateBody", shown(f.number))]); }
-        if (x.actual_off && !prev.inAir && !prev.landed) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push([L("departedTitle", shown(f.number)), L("departedEta", fmtTime(snap.arr, f.arrTz, lang, dev.h12))]); }
-        if ((x.actual_on || x.actual_in) && !prev.landed) { snap.landed = true; snap.inAir = false; snap.statusKey = "landed"; msgs.push([L("landedTitle", shown(f.number)), L("landedBody", f.toCity || f.to)]); }
+        if (x.actual_out && !prev.leftGate) { snap.leftGate = true; snap.statusKey = "leftGate"; msgs.push({ title: ["leftGateTitle"], body: ["leftGateBody", shown(f.number)] }); }
+        if (x.actual_off && !prev.inAir && !prev.landed) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push({ title: ["departedTitle", shown(f.number)], body: ["departedEta", { iso: snap.arr, tz: f.arrTz }] }); }
+        if ((x.actual_on || x.actual_in) && !prev.landed) { snap.landed = true; snap.inAir = false; snap.statusKey = "landed"; msgs.push({ title: ["landedTitle", shown(f.number)], body: ["landedBody", f.toCity || f.to] }); }
         if (x.actual_in && !prev.atGate) { snap.atGate = true; snap.statusKey = "atGate"; }
         // last, so nothing above writes over it
         if (x.cancelled) { snap.statusKey = "cancelled"; snap.final = true; }
@@ -588,7 +648,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       if (p && !sane) p = null;
       if (p) snap.pos = { lat: p.lat, lon: p.lon, track: p.track, ground: !!p.onGround, t: now,
                           altFt: typeof p.alt === "number" ? p.alt : null, kt: typeof p.gs === "number" ? p.gs : null, fpm: typeof p.rate === "number" ? p.rate : null };
-      if (p && !p.onGround && !snap.inAir) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push([L("departedTitle", shown(f.number)), L("departedTo", f.toCity || f.to)]); }
+      if (p && !p.onGround && !snap.inAir) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push({ title: ["departedTitle", shown(f.number)], body: ["departedTo", f.toCity || f.to] }); }
       if (p && !p.onGround && f.toLat != null && p.gs > 100) {
         const km = distKm(p, { lat: f.toLat, lon: f.toLon });
         const eta = now + (km / (p.gs * 1.852)) * 3600_000 + 10 * MIN;
@@ -601,7 +661,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       }
       if (p && p.onGround && snap.inAir && f.toLat != null && distKm(p, { lat: f.toLat, lon: f.toLon }) < 15) {
         snap.inAir = false; snap.landed = true; snap.statusKey = "landed";
-        msgs.push([L("landedTitle", shown(f.number)), L("landedBody", f.toCity || f.to)]);
+        msgs.push({ title: ["landedTitle", shown(f.number)], body: ["landedBody", f.toCity || f.to] });
       }
     }
 
@@ -629,26 +689,26 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     if (snap.gate && snap.gate !== toldGate && !snap.inAir && !snap.landed && !cancelled) {
       snap.toldGate = snap.gate;
       msgs.push(toldGate
-        ? [L("gateChangeTitle", shown(f.number)), L("gateChangeBody", snap.gate, toldGate)]
-        : [L("gateTitle", shown(f.number), snap.gate), snap.terminal ? L("gateBodyTerminal", snap.gate, snap.terminal) : L("gateBody", snap.gate)]);
+        ? { title: ["gateChangeTitle", shown(f.number)], body: ["gateChangeBody", snap.gate, toldGate] }
+        : { title: ["gateTitle", shown(f.number), snap.gate], body: snap.terminal ? ["gateBodyTerminal", snap.gate, snap.terminal] : ["gateBody", snap.gate] });
     }
     // compare with the time the user was last told about, so creeping delays are noticed
     const told = Date.parse(prev.toldDep || prev.dep || snap.dep);
     if (!snap.inAir && !snap.landed && !cancelled && Math.abs(Date.parse(snap.dep) - told) >= 5 * MIN) {
       snap.toldDep = snap.dep;
-      const when = fmtTime(snap.dep, f.depTz, lang, dev.h12);
-      msgs.push([L("newDepTitle", shown(f.number)), snap.delay > 0 ? L("newDepBodyDelay", when, snap.delay) : L("newDepBody", when)]);
+      const when = { iso: snap.dep, tz: f.depTz };
+      msgs.push({ title: ["newDepTitle", shown(f.number)], body: snap.delay > 0 ? ["newDepBodyDelay", when, snap.delay] : ["newDepBody", when] });
     }
     // The belt only matters once the plane is on its way down. It is compared with what was said, not with what was
     // known: a belt published early (before take-off) is announced when its time has come.
     const toldBelt = prev.toldBelt !== undefined ? prev.toldBelt : (prev.landed ? prev.belt : undefined);
     if (snap.belt && snap.belt !== toldBelt && (snap.landed || (snap.inAir && Date.parse(snap.arr) - now < 45 * MIN))) {
       snap.toldBelt = snap.belt;
-      msgs.push([L("beltTitle", shown(f.number), snap.belt), L("beltBody", snap.belt)]);
+      msgs.push({ title: ["beltTitle", shown(f.number), snap.belt], body: ["beltBody", snap.belt] });
     }
     // said once, whatever the status was in between
     if (cancelled) {
-      if (!prev.cancelTold && prev.statusKey !== "cancelled") msgs.push([L("cancelledTitle", shown(f.number)), L("cancelledBody")]);
+      if (!prev.cancelTold && prev.statusKey !== "cancelled") msgs.push(cancelNote(f));
       snap.cancelTold = true;
     }
 
@@ -670,8 +730,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
           snap.boardingNotified = true;
           const gate = snap.gate || a.gate || f.gate;
           msgs.push(key === "boardingNow"
-            ? [L("boardingNowTitle", shown(f.number)), gate ? L("boardingNowBodyGate", gate) : L("boardingNowBody")]
-            : [L("gateClosedTitle", shown(f.number)), L("gateClosedBody")]);
+            ? { title: ["boardingNowTitle", shown(f.number)], body: gate ? ["boardingNowBodyGate", gate] : ["boardingNowBody"] }
+            : { title: ["gateClosedTitle", shown(f.number)], body: ["gateClosedBody"] });
         }
       }
     }
@@ -686,18 +746,19 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         now < Date.parse(snap.dep) && !snap.inAir && !snap.leftGate && !snap.landed && !cancelled) {
       snap.boardingNotified = true;
       snap.statusKey = "boarding";
-      const when = fmtTime(snap.dep, f.depTz, lang, dev.h12);
-      msgs.push([L("boardingTitle", shown(f.number)), snap.gate ? L("boardingBodyGate", snap.gate, when) : L("boardingBody", when)]);
+      const when = { iso: snap.dep, tz: f.depTz };
+      msgs.push({ title: ["boardingTitle", shown(f.number)], body: snap.gate ? ["boardingBodyGate", snap.gate, when] : ["boardingBody", when] });
     }
 
     // the free position changes every minute; it is stored every few minutes (a public page must not show an old
     // place after a restart, but not every minute is worth a write)
     if (snap.pos && snap.pos !== prev.pos && now - (prev.posSaved || 0) > 3 * MIN) { snap.posSaved = now; fetched = true; }
+    remember(dev, f.id, msgs, now);
     dev.last[f.id] = snap;
     const visible = ["statusKey", "statusLabel", "dep", "arr", "gate", "terminal", "arrGate", "arrTerminal", "belt", "delay", "inAir", "landed", "final", "on"];
     const changed = msgs.length > 0 || visible.some((k) => snap[k] !== prev[k]);
     if (!changed) return fetched;
-    for (const [title, body] of msgs) await alert(deviceToken, title, body, f.id);
+    for (const m of msgs) await alert(deviceToken, words(m.title, lang, dev.h12), words(m.body, lang, dev.h12), f.id);
     const live = dev.live?.[f.id];
     if (live) await liveUpdate(live, { ...snap, final: snap.final || snap.landed }, lang, f);
     return true;
@@ -1190,12 +1251,21 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       // was last said – that is noted here before the newer value goes in).
       for (const f of dev.flights) {
         const old = before.get(f.id);
+        // what was said about the flight this entry stood for before does not belong on the page of another one
+        if (old && dev.said?.[f.id] && otherFlight(old, f)) delete dev.said[f.id];
         // The flight turned to cancelled on the phone: to be said by the next check, unless the phone did so itself
         // (a flight that comes in cancelled the first time is no news).
         if (old && f.state === "canceled" && old.state !== "canceled" && f.told !== true) {
           dev.last ||= {};
           dev.last[f.id] ||= { statusLabel: f.statusLabel, dep: f.dep, arr: f.arr, gate: f.gate, terminal: f.terminal };
           dev.last[f.id].tellCancel = true;
+        }
+        // The phone told its owner itself: the server says nothing, and the history of the public page notes it at
+        // this moment – also for a flight the server has not looked at yet (most cancellations come days ahead).
+        // It counts when the phone says so now and did not at its last sync: a cancellation from before is not
+        // noted with today's time.
+        if (old && f.state === "canceled" && f.told === true && !(old.state === "canceled" && old.told === true) && !cancelNoted(dev, f.id)) {
+          remember(dev, f.id, [cancelNote(f)], Date.now());
         }
         const snap = (dev.last || {})[f.id];
         if (!snap || !old) continue;
@@ -1263,6 +1333,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       }
       const ids = new Set(dev.flights.map((f) => f.id));
       for (const k of Object.keys(dev.last || {})) if (!ids.has(k)) delete dev.last[k];
+      for (const k of Object.keys(dev.said || {})) if (!ids.has(k)) delete dev.said[k];
       for (const k of Object.keys(dev.live || {})) if (!ids.has(k)) delete dev.live[k];
       dev.updated = new Date().toISOString();
       await save();
@@ -1386,6 +1457,17 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     }
     return best;
   }
+  /** The histories of a flight on every phone of the party whose copy is shown (see `holder`, `saidSoFar`).
+   *  `idOn`: the flight's id on a phone that has it under the link in question. */
+  function historiesOf(shown, idOn) {
+    const lists = [];
+    for (const dev of Object.values(state.devices)) {
+      if ((dev.guest || "") !== (shown.guest || "")) continue;
+      const id = idOn(dev);
+      if (typeof id === "string") lists.push((dev.said || {})[id]);
+    }
+    return lists;
+  }
   function flightShareAlive({ f, snap, dev }) {
     if (takenBack(f.share, dev)) return false;
     let end = Date.parse(snap.on || snap.arr || f.arr || f.arrPlanned || "");
@@ -1416,7 +1498,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     let found = preset || null;
     if (!found && /^[A-Za-z0-9_-]{20,64}$/.test(id || "")) {
       const h = holder((d) => (d.flights || []).find((x) => x.share === id));
-      if (h) found = { f: h.hit, snap: (h.dev.last || {})[h.hit.id] || {}, dev: h.dev };
+      if (h) found = { f: h.hit, snap: (h.dev.last || {})[h.hit.id] || {}, dev: h.dev,
+                       said: historiesOf(h.dev, (d) => (d.flights || []).find((x) => x.share === id)?.id) };
     }
     // A link is for following a flight, not for good: a day after the landing it shows nothing any more.
     if (found && !preset && !flightShareAlive(found)) found = null;
@@ -1427,7 +1510,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         `<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.4 -apple-system,system-ui,sans-serif;background:#0b1220;color:#f2f4f8}` +
         `main{max-width:460px;margin:0 auto;padding:24px 16px}.card{background:#172033;border-radius:18px;padding:20px;margin-bottom:14px}` +
         `.top{display:flex;justify-content:space-between;align-items:center;font-weight:600}.status{color:#7fb0ff}.late{color:#ffb454}.bad{color:#ff6b6b}` +
-        `.time.ok{color:#f2f4f8}.was{font-size:14px;font-weight:500;color:#93a0b8;text-decoration:line-through}.lbl{margin-top:10px}` +
+        `.time.ok{color:#f2f4f8}.ev{display:flex;gap:14px;margin-top:14px}.ev .at{flex:none;min-width:48px;color:#93a0b8;font-size:13px;font-variant-numeric:tabular-nums;padding-top:2px}.ev b{font-weight:600}.was{font-size:14px;font-weight:500;color:#93a0b8;text-decoration:line-through}.lbl{margin-top:10px}` +
         `.route{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}.code{font-size:34px;font-weight:800;line-height:1}` +
         `.time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.muted{color:#93a0b8;font-size:13px}.right{text-align:right}` +
         `.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:#172033;border-radius:14px;padding:12px}` +
@@ -1515,6 +1598,23 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const tile = (label, value) => (value ? `<div class="tile"><span class="muted">${esc(label)}</span><b>${esc(value)}</b></div>` : "");
     const tiles = tile(P("terminal"), terminal) + tile(P("gate"), gate) + tile(P("belt"), snap.landed || snap.inAir ? snap.belt : null);
     const updated = fmtTime(new Date(snap.faAt || Date.parse(dev_updated(f)) || Date.now()).toISOString(), f.depTz, lang);
+    // What has been said about this flight so far, the newest first: the notifications the traveller got, in the
+    // reader's language. Each carries the time at the airport it is about and that airport's code (a landing in
+    // another time zone would otherwise seem to lie before the take-off), and the day when that was not today.
+    const dayAt = (ms, tz) => { try { return new Date(ms).toLocaleDateString("en-CA", { timeZone: tz }); } catch { return ""; } };
+    const events = saidSoFar(found.said || [(dev.said || {})[f.id]]).reverse()
+      .map((x) => {
+        const title = words(x.t, lang);
+        if (!title) return "";          // (a text this server does not know)
+        const there = ["landedTitle", "beltTitle"].includes(x.t[0]);
+        const tz = (there ? f.arrTz : f.depTz) || "UTC", code = there ? f.to : f.from;
+        const at = new Date(x.at).toISOString();
+        const day = dayAt(x.at, tz) === dayAt(Date.now(), tz) ? "" : `${esc(fmtDate(at, tz, lang))}<br>`;
+        const text = words(x.b, lang);
+        return `<div class="ev"><span class="at">${day}${esc(fmtTime(at, tz, lang))}${code ? `<br>${esc(code)}` : ""}</span>` +
+          `<span><b>${esc(title)}</b>${text ? `<br><span class="muted">${esc(text)}</span>` : ""}</span></div>`;
+      }).join("");
+    const history = events ? `<div class="card"><div class="top"><span>${esc(P("history"))}</span></div>${events}</div>` : "";
     const body =
       // a delayed flight shows the delay instead of a contradicting "on time"
       `<div class="card"><div class="top"><span>${esc(shown(f.number))}</span><span class="${late ? cls(delay) : "status"}">` +
@@ -1524,7 +1624,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       `<div class="right"><div class="code">${esc(f.to)}</div><div class="muted">${esc(f.toCity || "")}</div>` +
       `<div class="muted lbl">${esc(P("arr"))}</div><div class="time ${cls(arrDelay)}">${planned(f.arrPlanned, f.arrTz, arrDelay)}${esc(fmtTime(arr, f.arrTz, lang))}</div></div></div>` +
       `<p class="muted">${esc(P("local"))} · ${esc(P("updated", updated))}</p></div>` +
-      map + (flightTiles ? `<div class="grid">${flightTiles}</div><p></p>` : "") + (tiles ? `<div class="grid">${tiles}</div><p></p>` : "") + `<p class="muted">${esc(P("reload"))}</p>`;
+      map + (flightTiles ? `<div class="grid">${flightTiles}</div><p></p>` : "") + (tiles ? `<div class="grid">${tiles}</div><p></p>` : "") + history + `<p class="muted">${esc(P("reload"))}</p>`;
     return page((found.back || "") + body, true);
   }
 
@@ -1551,7 +1651,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (flightId) {
       const f = flights.some((i) => i.id === flightId) ? watched(flightId) : null;
       if (!f) return statusPage("", language);
-      return statusPage(null, language, { f, snap: snapOf(f.id), dev, back: `<p><a href="/t/${esc(token)}${chosen ? "?lang=" + chosen : ""}">‹ ${esc(trip.name)}</a></p>` });
+      const said = historiesOf(dev, (d) => ((d.trips || []).some((y) => y.token === token) && (d.flights || []).some((x) => x.id === f.id) ? f.id : null));
+      return statusPage(null, language, { f, snap: snapOf(f.id), dev, said, back: `<p><a href="/t/${esc(token)}${chosen ? "?lang=" + chosen : ""}">‹ ${esc(trip.name)}</a></p>` });
     }
     const now = Date.now();
     // times: the server's own view of a watched flight is newer than what the app sent with the trip

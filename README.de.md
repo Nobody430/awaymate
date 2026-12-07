@@ -283,7 +283,8 @@ mitzählen“ gelten für beide.
 | Flugzeuge | Anzahl Typen, dasselbe Flugzeug (nach Kennzeichen) mehrmals geflogen, häufigste Typen |
 | Rückblick | ein Bild der wichtigsten Zahlen zum Teilen |
 
-Annullierte Flüge zählen nie. Bei Flügen ohne bekannte Zeiten wird die Zeit in der Luft aus der Distanz geschätzt.
+Annullierte Flüge zählen nie. Ein Flug gehört zu dem Jahr, das am Abflughafen gilt.
+Bei Flügen ohne bekannte Zeiten wird die Zeit in der Luft aus der Distanz geschätzt.
 
 **Unterwegs**
 
@@ -300,6 +301,30 @@ Annullierte Flüge zählen nie. Bei Flügen ohne bekannte Zeiten wird die Zeit i
 
 Gezählt werden nur Unterkünfte und Fahrten, die **innerhalb einer deiner Reisen liegen**. E-Mails bringen auch Buchungen anderer Leute oder
 solche, die nie angetreten wurden; ausserhalb einer Reise waren sie unsichtbar und liessen sich nicht korrigieren, darum zählen sie nicht mehr.
+
+**Der Jahresrückblick**
+
+Ab dem 1. Dezember steht zuoberst im Tab Statistik ein Banner „Dein Reisejahr …“. Im Januar zeigt es das eben zu Ende gegangene
+Jahr, und für jedes frühere Jahr erscheint es, sobald du den Chip dieses Jahres wählst. Es öffnet eine Folge von Karten im
+Vollbild zum Durchtippen: rechts tippen für die nächste, links für die vorherige, nach unten wischen zum Schliessen.
+
+| Karte | Was sie zeigt |
+|---|---|
+| Start | das Jahr, erster und letzter Flug |
+| Flüge | Anzahl Flüge, wie viele noch geplant sind, stärkster Monat, meiste Flüge an einem Tag, Flüge pro Monat |
+| Strecke | Kilometer, Mal um die Erde, Anteil des Wegs zum Mond, Zeit in der Luft, Schnitt pro Flug |
+| Strecken | die Strecken und Flughäfen des Jahres auf der Punktekarte |
+| Länder | Anzahl Länder, ihre Codes als Stempel, die in diesem Jahr neuen Länder, Kontinente |
+| Rekorde | längster und kürzester Flug, nördlichster / südlichster / östlichster / westlichster Flughafen, grösste Verspätung |
+| Am häufigsten | Airline, Flughafen, Strecke, Flugzeugtyp, liebster Wochentag |
+| Pünktlichkeit | Anteil der Ankünfte mit weniger als 15 Minuten Verspätung, durch Verspätung verlorene Zeit, grösste Verspätung |
+| Unterwegs | Nächte auswärts, Anteil des Jahres, Reisen, längste Reise, längster Aufenthalt, Städte, Nächte mit dem Camper |
+| Zusammenfassung | die wichtigsten Zahlen des Jahres auf einer Karte |
+
+Der Rückblick gilt dem ganzen Jahr: Flüge und Nächte, die **noch geplant sind, zählen immer mit**, egal wie „Geplante
+mitzählen“ steht; annullierte Flüge nie. Eine Karte entfällt, wenn es zu ihr nichts zu sagen gibt (die Pünktlichkeit zum
+Beispiel braucht drei Flüge mit bekannten Zeiten). Jede Karte lässt sich als Bild im Format eines Handy-Bildschirms teilen
+(1080 × 1920).
 
 ## Die Rubbelkarte
 
@@ -362,7 +387,9 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
 - **Kalenderdatei** (.ics) einer Reise.
 - **Status-Link** (mit eigenem Server): eine Seite im Browser, ohne App, in der Sprache der Empfängerin oder des Empfängers: Zeiten
   mit Verspätung, Gate, Terminal, Gepäckband, Live-Karte mit der Position des Flugzeugs sowie Höhe, Geschwindigkeit und verbleibende
-  Distanz während des Flugs. Der Link lässt sich nicht erraten, kann widerrufen werden, endet, wenn du den Flug löschst,
+  Distanz während des Flugs. Darunter steht der **Verlauf**: jede Mitteilung, die der Server zu diesem Flug verschickt hat
+  (Gate, neue Abflugzeit, Boarding, Gate verlassen, Start, Landung, Gepäckband, Annullierung), mit ihrer Zeit, die neueste
+  zuoberst. Der Link lässt sich nicht erraten, kann widerrufen werden, endet, wenn du den Flug löschst,
   und endet von selbst einen Tag nach der Landung.
 - **Reise-Link** (mit eigenem Server): eine Seite für eine ganze Reise mit allen Flügen und Unterkünften in der richtigen Reihenfolge, mit dem Ort, an dem
   die reisende Person gerade ist, und der Live-Seite zu jedem Flug. Sie zeigt Namen, Städte und Daten der Unterkünfte – keine
@@ -651,7 +678,7 @@ deutsch; die anderen Sprachen werden aus `l10n/` erzeugt.
 | `Skylog/Invite.swift`, `IMAPMail.swift` | Einladungen; ein Postfach über IMAP lesen |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | Hinweise zur Reise, Länderfakten, Kalenderdatei; Checkliste vor der Abreise, Checklisten-PDF, Connector-Adresse; Reiseprofil und Diktat |
 | `Skylog/Views/` | alle Ansichten; `TripTimeline.swift` (Ablauf der Reise, Etappen, Reise-Link, Fahrten), `BookingManage.swift` (Buchung bearbeiten, Links zum Verwalten), `KeyGuides.swift` (die Anleitungen in der App), `SimpleMode.swift` (einfacher Modus und Nerd-Modus, Willkommensseite) |
-| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | Statistik im Tafel-Stil: Bausteine, Zahlen zu Flügen und Unterkünften, das Rückblick-Bild |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift`, `YearReview.swift` | Statistik im Tafel-Stil: Bausteine, Zahlen zu Flügen und Unterkünften, das Rückblick-Bild, der Jahresrückblick |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | die gepunktete Weltkarte und die darauf aufgebaute Rubbelkarte |
 | `Skylog/Views/TripExtrasViews.swift` | Hinweise zur Reise, Adresskarte, Landesinfo, Zugangskarte, die „Jetzt“-Karte und ihre Kurzbefehle-Aktion |
 | `/site/worker.mjs` | leitet http-Anfragen an die Webseite auf https um |

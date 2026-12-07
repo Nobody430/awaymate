@@ -86,6 +86,9 @@ struct DotWorldMap: View {
     /// The country that was tapped, drawn brighter; with `onPick` the map answers taps.
     var picked: String? = nil
     var onPick: ((String) -> Void)? = nil
+    /// The land, handed in by a view that has it already. A picture made of the map (to share) cannot wait for the
+    /// map to load it by itself.
+    var ready: DotGrid? = nil
 
     @State private var grid: DotGrid?
     @State private var flipped = false
@@ -170,7 +173,7 @@ struct DotWorldMap: View {
         }
         let frame = CGRect(origin: .zero, size: size).insetBy(dx: -4, dy: -4)
 
-        if let grid {
+        if let grid = grid ?? ready {
             let r = min(3.2, max(0.9, scale * DotGrid.step * 0.3))
             var land = Path(), mine = Path(), chosen = Path()
             for dot in grid.dots {

@@ -22,13 +22,14 @@ enum Board {
 struct FlapNumber: View {
     let text: String
     var size: CGFloat = 58
+    var tint: Color = Board.accent
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(Array(text.enumerated()), id: \.offset) { pair in
                 Text(verbatim: String(pair.element))
                     .font(Board.mono(size, .semibold))
-                    .foregroundStyle(Board.accent)
+                    .foregroundStyle(tint)
                     .frame(width: size * 0.74, height: size * 1.2)
                     .background(Board.cell, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .overlay(Rectangle().fill(Board.bg).frame(height: 2))
@@ -139,16 +140,17 @@ struct BoardRanking: View {
 /// Twelve columns of lamps, one per month of the year.
 struct MonthLamps: View {
     let values: [Int]
+    var tint: Color = Board.accent
 
     var body: some View {
         let top = Double(max(values.max() ?? 1, 1))
-        let labels = Calendar.current.veryShortMonthSymbols
+        let labels = YearReview.calendar.veryShortMonthSymbols
         HStack(alignment: .bottom, spacing: 0) {
             ForEach(0..<min(values.count, 12), id: \.self) { m in
                 let lit = values[m] == 0 ? 0 : max(1, Int((Double(values[m]) / top * 6).rounded()))
                 VStack(spacing: 3) {
                     ForEach(0..<6, id: \.self) { row in
-                        RoundedRectangle(cornerRadius: 1.5).fill(6 - row <= lit ? Board.accent : Board.cell).frame(width: 13, height: 6)
+                        RoundedRectangle(cornerRadius: 1.5).fill(6 - row <= lit ? tint : Board.cell).frame(width: 13, height: 6)
                     }
                     Text(verbatim: m < labels.count ? labels[m] : "").font(Board.mono(9)).foregroundStyle(Board.dim)
                 }
@@ -191,15 +193,16 @@ struct BoardFlow: Layout {
 /// Country codes as passport stamps, each a little askew.
 struct Stamps: View {
     let codes: [String]
+    var tint: Color = Board.accent
 
     var body: some View {
         BoardFlow {
             ForEach(codes, id: \.self) { code in
                 let tilt = Double(code.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 9 - 4)
                 Text(verbatim: code)
-                    .font(Board.mono(12, .semibold)).foregroundStyle(Board.accent)
+                    .font(Board.mono(12, .semibold)).foregroundStyle(tint)
                     .padding(.horizontal, 7).padding(.vertical, 4)
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Board.accent, lineWidth: 1.5))
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(tint, lineWidth: 1.5))
                     .rotationEffect(.degrees(tilt))
             }
         }
@@ -239,10 +242,18 @@ extension FlightStats {
     var east: FlightEndpoint? { endpoints.max { ($0.lon ?? 0) < ($1.lon ?? 0) } }
     var west: FlightEndpoint? { endpoints.min { ($0.lon ?? 0) < ($1.lon ?? 0) } }
 
-    /// Local time of departure at the departure airport, where known.
+    /// Local time of departure at the departure airport. A flight without times still has its day – the day at
+    /// the departure airport, as it is written in the flight – so it counts for months and weekdays; only its hour
+    /// stays unknown.
     private func localDeparture(_ f: Flight) -> DateComponents? {
-        guard let dep = f.departure.best ?? f.departure.scheduled else { return nil }
         var cal = Calendar(identifier: .gregorian)
+        guard let dep = f.departure.best ?? f.departure.scheduled else {
+            cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+            let parts = f.date.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]),
+                  let noon = cal.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) else { return nil }
+            return cal.dateComponents([.year, .month, .day, .weekday], from: noon)
+        }
         cal.timeZone = f.departure.tz
         return cal.dateComponents([.year, .month, .day, .weekday, .hour], from: dep)
     }
@@ -250,16 +261,21 @@ extension FlightStats {
     /// The day with the most flights – only worth a row from two flights on.
     var busiestDay: (day: String, count: Int)? {
         var counts: [String: Int] = [:]
-        var sample: [String: Date] = [:]
+        var sample: [String: DateComponents] = [:]
         for f in flights {
             guard let c = localDeparture(f), let y = c.year, let m = c.month, let d = c.day else { continue }
             let key = "\(y)-\(m)-\(d)"
             counts[key, default: 0] += 1
-            sample[key] = f.sortDate
+            sample[key] = c
         }
+        // the day as it was at the airport, written without a detour over the phone's own time zone
+        var utc = Calendar(identifier: .gregorian)
+        let zone = TimeZone(identifier: "UTC") ?? .current
+        utc.timeZone = zone
         guard let best = counts.max(by: { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }), best.value >= 2,
-              let date = sample[best.key] else { return nil }
-        return (date.formatted(.dateTime.day().month(.abbreviated).year()), best.value)
+              let c = sample[best.key],
+              let noon = utc.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: 12)) else { return nil }
+        return (noon.formatted(Date.FormatStyle(timeZone: zone).day().month(.abbreviated).year()), best.value)
     }
 
     /// Minutes late at arrival, for flights whose planned and real arrival are both known.
@@ -371,23 +387,31 @@ struct StatsView: View {
     @State private var showStays = false
     @State private var listing = false
     @State private var editing: TravelBooking?
+    @State private var reviewing: YearReviewData?
 
-    private var calendar: Calendar { Calendar.current }
+    private var calendar: Calendar { YearReview.calendar }
     private var today: Int {
         let now = Date()
         return Int(floor((now.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for: now))) / 86400))
     }
 
     private var years: [Int] {
-        let flights = store.flights.map { calendar.component(.year, from: $0.sortDate) }
+        let flights = store.flights.map { YearReview.year(of: $0) }
         let stays = BookingStore.shared.bookings.map { calendar.component(.year, from: $0.startDay) }
         return Set(flights + stays).filter { $0 > 1970 }.sorted(by: >)
     }
 
     private var stats: FlightStats {
         var base = (includeUpcoming ? store.flights : store.past).filter { $0.normalizedStatus != .canceled }
-        if let year { base = base.filter { calendar.component(.year, from: $0.sortDate) == year } }
+        if let year { base = base.filter { YearReview.year(of: $0) == year } }
         return FlightStats(flights: base)
+    }
+
+    /// The review of a whole year, when one is on offer (see `YearReview.offered`) and that year has something to show.
+    private var review: YearReviewData? {
+        guard let offered = YearReview.offered(selected: year) else { return nil }
+        let data = YearReviewData.make(year: offered, flights: store.flights)
+        return data.hasContent ? data : nil
     }
 
     /// Bookings that lie within one of the trips. Mails also bring bookings of other people or ones never taken;
@@ -412,6 +436,7 @@ struct StatsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
                 header
+                if let review { YearReviewBanner(year: review.year) { reviewing = review } }
                 if showStays { stayBoard(stayStats) } else { flightBoard(stats) }
             }
             .padding(.horizontal, 18)
@@ -421,6 +446,7 @@ struct StatsView: View {
         .scrollIndicators(.hidden)
         .background(Board.bg.ignoresSafeArea())
         .sheet(item: $editing) { BookingEditor(booking: $0) }
+        .fullScreenCover(item: $reviewing) { YearReviewView(data: $0).preferredColorScheme(.dark) }
     }
 
     /// Every stay that is counted, to open and correct or delete.
@@ -562,7 +588,8 @@ struct StatsView: View {
     private func newCountries(_ s: FlightStats) -> [String] {
         guard let year else { return [] }
         let before = FlightStats(flights: store.flights.filter {
-            $0.normalizedStatus != .canceled && calendar.component(.year, from: $0.sortDate) < year
+            let theirs = YearReview.year(of: $0)       // a date that cannot be read belongs to no year
+            return $0.normalizedStatus != .canceled && theirs > 1970 && theirs < year
         }).countries
         return s.countries.subtracting(before).sorted()
     }

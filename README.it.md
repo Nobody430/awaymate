@@ -281,7 +281,8 @@ e "Conta i pianificati" valgono per entrambe.
 | Aerei | numero di modelli, lo stesso aereo (per marche di immatricolazione) volato più di una volta, modelli più frequenti |
 | Riepilogo | un'immagine con le cifre principali da condividere |
 
-I voli cancellati non contano mai. Per i voli senza orari noti il tempo in volo viene stimato dalla distanza.
+I voli cancellati non contano mai. Un volo appartiene all'anno in corso all'aeroporto di partenza.
+Per i voli senza orari noti il tempo in volo viene stimato dalla distanza.
 
 **In viaggio**
 
@@ -298,6 +299,30 @@ I voli cancellati non contano mai. Per i voli senza orari noti il tempo in volo 
 
 Vengono contati solo gli alloggi e gli spostamenti che **rientrano in uno dei tuoi viaggi**. Le e-mail portano anche prenotazioni
 di altre persone o mai utilizzate; fuori da un viaggio erano invisibili e non si potevano correggere, quindi non contano più.
+
+**Il riepilogo dell'anno**
+
+Dal 1º dicembre in cima alla scheda Statistiche c'è un banner "Il tuo anno di viaggi …". A gennaio mostra l'anno appena
+concluso, e per ogni anno precedente compare non appena scegli il chip di quell'anno. Apre una serie di schede a tutto
+schermo da sfogliare: tocca a destra per la successiva, a sinistra per la precedente, scorri verso il basso per chiudere.
+
+| Scheda | Cosa mostra |
+|---|---|
+| Inizio | l'anno, primo e ultimo volo |
+| Voli | numero di voli, quanti sono ancora in programma, mese più intenso, più voli in un giorno, voli per mese |
+| Distanza | chilometri, giri della Terra, quota del tragitto verso la Luna, tempo in volo, media per volo |
+| Tratte | le tratte e gli aeroporti dell'anno sulla mappa a punti |
+| Paesi | numero di paesi, i loro codici come timbri, i paesi nuovi in quell'anno, continenti |
+| Record | volo più lungo e più corto, aeroporto più a nord / a sud / a est / a ovest, ritardo maggiore |
+| Più spesso | compagnia, aeroporto, tratta, tipo di aereo, giorno preferito |
+| Puntualità | quota di arrivi con meno di 15 minuti di ritardo, tempo perso per i ritardi, ritardo maggiore |
+| In viaggio | notti fuori casa, quota dell'anno, viaggi, viaggio più lungo, soggiorno più lungo, città, notti in camper |
+| Riassunto | le cifre principali dell'anno su un'unica scheda |
+
+Il riepilogo riguarda l'anno intero: i voli e le notti **ancora in programma contano sempre**, comunque sia impostato
+"Conta i pianificati"; i voli cancellati mai. Una scheda viene omessa quando non c'è nulla da dire (la puntualità, per
+esempio, richiede tre voli con orari noti). Ogni scheda si può condividere come immagine nel formato di uno schermo di
+telefono (1080 × 1920).
 
 ## La mappa da grattare
 
@@ -360,7 +385,9 @@ In modalità nerd, con una casella di posta collegata:
 - **File calendario** (.ics) di un viaggio.
 - **Link di stato** (con il tuo server): una pagina nel browser, senza bisogno dell'app, nella lingua di chi la riceve: orari
   con ritardo, gate, terminal, nastro bagagli, mappa live con la posizione dell'aereo, e altitudine, velocità e distanza
-  rimanente durante il volo. Il link non si può indovinare, può essere revocato, finisce quando elimini il volo e
+  rimanente durante il volo. Sotto c'è la **cronologia**: ogni notifica che il server ha inviato per questo volo (gate,
+  nuovo orario di partenza, imbarco, uscita dal gate, decollo, atterraggio, nastro bagagli, cancellazione), con il suo
+  orario, la più recente in alto. Il link non si può indovinare, può essere revocato, finisce quando elimini il volo e
   scade da solo un giorno dopo l'atterraggio.
 - **Link del viaggio** (con il tuo server): una pagina per un intero viaggio con tutti i voli e gli alloggi in ordine, dove
   si trova il viaggiatore in questo momento e la pagina live di ogni volo. Mostra nomi, città e date degli alloggi – niente
@@ -647,7 +674,7 @@ tedesco; le altre lingue vengono generate da `l10n/`.
 | `Skylog/Invite.swift`, `IMAPMail.swift` | inviti; lettura di una casella via IMAP |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | avvisi del viaggio, dati sui paesi, file calendario; checklist prima della partenza, PDF della checklist, indirizzo del connettore; profilo di viaggio e dettatura |
 | `Skylog/Views/` | tutte le viste; `TripTimeline.swift` (sequenza del viaggio, tappe, link del viaggio, corse), `BookingManage.swift` (editor delle prenotazioni, link di gestione), `KeyGuides.swift` (le guide nell'app), `SimpleMode.swift` (modalità semplice e nerd, pagina di benvenuto) |
-| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistiche nello stile tabellone: componenti, cifre per voli e alloggi, l'immagine di riepilogo |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift`, `YearReview.swift` | statistiche nello stile tabellone: componenti, cifre per voli e alloggi, l'immagine di riepilogo, il riepilogo dell'anno |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | la mappa del mondo a punti e la mappa da grattare costruita su di essa |
 | `Skylog/Views/TripExtrasViews.swift` | avvisi del viaggio, scheda dell'indirizzo, info paese, scheda di accesso, la scheda "Adesso" e la sua azione di Comandi Rapidi |
 | `/site/worker.mjs` | manda su https le richieste http al sito web |
