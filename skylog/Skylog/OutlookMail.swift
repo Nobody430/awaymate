@@ -72,6 +72,8 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
 
     func signOut() {
         Keychain.set(nil, for: Self.refreshKey)
+        // another mailbox: what was left to read belonged to the old one
+        for k in ["mailBacklog", "mailCancelled"] { UserDefaults.standard.removeObject(forKey: k) }
         accessToken = nil
         expiry = .distantPast
     }

@@ -17,11 +17,15 @@ enum IMAPAccount {
         d.set(host, forKey: "imapHost")
         d.set(port, forKey: "imapPort")
         Keychain.set(password, for: "imapPassword")
+        // another mailbox: what was left to read belonged to the old one
+        for k in ["mailBacklog", "mailCancelled"] { d.removeObject(forKey: k) }
     }
 
     static func disconnect() {
         for k in ["imapUser", "imapHost", "imapPort"] { d.removeObject(forKey: k) }
         Keychain.set(nil, for: "imapPassword")
+        // another mailbox: what was left to read belonged to the old one
+        for k in ["mailBacklog", "mailCancelled"] { d.removeObject(forKey: k) }
     }
 
     enum Kind { case plain, appPassword, enableFirst, microsoft }

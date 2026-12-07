@@ -81,7 +81,7 @@ struct SkylogApp: App {
             // flights first – the background budget is only ~30 s
             await TravelMode.shared.evaluate(FlightStore.shared)
             await FlightStore.shared.refreshActive(notify: true)
-            await MailWatcher.check(store: FlightStore.shared)
+            await MailWatcher.check(store: FlightStore.shared, rounds: false)
         }
     }
 }

@@ -32,6 +32,14 @@ enum MailWatcher {
         }
     }
 
+    /// What newer mails called off while older ones are still unread: booking codes of cancelled stays and
+    /// "number|day" of cancelled flights. The older stretches of a full mailbox are read after the newer ones, and
+    /// a confirmation found there must not bring back what a later mail cancelled.
+    private static var calledOff: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "mailCancelled") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue.sorted().suffix(300)), forKey: "mailCancelled") }
+    }
+
     /// Shown in the settings so a silently failing watcher is noticed.
     static var lastError: String? { UserDefaults.standard.string(forKey: "mailWatchError") }
     private static func seenFailure(_ e: Error) {
@@ -56,7 +64,9 @@ enum MailWatcher {
         return String(localized: "Neu aus deinen Mails: \(flights) Flüge, \(bookings) Buchungen (neu oder geändert).")
     }
 
-    static func check(store: FlightStore, force: Bool = false, rescanDays: Int? = nil) async {
+    /// `rounds: false` – only the new mails, not the older stretches of a full mailbox (the background refresh has
+    /// some thirty seconds: a round started there is cut off, thrown away and paid for again).
+    static func check(store: FlightStore, force: Bool = false, rescanDays: Int? = nil, rounds older: Bool = true) async {
         // the manual check (force) also works when the automatic one is switched off
         // not while the stored flights could not be read yet: every known flight would look new
         guard enabled || force, MailBox.isConnected, !running, !StoreLock.waiting else { return }
@@ -71,6 +81,8 @@ enum MailWatcher {
         let since = rescanDays.map { Date().addingTimeInterval(-Double($0) * 86400) }
             ?? (lastCheck ?? Date().addingTimeInterval(-7 * 86400)).addingTimeInterval(-10 * 60)
         let rescan = rescanDays != nil
+        // (nothing older is waiting: what earlier mails called off need not be kept any longer)
+        if backlog == nil, !calledOff.isEmpty { calledOff = [] }
         let first = await pass(store: store, since: since, before: nil, rescan: rescan, newest: true)
         // A very full mailbox is read newest first, as far as the reader gets. The older mails are not given up: the
         // stretch that is left is remembered and read in further rounds – one with every check, several when the
@@ -83,7 +95,7 @@ enum MailWatcher {
                               rescan: rescan || known?.rescan == true)
         }
         // (not while the newest mails are still open: the mailbox did not answer, or a mail is to be tried again)
-        guard first.settled else { return }
+        guard first.settled, older else { return }
         var rounds = force ? 4 : 1
         while rounds > 0, let left = backlog {
             rounds -= 1
@@ -154,6 +166,21 @@ enum MailWatcher {
                 }
                 candidates = result.flights
                 for b in result.bookings {
+                    let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
+                    if b.cancelled, code.count >= 4 { calledOff.insert(code) }
+                    // An older stretch, read after the newer mails: what is stored is the newer word. A confirmation
+                    // from back then must not bring back a stay that was cancelled since, nor put the dates of
+                    // before next to a stay that was moved since (same code and name, other dates).
+                    if !newest, !b.cancelled, code.count >= 4 {
+                        let since = BookingStore.shared.bookings.contains {
+                            $0.kind == b.kind && !$0.cancelled && !$0.isSame(as: b) && $0.name.lowercased() == b.name.lowercased()
+                                && $0.bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code
+                        }
+                        if calledOff.contains(code) || since {
+                            DiagLog.add("mail", "Ältere Mail zu einer seither geänderten oder stornierten Buchung übergangen")
+                            continue
+                        }
+                    }
                     // a mail about a stay that is already there (a reminder, a receipt, an update) is no new booking
                     // (a stay kept as cancelled does not count: booked again, it is a new booking)
                     let known = BookingStore.shared.bookings.contains { $0.isSame(as: b) && !$0.cancelled }
@@ -190,7 +217,9 @@ enum MailWatcher {
             let stillBooked = Set(candidates.filter { !$0.cancelled }.map {
                 FlightStore.normalizedNumber($0.number) + "|" + Fmt.apiDate.string(from: $0.date) })
             for c in candidates {
+                let flightKey = FlightStore.normalizedNumber(c.number) + "|" + Fmt.apiDate.string(from: c.date)
                 if c.cancelled {
+                    calledOff.insert(flightKey)
                     if var existing = store.flights.first(where: {
                         FlightStore.normalizedNumber($0.number) == FlightStore.normalizedNumber(c.number) && $0.date == Fmt.apiDate.string(from: c.date) }),
                        existing.normalizedStatus != .canceled {
@@ -223,10 +252,17 @@ enum MailWatcher {
                 // asks to read the mails again, which is the way to get a flight back that was deleted by mistake
                 guard rescan || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
                       !store.contains(number: c.number, date: c.date),
+                      newest || !calledOff.contains(flightKey),          // (cancelled by a newer mail, see `calledOff`)
                       var flight = await ImportView.manualFlight(c) else { continue }
                 let route = String(localized: "\(flight.number) \(flight.departure.displayCity) → \(flight.arrival.displayCity) am \(Fmt.day(c.date))")
                 // Re-booking: same booking code, the old flight is no longer in the mail
                 if let old = store.rebookedFlight(for: flight, stillBooked: stillBooked) {
+                    // In an older stretch it is the other way round: the stored flight is what a newer mail booked
+                    // instead of this one. It stays, and the flight of before is not added again.
+                    if !newest {
+                        DiagLog.add("mail", "Ältere Mail zu einem seither umgebuchten Flug übergangen (\(old.number) bleibt)")
+                        continue
+                    }
                     let what = String(localized: "\(old.number) am \(Fmt.day(old.sortDate, old.departure.tz)) wurde umgebucht auf \(route)")
                     if autoAdd {
                         store.delete([old.id], dismiss: false)
@@ -260,7 +296,13 @@ enum MailWatcher {
             DiagLog.add("mail", "FEHLER \(error.localizedDescription)")
             // An answer the AI got wrong costs money each time: after the second failure these mails are left alone.
             // Network trouble, overload and a bad key cost nothing and are simply tried again.
-            if let f = error as? AIClient.Failure, !f.fatal, !f.retryable { remember(twiceFailed(attempted)) }
+            if let f = error as? AIClient.Failure, !f.fatal, !f.retryable {
+                let given = twiceFailed(attempted)
+                remember(given)
+                // every mail of the stretch that was still open is given up: the stretch is done with. Otherwise a
+                // "read again" would send the same mails round after round and never get to the older ones.
+                if !attempted.isEmpty, Set(given).isSuperset(of: attempted) { settled = true }
+            }
         }
         return (settled, cut)
     }

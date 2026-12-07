@@ -33,14 +33,17 @@ enum CalendarSync {
     /// What is in the calendar and looks like an entry of Awaymate (by the title), by title. Another of the owner's
     /// devices may write the same flights and stays into the same calendar – iCloud carries its entries here – and
     /// this is how they are found: the list of this device's own entries knows nothing of them.
-    private static func written(until end: Date) -> [String: [EKEvent]] {
+    /// Only the calendar this device writes to is looked at: an entry in another one – the calendar of a fellow
+    /// traveller that is shared with this phone – belongs to someone else and is neither taken over nor touched.
+    private static func written(until end: Date, in calendar: EKCalendar) -> [String: [EKEvent]] {
         let from = Date().addingTimeInterval(-3 * 86400)
         // (the calendar looks at four years at most in one go)
         let to = min(max(end, from).addingTimeInterval(2 * 86400), from.addingTimeInterval(4 * 365 * 86400))
         var found: [String: [EKEvent]] = [:]
         for e in store.events(matching: store.predicateForEvents(withStart: from, end: to, calendars: nil)) {
             guard let title = e.title, title.hasPrefix("✈️ ") || title.hasPrefix("🏨 "),
-                  e.calendar?.allowsContentModifications == true else { continue }
+                  e.calendar?.allowsContentModifications == true,
+                  e.calendar?.calendarIdentifier == calendar.calendarIdentifier else { continue }
             found[title, default: []].append(e)
         }
         return found
@@ -81,7 +84,7 @@ enum CalendarSync {
         var others: [String: [EKEvent]] = [:]
         if missing || looked.map({ Date().timeIntervalSince($0) > 600 }) ?? true {
             let last = (ahead.compactMap { $0.arrival.best } + stays.map(\.endDay)).max() ?? Date()
-            others = written(until: last)
+            others = written(until: last, in: calendar)
             looked = Date()
         }
         // which entry belongs to which flight or stay here, and what was removed in this run
@@ -117,7 +120,7 @@ enum CalendarSync {
             // An entry just taken over from another device is taken as it is. And an entry that someone else changed
             // since this device last wrote it – another device that knows more or less, or the traveller by hand –
             // is left alone as long as nothing changed here: two devices must not overwrite each other in turn.
-            if settled.keep != nil, before == nil || settled.removed != nil || wrote[key] == wish {
+            if settled.keep != nil, before == nil || wrote[key] == wish {
                 wrote[key] = wish
                 continue
             }
@@ -159,7 +162,7 @@ enum CalendarSync {
                 continue
             }
             // (taken over or changed by someone else: left alone, as for the flights above)
-            if settled.keep != nil, before == nil || settled.removed != nil || wrote[key] == wish {
+            if settled.keep != nil, before == nil || wrote[key] == wish {
                 wrote[key] = wish
                 continue
             }
