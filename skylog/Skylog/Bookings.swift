@@ -396,6 +396,9 @@ final class BookingStore {
             DiagLog.add("mail", "Zugangshinweis aus einer Mail nicht vorgemerkt: der Schlüsselbund ist gerade nicht verfügbar")
             return
         }
+        // The older word of a mail that this one replaces is done with: should a newer copy of the stay still
+        // carry it (the server's, changed meanwhile elsewhere), it does not come back in place of this one.
+        if let old = stay.accessSealed { AccessSeal.handled(old) }
         stay.accessSealed = sealed
         AccessSeal.unsent(sealed)
         if AccessSeal.announce(sealed) {

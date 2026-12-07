@@ -314,6 +314,10 @@ enum DeviceSync {
                        AccessSeal.read(kept)?.origin == .mail, AccessSeal.read(sealed)?.origin != .mail {
                         b.accessSealed = sealed
                     }
+                    // What was decided here does not wait any longer. This comes before the next step: a note of
+                    // the server's copy that is done with here (decided, or replaced by a mail's newer word) must not
+                    // stand in the way of the one this device still has to send.
+                    if let sealed = b.accessSealed, AccessSeal.wasHandled(sealed) { b.accessSealed = nil }
                     // A note this device took from a mail and has not yet sent up must not get lost when the server's
                     // copy of the stay is the newer one (changed meanwhile by an assistant or another device) – unless
                     // the stay holds that very text here by now (accepted on another device, carried by the keychain).
@@ -321,7 +325,6 @@ enum DeviceSync {
                        AccessSeal.read(sealed)?.text != own {
                         b.accessSealed = sealed
                     }
-                    if let sealed = b.accessSealed, AccessSeal.wasHandled(sealed) { b.accessSealed = nil }
                     // (not announced: a mail's note that says what this device holds already or what was decided
                     // here – another of the owner's devices read the same mail)
                     if let sealed = b.accessSealed, let note = AccessSeal.read(sealed),
@@ -334,6 +337,11 @@ enum DeviceSync {
                                           body: AccessSeal.notice(note.origin, stay: b.name))
                         }
                     }
+                    // A note these steps changed on the copy that won the merge is a change of the stay like any
+                    // other. Without a newer time the store would keep its own copy (same time, the other note), the
+                    // server would hold a different one, and the sync would start again every few seconds without
+                    // ever getting there; other devices holding the same time would not take the change either.
+                    if b.accessSealed != booking.accessSealed { b.modified = Date() }
                     return b
                 }
                 var up = merged
