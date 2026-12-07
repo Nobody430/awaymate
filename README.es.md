@@ -280,7 +280,8 @@ los planificados" se aplican a las dos.
 | Aviones | número de tipos, el mismo avión (por matrícula) en el que has volado más de una vez, tipos más frecuentes |
 | Resumen | una imagen con las cifras principales para compartir |
 
-Los vuelos cancelados nunca cuentan. En los vuelos sin horas conocidas, el tiempo en el aire se estima a partir de la distancia.
+Los vuelos cancelados nunca cuentan. Un vuelo pertenece al año que rige en el aeropuerto de salida.
+En los vuelos sin horas conocidas, el tiempo en el aire se estima a partir de la distancia.
 
 **De viaje**
 
@@ -297,6 +298,31 @@ Los vuelos cancelados nunca cuentan. En los vuelos sin horas conocidas, el tiemp
 
 Solo se cuentan los alojamientos y trayectos que **están dentro de uno de tus viajes**. Los correos también traen reservas de otras personas o
 que nunca se usaron; fuera de un viaje eran invisibles y no se podían corregir, así que ya no cuentan.
+
+**El resumen del año**
+
+A partir del 1 de diciembre aparece arriba en la pestaña Estadísticas un banner "Tu año de viajes …". En enero muestra el año
+que acaba de terminar, y para cualquier año anterior aparece en cuanto eliges el chip de ese año. Abre una serie de tarjetas a
+pantalla completa para ir pasando: toca a la derecha para la siguiente, a la izquierda para la anterior, desliza hacia abajo para
+cerrar.
+
+| Tarjeta | Qué muestra |
+|---|---|
+| Inicio | el año, primer y último vuelo |
+| Vuelos | número de vuelos, cuántos están aún previstos, mes más intenso, más vuelos en un día, vuelos por mes |
+| Distancia | kilómetros, vueltas a la Tierra, parte del camino a la Luna, tiempo en el aire, media por vuelo |
+| Rutas | las rutas y los aeropuertos del año en el mapa de puntos |
+| Países | número de países, sus códigos como sellos, los países nuevos de ese año, continentes |
+| Récords | vuelo más largo y más corto, aeropuerto más al norte / al sur / al este / al oeste, mayor retraso |
+| Lo más frecuente | aerolínea, aeropuerto, ruta, tipo de avión, día preferido |
+| Puntualidad | parte de las llegadas con menos de 15 minutos de retraso, tiempo perdido por retrasos, mayor retraso |
+| De viaje | noches fuera, parte del año, viajes, viaje más largo, estancia más larga, ciudades, noches en autocaravana |
+| Resumen | las cifras principales del año en una sola tarjeta |
+
+El resumen trata del año entero: los vuelos y las noches **aún previstos cuentan siempre**, esté como esté "Contar los
+planificados"; los vuelos cancelados nunca. Una tarjeta se omite cuando no hay nada que decir (la puntualidad, por ejemplo,
+necesita tres vuelos con horas conocidas). Cada tarjeta se puede compartir como imagen con el formato de una pantalla de
+teléfono (1080 × 1920).
 
 ## El mapa para rascar
 
@@ -647,7 +673,7 @@ alemán; los demás idiomas se generan a partir de `l10n/`.
 | `Skylog/Invite.swift`, `IMAPMail.swift` | invitaciones; leer un buzón por IMAP |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | avisos del viaje, datos de los países, archivo de calendario; lista de tareas antes de salir, PDF de la lista, dirección del conector; perfil de viaje y dictado |
 | `Skylog/Views/` | todas las vistas; `TripTimeline.swift` (cronología del viaje, tramos, enlace del viaje, trayectos), `BookingManage.swift` (editor de reservas, enlaces de gestión), `KeyGuides.swift` (las guías de la app), `SimpleMode.swift` (modo sencillo y modo nerd, página de bienvenida) |
-| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | estadísticas con aspecto de panel: componentes, cifras de vuelos y alojamientos, la imagen de resumen |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift`, `YearReview.swift` | estadísticas con aspecto de panel: componentes, cifras de vuelos y alojamientos, la imagen de resumen, el resumen del año |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | el mapamundi de puntos y el mapa para rascar construido sobre él |
 | `Skylog/Views/TripExtrasViews.swift` | avisos del viaje, tarjeta de dirección, info del país, tarjeta de acceso, la tarjeta "Ahora" y su acción de Atajos |
 | `/site/worker.mjs` | envía a https las peticiones http a la web |

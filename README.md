@@ -279,7 +279,8 @@ planned ones" apply to both.
 | Aircraft | number of types, the same aircraft (by registration) flown more than once, most frequent types |
 | Review | a picture of the main figures to share |
 
-Cancelled flights never count. Flights without known times are estimated from the distance for the time in the air.
+Cancelled flights never count. A flight belongs to the year at its departure airport. Flights without known times
+are estimated from the distance for the time in the air.
 
 **On the road**
 
@@ -296,6 +297,30 @@ Cancelled flights never count. Flights without known times are estimated from th
 
 Only stays and rides that **lie within one of your trips** are counted. Emails also bring bookings of other people or
 ones never taken; outside a trip they were invisible and could not be corrected, so they no longer count.
+
+**The year in review**
+
+From 1 December a banner "Your travel year …" stands at the top of the Statistics tab. In January it shows the year
+that has just ended, and for any earlier year it appears as soon as you pick that year's chip. It opens a series of
+cards, full screen, to tap through: tap right for the next one, left for the previous one, wipe down to close.
+
+| Card | What it shows |
+|---|---|
+| Start | the year, first and last flight |
+| Flights | number of flights, how many are still planned, busiest month, most flights in one day, flights per month |
+| Distance | kilometres, times round the Earth, share of the way to the Moon, time in the air, average per flight |
+| Routes | the routes and airports of the year on the map of dots |
+| Countries | number of countries, their codes as stamps, the countries new in that year, continents |
+| Records | longest and shortest flight, northernmost / southernmost / easternmost / westernmost airport, longest delay |
+| Most often | airline, airport, route, aircraft type, favourite weekday |
+| Punctuality | share of arrivals less than 15 minutes late, time lost to delays, longest delay |
+| On the road | nights away, share of the year, trips, longest trip, longest stay, cities, nights by camper |
+| Summary | the main figures of the year on one card |
+
+The review is about the whole year: flights and nights that are **still planned always count**, whatever "count
+planned ones" is set to; cancelled flights never do. A card is left out when there is nothing to say on it
+(punctuality, for example, needs three flights with known times). Every card can be shared as a picture in the format
+of a phone screen (1080 × 1920).
 
 ## The scratch map
 
@@ -636,7 +661,7 @@ German; the other languages are generated from `l10n/`.
 | `Skylog/Invite.swift`, `IMAPMail.swift` | invitations; reading a mailbox over IMAP |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | trip hints, country facts, calendar file; checklist before leaving, checklist PDF, connector address; travel profile and dictation |
 | `Skylog/Views/` | all views; `TripTimeline.swift` (trip timeline, legs, trip link, rides), `BookingManage.swift` (booking editor, manage links), `KeyGuides.swift` (the guides in the app), `SimpleMode.swift` (simple and nerd mode, welcome page) |
-| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistics in the board look: components, figures for flights and stays, the review picture |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift`, `YearReview.swift` | statistics in the board look: components, figures for flights and stays, the review picture, the year in review |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | the dotted world map and the scratch map built on it |
 | `Skylog/Views/TripExtrasViews.swift` | trip hints, address card, country info, access card, the "Now" card and its Shortcuts action |
 | `/site/worker.mjs` | sends the website's http requests on to https |

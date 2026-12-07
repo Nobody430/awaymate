@@ -132,6 +132,8 @@
 ". Hinzufügen?" = ". Add?";
 ". In Awaymate ersetzt." = ". Replaced in Awaymate.";
 "1 CHF =" = "1 CHF =";
+"1 Nacht" = "1 night";
+"1 Tag" = "1 day";
 "1. Google Maps öffnen und oben rechts dein Profilbild antippen." = "1. Open Google Maps and tap your profile picture at the top right.";
 "15–20 Prozent" = "15–20 percent";
 "2. Einstellungen → Persönliche Inhalte → Zeitachsendaten exportieren." = "2. Settings → Personal content → Export Timeline data.";
@@ -211,6 +213,7 @@
 "Alles eingepackt" = "Everything packed";
 "Alles erledigt" = "All done";
 "Alles gut – genug Zeit für deinen Abflug" = "All good – plenty of time for your departure";
+"Alles, was %@ auf deiner Abflugtafel stand." = "Everything that was on your departure board in %@.";
 "Allianz" = "Alliance";
 "Als Bild teilen" = "Share as image";
 "Als PDF drucken oder teilen" = "Print or share as PDF";
@@ -416,6 +419,8 @@
 "Dein Pass läuft am %@ ab, also vor dem Ende dieser Reise." = "Your passport expires on %@, before the end of this trip.";
 "Dein Platz ist auf der Schattenseite 👍" = "Your seat is on the shady side 👍";
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Your seat is on the sunny side – pack sunglasses 😎";
+"Dein Reisejahr" = "Your travel year";
+"Dein Reisejahr %@" = "Your travel year %@";
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Your server does not know the connector yet. It has to be updated first.";
 "Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Your server does not know an access key for flight data yet. Open the app once with your keys entered so they are passed on.";
 "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin." = "Your server says it can now be reached at %@. Only accept this if you moved it yourself: your server password and your flights will then go there.";
@@ -427,6 +432,7 @@
 "Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Your flights and trips in one place. Three quick details and you are ready.";
 "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "Your flights will then be sent to the server %@ so it can look them up for you. Only accept invitations from people you know.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Your home stop (e.g. Frauenfeld)";
+"Deine Strecken" = "Your routes";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "You’ll find the link in the confirmation email (“Manage booking”). Without a link the app opens the provider’s bookings page.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "The assistant works with the state of the last device sync. The menus of Claude and ChatGPT change often and may be named differently. Whoever had connected the connector with the earlier secret address adds it again with this address.";
 "Der Assistent darf ändern" = "The assistant may make changes";
@@ -436,6 +442,7 @@
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Flight %@, which was due to bring your aircraft, has been cancelled. Possible delay or aircraft change.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "The flight counted as cancelled; the flight data lists it again. If you are not on it, delete it in Awaymate.";
 "Der Flug wurde umgeleitet." = "The flight was diverted.";
+"Der Jahresrückblick zum Durchtippen" = "Your year recap, card by card";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "The AI service refused the request (%@).";
 "Der Mailserver antwortet nicht." = "The mail server does not answer.";
 "Der Mailserver hat abgelehnt: %@" = "The mail server refused: %@";
@@ -553,6 +560,7 @@
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Diet, health, habits, documents …";
 "Ersetzen" = "Replace";
 "Erstellt eine Seite auf deinem Server, die den Flugstatus live zeigt. Wer den Link hat, kann sie sehen." = "Creates a page on your server that shows the flight status live. Anyone with the link can see it.";
+"Erster Flug" = "First flight";
 "Erster und letzter Reisetag mitgezählt." = "First and last day of the trip included.";
 "Erstflug/Auslieferung: %@ · Seriennr. %@" = "First flight/delivery: %@ · Serial no. %@";
 "Erwartet" = "Expected";
@@ -572,6 +580,7 @@
 "FlightAware API-Key" = "FlightAware API key";
 "FlightAware AeroAPI, Stufe „Personal“: monatliches Gratis-Guthaben, danach Abrechnung pro Abfrage (Preis je nach Abfrage). Sehr zuverlässige Zeiten, Gates und Gepäckbänder. Jeder Flughafen wird nur einmal abgefragt und dann gespeichert. Tipp: In FlightAware ein monatliches Ausgabenlimit setzen." = "FlightAware AeroAPI, “Personal” tier: monthly free credit, then billed per request (price depends on the request). Very reliable times, gates and baggage belts. Each airport is queried only once and then cached. Tip: set a monthly spending limit in FlightAware.";
 "FlightAware-Key (5 $ Guthaben/Monat)" = "FlightAware key ($5 credit/month)";
+"Flug" = "Flight";
 "Flug eintragen" = "Enter flight";
 "Flug hinzufügen" = "Add flight";
 "Flug löschen" = "Delete flight";
@@ -585,9 +594,11 @@
 "Flugdaten über RapidAPI. Der Basic-Plan ist gratis, hat aber nur wenige Abfragen pro Monat." = "Flight data via RapidAPI. The Basic plan is free but only has a few requests per month.";
 "Flugdetails" = "Flight details";
 "Flugfunk mithören" = "Listen to air traffic radio";
+"Flughafen" = "Airport";
 "Flughäfen" = "Airports";
 "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch." = "Flight list → + → “Import from emails” → “Sign in with Outlook & search”. Awaymate goes through the whole mailbox.";
 "Flugnummer, z.B. LX1612" = "Flight number, e.g. LX1612";
+"Flugstrecke" = "Route";
 "Flugsuche, Live-Status und Mitteilungen laufen über den Server der Person, die dich eingeladen hat. Deine Flüge werden dafür dorthin übermittelt." = "Flight search, live status and notifications run through the server of the person who invited you. Your flights are sent there for that.";
 "Flugzeit" = "Flight time";
 "Flugzeug" = "Aircraft";
@@ -718,6 +729,7 @@
 "Im Dashboard einmal „Workers & Pages“ öffnen (legt deine workers.dev-Adresse an). Rechts steht die „Account ID“ – kopieren." = "In the dashboard, open “Workers & Pages” once (this creates your workers.dev address). The “Account ID” is shown on the right – copy it.";
 "Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen." = "In the travel profile (Settings) you tell the app once what you always need. The AI adds what fits the destination, weather and length of this trip. Swipe left to delete an item.";
 "Im Schnitt" = "On average";
+"Im Schnitt pro Flug" = "Average per flight";
 "Im Web suchen" = "Search the web";
 "Import fehlgeschlagen: %@" = "Import failed: %@";
 "Importiere %lld/%lld: %@ …" = "Importing %lld/%lld: %@ …";
@@ -810,6 +822,7 @@
 "Leichte Verspätungen gemeldet" = "Minor delays reported";
 "Letzte 30 Tage erneut lesen" = "Read the last 30 days again";
 "Letzte Mail-Prüfung fehlgeschlagen – %@" = "Last email check failed – %@";
+"Letzter Flug" = "Last flight";
 "Liebster Wochentag" = "Favourite weekday";
 "Link entfernen" = "Remove link";
 "Link zur Buchung" = "Link to the booking";
@@ -857,6 +870,7 @@
 "Mein Flug %@ nach %@ startet um %@" = "My flight %@ to %@ departs at %@";
 "Mein Flug %@ wurde leider annulliert – melde mich gleich." = "Unfortunately my flight %@ has been cancelled – I'll be in touch shortly.";
 "Mein Flugjahr %@" = "My year in flights %@";
+"Mein Reisejahr %@" = "My travel year %@";
 "Meine %lld persönlichen Dinge ergänzen" = "Add my %lld personal items";
 "Meine Dinge mit KI ableiten" = "Derive my items with AI";
 "Meine Flüge" = "My flights";
@@ -897,6 +911,7 @@
 "Nach" = "To";
 "Nach (Code, z.B. BKK)" = "To (code, e.g. BKK)";
 "Nachbarn oder Familie informieren, Schlüssel abgeben" = "Tell neighbours or family, leave a key";
+"Nacht auswärts" = "Night away";
 "Nachts (22–5 Uhr)" = "Night (22–5)";
 "Name" = "Name";
 "Name (z.B. Buenos Aires)" = "Name (e.g. Buenos Aires)";
@@ -922,6 +937,7 @@
 "Nicht abgedeckt" = "Not covered";
 "Nicht prüfbar" = "Cannot be checked";
 "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Nothing found. Try the address, or the name in the local language.";
+"Noch geplant" = "Still to come";
 "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen." = "No push token yet – allow notifications and reopen the app.";
 "Noch keine Flüge" = "No flights yet";
 "Noch keine Reisen." = "No trips yet.";
@@ -1133,6 +1149,8 @@
 "Stellplatz" = "Camper pitch";
 "Strecke" = "Distance";
 "Strecken" = "Routes";
+"Städte" = "Cities";
+"Stärkster Monat" = "Busiest month";
 "Suche „%@“ … (%lld Mails geprüft)" = "Searching “%@” … (%lld emails checked)";
 "Suche „%@“ … (%lld Mails)" = "Searching “%@” … (%lld emails)";
 "Suche …" = "Searching …";
@@ -1169,6 +1187,7 @@
 "Tippe auf eine Antwort, um sie zu ändern." = "Tap an answer to change it.";
 "Tippe den Namen der Stadt und wähle den Flughafen aus der Liste." = "Type the name of the city and pick the airport from the list.";
 "Tippe in Awaymate auf %@ für den Weg vom Flughafen zum Hotel." = "Tap %@ in Awaymate for the route from the airport to the hotel.";
+"Tippe rechts für die nächste Karte, links für die vorherige." = "Tap right for the next card, left for the previous one.";
 "Tipps" = "Tips";
 "Token falsch." = "Wrong token.";
 "Trag deinen ersten Flug ein oder übernimm ihn aus dem Kalender." = "Enter your first flight or take it over from the calendar.";
@@ -1328,6 +1347,7 @@
 "Zurücksetzen" = "Reset";
 "Zusätzlich: Recht auf Erstattung des Tickets oder Ersatzflug sowie Verpflegung/Hotel." = "In addition: right to a ticket refund or replacement flight, plus meals/hotel.";
 "Zwischenstopp" = "stopover";
+"Zählt im Rückblick schon mit" = "Already counted in the recap";
 "Zügig umsteigen." = "Connect quickly.";
 "aufrunden oder 5–10 Prozent" = "round up or 5–10 percent";
 "eSIM / Roaming geprüft" = "eSIM / roaming checked";

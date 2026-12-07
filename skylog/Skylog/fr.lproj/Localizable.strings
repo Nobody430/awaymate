@@ -132,6 +132,8 @@
 ". Hinzufügen?" = ". Ajouter ?";
 ". In Awaymate ersetzt." = ". Remplacé dans Awaymate.";
 "1 CHF =" = "1 CHF =";
+"1 Nacht" = "1 nuit";
+"1 Tag" = "1 jour";
 "1. Google Maps öffnen und oben rechts dein Profilbild antippen." = "1. Ouvre Google Maps et touche ta photo de profil en haut à droite.";
 "15–20 Prozent" = "15–20 pour cent";
 "2. Einstellungen → Persönliche Inhalte → Zeitachsendaten exportieren." = "2. Paramètres → Contenu personnel → Exporter les données de vos trajets.";
@@ -211,6 +213,7 @@
 "Alles eingepackt" = "Tout est emballé";
 "Alles erledigt" = "Tout est fait";
 "Alles gut – genug Zeit für deinen Abflug" = "Tout va bien – assez de temps avant ton départ";
+"Alles, was %@ auf deiner Abflugtafel stand." = "Tout ce qui figurait sur ton tableau des départs en %@.";
 "Allianz" = "Alliance";
 "Als Bild teilen" = "Partager en image";
 "Als PDF drucken oder teilen" = "Imprimer ou partager en PDF";
@@ -416,6 +419,8 @@
 "Dein Pass läuft am %@ ab, also vor dem Ende dieser Reise." = "Ton passeport expire le %@, donc avant la fin de ce voyage.";
 "Dein Platz ist auf der Schattenseite 👍" = "Ton siège est du côté ombre 👍";
 "Dein Platz ist auf der Sonnenseite – Sonnenbrille einpacken 😎" = "Ton siège est du côté soleil – prends tes lunettes de soleil 😎";
+"Dein Reisejahr" = "Ton année de voyage";
+"Dein Reisejahr %@" = "Ton année de voyage %@";
 "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden." = "Ton serveur ne connaît pas encore le connecteur. Il doit d’abord être mis à jour.";
 "Dein Server kennt noch keinen Zugangsschlüssel für Flugdaten. Öffne die App einmal mit eingetragenen Schlüsseln, damit sie übermittelt werden." = "Ton serveur ne connaît pas encore de clé d’accès pour les données de vol. Ouvre l’app une fois avec tes clés saisies pour qu’elles soient transmises.";
 "Dein Server meldet, dass er jetzt unter %@ erreichbar ist. Übernimm das nur, wenn du ihn selbst umgezogen hast: Dein Server-Passwort und deine Flüge gehen dann dorthin." = "Ton serveur indique qu’il est maintenant joignable à %@. N’accepte que si tu l’as déménagé toi-même : ton mot de passe serveur et tes vols iront alors là-bas.";
@@ -427,6 +432,7 @@
 "Deine Flüge und Reisen an einem Ort. Drei kurze Angaben, dann kann es losgehen." = "Tes vols et voyages au même endroit. Trois informations et c’est parti.";
 "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "Vos vols seront alors envoyés au serveur %@ pour qu’il les recherche pour vous. N’acceptez que les invitations de personnes que vous connaissez.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Ton arrêt de domicile (p. ex. Frauenfeld)";
+"Deine Strecken" = "Tes trajets";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "Tu trouveras le lien dans l’e-mail de confirmation (« Gérer la réservation »). Sans lien, l’app ouvre la page des réservations du prestataire.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "L’assistant travaille avec l’état de la dernière synchronisation. Les menus de Claude et ChatGPT changent souvent et peuvent porter d’autres noms. Si tu avais connecté le connecteur avec l’ancienne adresse secrète, ajoute-le à nouveau avec cette adresse.";
 "Der Assistent darf ändern" = "L’assistant peut modifier";
@@ -436,6 +442,7 @@
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Le vol %@, qui devait amener ton avion, est annulé. Retard ou changement d'avion possible.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Le vol était considéré comme annulé ; les données de vol l’annoncent de nouveau. Si tu ne le prends pas, supprime-le dans Awaymate.";
 "Der Flug wurde umgeleitet." = "Le vol a été dérouté.";
+"Der Jahresrückblick zum Durchtippen" = "La rétrospective de l'année, carte après carte";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Le service d'IA a refusé la demande (%@).";
 "Der Mailserver antwortet nicht." = "Le serveur de messagerie ne répond pas.";
 "Der Mailserver hat abgelehnt: %@" = "Le serveur de messagerie a refusé : %@";
@@ -553,6 +560,7 @@
 "Ernährung, Gesundheit, Gewohnheiten, Dokumente …" = "Alimentation, santé, habitudes, documents …";
 "Ersetzen" = "Remplacer";
 "Erstellt eine Seite auf deinem Server, die den Flugstatus live zeigt. Wer den Link hat, kann sie sehen." = "Crée une page sur ton serveur qui affiche le statut du vol en direct. Toute personne ayant le lien peut la voir.";
+"Erster Flug" = "Premier vol";
 "Erster und letzter Reisetag mitgezählt." = "Premier et dernier jour du voyage inclus.";
 "Erstflug/Auslieferung: %@ · Seriennr. %@" = "Premier vol/livraison : %@ · N° de série %@";
 "Erwartet" = "Estimé";
@@ -572,6 +580,7 @@
 "FlightAware API-Key" = "Clé API FlightAware";
 "FlightAware AeroAPI, Stufe „Personal“: monatliches Gratis-Guthaben, danach Abrechnung pro Abfrage (Preis je nach Abfrage). Sehr zuverlässige Zeiten, Gates und Gepäckbänder. Jeder Flughafen wird nur einmal abgefragt und dann gespeichert. Tipp: In FlightAware ein monatliches Ausgabenlimit setzen." = "FlightAware AeroAPI, niveau « Personal » : crédit gratuit mensuel, puis facturation à la requête (prix selon la requête). Heures, portes et tapis à bagages très fiables. Chaque aéroport n'est interrogé qu'une fois, puis mémorisé. Astuce : fixe une limite de dépenses mensuelle dans FlightAware.";
 "FlightAware-Key (5 $ Guthaben/Monat)" = "Clé FlightAware (5 $ de crédit/mois)";
+"Flug" = "Vol";
 "Flug eintragen" = "Saisir un vol";
 "Flug hinzufügen" = "Ajouter un vol";
 "Flug löschen" = "Supprimer le vol";
@@ -585,9 +594,11 @@
 "Flugdaten über RapidAPI. Der Basic-Plan ist gratis, hat aber nur wenige Abfragen pro Monat." = "Données de vol via RapidAPI. Le plan Basic est gratuit, mais ne comprend que peu de requêtes par mois.";
 "Flugdetails" = "Détails du vol";
 "Flugfunk mithören" = "Écouter la radio aérienne";
+"Flughafen" = "Aéroport";
 "Flughäfen" = "Aéroports";
 "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch." = "Liste des vols → + → « Importer depuis les e-mails » → « Se connecter à Outlook et rechercher ». Awaymate parcourt toute la boîte mail.";
 "Flugnummer, z.B. LX1612" = "Numéro de vol, p. ex. LX1612";
+"Flugstrecke" = "Trajet";
 "Flugsuche, Live-Status und Mitteilungen laufen über den Server der Person, die dich eingeladen hat. Deine Flüge werden dafür dorthin übermittelt." = "La recherche de vols, le statut en direct et les notifications passent par le serveur de la personne qui t’a invité. Tes vols y sont transmis pour cela.";
 "Flugzeit" = "Durée du vol";
 "Flugzeug" = "Avion";
@@ -718,6 +729,7 @@
 "Im Dashboard einmal „Workers & Pages“ öffnen (legt deine workers.dev-Adresse an). Rechts steht die „Account ID“ – kopieren." = "Dans le tableau de bord, ouvre une fois « Workers & Pages » (cela crée ton adresse workers.dev). À droite figure l'« Account ID » – copie-le.";
 "Im Reiseprofil (Einstellungen) sagst du der App einmal, was du immer brauchst. Die KI ergänzt dazu, was zu Ziel, Wetter und Dauer dieser Reise passt. Zum Löschen eines Punkts nach links wischen." = "Dans le profil de voyage (Réglages), tu indiques une fois ce dont tu as toujours besoin. L’IA ajoute ce qui convient à la destination, à la météo et à la durée de ce voyage. Balaie vers la gauche pour supprimer un élément.";
 "Im Schnitt" = "En moyenne";
+"Im Schnitt pro Flug" = "En moyenne par vol";
 "Im Web suchen" = "Rechercher sur le web";
 "Import fehlgeschlagen: %@" = "Échec de l'import : %@";
 "Importiere %lld/%lld: %@ …" = "Import %lld/%lld : %@…";
@@ -810,6 +822,7 @@
 "Leichte Verspätungen gemeldet" = "Légers retards signalés";
 "Letzte 30 Tage erneut lesen" = "Relire les 30 derniers jours";
 "Letzte Mail-Prüfung fehlgeschlagen – %@" = "Échec de la dernière vérification des e-mails – %@";
+"Letzter Flug" = "Dernier vol";
 "Liebster Wochentag" = "Jour préféré";
 "Link entfernen" = "Supprimer le lien";
 "Link zur Buchung" = "Lien vers la réservation";
@@ -857,6 +870,7 @@
 "Mein Flug %@ nach %@ startet um %@" = "Mon vol %@ pour %@ décolle à %@";
 "Mein Flug %@ wurde leider annulliert – melde mich gleich." = "Mon vol %@ a malheureusement été annulé – je te recontacte tout de suite.";
 "Mein Flugjahr %@" = "Mon année de vols %@";
+"Mein Reisejahr %@" = "Mon année de voyage %@";
 "Meine %lld persönlichen Dinge ergänzen" = "Ajouter mes %lld affaires personnelles";
 "Meine Dinge mit KI ableiten" = "Déduire mes affaires avec l’IA";
 "Meine Flüge" = "Mes vols";
@@ -897,6 +911,7 @@
 "Nach" = "À";
 "Nach (Code, z.B. BKK)" = "À (code, p. ex. BKK)";
 "Nachbarn oder Familie informieren, Schlüssel abgeben" = "Informer voisins ou famille, laisser une clé";
+"Nacht auswärts" = "Nuit ailleurs";
 "Nachts (22–5 Uhr)" = "Nuit (22 h–5 h)";
 "Name" = "Nom";
 "Name (z.B. Buenos Aires)" = "Nom (p. ex. Buenos Aires)";
@@ -922,6 +937,7 @@
 "Nicht abgedeckt" = "Non couvert";
 "Nicht prüfbar" = "Non vérifiable";
 "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Rien trouvé. Essaie avec l'adresse ou le nom dans la langue du pays.";
+"Noch geplant" = "Encore prévus";
 "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen." = "Pas encore de jeton push – autorise les notifications et rouvre l'app.";
 "Noch keine Flüge" = "Pas encore de vols";
 "Noch keine Reisen." = "Pas encore de voyages.";
@@ -1133,6 +1149,8 @@
 "Stellplatz" = "Aire de camping-car";
 "Strecke" = "Distance";
 "Strecken" = "Trajets";
+"Städte" = "Villes";
+"Stärkster Monat" = "Mois le plus chargé";
 "Suche „%@“ … (%lld Mails geprüft)" = "Recherche « %@ »… (%lld e-mails vérifiés)";
 "Suche „%@“ … (%lld Mails)" = "Recherche « %@ »… (%lld e-mails)";
 "Suche …" = "Recherche …";
@@ -1169,6 +1187,7 @@
 "Tippe auf eine Antwort, um sie zu ändern." = "Touche une réponse pour la modifier.";
 "Tippe den Namen der Stadt und wähle den Flughafen aus der Liste." = "Saisis le nom de la ville et choisis l’aéroport dans la liste.";
 "Tippe in Awaymate auf %@ für den Weg vom Flughafen zum Hotel." = "Dans Awaymate, touche %@ pour le trajet de l'aéroport à l'hôtel.";
+"Tippe rechts für die nächste Karte, links für die vorherige." = "Touche à droite pour la carte suivante, à gauche pour la précédente.";
 "Tipps" = "Conseils";
 "Token falsch." = "Jeton incorrect.";
 "Trag deinen ersten Flug ein oder übernimm ihn aus dem Kalender." = "Saisis ton premier vol ou reprends-le depuis le calendrier.";
@@ -1328,6 +1347,7 @@
 "Zurücksetzen" = "Réinitialiser";
 "Zusätzlich: Recht auf Erstattung des Tickets oder Ersatzflug sowie Verpflegung/Hotel." = "En plus : droit au remboursement du billet ou à un vol de remplacement, ainsi qu'à la restauration/l'hôtel.";
 "Zwischenstopp" = "escale";
+"Zählt im Rückblick schon mit" = "Déjà comptés dans la rétrospective";
 "Zügig umsteigen." = "Ne traîne pas pour la correspondance.";
 "aufrunden oder 5–10 Prozent" = "arrondir ou 5–10 pour cent";
 "eSIM / Roaming geprüft" = "eSIM / roaming vérifié";

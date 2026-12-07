@@ -282,7 +282,8 @@ les prévus » s'appliquent aux deux.
 | Avions | nombre de types, le même avion (par immatriculation) emprunté plus d'une fois, types les plus fréquents |
 | Rétrospective | une image des principaux chiffres à partager |
 
-Les vols annulés ne comptent jamais. Pour les vols sans horaires connus, le temps passé en l'air est estimé à partir de la distance.
+Les vols annulés ne comptent jamais. Un vol appartient à l'année en cours à l'aéroport de départ.
+Pour les vols sans horaires connus, le temps passé en l'air est estimé à partir de la distance.
 
 **En voyage**
 
@@ -299,6 +300,31 @@ Les vols annulés ne comptent jamais. Pour les vols sans horaires connus, le tem
 
 Seuls les hébergements et les trajets qui **se situent dans l'un de tes voyages** sont comptés. Les e-mails apportent aussi des réservations d'autres personnes ou
 des réservations jamais utilisées ; hors d'un voyage, elles étaient invisibles et ne pouvaient pas être corrigées, donc elles ne comptent plus.
+
+**La rétrospective de l'année**
+
+À partir du 1er décembre, une bannière « Ton année de voyage … » figure en haut de l'onglet Statistiques. En janvier, elle montre
+l'année qui vient de se terminer, et pour toute année antérieure elle apparaît dès que tu choisis la pastille de cette année. Elle
+ouvre une série de cartes en plein écran à parcourir : touche à droite pour la suivante, à gauche pour la précédente, glisse vers le
+bas pour fermer.
+
+| Carte | Ce qu'elle montre |
+|---|---|
+| Début | l'année, premier et dernier vol |
+| Vols | nombre de vols, combien sont encore prévus, mois le plus chargé, le plus de vols en un jour, vols par mois |
+| Distance | kilomètres, tours de la Terre, part du chemin vers la Lune, temps passé en l'air, moyenne par vol |
+| Trajets | les trajets et les aéroports de l'année sur la carte de points |
+| Pays | nombre de pays, leurs codes en tampons, les pays nouveaux cette année-là, continents |
+| Records | vol le plus long et le plus court, aéroport le plus au nord / au sud / à l'est / à l'ouest, plus grand retard |
+| Le plus souvent | compagnie, aéroport, trajet, type d'avion, jour préféré |
+| Ponctualité | part des arrivées avec moins de 15 minutes de retard, temps perdu à cause des retards, plus grand retard |
+| En voyage | nuits hors de chez toi, part de l'année, voyages, voyage le plus long, séjour le plus long, villes, nuits en camping-car |
+| Résumé | les principaux chiffres de l'année sur une seule carte |
+
+La rétrospective porte sur l'année entière : les vols et les nuits **encore prévus comptent toujours**, quel que soit le réglage
+de « Compter les prévus » ; les vols annulés jamais. Une carte est omise quand il n'y a rien à en dire (la ponctualité, par exemple,
+demande trois vols aux horaires connus). Chaque carte peut être partagée sous forme d'image au format d'un écran de téléphone
+(1080 × 1920).
 
 ## La carte à gratter
 
@@ -652,7 +678,7 @@ allemand ; les autres langues sont générées à partir de `l10n/`.
 | `Skylog/Invite.swift`, `IMAPMail.swift` | invitations ; lecture d'une boîte mail via IMAP |
 | `Skylog/TripExtras.swift`, `TripPrep.swift`, `TravelProfile.swift` | remarques de voyage, infos sur les pays, fichier calendrier ; checklist avant le départ, PDF de la checklist, adresse du connecteur ; profil de voyage et dictée |
 | `Skylog/Views/` | toutes les vues ; `TripTimeline.swift` (chronologie du voyage, étapes, lien de voyage, courses), `BookingManage.swift` (éditeur de réservation, liens de gestion), `KeyGuides.swift` (les guides dans l'app), `SimpleMode.swift` (mode simple et mode nerd, page de bienvenue) |
-| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift` | statistiques dans le style du tableau : composants, chiffres pour les vols et les hébergements, l'image de la rétrospective |
+| `Skylog/Views/StatsBoard.swift`, `StatsView.swift`, `StatsExtras.swift`, `YearReview.swift` | statistiques dans le style du tableau : composants, chiffres pour les vols et les hébergements, l'image de la rétrospective, la rétrospective de l'année |
 | `Skylog/Views/DotMap.swift`, `AllFlightsMapView.swift` | la carte du monde en points et la carte à gratter construite dessus |
 | `Skylog/Views/TripExtrasViews.swift` | remarques de voyage, carte d'adresse, infos pays, carte d'accès, la carte « Maintenant » et son action Raccourcis |
 | `/site/worker.mjs` | renvoie les requêtes http du site web vers https |
