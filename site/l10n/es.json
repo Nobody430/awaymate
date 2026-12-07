@@ -64,7 +64,6 @@
  "Familie": "Familia",
  "Zu Hause wissen sie Bescheid": "En casa están al tanto",
  "Deine Welt zum Freirubbeln": "Tu mundo para rascar",
- "Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen.": "Cada país en el que has estado se ilumina en el mapa. Además: vuelos, kilómetros, récords, puntualidad y noches de viaje, como en un panel de salidas. Puedes importar los países desde Google Maps.",
  "Automatisch": "Automático",
  "Buchungen tragen sich selbst ein": "Las reservas se anotan solas",
  "Verbinde dein Postfach, und Flüge, Hotels, Mietwagen und Züge aus den Bestätigungsmails erscheinen von selbst in der richtigen Reise. Umbuchungen und Stornos auch.": "Conecta tu buzón y los vuelos, hoteles, coches de alquiler y trenes de los correos de confirmación aparecerán solos en el viaje correcto. Los cambios y las cancelaciones, también.",
@@ -142,5 +141,6 @@
  "Gepäckband, Adresse der Unterkunft, Türcode hinter Face ID, und ein Knopf für ein Taxi oder die Route von dort, wo du gerade stehst.": "Cinta de equipaje, dirección del alojamiento, código de la puerta protegido con Face ID y un botón para un taxi o la ruta desde donde estés.",
  "Die laufende Reise öffnet sich beim heutigen Tag, Vergangenes ist eingeklappt": "El viaje en curso se abre en el día de hoy, lo ya pasado queda plegado",
  "Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.": "Un enlace muestra todo tu viaje o un vuelo en directo en el navegador, sin app: dónde estás ahora, la ruta en un mapa y día a día, en su idioma. Con una invitación, familia y amigos usan la app sin configurar nada.",
- "Widgets für Home- und Sperrbildschirm, auch als Countdown zur nächsten Reise": "Widgets para la pantalla de inicio y la de bloqueo, también como cuenta atrás hasta tu próximo viaje"
+ "Widgets für Home- und Sperrbildschirm, auch als Countdown zur nächsten Reise": "Widgets para la pantalla de inicio y la de bloqueo, también como cuenta atrás hasta tu próximo viaje",
+ "Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen. Im Dezember kommt der Jahresrückblick zum Durchtippen und Teilen.": "Cada país en el que has estado se ilumina en el mapa. Además: vuelos, kilómetros, récords, puntualidad y noches de viaje, como en un panel de salidas. Puedes importar los países desde Google Maps. En diciembre llega el resumen del año, para ir pasando y compartir."
 }
