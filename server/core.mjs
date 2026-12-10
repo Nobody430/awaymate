@@ -445,6 +445,24 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     return null;
   }
 
+  /** The departure FlightAware's answer stands for. Before the aircraft has left, its gate time often stays at the
+   *  planned one while its take-off and arrival estimates already carry the delay (the aircraft is still coming in):
+   *  the planned time plus that delay is then the better answer. Returns { at, late } – `late` (minutes) only when
+   *  the time was worked out here. */
+  function faDeparture(x) {
+    const given = x.actual_out || x.estimated_out || x.scheduled_out || null;
+    const planned = Date.parse(x.scheduled_out || "");
+    if (x.actual_out || x.actual_off || x.cancelled || Number.isNaN(planned)) return { at: given };
+    const late = (est, plan) => { const d = Date.parse(est || "") - Date.parse(plan || ""); return Number.isNaN(d) ? 0 : d; };
+    const off = late(x.estimated_off, x.scheduled_off);
+    const arr = x.estimated_in ? late(x.estimated_in, x.scheduled_in) : late(x.estimated_on, x.scheduled_on);
+    // an arrival estimate moves a little with the route and the wind: it only counts from a quarter of an hour.
+    // Steps of five minutes, so the time does not flicker.
+    const implied = Math.round(Math.max(off >= 10 * MIN ? off : 0, arr >= 15 * MIN ? arr : 0) / (5 * MIN)) * 5 * MIN;
+    if (!implied || planned + implied - Date.parse(given) <= 5 * MIN) return { at: given };
+    return { at: new Date(planned + implied).toISOString().replace(/\.\d{3}Z$/, "Z"), late: implied / MIN };
+  }
+
   async function flightAware(f, key) {
     if (!key) return null;
     try {
@@ -591,7 +609,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       snap.faAt = now;
       fetched = true;
       if (x) {
-        snap.dep = x.actual_out || x.estimated_out || x.scheduled_out || snap.dep;
+        const leaves = faDeparture(x);
+        snap.dep = leaves.at || snap.dep;
         snap.arr = x.actual_in || x.estimated_in || x.scheduled_in || snap.arr;
         snap.faArr = !!(x.actual_in || x.estimated_in);          // an arrival time FlightAware worked out itself
         snap.on = x.actual_on || x.estimated_on || snap.on;      // touch-down (snap.arr is at the gate)
@@ -605,6 +624,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         snap.belt = x.baggage_claim || snap.belt;
         // a delay that was taken back is 0 again (0 is an answer, not a missing one)
         snap.delay = typeof x.departure_delay === "number" ? Math.round(x.departure_delay / 60) : snap.delay || 0;
+        if (leaves.late) snap.delay = leaves.late;
         if (x.diverted) snap.statusKey = "diverted";
         if (x.actual_out && !prev.leftGate) { snap.leftGate = true; snap.statusKey = "leftGate"; msgs.push({ title: ["leftGateTitle"], body: ["leftGateBody", shown(f.number)] }); }
         if (x.actual_off && !prev.inAir && !prev.landed) { snap.inAir = true; snap.statusKey = "inAir"; msgs.push({ title: ["departedTitle", shown(f.number)], body: ["departedEta", { iso: snap.arr, tz: f.arrTz }] }); }

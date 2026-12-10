@@ -632,8 +632,11 @@ final class FlightStore {
         guard !f.isPast else { return false }
         let dep = f.departure.best ?? f.sortDate
         let arr = f.arrival.best ?? dep.addingTimeInterval(4 * 3600)
-        // FlightAware alone only knows flights about 2 days ahead – don't pay for "not found"
-        let horizon: TimeInterval = FlightProvider.current == .flightaware ? 46 * 3600 : 72 * 3600
+        // FlightAware alone only knows flights about 2 days ahead – don't pay for "not found". That is also the case
+        // with both sources while AeroDataBox is out (quota used up): FlightAware was asked every hour for a flight
+        // three days ahead and answered "not found" thirty times.
+        let faAlone = FlightProvider.current == .flightaware || (FlightProvider.current == .both && !FlightData.adbAvailable)
+        let horizon: TimeInterval = faAlone ? 46 * 3600 : 72 * 3600
         guard dep < now.addingTimeInterval(horizon), arr > now.addingTimeInterval(-90 * 60) else { return false }
         if let a = attempts[f.id] {
             let backoff = force ? 60 : min(3600, 300 * pow(2, Double(a.fails - 1)))
@@ -674,7 +677,7 @@ final class FlightStore {
             for f in flights.filter({ isDue($0, force: force, now: now) }) {
                 do { try await refresh(f.id, notify: notify) } catch {
                     lastError = error.localizedDescription
-                    DiagLog.add("refresh", "Abbruch der Runde: \(error.localizedDescription)")
+                    DiagLog.add("refresh", "\(f.number) übersprungen: \(error.localizedDescription)")
                     if case APIError.rateLimited = error {
                         ratePausedUntil = Date().addingTimeInterval(120)   // per-minute limit: short pause
                         break
@@ -719,7 +722,7 @@ final class FlightStore {
             DiagLog.add("inbound", "\(f.number) nichts gefunden (reg=\(f.aircraftReg ?? "–"), inboundID=\(f.inboundFAID == nil ? "nein" : "ja"))")
             return
         }
-        DiagLog.add("inbound", "\(f.number) ← \(new.number) aus \(new.fromCode) gestartet=\(new.departed) gelandet=\(new.landed)")
+        DiagLog.add("inbound", "\(f.number) ← \(new.number) aus \(new.fromCode) gestartet=\(new.departed) gelandet=\(new.landed) an=\(new.arrival.map { ISO8601DateFormatter().string(from: $0) } ?? "–") verspätung=\(new.expectedDelay(ourDeparture: f.departure.best))")
         guard var current = flight(id) else { return }
         let old = current.inbound
         current.inbound = new

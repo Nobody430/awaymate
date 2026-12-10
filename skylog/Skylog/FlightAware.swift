@@ -397,6 +397,28 @@ enum FlightAware {
         return result
     }
 
+    /// Before the aircraft has left, FlightAware's gate time often stays at the planned one while its take-off and
+    /// arrival estimates already carry the delay (the aircraft is still coming in). The planned time plus that delay
+    /// is then the better departure time – otherwise a flight an hour late kept showing its planned departure.
+    /// nil = nothing later than what FlightAware gives as the departure itself.
+    static func impliedDeparture(_ fa: FAFlight) -> Date? {
+        guard fa.actual_out == nil, fa.actual_off == nil, fa.cancelled != true,
+              let planned = date(fa.scheduled_out ?? fa.scheduled_off) else { return nil }
+        func late(_ estimated: String?, _ scheduled: String?) -> TimeInterval {
+            guard let e = date(estimated), let s = date(scheduled) else { return 0 }
+            return e.timeIntervalSince(s)
+        }
+        let off = late(fa.estimated_off, fa.scheduled_off)
+        let arr = fa.estimated_in != nil ? late(fa.estimated_in, fa.scheduled_in) : late(fa.estimated_on, fa.scheduled_on)
+        // an arrival estimate moves a little with the route and the wind: it only counts from a quarter of an hour
+        var implied = max(off >= 600 ? off : 0, arr >= 900 ? arr : 0)
+        implied = (implied / 300).rounded() * 300          // steps of five minutes, so the time does not flicker
+        guard implied > 0 else { return nil }
+        let given = date(fa.estimated_out ?? fa.estimated_off) ?? planned
+        let later = planned.addingTimeInterval(implied)
+        return later.timeIntervalSince(given) > 300 ? later : nil
+    }
+
     static func convert(_ fa: FAFlight, date: String, fallbackNumber: String) async -> Flight {
         func endpoint(_ a: FAAirport?, scheduled: String?, estimated: String?, actual: String?,
                       gate: String?, terminal: String?, belt: String?) async -> FlightEndpoint {
@@ -409,9 +431,10 @@ enum FlightAware {
                 scheduled: Self.date(scheduled), revised: Self.date(estimated), predicted: nil, runway: Self.date(actual),
                 terminal: terminal, gate: gate, checkInDesk: nil, baggageBelt: belt)
         }
-        let dep = await endpoint(fa.origin, scheduled: fa.scheduled_out ?? fa.scheduled_off,
+        var dep = await endpoint(fa.origin, scheduled: fa.scheduled_out ?? fa.scheduled_off,
                                  estimated: fa.estimated_out ?? fa.estimated_off, actual: fa.actual_out ?? fa.actual_off,
                                  gate: fa.gate_origin, terminal: fa.terminal_origin, belt: nil)
+        if let later = impliedDeparture(fa) { dep.revised = later }
         let arr = await endpoint(fa.destination, scheduled: fa.scheduled_in ?? fa.scheduled_on,
                                  estimated: fa.estimated_in ?? fa.estimated_on, actual: fa.actual_in ?? fa.actual_on,
                                  gate: fa.gate_destination, terminal: fa.terminal_destination, belt: fa.baggage_claim)
