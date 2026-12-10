@@ -177,7 +177,13 @@ enum Notifier {
             schedule(id: ids[0], at: dep.addingTimeInterval(-3 * 3600),
                      title: String(localized: "\(f.number) nach \(f.arrival.displayCity)"),
                      body: String(localized: "Abflug in 3 Stunden um \(Fmt.time(dep, f.departure.tz))") + (f.departure.terminal.map { String(localized: ", Terminal \($0)") } ?? "") + ".")
-            schedule(id: ids[1], at: dep.addingTimeInterval(-45 * 60),
+            // While the aircraft is still on its way in, boarding cannot begin before it is there: the reminder waits
+            // for its landing instead of announcing boarding for a plane that is still in the air.
+            var boarding = dep.addingTimeInterval(-45 * 60)
+            if let plane = f.inbound, !plane.landed, !plane.isCanceled, let lands = plane.arrival {
+                boarding = max(boarding, lands.addingTimeInterval(10 * 60))
+            }
+            schedule(id: ids[1], at: boarding,
                      title: String(localized: "\(f.number): Boarding bald"),
                      body: (f.departure.gate.map { String(localized: "Gate \($0) · ") } ?? "") + String(localized: "Abflug \(Fmt.time(dep, f.departure.tz))."))
         }

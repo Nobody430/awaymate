@@ -730,6 +730,7 @@ final class FlightStore {
         if new.departed && old?.departed != true { current.log(String(localized: "Dein Flugzeug ist in \(new.fromCode) gestartet (\(new.number))")) }
         if new.landed && old?.landed != true { current.log(String(localized: "Dein Flugzeug ist aus \(new.fromCode) gelandet")) }
         update(current)
+        Notifier.scheduleReminders(for: current)     // "boarding soon" waits for an aircraft that is still coming in
         guard notify, Settings.notifyChanges else { return }
         let ourDep = current.departure.best
         let delay = new.expectedDelay(ourDeparture: ourDep)
