@@ -387,7 +387,7 @@ struct LockScreenFlightView: View {
                         Countdown(target: touchdown, overdue: String(localized: "jetzt")).font(.headline.monospacedDigit())
                     } else if s.arrival > now {
                         // no touch-down time, or already on the ground and taxiing: count down to the gate
-                        Text(s.landing == nil ? String(localized: "Ankunft in") : String(localized: "Am Gate in")).font(.caption2).foregroundStyle(.secondary)
+                        Text(s.landing == nil || context.isStale ? String(localized: "Ankunft in") : String(localized: "Am Gate in")).font(.caption2).foregroundStyle(.secondary)
                         Countdown(target: s.arrival, overdue: String(localized: "jetzt")).font(.headline.monospacedDigit())
                     } else {
                         Text("Ankunft").font(.caption2).foregroundStyle(.secondary)

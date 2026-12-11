@@ -395,6 +395,14 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       },
     };
     if (snap.final) aps["dismissal-date"] = Math.floor(Date.now() / 1000) + 30 * 60;
+    // The phone only redraws the card on an update or when it goes stale: let it go stale at the next change (departure,
+    // touch-down, then the gate), as the app does. Without it a phone in flight mode showed "landing in 0:00" from the
+    // touch-down time it last knew, although the arrival was still ahead.
+    else {
+      const now = Date.now(), dep = Date.parse(snap.dep || ""), on = Date.parse(snap.on || ""), arr = Date.parse(snap.arr || "");
+      const at = !snap.inAir && !snap.landed && dep > now ? dep + 30_000 : !snap.landed && on > now ? on + 30_000 : arr > now ? arr + 5 * MIN : 0;
+      if (at) aps["stale-date"] = Math.floor(at / 1000);
+    }
     return push(liveToken, { aps }, { type: "liveactivity" });
   }
 
@@ -1698,7 +1706,19 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     // by the time zone of the phone
     const hereTz = validTz((flying && flying.depTz) || (lastLanded && lastLanded.arrTz) || (flights[0] && flights[0].depTz) || trip.tz || "UTC");
     const today = dayOf(new Date(now).toISOString(), hereTz);
-    const stay = trip.items.find((i) => i && i.kind === "stay" && (!i.type || i.type === "hotel") && i.start <= today && today <= i.end);
+    // On the day of a move two stays hold: the one that ends today and the one that begins. Which one counts goes by
+    // the time, not by the day – the old one until today's flight has left (without a flight: until noon), then the
+    // new one. Taken by the day alone, the page stayed in the old place until midnight.
+    const staysToday = trip.items.filter((i) => i && i.kind === "stay" && (!i.type || i.type === "hotel") && i.start <= today && today <= i.end);
+    let stay = staysToday[0];
+    if (staysToday.length > 1) {
+      const todays = flights.filter((i) => !timesOf(i).cancelled && dayOf(timesOf(i).dep, i.depTz) === today);
+      const left = todays.some((i) => { const x = timesOf(i); return x.landed || x.inAir || Date.parse(x.dep) <= now; });
+      const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: hereTz, hour: "2-digit", hourCycle: "h23" }).format(new Date(now)));
+      const moved = todays.length ? left : hour >= 12;
+      stay = moved ? staysToday.find((i) => i.start === today) || staysToday[staysToday.length - 1]
+                   : staysToday.find((i) => i.end === today && i.start < today) || staysToday[0];
+    }
     const next = flights.find((i) => !timesOf(i).cancelled && Date.parse(timesOf(i).dep) > now);
     // the trip's span
     const days = trip.items.flatMap((i) => (!i ? [] : i.kind === "flight" ? [dayOf(i.dep, i.depTz), dayOf(i.arr, i.arrTz)] : [i.start, i.end]))
@@ -1751,7 +1771,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const card = (i) => {
       if (i.kind === "stay") {
         const hotel = !i.type || i.type === "hotel";
-        const n = hotel ? Math.max(0, dn(i.end) - dn(i.start)) : 0, isHere = hotel && i === stay;
+        const n = hotel ? Math.max(0, dn(i.end) - dn(i.start)) : 0, isHere = hotel && i === stay && !flying;
         const icon = { car: "🚗", train: "🚆", bus: "🚌", ferry: "⛴", activity: "🎟", other: "📌" }[i.type] || "🛏";
         return `<div class="ev${i.end < today ? " past" : ""}${isHere ? " here" : ""}"><div class="dot">${icon}</div><div class="box">` +
           `${isHere ? `<span class="pill live">● ${esc(P("tripHere"))}</span>` : ""}<b>${esc(i.name)}</b>` +

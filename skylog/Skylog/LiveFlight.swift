@@ -50,6 +50,9 @@ enum LiveFlight {
     private static func staleDate(_ s: FlightActivityAttributes.ContentState) -> Date {
         let now = Date()
         if !s.inAir && s.departure > now { return s.departure.addingTimeInterval(30) }
+        // … and at the touch-down: the countdown to it stood at 0:00 for the rest of a flight in flight mode, while
+        // the arrival was still a quarter of an hour ahead. Redrawn, the card counts on to the arrival.
+        if !(s.landed ?? false), let touchdown = s.landing, touchdown > now { return touchdown.addingTimeInterval(30) }
         return max(now.addingTimeInterval(60), s.arrival.addingTimeInterval(5 * 60))
     }
 
