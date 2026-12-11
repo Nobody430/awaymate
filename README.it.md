@@ -117,9 +117,9 @@ Dettagli della pagina:
 
 ## Notifiche, Attività in tempo reale e widget
 
-- **Modifiche:** cambio di gate, nuovo orario di partenza (compresi i ritardi che crescono poco a poco), aereo in arrivo
+- **Modifiche:** cambio di gate, nuovo orario di partenza (compresi i ritardi che crescono poco a poco e quelli che i dati di volo mostrano solo nell'orario di arrivo), aereo in arrivo
   decollato / atterrato / in ritardo, decollo, atterraggio, nastro bagagli, cancellazione.
-- **Promemoria:** 3 h e 45 min prima della partenza, 20 min prima dell'atterraggio, "verso l'alloggio" dopo l'atterraggio,
+- **Promemoria:** 3 h e 45 min prima della partenza (il secondo aspetta finché il tuo aereo è ancora in arrivo), 20 min prima dell'atterraggio, "verso l'alloggio" dopo l'atterraggio,
   e "è ora di partire per l'aeroporto" 20 minuti prima di doverti muovere (quando il tragitto dall'alloggio è noto).
 - **Tre giorni prima di un viaggio** un promemoria elenca cosa è ancora aperto nella lista bagagli e nella checklist per la casa.
 - **I promemoria seguono il piano.** Eliminando un volo spariscono tutti i suoi promemoria, compresi i due
@@ -170,7 +170,7 @@ bisogna assegnare nulla a mano.
   mancia. Tutto tranne il cambio funziona offline.
 - **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti. Il primo e l'ultimo giorno di un viaggio sono giorni di calendario: restano gli stessi anche quando voli in un altro fuso orario. Un volo fa parte del viaggio nei cui giorni decolla – conta il giorno all'aeroporto di partenza.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
-- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei (nel giorno di un cambio di alloggio vale quello vecchio finché il volo è partito, senza volo fino a mezzogiorno) e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 
 ### Profilo di viaggio
 

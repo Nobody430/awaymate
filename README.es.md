@@ -117,9 +117,9 @@ Detalles de la página:
 
 ## Notificaciones, Live Activity y widgets
 
-- **Cambios:** cambio de puerta, nueva hora de salida (incluidos los retrasos que van creciendo poco a poco), avión anterior despegado / aterrizado / con retraso,
+- **Cambios:** cambio de puerta, nueva hora de salida (incluidos los retrasos que van creciendo poco a poco y los que los datos de vuelo solo muestran en la hora de llegada), avión anterior despegado / aterrizado / con retraso,
   despegue, aterrizaje, cinta de equipaje, cancelación.
-- **Recordatorios:** 3 h y 45 min antes de la salida, 20 min antes del aterrizaje, "hacia el alojamiento" después de aterrizar, y "hora de
+- **Recordatorios:** 3 h y 45 min antes de la salida (el segundo espera mientras tu avión aún está llegando), 20 min antes del aterrizaje, "hacia el alojamiento" después de aterrizar, y "hora de
   salir hacia el aeropuerto" 20 minutos antes de que tengas que irte (cuando se conoce el camino desde el alojamiento).
 - **Tres días antes de un viaje** un recordatorio indica lo que aún queda pendiente en la lista de equipaje y en la lista de tareas para casa.
 - **Los recordatorios siguen el plan.** Al borrar un vuelo desaparecen todos sus recordatorios, también los dos del
@@ -170,7 +170,7 @@ asignar nada a mano.
   propinas. Todo menos el tipo de cambio funciona sin conexión.
 - **Duración del viaje** en días y noches, para calcular medicación y ropa. El primer y el último día de un viaje son días del calendario: siguen siendo los mismos cuando vuelas a otra zona horaria. Un vuelo pertenece al viaje en cuyos días despega; cuenta el día en el aeropuerto de salida.
 - **Plan del día de viaje:** estar en el aeropuerto, entrega de equipaje, embarque, salida, aterrizaje, equipaje, con un margen automático.
-- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa (se carga solo al tocarlo, porque viene de otros proveedores; igual en la página de un vuelo) y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
+- **Compartir:** una página en directo del viaje (con tu propio servidor) y un archivo de calendario (.ics) para quienes no usan la app. La página del viaje muestra dónde estás (el día de un cambio de alojamiento cuenta el anterior hasta que el vuelo ha salido, sin vuelo hasta el mediodía) y cuánto llevas de viaje, las cifras de un vistazo, todos los vuelos en un mapa (se carga solo al tocarlo, porque viene de otros proveedores; igual en la página de un vuelo) y el viaje día a día; los días pasados quedan plegados. De un alojamiento muestra el nombre y la ciudad, nunca la dirección ni el código de la puerta. Aparece en el idioma del navegador (en inglés si no es uno de los cinco); abajo se puede cambiar el idioma.
 
 ### Perfil de viaje
 

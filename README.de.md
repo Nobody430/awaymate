@@ -118,9 +118,9 @@ Details auf der Seite:
 
 ## Mitteilungen, Live-Aktivität und Widgets
 
-- **Änderungen:** Gate-Wechsel, neue Abflugzeit (auch schleichende Verspätungen), Zubringer gestartet / gelandet / verspätet,
+- **Änderungen:** Gate-Wechsel, neue Abflugzeit (auch schleichende Verspätungen und solche, die die Flugdaten erst an der Ankunftszeit zeigen), Zubringer gestartet / gelandet / verspätet,
   Start, Landung, Gepäckband, Annullierung.
-- **Erinnerungen:** 3 h und 45 Min. vor dem Abflug, 20 Min. vor der Landung, „weiter zur Unterkunft“ nach der Landung und „Zeit,
+- **Erinnerungen:** 3 h und 45 Min. vor dem Abflug (die zweite wartet, solange dein Flugzeug noch im Anflug ist), 20 Min. vor der Landung, „weiter zur Unterkunft“ nach der Landung und „Zeit,
   zum Flughafen aufzubrechen“ 20 Minuten bevor du los musst (sobald der Weg von der Unterkunft bekannt ist).
 - **Drei Tage vor einer Reise** nennt eine Erinnerung, was auf der Packliste und der Checkliste für zu Hause noch offen ist.
 - **Erinnerungen folgen dem Plan.** Wird ein Flug gelöscht, verschwinden alle seine Erinnerungen, auch die zwei zur
@@ -173,7 +173,7 @@ von Hand zugeordnet werden.
   Trinkgeld. Alles ausser dem Kurs geht auch ohne Internet.
 - **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen. Erster und letzter Tag einer Reise sind Kalendertage: sie bleiben dieselben, auch wenn du in eine andere Zeitzone fliegst. Ein Flug gehört zu der Reise, an deren Tagen er abfliegt – gezählt wird der Tag am Abflughafen.
 - **Plan für den Reisetag:** am Flughafen sein, Gepäckaufgabe, Boarding, Abflug, Landung, Gepäck, mit automatischem Puffer.
-- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
+- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist (am Tag eines Umzugs gilt die alte Unterkunft, bis der Flug gestartet ist, ohne Flug bis zum Mittag) und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
 
 ### Reiseprofil
 

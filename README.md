@@ -117,9 +117,9 @@ Details on the page:
 
 ## Notifications, Live Activity and widgets
 
-- **Changes:** gate change, new departure time (including creeping delays), inbound aircraft departed / landed / late,
+- **Changes:** gate change, new departure time (including creeping delays and those the flight data show only in the arrival time), inbound aircraft departed / landed / late,
   take-off, landing, baggage belt, cancellation.
-- **Reminders:** 3 h and 45 min before departure, 20 min before landing, "on to the stay" after landing, and "time to
+- **Reminders:** 3 h and 45 min before departure (the second waits while your aircraft is still on its way in), 20 min before landing, "on to the stay" after landing, and "time to
   leave for the airport" 20 minutes before you have to go (once the way from the stay is known).
 - **Three days before a trip** a reminder names what is still open on the packing list and the checklist for home.
 - **Reminders follow the plan.** Deleting a flight removes all of its reminders, including the two about the stay.
@@ -169,7 +169,7 @@ assigned by hand.
   tipping. Everything except the rate works offline.
 - **Trip length** in days and nights, for counting medication and clothes. The first and last day of a trip are calendar days: they stay the same when you fly into another time zone. A flight belongs to the trip on whose days it departs – counted is the day at the departure airport.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
-- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now (on the day of a move the old stay counts until the flight has left, without a flight until noon) and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 
 ### Travel profile
 
