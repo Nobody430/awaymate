@@ -1797,19 +1797,31 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       byDay.get(d).push(i);
     }
     const sorted = [...byDay.keys()].sort();
-    const block = (d) => `<div class="day${d === today ? " today" : ""}"><h3>${esc(day(d))}${d === today ? ` <span class="pill live">${esc(P("tripToday"))}</span>` : ""}</h3>` +
-      byDay.get(d).map(card).join("") + `</div>`;
-    // what is over folds away; the day of the current stay stays open, and so does a day with a flight that is still
-    // on its way (an overnight flight left "yesterday")
-    const going = (d) => byDay.get(d).some((i) => i.kind === "flight" && (i === flying || (() => { const x = timesOf(i); return !x.cancelled && !x.landed && Date.parse(x.arr) > now; })()));
-    const pastDays = sorted.filter((d) => d < today && !(stay && d === stay.start) && !going(d));
-    const rest = sorted.filter((d) => !pastDays.includes(d));
-    // the folded part as calendar days: from the first day up to the day before what is still shown
+    const block = ([d, items]) => `<div class="day${d === today ? " today" : ""}"><h3>${esc(day(d))}${d === today ? ` <span class="pill live">${esc(P("tripToday"))}</span>` : ""}</h3>` +
+      items.map(card).join("") + `</div>`;
+    // What is over folds away – piece by piece, not day by day: the day the current stay began stays open for the
+    // stay, but the flight that landed that day is over and goes with the rest. Still shown from earlier days: the
+    // current stay, a flight still on its way (an overnight flight left "yesterday"), a booking that still runs.
+    const over = (i) => {
+      if (i.kind === "flight") { const x = timesOf(i); return i !== flying && (x.landed || Date.parse(x.arr) < now || (x.cancelled && Date.parse(x.dep) < now)); }
+      const hotel = !i.type || i.type === "hotel";
+      return i !== stay && (i.end < today || (hotel && !!stay && i.end <= today && i.start < today));
+    };
+    const folded = [], open = [];
+    for (const d of sorted) {
+      const items = byDay.get(d);
+      if (d >= today) { open.push([d, items]); continue; }
+      const old = items.filter(over), live = items.filter((i) => !over(i));
+      if (old.length) folded.push([d, old]);
+      if (live.length) open.push([d, live]);
+    }
+    // the folded part as calendar days: from the first day up to the last one folded, or the day before what is shown
     const short = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(LOCALES[lang] || "de-CH", { day: "numeric", month: "short", timeZone: "UTC" });
     const dayBefore = (d) => new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
-    const pastTo = pastDays.length ? (rest.length ? [dayBefore(rest[0]), pastDays[pastDays.length - 1]].sort()[1] : pastDays[pastDays.length - 1]) : null;
-    const timeline = (pastDays.length ? `<details class="pastdays"><summary>${esc(pastTo === pastDays[0] ? P("tripPast1", short(pastDays[0])) : P("tripPast", short(pastDays[0]), short(pastTo)))}</summary>${pastDays.map(block).join("")}</details>` : "") +
-      rest.map(block).join("");
+    const pastFrom = folded.length ? folded[0][0] : null, lastFolded = folded.length ? folded[folded.length - 1][0] : null;
+    const pastTo = folded.length ? (open.length ? [dayBefore(open[0][0]), lastFolded].sort()[1] : lastFolded) : null;
+    const timeline = (folded.length ? `<details class="pastdays"><summary>${esc(pastTo === pastFrom ? P("tripPast1", short(pastFrom)) : P("tripPast", short(pastFrom), short(pastTo)))}</summary>${folded.map(block).join("")}</details>` : "") +
+      open.map(block).join("");
     const body = `<header class="hero"><div class="eyebrow">${esc(P("tripTitle"))} · ${esc(day(first))} – ${esc(day(last))}</div>` +
       `<h1>${esc(trip.name)}</h1><div class="nowline">${flying ? "✈" : `<span class="beat"></span>`} ${esc(nowLine)}</div>${progress}</header>` +
       stats + map + `<div class="tl">${timeline}</div><p class="muted">${esc(P("local"))} · ${esc(P("reload"))}</p>`;
