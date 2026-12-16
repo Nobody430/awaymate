@@ -576,7 +576,7 @@ struct TripDetailView: View {
                                 .font(.subheadline)
                         }
                     }
-                    ForEach(showPast ? rows : Array(rows.dropFirst(past))) { row in
+                    ForEach(showPast ? rows : rows.dropFirst(past).filter { !$0.isDrivenLeg }) { row in
                         timelineRow(row)
                     }
                     Button { addingBooking = true } label: {

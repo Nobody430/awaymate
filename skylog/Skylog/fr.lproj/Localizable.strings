@@ -938,6 +938,7 @@
 "Meistens mit %@ (%lld×)" = "Le plus souvent avec %@ (%lld×)";
 "Microsoft Entra öffnen → App-Registrierungen." = "Ouvre Microsoft Entra → Inscriptions d'applications.";
 "Mietwagen" = "Voiture de location";
+"Mietwagen %@" = "Voiture de location %@";
 "Mietwagentage" = "Jours de location";
 "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate)." = "Le micro et la reconnaissance vocale ne sont pas autorisés (Réglages de l’iPhone → Awaymate).";
 "Mit Abspann" = "Générique compris";

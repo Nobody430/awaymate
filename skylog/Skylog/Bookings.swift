@@ -111,7 +111,9 @@ struct TravelBooking: Identifiable, Codable, Hashable {
             // two differently named things under one itinerary number, or a ride there and one back: only the
             // very same day makes them one entry
             let otherName = !plainName.isEmpty && !other.plainName.isEmpty && plainName != other.plainName
-            if otherName || ![.hotel, .car].contains(kind) { return a == b }
+            // (a rental car is one car under one code, whatever the mail calls it: one names the company, the next
+            // the station where it is picked up. Named apart, the same rental stood in the trip twice.)
+            if (otherName && kind != .car) || ![.hotel, .car].contains(kind) { return a == b }
             // a stay: the dates slipped by a day, or it was changed and still overlaps its old dates.
             // Back to back (out on the 13th, in on the 13th) is two stays.
             let overlap = max(a, b) < min(Self.dayIndex(end), Self.dayIndex(other.end))

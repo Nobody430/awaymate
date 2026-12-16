@@ -57,6 +57,16 @@ struct TripLeg: Identifiable {
     var arriveBy: Date? = nil
     /// The flight you leave for (way from a stay to the airport)
     var flight: Flight? = nil
+    /// A rental car is booked for that day: the way is driven oneself, not by taxi
+    var rental = false
+
+    /// Already driven: into a stay that began before today, or to a flight that has left.
+    var isBehind: Bool {
+        switch to {
+        case .stay(let b): return b.startDay < Calendar.current.startOfDay(for: Date())
+        case .airport: return (flight?.departure.best).map { $0 < Date() } ?? false
+        }
+    }
 
     /// The stay this way leads to has no address: where it lies is only guessed from its name.
     var guessed: Bool {
@@ -103,6 +113,12 @@ enum TripRow: Identifiable {
         }
     }
 
+    /// A way that is already driven. Its stop may still be shown (a stay one is in), the way there no longer.
+    var isDrivenLeg: Bool {
+        if case .leg(let l) = self { return l.isBehind }
+        return false
+    }
+
     /// How many rows from the top are already behind us; a way belongs to the stop it leads to.
     static func pastCount(_ rows: [TripRow]) -> Int {
         var count = 0
@@ -126,13 +142,24 @@ enum TripRow: Identifiable {
         var rows: [TripRow] = []
         var last: TripLeg.Place?
         var lastArrival: (coordinate: CLLocationCoordinate2D?, time: Date?)?
+        let cars = steps.compactMap { step -> TravelBooking? in
+            if case .booking(let b) = step, b.kind == .car, !b.cancelled { return b }
+            return nil
+        }
+        // a rental car covers that day (the day it is picked up and the day it goes back included)
+        func rented(_ date: Date?) -> Bool {
+            guard let date else { return false }
+            let day = Calendar.current.startOfDay(for: date)
+            return cars.contains { Calendar.current.startOfDay(for: $0.startDay) <= day && day <= $0.endDay }
+        }
         for step in steps {
             switch step {
             case .flight(let f):
                 if case .stay? = last, let from = last {
                     let buffer = Double(AirportBuffer.minutes(for: f)) * 60
                     rows.append(.leg(TripLeg(from: from, to: .airport(f.departure), near: f.departure.coordinate,
-                                             arriveBy: f.departure.best.map { $0.addingTimeInterval(-buffer) }, flight: f)))
+                                             arriveBy: f.departure.best.map { $0.addingTimeInterval(-buffer) }, flight: f,
+                                             rental: rented(f.departure.best))))
                 }
                 last = .airport(f.arrival)
                 lastArrival = (f.arrival.coordinate, f.arrival.best)
@@ -141,6 +168,7 @@ enum TripRow: Identifiable {
                 if let from = last {
                     var leg = TripLeg(from: from, to: .stay(b), near: lastArrival?.coordinate)
                     if case .airport = from { leg.departAt = lastArrival?.time?.addingTimeInterval(30 * 60) }
+                    leg.rental = rented(b.startDay)
                     rows.append(.leg(leg))
                 }
                 last = .stay(b)
@@ -303,7 +331,10 @@ struct TripLegRow: View {
                     if let t = entry?.times {
                         HStack(spacing: 12) {
                             if let v = t.transit { Label(String(localized: "ÖV \(Fmt.duration(Int(v / 60)))"), systemImage: "tram.fill") }
-                            if let v = t.car { Label(String(localized: "Taxi \(Fmt.duration(Int(v / 60)))"), systemImage: "car.fill") }
+                            if let v = t.car {
+                                let time = Fmt.duration(Int(v / 60))
+                                Label(leg.rental ? String(localized: "Mietwagen \(time)") : String(localized: "Taxi \(time)"), systemImage: "car.fill")
+                            }
                             if let v = t.walk { Label(Fmt.duration(Int(v / 60)), systemImage: "figure.walk") }
                             if let d = t.distanceKm { Text(Fmt.km(d)) }
                         }
