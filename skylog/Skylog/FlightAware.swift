@@ -92,13 +92,27 @@ enum FlightData {
             do { results = try await FlightAware.search(number: number, date: date) } catch {
                 DiagLog.add("quelle", "\(number): FlightAware fehlgeschlagen (\(error.localizedDescription))\(adbAvailable ? " → AeroDataBox" : "")")
                 if case APIError.rateLimited = error { throw error }
-                guard adbAvailable else { throw error }
-                do { return try await adb(number: number, date: date) } catch let fallback {
-                    // AeroDataBox only stood in here. Its used-up quota (remembered by now, it is left alone for 6 h)
-                    // must not be passed on: the store pauses every refresh on that error, also the ones FlightAware
-                    // still answers. What FlightAware said about this flight is reported instead.
-                    if case APIError.quota = fallback { throw error }
-                    throw fallback
+                // FlightAware files some flights under another airline's number than the booked one (a sister company
+                // flies it) and then knows nothing when asked by the booked number. In the last day before departure
+                // the aircraft is known: its list of flights holds ours – same route, same day.
+                var byPlane: [Flight] = []
+                if case APIError.notFound = error, let stored, let reg = stored.aircraftReg, !reg.isEmpty,
+                   abs((stored.departure.best ?? date).timeIntervalSinceNow) < 26 * 3600,
+                   let legs = try? await FlightAware.search(registration: reg, number: number, date: date) {
+                    byPlane = legs.filter { $0.departure.code == stored.departure.code && $0.arrival.code == stored.arrival.code }
+                }
+                if !byPlane.isEmpty {
+                    DiagLog.add("quelle", "\(number): bei FlightAware über das Flugzeug gefunden")
+                    results = byPlane
+                } else {
+                    guard adbAvailable else { throw error }
+                    do { return try await adb(number: number, date: date) } catch let fallback {
+                        // AeroDataBox only stood in here. Its used-up quota (remembered by now, it is left alone for 6 h)
+                        // must not be passed on: the store pauses every refresh on that error, also the ones FlightAware
+                        // still answers. What FlightAware said about this flight is reported instead.
+                        if case APIError.quota = fallback { throw error }
+                        throw fallback
+                    }
                 }
             }
         } else {
@@ -394,6 +408,26 @@ enum FlightAware {
             result.append(await convert(fa, date: dateString, fallbackNumber: ident))
         }
         if result.isEmpty { throw APIError.notFound }
+        return result
+    }
+
+    /// The flights of one aircraft on the flight's day, each under the booked number (see `combined`).
+    static func search(registration: String, number: String, date: Date) async throws -> [Flight] {
+        let reg = registration.replacingOccurrences(of: " ", with: "").uppercased()
+        let ident = number.replacingOccurrences(of: " ", with: "").uppercased()
+        let data = try await get("/flights/\(reg)", query: [URLQueryItem(name: "ident_type", value: "registration")])
+        let all = try JSONDecoder().decode(FlightsResponse.self, from: data).flights
+        let dateString = Fmt.apiDate.string(from: date)
+        var result: [Flight] = []
+        for fa in all {
+            guard let schedOut = Self.date(fa.scheduled_out ?? fa.scheduled_off) else { continue }
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.timeZone = fa.origin?.timezone.flatMap(TimeZone.init(identifier:)) ?? .current
+            f.dateFormat = "yyyy-MM-dd"
+            guard f.string(from: schedOut) == dateString else { continue }
+            result.append(await convert(fa, date: dateString, fallbackNumber: ident))
+        }
         return result
     }
 

@@ -470,8 +470,12 @@ final class FlightStore {
         do {
             results = try await FlightData.search(number: before.number, date: date, stored: before)
         } catch {
-            attempts[id] = (Date(), (attempts[id]?.fails ?? 0) + 1)
-            DiagLog.add("refresh", "\(before.number) FEHLER \(error.localizedDescription) (Versuch \(attempts[id]?.fails ?? 1))")
+            // No network (in the air, in a tunnel) says nothing about the flight: it does not lengthen the wait. After
+            // four tries without network the next one came 40 minutes later – a quarter of an hour after landing.
+            let offline = error is URLError
+            attempts[id] = (Date(), offline ? 0 : (attempts[id]?.fails ?? 0) + 1)
+            let note = offline ? "ohne Netz" : "Versuch \(attempts[id]?.fails ?? 1)"
+            DiagLog.add("refresh", "\(before.number) FEHLER \(error.localizedDescription) (\(note))")
             throw error
         }
         // The flight may have changed (ADS-B, notes, seat) or been deleted while we were waiting
@@ -639,7 +643,7 @@ final class FlightStore {
         let horizon: TimeInterval = faAlone ? 46 * 3600 : 72 * 3600
         guard dep < now.addingTimeInterval(horizon), arr > now.addingTimeInterval(-90 * 60) else { return false }
         if let a = attempts[f.id] {
-            let backoff = force ? 60 : min(3600, 300 * pow(2, Double(a.fails - 1)))
+            let backoff = force || a.fails == 0 ? 60 : min(3600, 300 * pow(2, Double(a.fails - 1)))
             if now.timeIntervalSince(a.last) < backoff { return false }
         }
         let minAge: TimeInterval = force ? 60 : Self.refreshInterval(departure: dep, arrival: arr, now: now, flight: f)

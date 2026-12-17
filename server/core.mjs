@@ -471,7 +471,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     return { at: new Date(planned + implied).toISOString().replace(/\.\d{3}Z$/, "Z"), late: implied / MIN };
   }
 
-  async function flightAware(f, key) {
+  // `extra`: called for every lookup beyond the first, so the caller can count it.
+  async function flightAware(f, key, extra) {
     if (!key) return null;
     try {
       const url = f.faFlightID
@@ -484,9 +485,21 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       // (not published yet, renumbered) nothing is taken – never yesterday's flight, whose landing would be reported.
       const planned = Date.parse(f.depPlanned || f.dep || "");
       const when = (x) => Date.parse(x.scheduled_out || x.scheduled_off || "");
-      const match = list.filter((x) => (!f.from || (x.origin?.code_iata || "") === f.from) &&
-                                       (f.faFlightID || Math.abs(when(x) - planned) <= 12 * 3600_000))
+      const pick = (flights, within) => flights.filter((x) => (!f.from || (x.origin?.code_iata || "") === f.from) &&
+                                       (f.faFlightID || Math.abs(when(x) - planned) <= within))
         .sort((a, b) => Math.abs(when(a) - planned) - Math.abs(when(b) - planned))[0];
+      let match = pick(list, 12 * 3600_000);
+      // FlightAware files some flights under another airline's number than the booked one (a sister company flies
+      // it): asked by the booked number it knows nothing, and the flight went through unseen. The aircraft is known
+      // from the phone in the last day before departure – its list of flights holds ours: same route, same time.
+      const reg = String(f.reg || "").replace(/\s/g, "").toUpperCase();
+      if (!match && !f.faFlightID && f.from && f.to && /^[A-Z0-9-]{3,10}$/.test(reg) && Math.abs(planned - Date.now()) < 26 * 3600_000) {
+        if (extra) extra();
+        const r2 = await fetch(`https://aeroapi.flightaware.com/aeroapi/flights/${encodeURIComponent(reg)}?ident_type=registration`,
+          { headers: { "x-apikey": key }, signal: AbortSignal.timeout(15000) });
+        if (r2.ok) match = pick(((await r2.json()).flights || []).filter((x) => (x.destination?.code_iata || "") === f.to), 3 * 3600_000);
+        else log("fa reg", r2.status);
+      }
       if (match) f.faFlightID = match.fa_flight_id;
       return match || null;
     } catch (e) { log("fa err", e.message); return null; }
@@ -612,7 +625,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     // a cancelled flight is only looked at once an hour (nothing more is to come)
     const faEvery = snap.statusKey === "cancelled" ? 60 * MIN : now < dep - 4 * 3600_000 ? 120 * MIN : snap.landed ? 20 * MIN : 10 * MIN;
     if (faKey && sinceFA > faEvery && !(snap.landed && snap.belt)) {
-      const x = await flightAware(f, faKey);
+      const x = await flightAware(f, faKey, () => spend(dev));
       spend(dev);
       snap.faAt = now;
       fetched = true;
