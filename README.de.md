@@ -173,7 +173,7 @@ von Hand zugeordnet werden.
   Trinkgeld. Alles ausser dem Kurs geht auch ohne Internet.
 - **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen. Erster und letzter Tag einer Reise sind Kalendertage: sie bleiben dieselben, auch wenn du in eine andere Zeitzone fliegst. Ein Flug gehört zu der Reise, an deren Tagen er abfliegt – gezählt wird der Tag am Abflughafen.
 - **Plan für den Reisetag:** am Flughafen sein, Gepäckaufgabe, Boarding, Abflug, Landung, Gepäck, mit automatischem Puffer.
-- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist (am Tag eines Umzugs gilt die alte Unterkunft, bis der Flug gestartet ist, ohne Flug bis zum Mittag) und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; vergangene Tage sind eingeklappt. Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
+- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist (am Tag eines Umzugs gilt die alte Unterkunft, bis der Flug gestartet ist, ohne Flug bis zum Mittag) und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; was vorbei ist, wird Stück für Stück eingeklappt (auch der heutige Flug nach der Landung und die Unterkunft, die du verlassen hast). Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
 
 ### Reiseprofil
 
@@ -526,7 +526,7 @@ Alle Anleitungen stehen auch in der App, direkt neben dem Feld, zu dem sie gehö
 | Wetter, Wechselkurs, ÖV | Open-Meteo, Coinbase, transport.opendata.ch | gratis, kein Key | automatisch |
 
 **„Beide kombiniert“** verwendet FlightAware für die nächsten zwei Tage und den Live-Status, AeroDataBox für Flüge, die weiter
-in der Zukunft liegen, und für Gate, Terminal, Check-in und Gepäckband. Fällt eine Quelle aus, springt die andere ein.
+in der Zukunft liegen, und für Gate, Terminal, Check-in und Gepäckband. Fällt eine Quelle aus, springt die andere ein. Führt FlightAware einen Flug unter der Nummer einer anderen Airline als der gebuchten, wird er am letzten Tag vor dem Abflug über sein Flugzeug gefunden (App und Server).
 
 **KI-Guthaben:** Die KI wird nur für eines gebraucht: neue Reise-E-Mails (Flüge, Unterkünfte, Mietwagen, Züge)
 und geteilte PDFs zu lesen. Die Mail-Prüfung im Hintergrund liest nur neue E-Mails, die nach Reise aussehen; ohne solche E-Mails kostet sie

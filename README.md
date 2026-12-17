@@ -169,7 +169,7 @@ assigned by hand.
   tipping. Everything except the rate works offline.
 - **Trip length** in days and nights, for counting medication and clothes. The first and last day of a trip are calendar days: they stay the same when you fly into another time zone. A flight belongs to the trip on whose days it departs – counted is the day at the departure airport.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
-- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now (on the day of a move the old stay counts until the flight has left, without a flight until noon) and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; past days are folded away. It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now (on the day of a move the old stay counts until the flight has left, without a flight until noon) and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; what is over is folded away piece by piece (also today's flight once it has landed and the stay you have left). It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 
 ### Travel profile
 
@@ -514,7 +514,7 @@ All guides are also in the app, right next to the field they belong to.
 | Weather, exchange rate, public transport | Open-Meteo, Coinbase, transport.opendata.ch | free, no key | automatic |
 
 **"Both combined"** uses FlightAware for the next two days and the live status, AeroDataBox for flights further
-ahead and for gate, terminal, check-in and baggage belt. If one source fails, the other steps in.
+ahead and for gate, terminal, check-in and baggage belt. If one source fails, the other steps in. A flight FlightAware files under another airline's number than the booked one is found through its aircraft in the last day before departure (app and server).
 
 **AI credit:** the AI is used for one thing only: reading new travel emails (flights, stays, rental cars, trains)
 and shared PDFs. The background mail check only reads new emails that look like travel; without such emails it costs

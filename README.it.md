@@ -170,7 +170,7 @@ bisogna assegnare nulla a mano.
   mancia. Tutto tranne il cambio funziona offline.
 - **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti. Il primo e l'ultimo giorno di un viaggio sono giorni di calendario: restano gli stessi anche quando voli in un altro fuso orario. Un volo fa parte del viaggio nei cui giorni decolla – conta il giorno all'aeroporto di partenza.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
-- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei (nel giorno di un cambio di alloggio vale quello vecchio finché il volo è partito, senza volo fino a mezzogiorno) e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; i giorni passati sono ripiegati. Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei (nel giorno di un cambio di alloggio vale quello vecchio finché il volo è partito, senza volo fino a mezzogiorno) e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; ciò che è passato viene ripiegato pezzo per pezzo (anche il volo di oggi dopo l'atterraggio e l'alloggio che hai lasciato). Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 
 ### Profilo di viaggio
 
@@ -522,7 +522,7 @@ Tutte le guide sono anche nell'app, proprio accanto al campo a cui si riferiscon
 | Meteo, tasso di cambio, mezzi pubblici | Open-Meteo, Coinbase, transport.opendata.ch | gratis, senza chiave | automatico |
 
 **"Entrambe combinate"** usa FlightAware per i prossimi due giorni e per lo stato in tempo reale, AeroDataBox per i voli più
-lontani e per gate, terminal, check-in e nastro bagagli. Se una fonte non risponde, subentra l'altra.
+lontani e per gate, terminal, check-in e nastro bagagli. Se una fonte non risponde, subentra l'altra. Un volo che FlightAware registra con il numero di un'altra compagnia rispetto a quello prenotato viene trovato tramite il suo aereo nell'ultimo giorno prima della partenza (app e server).
 
 **Credito IA:** l'IA viene usata per una cosa sola: leggere le nuove e-mail di viaggio (voli, alloggi, auto a noleggio, treni)
 e i PDF condivisi. Il controllo della posta in background legge solo le nuove e-mail che sembrano di viaggio; senza e-mail del

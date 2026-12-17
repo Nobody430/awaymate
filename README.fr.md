@@ -171,7 +171,7 @@ attribuer à la main.
   pourboire. Tout fonctionne hors ligne, sauf le taux.
 - **Durée du voyage** en jours et en nuits, pour compter les médicaments et les vêtements. Le premier et le dernier jour d'un voyage sont des jours du calendrier : ils restent les mêmes quand tu changes de fuseau horaire. Un vol fait partie du voyage pendant les jours duquel il décolle – c'est le jour à l'aéroport de départ qui compte.
 - **Plan du jour du voyage :** être à l'aéroport, dépose des bagages, embarquement, départ, atterrissage, bagages, avec une marge automatique.
-- **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app. La page du voyage montre où tu es (le jour d'un changement d'hébergement, l'ancien compte jusqu'au départ du vol, sans vol jusqu'à midi) et où en est le voyage, les chiffres en un coup d'œil, tous les vols sur une carte (chargée seulement quand on la touche, car elle vient d'autres fournisseurs ; de même sur la page d'un vol) et le voyage jour par jour ; les jours passés sont repliés. D'un hébergement elle montre le nom et la ville, jamais l'adresse ni le code de porte. Elle s'affiche dans la langue du navigateur (en anglais si ce n'est aucune des cinq) ; en bas, on peut changer de langue.
+- **Partage :** une page de voyage en direct (avec ton propre serveur) et un fichier calendrier (.ics) pour les personnes qui n'utilisent pas l'app. La page du voyage montre où tu es (le jour d'un changement d'hébergement, l'ancien compte jusqu'au départ du vol, sans vol jusqu'à midi) et où en est le voyage, les chiffres en un coup d'œil, tous les vols sur une carte (chargée seulement quand on la touche, car elle vient d'autres fournisseurs ; de même sur la page d'un vol) et le voyage jour par jour ; ce qui est passé se replie morceau par morceau (aussi le vol du jour une fois atterri et l'hébergement que tu as quitté). D'un hébergement elle montre le nom et la ville, jamais l'adresse ni le code de porte. Elle s'affiche dans la langue du navigateur (en anglais si ce n'est aucune des cinq) ; en bas, on peut changer de langue.
 
 ### Profil de voyage
 
@@ -527,7 +527,7 @@ Tous les guides sont aussi dans l'app, juste à côté du champ auquel ils se ra
 | Météo, taux de change, transports publics | Open-Meteo, Coinbase, transport.opendata.ch | gratuit, sans clé | automatique |
 
 **« Les deux combinées »** utilise FlightAware pour les deux prochains jours et le statut en direct, AeroDataBox pour les vols plus
-lointains et pour la porte, le terminal, l'enregistrement et le tapis à bagages. Si une source tombe en panne, l'autre prend le relais.
+lointains et pour la porte, le terminal, l'enregistrement et le tapis à bagages. Si une source tombe en panne, l'autre prend le relais. Un vol que FlightAware classe sous le numéro d'une autre compagnie que celui de la réservation est retrouvé par son avion le dernier jour avant le départ (app et serveur).
 
 **Crédit IA :** l'IA ne sert qu'à une seule chose : lire les nouveaux e-mails de voyage (vols, hébergements, voitures de location, trains)
 et les PDF partagés. La vérification des e-mails en arrière-plan ne lit que les nouveaux e-mails qui ressemblent à du voyage ; sans e-mails de ce genre, elle ne coûte
