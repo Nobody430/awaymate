@@ -25,7 +25,7 @@ Awaymate is in public testing and is installed through Apple's TestFlight app. I
 2. On the iPhone, open https://testflight.apple.com/join/daXXhRkg and tap "Accept", then "Install".
 3. Open Awaymate. The welcome screens ask for notifications and, later, the calendar and the location – each can be allowed or refused, the app works either way.
 4. That is all for simple mode: add a flight with + (flight number and date, or by hand), make a trip, and the packing list, checklist, weather and reminders work.
-Updates arrive through TestFlight on their own. A test version expires after 90 days unless it is updated. Everything is stored on the phone; there is no account to create.
+Updates arrive through TestFlight on their own. A test version expires after 90 days unless it is updated. No Awaymate account is needed. Trips can be managed locally. Explain what leaves the device before setting up any optional service.
 After installing, ask whether the person wants more than simple mode, and if so continue with the topic overview.
 
 ## What needs setting up at all
@@ -105,7 +105,7 @@ The text of travel emails is then sent to that provider as it is – including a
 
 Topic: `calendar`
 
-Einstellungen → "Flüge & Hotels in den Kalender eintragen" (Write flights & hotels into the calendar). iOS asks for full calendar access. Entries are kept up to date and removed again when a flight is cancelled or deleted. Switching the option off removes everything the app wrote.
+Einstellungen → "Flüge & Hotels in den Kalender eintragen" (Write flights & hotels into the calendar). iOS asks for full calendar access. Choose a destination calendar when enabling calendar sync. Anyone who can read it can see travel dates, times and locations. Notes and booking references are excluded. Review older events yourself after an update. Events without an app marker are left alone.
 
 Import the other way: flight list → + → from the calendar. Entries with a flight number are offered.
 
@@ -126,14 +126,15 @@ Part 4 – start: in the fork open "Actions" (enable workflows the first time) �
 Part 5 – connect: Awaymate → Einstellungen → "Echtzeit-Pushs (eigener Server)" (Real-time pushes): enter the address from part 4 and the password from secret 3, then "Verbindung testen" (Test connection). A test notification should arrive.
 
 Red cross instead of a green tick: almost always a misspelt secret name. The secret values are typed into GitHub by the person; never ask for them in the chat.
+Update your own server for new live links. Each device can share up to five trips of 60 entries each. Sharing becomes available once the server confirms publication.
 The flight-data keys from the app are sent to this server (the person's own) so it can query gates and delays.
 
 ## Sync between your own devices
 
 Topic: `device-sync`
 
-Needs the push server. On each device: Einstellungen → Echtzeit-Pushs → same server address and password → switch on "Geräte abgleichen (iPhone, iPad)" (Sync devices). Flights, trips and bookings are then the same everywhere. Documents, keys and the access notes of stays (door codes) are not transferred; door codes stay in the iPhone's keychain and never go to the server.
-The personal profile (with health details) is synced only if "Persönliches Profil mit abgleichen" (Sync the personal profile too) is switched on. It is off by default and is set on each device; while it is off the profile stays on the phone, is removed from the server, and an assistant can neither read nor fill it in.
+Needs the push server. On each device: Einstellungen → Echtzeit-Pushs → same server address and password → switch on "Geräte abgleichen (iPhone, iPad)" (Sync devices). Flights, trips and bookings are then the same everywhere. This sync excludes documents, API keys and plaintext access notes. Encrypted proposals can travel between devices. Push registration sends the flight data keys separately.
+The personal profile (with health details) is synced only if "Persönliches Profil mit abgleichen" (Sync the personal profile too) is switched on. It is off by default and is set on each device; turning it off requests removal on the next sync. Personal items on individual packing lists stay local. Profile sync shares the template for new lists. This permission is per device. Another device can still share its own profile.
 "Kopie auf dem Server löschen" (Delete the copy on the server) removes the synced copy and switches the sync off on that device. Other devices do not upload it again by themselves: they switch their sync off and say so. It only comes back when the sync is switched on again or "Jetzt abgleichen" (Sync now) is tapped.
 The sync is also what the connector for AI assistants works on.
 

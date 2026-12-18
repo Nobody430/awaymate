@@ -53,10 +53,10 @@ With `Authorization: Bearer <SERVER_TOKEN>`:
 |---|---|
 | `DELETE /data` | removes the synced document from the server (server password). From then on `GET /data` and a 409 answer carry `cleared: true`, and `PUT /data` is refused with 409 until a device sends `restart: true` – the owner switched the sync on again or tapped "sync now". So no other device puts the copy back by itself |
 | `GET /health` | answers `{"ok":true}` and nothing else (no password) |
-| `POST /sync` | the app reports device, language, upcoming flights, shared trips, Live Activity tokens, the connector setting and optionally the FlightAware and AeroDataBox keys |
+| `POST /sync` | the app reports device, language, upcoming flights, shared trips, Live Activity tokens, the connector setting and optionally the FlightAware and AeroDataBox keys. The response now confirms live share links in `published.flights` (codes) and `published.trips` (token and accepted item count). Update the server before creating links with the new app |
 | `POST /test` | test notification |
 | `POST /mcp-config` | switches the connector for AI assistants on or off (see below) |
-| `GET /data`, `PUT /data` | one document for the sync between the user's own devices; `PUT` with `rev`, an outdated `rev` is answered with 409 and the current state. Merging happens in the app. The document holds flights, trips and bookings; the personal profile only if the owner switched on "Sync the personal profile too" on that device (off by default – the app then takes the profile out of the document). Access notes of stays (door codes) are never stored: the server drops the field from every upload and from old copies |
+| `GET /data`, `PUT /data` | one document for the sync between the user's own devices; `PUT` with `rev`, an outdated `rev` is answered with 409 and the current state. Merging happens in the app. The document holds flights, trips and bookings; the personal profile only if the owner switched on "Sync the personal profile too" on that device (off by default – the app then takes the profile out of the document). The server validates the document before replacing the last revision. It drops plain-text access notes and personal items from per-trip packing lists, including in old copies |
 
 Without a password:
 
@@ -87,7 +87,7 @@ With `Authorization: Bearer <invitation code>` – the code opens nothing else:
 |---|---|
 | `GET /g/hello` | checks the code; says which data services the owner's keys cover |
 | `GET /g/adb/<path>`, `GET /g/fa/<path>` | the same request to AeroDataBox or FlightAware with the owner's key. Only the flight, airport and aircraft lookups the app itself makes; 429 once the monthly limit is reached |
-| `POST /g/sync`, `POST /g/test` | like `/sync` and `/test`, for at most 10 flights; keys and connector settings in the body are ignored |
+| `POST /g/sync`, `POST /g/test` | like `/sync` and `/test`, including publication receipts, for at most 10 flights; keys and connector settings in the body are ignored |
 
 The flights of a guest's device are watched like the owner's, with the owner's keys, as long as the guest is within the
 limit; after that only the free ADS-B data is used.
@@ -122,7 +122,7 @@ note does not take effect by itself: the phone sends a notification, the stay sh
 and only "Accept" (then saving the stay) takes it over; "Discard" drops it.
 
 **Personal details (`codes`):** unless `codes` is true the answers leave out booking codes, notes, the day plan, notes on
-list items, packing-list items that came from the personal profile, and the personal profile itself (free text, answers to
+list items and the personal profile itself (free text, answers to
 the travel questions, things for every packing list); `set_trip_plan`, `update_profile` and setting a booking code or note
 are refused as well. Addresses are always included. The profile is in the document only while the owner syncs it (see `/data`); without that an assistant can
 neither read nor fill it in. Keys, tokens and settings are never reachable.

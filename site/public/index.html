@@ -9,122 +9,26 @@
 <meta property="og:description" content="Kostenlose iPhone-App für Reisen: zeigt, ob dein Flug pünktlich ist, an welchem Gate er abfliegt, wo dein Koffer kommt und wie du zum Hotel kommst.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://awaymate.ranobody.workers.dev/">
-<meta name="claude:viewport-fit-sides" content="cover">
-<style>
-/* Layout: one column of full-width bands; hero with the dotted world map behind the headline, then three phones,
-   a feature grid, the privacy promise, the tinkerer's corner and the way in. No external resources. */
-:root {
-  color-scheme: dark;
-  --bg: #080b10; --band: #0d1219; --card: #131a24; --line: #1f2937; --fg: #eef2f8; --dim: #8e9bb0;
-  --blue: #5c9eff; --blue-ink: #06101f; --lamp: #1b2433; --ok: #46d48a;
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-a { color: var(--blue); }
-.in { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-.eyebrow { font: 600 13px var(--mono); letter-spacing: 3px; text-transform: uppercase; color: var(--blue); }
-h1 { font: 800 clamp(38px, 7vw, 68px)/1.04 var(--display); letter-spacing: -1.5px; margin: 14px 0 18px; text-wrap: balance; }
-h2 { font: 750 clamp(27px, 4.2vw, 40px)/1.12 var(--display); letter-spacing: -.6px; margin: 10px 0 14px; text-wrap: balance; }
-h3 { font: 650 19px/1.25 var(--display); margin: 0 0 6px; }
-p { margin: 0; }
-.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--dim); max-width: 34em; }
-
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #080b10e6; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-header.top .in { display: flex; align-items: center; gap: 14px; padding-block: 12px; }
-.brand { font: 700 17px var(--display); margin-right: auto; display: flex; align-items: center; gap: 9px; }
-.brand i { width: 22px; height: 22px; border-radius: 7px; background: var(--blue); display: grid; place-items: center; font-style: normal; font-size: 13px; }
-.lang { background: var(--bg); border: 1px solid var(--line); color: var(--dim); border-radius: 99px; padding: 6px 10px; font: 600 13px var(--sans); cursor: pointer; max-width: 9.5em; }
-.btn { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 650 16px var(--display); border-radius: 14px; padding: 14px 22px; }
-.btn.go { background: var(--blue); color: var(--blue-ink); }
-.btn.go:hover { filter: brightness(1.08); }
-.btn.ghost { border: 1px solid var(--line); color: var(--fg); }
-.btn.small { padding: 9px 15px; font-size: 14px; border-radius: 11px; }
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-
-.hero { position: relative; overflow: hidden; }
-.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
-.hero .in { position: relative; padding-block: clamp(56px, 11vw, 120px) clamp(40px, 7vw, 76px); }
-.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.hero .fine { margin-top: 16px; font: 500 13px var(--mono); color: var(--dim); letter-spacing: .4px; }
-.shade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, #080b10d9 30%, #080b1000 58%), linear-gradient(0deg, var(--bg) 0%, #080b1000 22%); }
-
-.phones { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; padding-block: 10px 70px; }
-.phone { width: 268px; max-width: 100%; border-radius: 38px; border: 1px solid #2a3444; background: #0a0e14; padding: 14px 13px 18px; box-shadow: 0 30px 60px -30px #000; }
-.phone figcaption { text-align: center; color: var(--dim); font-size: 14px; margin-top: 14px; }
-.phone .scr { border-radius: 26px; background: #0c1118; min-height: 430px; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
-.pill { align-self: flex-start; font: 600 11px var(--sans); padding: 3px 9px; border-radius: 99px; background: #46d48a22; color: var(--ok); }
-.route { display: flex; align-items: baseline; justify-content: space-between; font: 800 30px var(--display); }
-.route small { font: 500 12px var(--sans); color: var(--dim); }
-.tile { background: var(--card); border-radius: 15px; padding: 11px 12px; }
-.tile small { display: block; color: var(--dim); font-size: 11px; } .tile b { font: 700 21px var(--display); font-variant-numeric: tabular-nums; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.bar { height: 5px; border-radius: 3px; background: var(--lamp); overflow: hidden; } .bar i { display: block; height: 100%; width: 62%; background: var(--blue); }
-.big { font: 800 34px/1.05 var(--display); } .lbl { color: var(--dim); font-size: 12px; }
-.uber { background: var(--blue); color: var(--blue-ink); border-radius: 12px; padding: 10px; text-align: center; font: 650 14px var(--display); }
-.ghostbtn { border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; font: 600 14px var(--display); }
-.flap { display: flex; gap: 4px; } .flap i { font: 600 44px/1.2 var(--mono); font-style: normal; width: 36px; text-align: center; color: var(--blue); background: var(--lamp); border-radius: 6px;
-  background-image: linear-gradient(#0000 49%, #0c1118 49%, #0c1118 51%, #0000 51%); }
-.rows { font: 12px var(--mono); } .rows div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px dashed var(--line); }
-.rows span { color: var(--dim); letter-spacing: .5px; } .rows b { color: var(--blue); font-weight: 600; }
-.stamps { display: flex; flex-wrap: wrap; gap: 6px; } .stamps span { border: 1.5px solid var(--blue); color: var(--blue); border-radius: 5px; padding: 2px 6px; font: 600 11px var(--mono); transform: rotate(var(--r, 0deg)); }
-
-section.band { background: var(--band); border-block: 1px solid var(--line); }
-section > .in { padding-block: clamp(54px, 8vw, 92px); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 26px 34px; margin-top: 34px; }
-.feat { border-top: 1px solid var(--line); padding-top: 16px; }
-.feat .n { font: 600 12px var(--mono); color: var(--blue); letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 8px; }
-.feat p { color: var(--dim); font-size: 16px; }
-.promise { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 30px; }
-.promise div { background: var(--card); border-radius: 18px; padding: 20px; }
-.promise b { display: block; font: 700 26px var(--display); color: var(--blue); margin-bottom: 4px; }
-.promise span { color: var(--dim); font-size: 15px; }
-.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 34px; align-items: start; }
-.term { background: #05070b; border: 1px solid var(--line); border-radius: 16px; padding: 18px; font: 13px/1.7 var(--mono); color: var(--dim); overflow-x: auto; }
-.term b { color: var(--fg); font-weight: 500; } .term em { color: var(--blue); font-style: normal; }
-ul.plain { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; color: var(--dim); }
-ul.plain li::before { content: "→ "; color: var(--blue); }
-ol.steps { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; counter-reset: s; }
-ol.steps li { counter-increment: s; background: var(--card); border-radius: 18px; padding: 20px; }
-ol.steps li::before { content: counter(s); font: 700 15px var(--mono); color: var(--blue-ink); background: var(--blue); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px; }
-ol.steps p { color: var(--dim); font-size: 15px; }
-.final { text-align: center; } .final .lead { margin: 0 auto; } .final .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
-.give { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 28px; }
-.coin { background: var(--card); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.coin .qr { background: #fff; border-radius: 12px; padding: 6px; width: 144px; height: 144px; } .coin .qr svg { display: block; width: 100%; height: 100%; }
-.coin .net { font: 600 12px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--blue); }
-.coin code { font: 13px/1.5 var(--mono); color: var(--fg); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
-.coin button { align-self: flex-start; font: 650 14px var(--display); color: var(--blue-ink); background: var(--blue); border: 0; border-radius: 11px; padding: 9px 15px; cursor: pointer; }
-.coin .warn { color: var(--dim); font-size: 14px; }
-.asks { display: grid; gap: 8px; margin-top: 24px; }
-.asks span { background: var(--card); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 11px 14px; font-size: 16px; justify-self: start; max-width: 100%; }
-ul.more { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 9px 34px; color: var(--dim); font-size: 16px; }
-ul.more li::before { content: "✓ "; color: var(--blue); font-weight: 700; }
-ol.steps.simple { margin: 0 0 44px; } ol.steps.simple li::before { display: none; } ol.steps.simple h3 { color: var(--blue); }
-footer .in { padding-block: 30px 44px; color: var(--dim); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
-footer a { color: var(--dim); }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="in">
   <span class="brand"><i>✈︎</i>Awaymate</span>
-  <select class="lang" id="lang" aria-label="Language">
+  <select hidden class="lang" id="lang" aria-label="Sprache">
     <option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option>
     <option value="it">Italiano</option><option value="es">Español</option>
   </select>
   <a class="btn go small testflight" href="https://testflight.apple.com/join/daXXhRkg" data-de="Testen" data-en="Try it" data-fr="Essayer" data-it="Provala" data-es="Probar">Testen</a>
 </div></header>
 
+<main>
 <div class="hero">
   <canvas id="map" aria-hidden="true"></canvas><div class="shade"></div>
   <div class="in">
     <span class="eyebrow" data-de="iPhone-App für Reisen · kostenlos" data-en="iPhone app for travelling · free" data-fr="App iPhone pour voyager · gratuite" data-it="App iPhone per viaggiare · gratuita" data-es="App de iPhone para viajar · gratis">iPhone-App für Reisen · kostenlos</span>
     <h1 data-de="Eine App für alles rund um deine Reise." data-en="One app for everything around your trip." data-fr="Une seule app pour tout ton voyage." data-it="Un’unica app per tutto il tuo viaggio." data-es="Una sola app para todo tu viaje.">Eine App für alles rund um deine Reise.</h1>
-    <p class="lead" data-de="Awaymate zeigt dir, ob dein Flug pünktlich ist und an welchem Gate er abfliegt. Flüge, Hotels und Pläne sind an einem Ort. Nach der Landung siehst du, wo dein Koffer kommt und wie du zur Unterkunft kommst. Kostenlos, ohne Konto, ohne Werbung." data-en="Awaymate shows you whether your flight is on time and which gate it leaves from. Flights, hotels and plans are in one place. After landing you see where your suitcase arrives and how to get to your stay. Free, no account, no ads." data-fr="Awaymate te montre si ton vol est à l’heure et de quelle porte il part. Vols, hôtels et programme sont au même endroit. Après l’atterrissage, tu vois où arrive ta valise et comment rejoindre ton hébergement. Gratuit, sans compte, sans publicité." data-it="Awaymate ti mostra se il tuo volo è puntuale e da quale gate parte. Voli, hotel e programmi sono in un unico posto. Dopo l’atterraggio vedi dove arriva la valigia e come raggiungere l’alloggio. Gratis, senza account, senza pubblicità." data-es="Awaymate te muestra si tu vuelo sale a tiempo y desde qué puerta. Vuelos, hoteles y planes están en un solo lugar. Al aterrizar ves dónde sale tu maleta y cómo llegar a tu alojamiento. Gratis, sin cuenta, sin publicidad.">Awaymate zeigt dir, ob dein Flug pünktlich ist und an welchem Gate er abfliegt. Flüge, Hotels und Pläne sind an einem Ort. Nach der Landung siehst du, wo dein Koffer kommt und wie du zur Unterkunft kommst. Kostenlos, ohne Konto, ohne Werbung.</p>
+    <p class="lead" data-de="Plane deine Reise mit Flügen, Hotels und Wegen zur Unterkunft. Für Gate, Verspätungen und Gepäckband brauchst du eine Flugdatenquelle oder eine Einladung. Je nach Anbieter können Kosten entstehen." data-en="Keep flights, hotels and directions together. Gate, delay and baggage updates require a flight data provider or an invitation. Provider fees may apply." data-fr="Regroupe vols, hôtels et itinéraires. Pour la porte, les retards et le tapis à bagages, il te faut un service de données de vol ou une invitation. Des frais peuvent s’appliquer." data-it="Organizza voli, hotel e percorsi. Per gate, ritardi e nastro bagagli serve un servizio di dati di volo o un invito. Il servizio può avere dei costi." data-es="Organiza vuelos, hoteles y rutas. Para ver la puerta, los retrasos y la cinta de equipaje necesitas un servicio de datos de vuelo o una invitación. El servicio puede tener coste.">Plane deine Reise mit Flügen, Hotels und Wegen zur Unterkunft. Für Gate, Verspätungen und Gepäckband brauchst du eine Flugdatenquelle oder eine Einladung. Je nach Anbieter können Kosten entstehen.</p>
     <div class="cta">
       <a class="btn go testflight" href="https://testflight.apple.com/join/daXXhRkg" data-de="Über TestFlight testen" data-en="Try it on TestFlight" data-fr="Essayer via TestFlight" data-it="Provala con TestFlight" data-es="Probar en TestFlight">Über TestFlight testen</a>
       <a class="btn ghost" href="#ki" data-de="Mit KI planen" data-en="Plan with AI" data-fr="Planifier avec l’IA" data-it="Pianifica con l’IA" data-es="Planificar con IA">Mit KI planen</a>
@@ -135,33 +39,33 @@ footer a { color: var(--dim); }
 </div>
 
 <div class="in"><ol class="steps simple">
-  <li><h3 data-de="Vor der Reise" data-en="Before the trip" data-fr="Avant le voyage" data-it="Prima del viaggio" data-es="Antes del viaje">Vor der Reise</h3><p data-de="Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben." data-en="All flights and hotels in one place. The packing list is already written." data-fr="Tous tes vols et hôtels au même endroit. La liste de bagages est déjà prête." data-it="Tutti i voli e gli hotel in un unico posto. La lista bagagli è già pronta." data-es="Todos tus vuelos y hoteles en un solo lugar. La lista de equipaje ya está hecha.">Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben.</p></li>
-  <li><h3 data-de="Am Reisetag" data-en="On the travel day" data-fr="Le jour du départ" data-it="Il giorno del viaggio" data-es="El día del viaje">Am Reisetag</h3><p data-de="Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen." data-en="Your iPhone tells you when the gate or the departure time changes. No need to keep checking." data-fr="Ton iPhone te prévient quand la porte ou l’heure de départ change. Plus besoin de vérifier sans cesse." data-it="Il tuo iPhone ti avvisa quando cambiano il gate o l’orario di partenza. Non devi controllare di continuo." data-es="Tu iPhone te avisa cuando cambia la puerta o la hora de salida. No tienes que estar mirando todo el rato.">Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen.</p></li>
-  <li><h3 data-de="Am Ziel" data-en="When you arrive" data-fr="À l’arrivée" data-it="All’arrivo" data-es="Al llegar">Am Ziel</h3><p data-de="Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin." data-en="You see where your luggage arrives and where your stay is, and order an Uber there with one tap." data-fr="Tu vois où arrivent tes bagages et où se trouve ton hébergement, et tu commandes un Uber d’un seul geste." data-it="Vedi dove arrivano i bagagli e dove si trova il tuo alloggio, e ordini un Uber con un tocco." data-es="Ves dónde sale tu equipaje y dónde está tu alojamiento, y pides un Uber con un toque.">Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin.</p></li>
+  <li><h2 data-de="Vor der Reise" data-en="Before the trip" data-fr="Avant le voyage" data-it="Prima del viaggio" data-es="Antes del viaje">Vor der Reise</h2><p data-de="Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben." data-en="All flights and hotels in one place. The packing list is already written." data-fr="Tous tes vols et hôtels au même endroit. La liste de bagages est déjà prête." data-it="Tutti i voli e gli hotel in un unico posto. La lista bagagli è già pronta." data-es="Todos tus vuelos y hoteles en un solo lugar. La lista de equipaje ya está hecha.">Alle Flüge und Hotels an einem Ort. Die Packliste ist schon geschrieben.</p></li>
+  <li><h2 data-de="Am Reisetag" data-en="On the travel day" data-fr="Le jour du départ" data-it="Il giorno del viaggio" data-es="El día del viaje">Am Reisetag</h2><p data-de="Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen." data-en="Your iPhone tells you when the gate or the departure time changes. No need to keep checking." data-fr="Ton iPhone te prévient quand la porte ou l’heure de départ change. Plus besoin de vérifier sans cesse." data-it="Il tuo iPhone ti avvisa quando cambiano il gate o l’orario di partenza. Non devi controllare di continuo." data-es="Tu iPhone te avisa cuando cambia la puerta o la hora de salida. No tienes que estar mirando todo el rato.">Dein iPhone meldet sich, wenn sich Gate oder Abflugzeit ändern. Du musst nicht ständig nachschauen.</p></li>
+  <li><h2 data-de="Am Ziel" data-en="When you arrive" data-fr="À l’arrivée" data-it="All’arrivo" data-es="Al llegar">Am Ziel</h2><p data-de="Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin." data-en="You see where your luggage arrives and where your stay is, and order an Uber there with one tap." data-fr="Tu vois où arrivent tes bagages et où se trouve ton hébergement, et tu commandes un Uber d’un seul geste." data-it="Vedi dove arrivano i bagagli e dove si trova il tuo alloggio, e ordini un Uber con un tocco." data-es="Ves dónde sale tu equipaje y dónde está tu alojamiento, y pides un Uber con un toque.">Du siehst, wo dein Gepäck kommt und wo deine Unterkunft ist, und bestellst mit einem Tipp ein Uber dorthin.</p></li>
 </ol></div>
 
 <div class="in"><div class="phones">
-  <figure class="phone" style="margin:0"><div class="scr">
+  <figure class="phone"><div class="scr">
     <span class="pill" data-de="Pünktlich" data-en="On time" data-fr="À l’heure" data-it="Puntuale" data-es="A tiempo">Pünktlich</span>
     <div class="route"><span>ZRH</span><span>MXP</span></div>
     <span class="lbl">LX 1612 · 1 h 05 min</span>
     <div class="bar"><i></i></div>
     <div class="two"><div class="tile"><small data-de="Abflug" data-en="Departure" data-fr="Départ" data-it="Partenza" data-es="Salida">Abflug</small><b>17:25</b></div><div class="tile"><small data-de="Ankunft" data-en="Arrival" data-fr="Arrivée" data-it="Arrivo" data-es="Llegada">Ankunft</small><b>18:30</b></div></div>
     <div class="two"><div class="tile"><small>Gate</small><b>A62</b></div><div class="tile"><small data-de="Gepäckband" data-en="Baggage belt" data-fr="Tapis à bagages" data-it="Nastro bagagli" data-es="Cinta de equipaje">Gepäckband</small><b>7</b></div></div>
-    <div class="tile"><small data-de="Wo ist mein Flugzeug?" data-en="Where is my plane?" data-fr="Où est mon avion ?" data-it="Dov’è il mio aereo?" data-es="¿Dónde está mi avión?">Wo ist mein Flugzeug?</small><span style="font-size:14px" data-de="Gelandet aus Wien, genug Zeit für den Umlauf." data-en="Landed from Vienna, enough time for the turnaround." data-fr="Atterri en provenance de Vienne, assez de temps pour la rotation." data-it="Atterrato da Vienna, c’è tempo a sufficienza per la rotazione." data-es="Aterrizó desde Viena, hay tiempo de sobra para la rotación.">Gelandet aus Wien, genug Zeit für den Umlauf.</span></div>
+    <div class="tile"><small data-de="Wo ist mein Flugzeug?" data-en="Where is my plane?" data-fr="Où est mon avion ?" data-it="Dov’è il mio aereo?" data-es="¿Dónde está mi avión?">Wo ist mein Flugzeug?</small><span class="connection" data-de="Gelandet aus Wien, genug Zeit für den Umlauf." data-en="Landed from Vienna, enough time for the turnaround." data-fr="Atterri en provenance de Vienne, assez de temps pour la rotation." data-it="Atterrato da Vienna, c’è tempo a sufficienza per la rotazione." data-es="Aterrizó desde Viena, hay tiempo de sobra para la rotación.">Gelandet aus Wien, genug Zeit für den Umlauf.</span></div>
   </div><figcaption data-de="Jeder Flug live: Zeiten, Gate, Gepäckband" data-en="Every flight live: times, gate, baggage belt" data-fr="Chaque vol en direct : horaires, porte, tapis à bagages" data-it="Ogni volo in tempo reale: orari, gate, nastro bagagli" data-es="Cada vuelo en directo: horarios, puerta, cinta de equipaje">Jeder Flug live: Zeiten, Gate, Gepäckband</figcaption></figure>
 
-  <figure class="phone" style="margin:0"><div class="scr">
+  <figure class="phone"><div class="scr">
     <span class="lbl" data-de="JETZT · Gelandet 18:27" data-en="NOW · Landed 18:27" data-fr="MAINTENANT · Atterri 18:27" data-it="ADESSO · Atterrato 18:27" data-es="AHORA · Aterrizó 18:27">JETZT · Gelandet 18:27</span>
     <div class="big" data-de="Gepäckband 7" data-en="Baggage belt 7" data-fr="Tapis à bagages 7" data-it="Nastro bagagli 7" data-es="Cinta de equipaje 7">Gepäckband 7</div>
-    <div class="tile"><small data-de="Deine Unterkunft (Beispiel)" data-en="Your stay (example)" data-fr="Ton hébergement (exemple)" data-it="Il tuo alloggio (esempio)" data-es="Tu alojamiento (ejemplo)">Deine Unterkunft (Beispiel)</small><b style="font-size:17px">Casa Brera</b><small>Via Fiori Chiari 12, Milano</small></div>
+    <div class="tile"><small data-de="Deine Unterkunft (Beispiel)" data-en="Your stay (example)" data-fr="Ton hébergement (exemple)" data-it="Il tuo alloggio (esempio)" data-es="Tu alojamiento (ejemplo)">Deine Unterkunft (Beispiel)</small><b class="hotel">Casa Brera</b><small>Via Fiori Chiari 12, Milano</small></div>
     <div class="tile"><small data-de="Zugang (Beispiel)" data-en="Access (example)" data-fr="Accès (exemple)" data-it="Accesso (esempio)" data-es="Acceso (ejemplo)">Zugang (Beispiel)</small><b data-de="Code 4471 #" data-en="Code 4471 #" data-fr="Code 4471 #" data-it="Codice 4471 #" data-es="Código 4471 #">Code 4471 #</b></div>
     <div class="uber" data-de="Uber von meinem Standort" data-en="Uber from where I am" data-fr="Uber depuis ma position" data-it="Uber dalla mia posizione" data-es="Uber desde mi ubicación">Uber von meinem Standort</div>
     <div class="ghostbtn" data-de="Route" data-en="Route" data-fr="Itinéraire" data-it="Percorso" data-es="Ruta">Route</div>
   </div><figcaption data-de="Handy schütteln: was jetzt ansteht" data-en="Shake the phone: what is on right now" data-fr="Secoue ton iPhone : ce qui t’attend maintenant" data-it="Scuoti il telefono: ecco cosa c’è adesso" data-es="Agita el móvil: lo que toca ahora">Handy schütteln: was jetzt ansteht</figcaption></figure>
 
-  <figure class="phone" style="margin:0"><div class="scr">
-    <span class="eyebrow" style="font-size:11px" data-de="Statistik" data-en="Statistics" data-fr="Statistiques" data-it="Statistiche" data-es="Estadísticas">Statistik</span>
+  <figure class="phone"><div class="scr">
+    <span class="eyebrow" data-de="Statistik" data-en="Statistics" data-fr="Statistiques" data-it="Statistiche" data-es="Estadísticas">Statistik</span>
     <div class="flap"><i>1</i><i>2</i><i>8</i></div>
     <span class="lbl" data-de="FLÜGE" data-en="FLIGHTS" data-fr="VOLS" data-it="VOLI" data-es="VUELOS">FLÜGE</span>
     <div class="rows">
@@ -170,7 +74,7 @@ footer a { color: var(--dim); }
       <div><span data-de="LÄNDER" data-en="COUNTRIES" data-fr="PAYS" data-it="PAESI" data-es="PAÍSES">LÄNDER</span><b>31 / 195</b></div>
       <div><span data-de="PÜNKTLICH" data-en="ON TIME" data-fr="À L’HEURE" data-it="PUNTUALE" data-es="A TIEMPO">PÜNKTLICH</span><b>83 %</b></div>
     </div>
-    <div class="stamps"><span style="--r:-3deg">CH</span><span style="--r:2deg">IT</span><span style="--r:-1deg">JP</span><span style="--r:3deg">BR</span><span style="--r:-2deg">US</span><span style="--r:1deg">PT</span><span style="--r:-3deg">NO</span><span style="--r:2deg">ZA</span><span style="--r:-1deg">AR</span><span style="--r:2deg">+22</span></div>
+    <div class="stamps"><span>CH</span><span>IT</span><span>JP</span><span>BR</span><span>US</span><span>PT</span><span>NO</span><span>ZA</span><span>AR</span><span>+22</span></div>
   </div><figcaption data-de="Statistik und Rubbelkarte deiner Welt" data-en="Statistics and a scratch map of your world" data-fr="Statistiques et carte à gratter de ton monde" data-it="Statistiche e mappa da grattare del tuo mondo" data-es="Estadísticas y mapa para rascar de tu mundo">Statistik und Rubbelkarte deiner Welt</figcaption></figure>
 </div></div>
 
@@ -190,9 +94,9 @@ footer a { color: var(--dim); }
       <li data-de="Du entscheidest, was der Assistent sehen und ändern darf, und meldest ihn jederzeit wieder ab" data-en="You decide what the assistant may see and change, and sign it out at any time" data-fr="Tu décides ce que l’assistant peut voir et modifier, et tu le déconnectes quand tu veux" data-it="Decidi tu cosa l’assistente può vedere e modificare, e lo scolleghi quando vuoi" data-es="Tú decides qué puede ver y modificar el asistente, y lo desconectas cuando quieras">Du entscheidest, was der Assistent sehen und ändern darf, und meldest ihn jederzeit wieder ab</li>
       <li data-de="Du nutzt das Abo, das du schon hast. Die App selbst braucht dafür keinen KI-Schlüssel" data-en="You use the subscription you already have. The app itself needs no AI key for this" data-fr="Tu utilises l’abonnement que tu as déjà. L’app elle-même n’a besoin d’aucune clé IA pour cela" data-it="Usi l’abbonamento che hai già. L’app in sé non ha bisogno di una chiave IA" data-es="Usas la suscripción que ya tienes. La app no necesita ninguna clave de IA para esto">Du nutzt das Abo, das du schon hast. Die App selbst braucht dafür keinen KI-Schlüssel</li>
     </ul>
-    <p class="fine" style="margin-top:18px;font:500 13px var(--mono);color:var(--dim)" data-de="Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung." data-en="Needs your own small server, free on Cloudflare, about 20 minutes of setup once." data-fr="Prérequis : ton propre petit serveur, gratuit chez Cloudflare, environ 20 minutes de configuration, une seule fois." data-it="Requisito: un tuo piccolo server, gratis su Cloudflare, con circa 20 minuti di configurazione una sola volta." data-es="Requisito: tu propio pequeño servidor, gratis en Cloudflare, con unos 20 minutos de configuración una sola vez.">Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung.</p>
+    <p class="fine" data-de="Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung." data-en="Needs your own small server, free on Cloudflare, about 20 minutes of setup once." data-fr="Prérequis : ton propre petit serveur, gratuit chez Cloudflare, environ 20 minutes de configuration, une seule fois." data-it="Requisito: un tuo piccolo server, gratis su Cloudflare, con circa 20 minuti di configurazione una sola volta." data-es="Requisito: tu propio pequeño servidor, gratis en Cloudflare, con unos 20 minutos de configuración una sola vez.">Voraussetzung: der eigene kleine Server, gratis bei Cloudflare, einmalig rund 20 Minuten Einrichtung.</p>
   </div>
-  <div class="term" aria-label="Beispiel"><b data-de="Du:" data-en="You:" data-fr="Toi :" data-it="Tu:" data-es="Tú:">Du:</b> <span data-de="Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage." data-en="Store the door code from this message with my stay in Milan and plan two days for me." data-fr="Enregistre le code de porte de ce message dans mon hébergement à Milan et planifie-moi deux jours." data-it="Inserisci il codice della porta di questo messaggio nel mio alloggio a Milano e pianificami due giorni." data-es="Guarda el código de la puerta de este mensaje en mi alojamiento de Milán y planifícame dos días.">Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.</span><br><br>
+  <div class="term" role="group" aria-label="Beispiel"><b data-de="Du:" data-en="You:" data-fr="Toi :" data-it="Tu:" data-es="Tú:">Du:</b> <span data-de="Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage." data-en="Store the door code from this message with my stay in Milan and plan two days for me." data-fr="Enregistre le code de porte de ce message dans mon hébergement à Milan et planifie-moi deux jours." data-it="Inserisci il codice della porta di questo messaggio nel mio alloggio a Milano e pianificami due giorni." data-es="Guarda el código de la puerta de este mensaje en mi alojamiento de Milán y planifícame dos días.">Trag den Türcode aus dieser Nachricht bei meiner Unterkunft in Mailand ein und plane mir zwei Tage.</span><br><br>
     <em>→ update_booking</em> · Casa Brera<br><em>→ set_trip_plan</em> · <span data-de="2 Tage, 9 Orte" data-en="2 days, 9 places" data-fr="2 jours, 9 lieux" data-it="2 giorni, 9 luoghi" data-es="2 días, 9 lugares">2 Tage, 9 Orte</span><br><br>
     <b data-de="Assistent:" data-en="Assistant:" data-fr="Assistant :" data-it="Assistente:" data-es="Asistente:">Assistent:</b> <span data-de="Erledigt. Der Plan steht in deiner Reise und ist beim nächsten Abgleich auf dem iPhone. Den Türcode zeigt dir das iPhone als Vorschlag. Er gilt erst, wenn du ihn übernimmst." data-en="Done. The plan is in your trip and reaches the iPhone at its next sync. The iPhone shows you the door code as a proposal. It counts only once you accept it." data-fr="C’est fait. Le plan est dans ton voyage et sera sur l’iPhone à la prochaine synchronisation. L’iPhone te montre le code de porte comme proposition. Il ne vaut qu’une fois que tu l’acceptes." data-it="Fatto. Il piano è nel tuo viaggio e arriva sull’iPhone alla prossima sincronizzazione. L’iPhone ti mostra il codice della porta come proposta. Vale solo quando lo accetti." data-es="Hecho. El plan está en tu viaje y llegará al iPhone en la próxima sincronización. El iPhone te muestra el código de la puerta como propuesta. Solo vale cuando lo aceptas.">Erledigt. Der Plan steht in deiner Reise und ist beim nächsten Abgleich auf dem iPhone. Den Türcode zeigt dir das iPhone als Vorschlag. Er gilt erst, wenn du ihn übernimmst.</span></div>
 </div></div></section>
@@ -208,10 +112,10 @@ footer a { color: var(--dim); }
     <div class="feat"><span class="n" data-de="Unterwegs" data-en="On the road" data-fr="En voyage" data-it="In viaggio" data-es="De viaje">Unterwegs</span><h3 data-de="Auch mit dem Camper" data-en="By camper van, too" data-fr="En camping-car aussi" data-it="Anche in camper" data-es="También en autocaravana">Auch mit dem Camper</h3><p data-de="Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder." data-en="One tap on “Tonight here” logs the place. The app works out the kilometres driven and counts nights, places and countries." data-fr="Un appui sur « Cette nuit ici » enregistre l’emplacement. L’app calcule les kilomètres parcourus et compte les nuits, les emplacements et les pays." data-it="Un tocco su «Stanotte qui» registra il posto. L’app calcola i chilometri percorsi e conta notti, posti e paesi." data-es="Un toque en «Esta noche aquí» guarda el lugar. La app calcula los kilómetros recorridos y cuenta noches, lugares y países.">Ein Tipp auf „Heute Nacht hier“ hält den Platz fest. Die App rechnet die gefahrenen Kilometer und zählt Nächte, Plätze und Länder.</p></div>
     <div class="feat"><span class="n" data-de="Familie" data-en="Family" data-fr="Famille" data-it="Famiglia" data-es="Familia">Familie</span><h3 data-de="Zu Hause wissen sie Bescheid" data-en="At home they know" data-fr="À la maison, ils sont au courant" data-it="A casa sanno tutto" data-es="En casa están al tanto">Zu Hause wissen sie Bescheid</h3><p data-de="Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten." data-en="A link shows your whole trip or a single flight live in the browser, no app needed: where you are right now, the route on a map and day by day, in their language. With an invitation, family and friends use the app without setting anything up." data-fr="Un lien montre tout ton voyage ou un vol en direct dans le navigateur, sans app : où tu es en ce moment, l’itinéraire sur une carte et jour par jour, dans leur langue. Avec une invitation, la famille et les amis utilisent l’app sans rien configurer." data-it="Un link mostra tutto il tuo viaggio o un volo in tempo reale nel browser, senza app: dove sei adesso, il percorso sulla mappa e giorno per giorno, nella loro lingua. Con un invito, familiari e amici usano l’app senza dover configurare nulla." data-es="Un enlace muestra todo tu viaje o un vuelo en directo en el navegador, sin app: dónde estás ahora, la ruta en un mapa y día a día, en su idioma. Con una invitación, familia y amigos usan la app sin configurar nada.">Ein Link zeigt deine ganze Reise oder einen Flug live im Browser, ganz ohne App: wo du gerade bist, die Route auf der Karte und Tag für Tag, in ihrer Sprache. Mit einer Einladung nutzen Familie und Freunde die App, ohne selbst etwas einzurichten.</p></div>
     <div class="feat"><span class="n" data-de="Statistik" data-en="Statistics" data-fr="Statistiques" data-it="Statistiche" data-es="Estadísticas">Statistik</span><h3 data-de="Deine Welt zum Freirubbeln" data-en="Your world to scratch off" data-fr="Ton monde à gratter" data-it="Il tuo mondo da grattare" data-es="Tu mundo para rascar">Deine Welt zum Freirubbeln</h3><p data-de="Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen. Im Dezember kommt der Jahresrückblick zum Durchtippen und Teilen." data-en="Every country you have been to lights up on the map. Plus flights, kilometres, records, punctuality and nights away, like on a departure board. Countries can be taken over from Google Maps. In December comes the year in review, to tap through and share." data-fr="Chaque pays où tu es allé s’allume sur la carte. Avec en plus les vols, les kilomètres, les records, la ponctualité et les nuits en voyage, comme sur un tableau des départs. Tu peux reprendre tes pays depuis Google Maps. En décembre arrive la rétrospective de l’année, à parcourir et à partager." data-it="Ogni paese in cui sei stato si illumina sulla mappa. E poi voli, chilometri, record, puntualità e notti fuori casa, come su un tabellone delle partenze. I paesi si possono importare da Google Maps. A dicembre arriva il riepilogo dell’anno, da sfogliare e condividere." data-es="Cada país en el que has estado se ilumina en el mapa. Además: vuelos, kilómetros, récords, puntualidad y noches de viaje, como en un panel de salidas. Puedes importar los países desde Google Maps. En diciembre llega el resumen del año, para ir pasando y compartir.">Jedes Land, in dem du warst, leuchtet auf der Karte. Dazu Flüge, Kilometer, Rekorde, Pünktlichkeit und Nächte unterwegs, wie auf einer Abflugtafel. Länder aus Google Maps lassen sich übernehmen. Im Dezember kommt der Jahresrückblick zum Durchtippen und Teilen.</p></div>
-    <div class="feat"><span class="n" data-de="Automatisch" data-en="Automatic" data-fr="Automatique" data-it="Automatico" data-es="Automático">Automatisch</span><h3 data-de="Buchungen tragen sich selbst ein" data-en="Bookings enter themselves" data-fr="Les réservations s’inscrivent toutes seules" data-it="Le prenotazioni si inseriscono da sole" data-es="Las reservas se anotan solas">Buchungen tragen sich selbst ein</h3><p data-de="Verbinde dein Postfach, und Flüge, Hotels, Mietwagen und Züge aus den Bestätigungsmails erscheinen von selbst in der richtigen Reise. Umbuchungen und Stornos auch." data-en="Connect your mailbox, and flights, hotels, rental cars and trains from confirmation emails appear in the right trip by themselves. Rebookings and cancellations too." data-fr="Connecte ta boîte mail, et les vols, hôtels, voitures de location et trains de tes e-mails de confirmation apparaissent d’eux-mêmes dans le bon voyage. Les modifications et les annulations aussi." data-it="Collega la tua casella di posta, e voli, hotel, auto a noleggio e treni delle e-mail di conferma compaiono da soli nel viaggio giusto. Anche modifiche e cancellazioni." data-es="Conecta tu buzón y los vuelos, hoteles, coches de alquiler y trenes de los correos de confirmación aparecerán solos en el viaje correcto. Los cambios y las cancelaciones, también.">Verbinde dein Postfach, und Flüge, Hotels, Mietwagen und Züge aus den Bestätigungsmails erscheinen von selbst in der richtigen Reise. Umbuchungen und Stornos auch.</p></div>
+    <div class="feat"><span class="n" data-de="Automatisch" data-en="Automatic" data-fr="Automatique" data-it="Automatico" data-es="Automático">Automatisch</span><h3 data-de="Buchungen tragen sich selbst ein" data-en="Bookings enter themselves" data-fr="Les réservations s’inscrivent toutes seules" data-it="Le prenotazioni si inseriscono da sole" data-es="Las reservas se anotan solas">Buchungen tragen sich selbst ein</h3><p data-de="Ohne KI erkennt die App Flüge in deinen Mails. Mit einem kostenpflichtigen KI-Schlüssel erkennt sie auch Hotels, Mietwagen und Züge." data-en="The app finds flights in your emails. A paid AI key adds hotels, rental cars and trains." data-fr="L’app repère les vols dans tes e-mails. Une clé IA payante ajoute les hôtels, voitures de location et trains." data-it="L’app riconosce i voli nelle email. Una chiave IA a pagamento aggiunge hotel, auto a noleggio e treni." data-es="La app encuentra vuelos en tus correos. Con una clave de IA de pago también detecta hoteles, coches de alquiler y trenes.">Ohne KI erkennt die App Flüge in deinen Mails. Mit einem kostenpflichtigen KI-Schlüssel erkennt sie auch Hotels, Mietwagen und Züge.</p></div>
     <div class="feat"><span class="n" data-de="Abreise" data-en="Departure" data-fr="Départ" data-it="Partenza" data-es="Salida">Abreise</span><h3 data-de="Wann du los musst" data-en="When you have to leave" data-fr="Quand tu dois partir" data-it="Quando devi metterti in moto" data-es="Cuándo tienes que salir">Wann du los musst</h3><p data-de="Die App rechnet vom Abflug zurück: Zeit am Flughafen, Weg von der Unterkunft, etwas Reserve. Zwanzig Minuten vorher erinnert sie dich, und die Bordkarte liegt am Reisetag zuoberst." data-en="The app counts back from departure: time at the airport, the way from your stay, a little reserve. It reminds you twenty minutes before, and on the travel day the boarding pass is on top." data-fr="L’app calcule à rebours depuis le décollage : temps à l’aéroport, trajet depuis l’hébergement, un peu de marge. Elle te prévient vingt minutes avant, et le jour du voyage, la carte d’embarquement est tout en haut." data-it="L’app calcola a ritroso dalla partenza del volo: tempo in aeroporto, tragitto dall’alloggio, un po’ di margine. Ti avvisa venti minuti prima, e il giorno del viaggio la carta d’imbarco è in cima." data-es="La app calcula hacia atrás desde la salida del vuelo: tiempo en el aeropuerto, trayecto desde el alojamiento y algo de margen. Te avisa veinte minutos antes, y el día del viaje la tarjeta de embarque aparece arriba del todo.">Die App rechnet vom Abflug zurück: Zeit am Flughafen, Weg von der Unterkunft, etwas Reserve. Zwanzig Minuten vorher erinnert sie dich, und die Bordkarte liegt am Reisetag zuoberst.</p></div>
   </div>
-  <h3 style="margin-top:44px" data-de="Und ausserdem" data-en="And besides" data-fr="Et aussi" data-it="E inoltre" data-es="Y además">Und ausserdem</h3>
+  <h3 data-de="Und ausserdem" data-en="And besides" data-fr="Et aussi" data-it="E inoltre" data-es="Y además">Und ausserdem</h3>
   <ul class="more">
     <li data-de="Live-Aktivität auf Sperrbildschirm und Dynamic Island" data-en="Live Activity on the lock screen and Dynamic Island" data-fr="Activité en direct sur l’écran verrouillé et la Dynamic Island" data-it="Attività in tempo reale su schermata di blocco e Dynamic Island" data-es="Actividad en directo en la pantalla de bloqueo y la Dynamic Island">Live-Aktivität auf Sperrbildschirm und Dynamic Island</li>
     <li data-de="Widgets für Home- und Sperrbildschirm, auch als Countdown zur nächsten Reise" data-en="Widgets for home and lock screen, also as a countdown to your next trip" data-fr="Widgets pour l’écran d’accueil et l’écran verrouillé, aussi en compte à rebours jusqu’au prochain voyage" data-it="Widget per la schermata Home e la schermata di blocco, anche come conto alla rovescia al prossimo viaggio" data-es="Widgets para la pantalla de inicio y la de bloqueo, también como cuenta atrás hasta tu próximo viaje">Widgets für Home- und Sperrbildschirm, auch als Countdown zur nächsten Reise</li>
@@ -232,7 +136,8 @@ footer a { color: var(--dim); }
 <section class="band"><div class="in">
   <span class="eyebrow" data-de="Deine Daten" data-en="Your data" data-fr="Tes données" data-it="I tuoi dati" data-es="Tus datos">Deine Daten</span>
   <h2 data-de="Kein Konto. Kein Abo. Keine Zentrale." data-en="No account. No subscription. No headquarters." data-fr="Pas de compte. Pas d’abonnement. Pas de serveur central." data-it="Nessun account. Nessun abbonamento. Nessuna centrale." data-es="Sin cuenta. Sin suscripción. Sin central.">Kein Konto. Kein Abo. Keine Zentrale.</h2>
-  <p class="lead" data-de="Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar." data-en="Awaymate has no server that holds your trips. Everything stays on your iPhone, and the code is open to read." data-fr="Awaymate n’a aucun serveur où seraient stockés tes voyages. Tout reste sur ton iPhone, et le code est public." data-it="Awaymate non ha un server su cui stanno i tuoi viaggi. Tutto resta sul tuo iPhone, e il codice è pubblico e consultabile." data-es="Awaymate no tiene ningún servidor que guarde tus viajes. Todo se queda en tu iPhone, y el código está a la vista de todos.">Awaymate hat keinen Server, auf dem deine Reisen liegen. Alles bleibt auf deinem iPhone, und der Code ist öffentlich einsehbar.</p>
+  <p class="lead" data-de="Du kannst deine Reisen lokal verwalten. Bei aktivierter KI-Erkennung gehen Reise-Mails samt enthaltenen Codes an deinen KI-Anbieter. Geräteabgleich und Assistenten nutzen deinen eigenen Server. Wer einen Freigabelink hat, kann die geteilten Daten sehen." data-en="You can manage trips locally. With AI recognition enabled, travel emails including any codes go to your AI provider. Device sync and assistants use your own server. Anyone with a sharing link can see the shared data." data-fr="Tu peux gérer tes voyages en local. Si tu actives la reconnaissance par IA, les e-mails de voyage et leurs codes sont transmis au fournisseur choisi. La synchronisation et les assistants utilisent ton serveur. Toute personne ayant le lien de partage peut voir les données partagées." data-it="Puoi gestire i viaggi in locale. Se attivi il riconoscimento IA, le email di viaggio e i relativi codici vengono inviati al fornitore scelto. Sincronizzazione e assistenti usano il tuo server. Chi ha il link può vedere i dati condivisi." data-es="Puedes gestionar los viajes en tu dispositivo. Si activas el reconocimiento por IA, tu proveedor recibe los correos de viaje con sus códigos. La sincronización y los asistentes usan tu servidor. Cualquiera con el enlace puede ver los datos compartidos.">Du kannst deine Reisen lokal verwalten. Bei aktivierter KI-Erkennung gehen Reise-Mails samt enthaltenen Codes an deinen KI-Anbieter. Geräteabgleich und Assistenten nutzen deinen eigenen Server. Wer einen Freigabelink hat, kann die geteilten Daten sehen.</p>
+  <p class="privacy-link"><a class="privacy" href="https://github.com/Nobody430/awaymate/blob/main/README.de.md#datenschutz" data-de="Datenschutz" data-en="Privacy" data-fr="Confidentialité" data-it="Privacy" data-es="Privacidad">Datenschutz</a></p>
   <div class="promise">
     <div><b>0</b><span data-de="Konten, die du anlegen musst" data-en="accounts you have to create" data-fr="compte à créer" data-it="account da creare" data-es="cuentas que tienes que crear">Konten, die du anlegen musst</span></div>
     <div><b>0 CHF</b><span data-de="Kosten für die App. Wer Live-Daten will, nutzt eigene Schlüssel mit Gratis-Kontingent." data-en="for the app. Those who want live data use their own keys with a free allowance." data-fr="pour l’app. Si tu veux des données en direct, tu utilises tes propres clés avec un quota gratuit." data-it="di costi per l’app. Chi vuole i dati in tempo reale usa le proprie chiavi con quota gratuita." data-es="cuesta la app. Si quieres datos en directo, usas tus propias claves con cuota gratuita.">Kosten für die App. Wer Live-Daten will, nutzt eigene Schlüssel mit Gratis-Kontingent.</span></div>
@@ -251,13 +156,13 @@ footer a { color: var(--dim); }
       <li data-de="Buchungen automatisch aus deinem Postfach" data-en="Bookings straight from your mailbox" data-fr="Réservations importées automatiquement depuis ta boîte mail" data-it="Prenotazioni in automatico dalla tua casella di posta" data-es="Reservas automáticas desde tu buzón">Buchungen automatisch aus deinem Postfach</li>
       <li data-de="Abgleich zwischen iPhone und iPad über deinen eigenen Server" data-en="Sync between iPhone and iPad through your own server" data-fr="Synchronisation entre iPhone et iPad via ton propre serveur" data-it="Sincronizzazione tra iPhone e iPad tramite il tuo server" data-es="Sincronización entre iPhone y iPad a través de tu propio servidor">Abgleich zwischen iPhone und iPad über deinen eigenen Server</li>
     </ul>
-    <p style="margin-top:24px"><a class="btn ghost small" href="https://github.com/Nobody430/awaymate#readme" data-de="Anleitung auf GitHub" data-en="Guide on GitHub" data-fr="Guide sur GitHub" data-it="Guida su GitHub" data-es="Guía en GitHub">Anleitung auf GitHub</a></p>
+    <p class="guide-link"><a class="btn ghost small" href="https://github.com/Nobody430/awaymate#readme" data-de="Anleitung auf GitHub" data-en="Guide on GitHub" data-fr="Guide sur GitHub" data-it="Guida su GitHub" data-es="Guía en GitHub">Anleitung auf GitHub</a></p>
   </div>
-  <div class="tile" style="padding:22px">
+  <div class="tile" id="setup">
     <h3 data-de="Frag einfach deine KI" data-en="Just ask your AI" data-fr="Demande simplement à ton IA" data-it="Chiedi semplicemente alla tua IA" data-es="Pregúntale a tu IA">Frag einfach deine KI</h3>
-    <p style="color:var(--dim);font-size:16px;margin-top:6px" data-de="Kopier diesen Satz und schick ihn an ChatGPT, Claude oder Gemini. Die KI erklärt dir dann Schritt für Schritt, wie du die App aufs iPhone bekommst und einrichtest. Sie fragt dich nie nach einem Passwort." data-en="Copy this sentence and send it to ChatGPT, Claude or Gemini. The AI then explains step by step how to get the app onto your iPhone and set it up. It never asks you for a password." data-fr="Copie cette phrase et envoie-la à ChatGPT, Claude ou Gemini. L’IA t’explique alors pas à pas comment installer l’app sur ton iPhone et la configurer. Elle ne te demande jamais de mot de passe." data-it="Copia questa frase e inviala a ChatGPT, Claude o Gemini. L’IA ti spiega passo dopo passo come installare l’app sul tuo iPhone e configurarla. Non ti chiede mai una password." data-es="Copia esta frase y envíasela a ChatGPT, Claude o Gemini. La IA te explica paso a paso cómo instalar la app en tu iPhone y configurarla. Nunca te pide una contraseña.">Kopier diesen Satz und schick ihn an ChatGPT, Claude oder Gemini. Die KI erklärt dir dann Schritt für Schritt, wie du die App aufs iPhone bekommst und einrichtest. Sie fragt dich nie nach einem Passwort.</p>
-    <code id="ask" style="display:block;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:14px;line-height:1.45;white-space:normal;word-break:break-word" data-de="Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md" data-en="Help me set up the Awaymate app on my iPhone. Read this guide first: https://awaymate.ranobody.workers.dev/setup.md" data-fr="Aide-moi à configurer l’app Awaymate sur mon iPhone. Lis d’abord ce guide : https://awaymate.ranobody.workers.dev/setup.md" data-it="Aiutami a configurare l’app Awaymate sul mio iPhone. Leggi prima questa guida: https://awaymate.ranobody.workers.dev/setup.md" data-es="Ayúdame a configurar la app Awaymate en mi iPhone. Lee primero esta guía: https://awaymate.ranobody.workers.dev/setup.md">Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md</code>
-    <p style="margin-top:14px"><button type="button" class="btn ghost small" style="background:none;cursor:pointer" data-copy="ask" data-de="Satz kopieren" data-en="Copy sentence" data-fr="Copier la phrase" data-it="Copia la frase" data-es="Copiar la frase">Satz kopieren</button></p>
+    <p data-de="Kopier diesen Satz und schick ihn an ChatGPT, Claude oder Gemini. Die KI erklärt dir dann Schritt für Schritt, wie du die App aufs iPhone bekommst und einrichtest. Sie fragt dich nie nach einem Passwort." data-en="Copy this sentence and send it to ChatGPT, Claude or Gemini. The AI then explains step by step how to get the app onto your iPhone and set it up. It never asks you for a password." data-fr="Copie cette phrase et envoie-la à ChatGPT, Claude ou Gemini. L’IA t’explique alors pas à pas comment installer l’app sur ton iPhone et la configurer. Elle ne te demande jamais de mot de passe." data-it="Copia questa frase e inviala a ChatGPT, Claude o Gemini. L’IA ti spiega passo dopo passo come installare l’app sul tuo iPhone e configurarla. Non ti chiede mai una password." data-es="Copia esta frase y envíasela a ChatGPT, Claude o Gemini. La IA te explica paso a paso cómo instalar la app en tu iPhone y configurarla. Nunca te pide una contraseña.">Kopier diesen Satz und schick ihn an ChatGPT, Claude oder Gemini. Die KI erklärt dir dann Schritt für Schritt, wie du die App aufs iPhone bekommst und einrichtest. Sie fragt dich nie nach einem Passwort.</p>
+    <code id="ask" data-de="Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md" data-en="Help me set up the Awaymate app on my iPhone. Read this guide first: https://awaymate.ranobody.workers.dev/setup.md" data-fr="Aide-moi à configurer l’app Awaymate sur mon iPhone. Lis d’abord ce guide : https://awaymate.ranobody.workers.dev/setup.md" data-it="Aiutami a configurare l’app Awaymate sul mio iPhone. Leggi prima questa guida: https://awaymate.ranobody.workers.dev/setup.md" data-es="Ayúdame a configurar la app Awaymate en mi iPhone. Lee primero esta guía: https://awaymate.ranobody.workers.dev/setup.md">Hilf mir, die App Awaymate auf meinem iPhone einzurichten. Lies zuerst diese Anleitung: https://awaymate.ranobody.workers.dev/setup.md</code>
+    <p class="copy-prompt"><button hidden type="button" class="btn ghost small" data-copy="ask" data-de="Satz kopieren" data-en="Copy sentence" data-fr="Copier la phrase" data-it="Copia la frase" data-es="Copiar la frase">Satz kopieren</button></p>
   </div>
 </div></div></section>
 
@@ -270,14 +175,14 @@ footer a { color: var(--dim); }
       <span class="net" data-de="Bitcoin · Netzwerk Bitcoin" data-en="Bitcoin · Bitcoin network" data-fr="Bitcoin · Réseau Bitcoin" data-it="Bitcoin · Rete Bitcoin" data-es="Bitcoin · Red Bitcoin">Bitcoin · Netzwerk Bitcoin</span>
       <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" role="img" aria-label="QR-Code Bitcoin"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#06101f" d="M2 2.5h7m1 0h2m3 0h2m2 0h2m3 0h7m-29 1h1m5 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h4m2 0h4m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h4m2 0h4m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m2 0h1m4 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h4m1 0h1m2 0h2m4 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m1 0h1m5 0h2m-20 1h1m1 0h1m3 0h2m3 0h1m4 0h2m1 0h2m2 0h1m2 0h1m1 0h1m-26 1h3m1 0h6m1 0h3m2 0h3m1 0h1m4 0h1m-28 1h3m1 0h2m1 0h1m2 0h1m1 0h4m2 0h1m1 0h1m6 0h1m-24 1h1m2 0h1m1 0h2m2 0h2m2 0h1m3 0h1m1 0h2m-26 1h3m3 0h1m3 0h1m1 0h2m2 0h2m3 0h5m2 0h1m-29 1h1m2 0h1m3 0h1m3 0h2m1 0h3m1 0h1m1 0h4m1 0h4m-26 1h2m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m3 0h1m-29 1h2m3 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m-24 1h1m1 0h2m2 0h2m1 0h1m1 0h1m3 0h1m2 0h2m1 0h1m1 0h1m-27 1h4m3 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m-29 1h3m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h1m-27 1h4m1 0h1m1 0h1m2 0h1m1 0h3m1 0h2m2 0h1m1 0h2m2 0h1m-29 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h1m4 0h6m1 0h2m-21 1h2m2 0h1m1 0h2m4 0h1m3 0h3m1 0h1m-29 1h7m1 0h3m3 0h3m3 0h1m1 0h1m1 0h2m2 0h1m-29 1h1m5 0h1m2 0h1m1 0h2m3 0h1m2 0h2m3 0h1m3 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h3m1 0h1m1 0h6m2 0h1m-28 1h1m1 0h3m1 0h1m9 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m3 0h3m1 0h2m-29 1h1m5 0h1m3 0h3m1 0h3m1 0h2m1 0h1m1 0h2m-25 1h7m1 0h5m3 0h1m3 0h1m1 0h3m3 0h1"/></g></svg></div>
       <code id="btc">39hKZ6vuYk7YbibkGUgfWoT7Ujivf2qUUR</code>
-      <button type="button" data-copy="btc" data-de="Adresse kopieren" data-en="Copy address" data-fr="Copier l’adresse" data-it="Copia indirizzo" data-es="Copiar dirección">Adresse kopieren</button>
+      <button hidden type="button" data-copy="btc" data-de="Adresse kopieren" data-en="Copy address" data-fr="Copier l’adresse" data-it="Copia indirizzo" data-es="Copiar dirección">Adresse kopieren</button>
       <span class="warn" data-de="Nur Bitcoin (BTC) an diese Adresse senden. Andere Coins oder Netzwerke gehen verloren." data-en="Send only Bitcoin (BTC) to this address. Other coins or networks are lost." data-fr="N’envoie que du Bitcoin (BTC) à cette adresse. Les autres cryptos ou réseaux sont perdus." data-it="Invia solo Bitcoin (BTC) a questo indirizzo. Altre monete o reti vanno perse." data-es="Envía solo Bitcoin (BTC) a esta dirección. Otras monedas o redes se pierden.">Nur Bitcoin (BTC) an diese Adresse senden. Andere Coins oder Netzwerke gehen verloren.</span>
     </div>
     <div class="coin">
       <span class="net" data-de="USDT · Netzwerk Ethereum (ERC-20)" data-en="USDT · Ethereum network (ERC-20)" data-fr="USDT · Réseau Ethereum (ERC-20)" data-it="USDT · Rete Ethereum (ERC-20)" data-es="USDT · Red Ethereum (ERC-20)">USDT · Netzwerk Ethereum (ERC-20)</span>
       <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" role="img" aria-label="QR-Code USDT"><g transform="scale(4)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#06101f" d="M2 2.5h7m1 0h2m1 0h2m1 0h1m4 0h1m2 0h7m-29 1h1m5 0h1m1 0h2m2 0h2m2 0h1m5 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h3m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m3 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m6 0h1m2 0h1m2 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m1 0h2m5 0h2m-19 1h1m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m-29 1h4m3 0h1m1 0h1m1 0h1m7 0h1m1 0h1m1 0h2m1 0h1m1 0h1m-28 1h7m2 0h4m2 0h1m4 0h1m4 0h1m-27 1h1m2 0h1m1 0h1m4 0h4m2 0h1m1 0h2m7 0h2m-28 1h2m2 0h3m1 0h2m2 0h3m1 0h4m2 0h1m3 0h1m-27 1h1m7 0h1m1 0h2m1 0h1m1 0h5m1 0h2m1 0h2m1 0h1m-26 1h1m1 0h4m2 0h2m3 0h2m1 0h2m1 0h2m3 0h2m-29 1h3m1 0h1m2 0h1m2 0h1m1 0h1m2 0h2m1 0h1m3 0h1m1 0h2m1 0h1m-27 1h2m1 0h4m1 0h1m3 0h2m1 0h1m3 0h1m3 0h1m3 0h1m-27 1h4m2 0h1m1 0h1m1 0h1m1 0h3m1 0h4m5 0h1m-28 1h1m2 0h2m1 0h1m4 0h1m3 0h1m2 0h1m1 0h2m2 0h1m1 0h1m-23 1h1m4 0h1m4 0h1m2 0h1m4 0h1m3 0h1m-26 1h2m2 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h6m1 0h1m1 0h1m-21 1h2m2 0h1m1 0h1m4 0h2m3 0h1m3 0h1m-29 1h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m-27 1h1m5 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m3 0h1m-25 1h1m1 0h3m1 0h1m8 0h2m3 0h5m2 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m5 0h4m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m4 0h2m1 0h1m1 0h1m4 0h1m-29 1h1m5 0h1m2 0h1m1 0h3m1 0h2m6 0h3m1 0h1m-28 1h7m1 0h3m2 0h1m3 0h4m2 0h1m3 0h1"/></g></svg></div>
       <code id="usdt">0xa8Ef0Ead11Fc24B5A94a313201EE084A0971fb83</code>
-      <button type="button" data-copy="usdt" data-de="Adresse kopieren" data-en="Copy address" data-fr="Copier l’adresse" data-it="Copia indirizzo" data-es="Copiar dirección">Adresse kopieren</button>
+      <button hidden type="button" data-copy="usdt" data-de="Adresse kopieren" data-en="Copy address" data-fr="Copier l’adresse" data-it="Copia indirizzo" data-es="Copiar dirección">Adresse kopieren</button>
       <span class="warn" data-de="USDT nur über das Ethereum-Netzwerk (ERC-20) senden. Über Tron, Solana oder andere Netze kommt es nicht an." data-en="Send USDT over the Ethereum network (ERC-20) only. Over Tron, Solana or other networks it does not arrive." data-fr="N’envoie des USDT que par le réseau Ethereum (ERC-20). Par Tron, Solana ou d’autres réseaux, rien n’arrive." data-it="Invia USDT solo tramite la rete Ethereum (ERC-20). Tramite Tron, Solana o altre reti non arriva." data-es="Envía USDT solo por la red Ethereum (ERC-20). Por Tron, Solana u otras redes no llegará.">USDT nur über das Ethereum-Netzwerk (ERC-20) senden. Über Tron, Solana oder andere Netze kommt es nicht an.</span>
     </div>
   </div>
@@ -287,7 +192,7 @@ footer a { color: var(--dim); }
   <span class="eyebrow" data-de="Loslegen" data-en="Get started" data-fr="C’est parti" data-it="Inizia" data-es="Empezar">Loslegen</span>
   <h2 data-de="In zwei Minuten startklar." data-en="Ready in two minutes." data-fr="Prêt en deux minutes." data-it="Pronti in due minuti." data-es="Todo listo en dos minutos.">In zwei Minuten startklar.</h2>
   <p class="lead" data-de="Awaymate ist in der Testphase und wird über Apples TestFlight verteilt." data-en="Awaymate is in beta and distributed through Apple's TestFlight." data-fr="Awaymate est en phase de test et distribué via TestFlight d’Apple." data-it="Awaymate è in fase di test e viene distribuita tramite TestFlight di Apple." data-es="Awaymate está en fase de pruebas y se distribuye a través de TestFlight de Apple.">Awaymate ist in der Testphase und wird über Apples TestFlight verteilt.</p>
-  <ol class="steps" style="text-align:left">
+  <ol class="steps">
     <li><h3 data-de="TestFlight laden" data-en="Get TestFlight" data-fr="Installer TestFlight" data-it="Scarica TestFlight" data-es="Descargar TestFlight">TestFlight laden</h3><p data-de="Apples kostenlose App für Testversionen, aus dem App Store." data-en="Apple's free app for beta versions, from the App Store." data-fr="L’app gratuite d’Apple pour les versions de test, sur l’App Store." data-it="L’app gratuita di Apple per le versioni di prova, dall’App Store." data-es="La app gratuita de Apple para versiones de prueba, desde el App Store.">Apples kostenlose App für Testversionen, aus dem App Store.</p></li>
     <li><h3 data-de="Einladung öffnen" data-en="Open the invitation" data-fr="Ouvrir l’invitation" data-it="Apri l’invito" data-es="Abrir la invitación">Einladung öffnen</h3><p data-de="Tippe unten auf den Knopf, TestFlight installiert Awaymate." data-en="Tap the button below; TestFlight installs Awaymate." data-fr="Appuie sur le bouton ci-dessous, TestFlight installe Awaymate." data-it="Tocca il pulsante qui sotto e TestFlight installa Awaymate." data-es="Toca el botón de abajo y TestFlight instalará Awaymate.">Tippe unten auf den Knopf, TestFlight installiert Awaymate.</p></li>
     <li><h3 data-de="Ersten Flug eintragen" data-en="Add your first flight" data-fr="Ajouter ton premier vol" data-it="Inserisci il primo volo" data-es="Añadir tu primer vuelo">Ersten Flug eintragen</h3><p data-de="Stadt tippen, Flughafen wählen, fertig. Alles Weitere ist freiwillig." data-en="Type the city, pick the airport, done. Everything else is optional." data-fr="Saisis la ville, choisis l’aéroport, c’est fait. Tout le reste est facultatif." data-it="Scrivi la città, scegli l’aeroporto, fatto. Tutto il resto è facoltativo." data-es="Escribe la ciudad, elige el aeropuerto y listo. Todo lo demás es opcional.">Stadt tippen, Flughafen wählen, fertig. Alles Weitere ist freiwillig.</p></li>
@@ -296,111 +201,17 @@ footer a { color: var(--dim); }
     <a class="btn go testflight" href="https://testflight.apple.com/join/daXXhRkg" data-de="Über TestFlight testen" data-en="Try it on TestFlight" data-fr="Essayer via TestFlight" data-it="Provala con TestFlight" data-es="Probar en TestFlight">Über TestFlight testen</a>
     <a class="btn ghost" href="https://github.com/Nobody430/awaymate" data-de="Code auf GitHub" data-en="Code on GitHub" data-fr="Code sur GitHub" data-it="Codice su GitHub" data-es="Código en GitHub">Code auf GitHub</a>
   </div>
-  <p class="fine" id="soon" hidden style="margin-top:14px;font:500 13px var(--mono);color:var(--dim)" data-de="Der öffentliche Testlink folgt in Kürze." data-en="The public test link follows shortly." data-fr="Le lien de test public arrive bientôt." data-it="Il link di test pubblico arriverà a breve." data-es="El enlace público de prueba llegará en breve.">Der öffentliche Testlink folgt in Kürze.</p>
 </div></section>
 
+</main>
 <footer><div class="in">
   <span>© 2026 Awaymate</span>
   <a href="https://github.com/Nobody430/awaymate">GitHub</a>
   <a href="#coffee" data-de="Kaffee spendieren" data-en="Buy me a coffee" data-fr="Offrir un café" data-it="Offri un caffè" data-es="Invitar a un café">Kaffee spendieren</a>
-  <a href="https://github.com/Nobody430/awaymate#privacy" data-de="Datenschutz" data-en="Privacy" data-fr="Confidentialité" data-it="Privacy" data-es="Privacidad">Datenschutz</a>
+  <a class="privacy" href="https://github.com/Nobody430/awaymate/blob/main/README.de.md#datenschutz" data-de="Datenschutz" data-en="Privacy" data-fr="Confidentialité" data-it="Privacy" data-es="Privacidad">Datenschutz</a>
   <a href="https://github.com/Nobody430/awaymate/blob/main/LICENSE.md" data-de="Lizenz: PolyForm Noncommercial" data-en="Licence: PolyForm Noncommercial" data-fr="Licence : PolyForm Noncommercial" data-it="Licenza: PolyForm Noncommercial" data-es="Licencia: PolyForm Noncommercial">Lizenz: PolyForm Noncommercial</a>
   <span data-de="Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten." data-en="A private project, not affiliated with any airline or ride service. This page sets no cookies and loads nothing from third parties." data-fr="Un projet privé, sans lien avec des compagnies aériennes ou des services de transport. Ce site n’utilise aucun cookie et ne charge rien depuis des tiers." data-it="Un progetto privato, senza legami con compagnie aeree o servizi di trasporto. Questa pagina non usa cookie e non carica nulla da terze parti." data-es="Un proyecto privado, sin vinculación con aerolíneas ni servicios de transporte. Esta página no usa cookies ni carga nada de terceros.">Ein privates Projekt, ohne Verbindung zu Fluggesellschaften oder Fahrdiensten. Diese Seite setzt keine Cookies und lädt nichts von Dritten.</span>
 </div></footer>
 
-<script>
-// The public TestFlight invitation. Empty until there is one: the buttons then lead to the steps and say so.
-const TESTFLIGHT = "https://testflight.apple.com/join/daXXhRkg";
-
-// ---- language: the visitor's own, as far as the app speaks it (German, English, French, Italian, Spanish);
-// English for everyone else. A choice made by hand is remembered on this device.
-const LANGS = ["de", "en", "fr", "it", "es"];
-function preferred() {
-  try { const kept = localStorage.getItem("lang"); if (LANGS.includes(kept)) return kept; } catch {}
-  for (const tag of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"])) {
-    const short = String(tag).toLowerCase().slice(0, 2);
-    if (LANGS.includes(short)) return short;
-  }
-  return "en";
-}
-let lang = preferred();
-const picker = document.getElementById("lang");
-function paint() {
-  document.documentElement.lang = lang;
-  picker.value = lang;
-  document.querySelectorAll("[data-de]").forEach(el => { el.textContent = el.dataset[lang] || el.dataset.en; });
-  document.querySelectorAll(".testflight").forEach(a => { if (TESTFLIGHT) a.href = TESTFLIGHT; });
-  document.getElementById("soon").hidden = !!TESTFLIGHT;
-}
-picker.addEventListener("change", () => {
-  lang = picker.value;
-  try { localStorage.setItem("lang", lang); } catch {}
-  paint();
-});
-paint();
-
-// ---- copy an address; the label answers, and falls back to selecting the text where copying is refused
-document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
-  const code = document.getElementById(button.dataset.copy);
-  try {
-    await navigator.clipboard.writeText(code.textContent.trim());
-    button.textContent = { de: "Kopiert", en: "Copied", fr: "Copié", it: "Copiato", es: "Copiado" }[lang];
-  } catch {
-    getSelection().selectAllChildren(code);
-    button.textContent = { de: "Markiert – jetzt kopieren", en: "Selected – copy now", fr: "Sélectionné – copie maintenant",
-                           it: "Selezionato – ora copia", es: "Seleccionado: ahora copia" }[lang];
-  }
-  setTimeout(() => { button.textContent = button.dataset[lang] || button.dataset.en; }, 2500);
-}));
-
-// ---- hero: the world as dots; countries light up one after the other, like the scratch map in the app
-const canvas = document.getElementById("map"), g = canvas.getContext("2d");
-const LIT = ["CH","IT","FR","ES","PT","GB","NO","GR","US","MX","BR","AR","PE","ZA","EG","JP","TH","AU","IN","CA"];
-let dots = [], lit = new Set(), started = 0;
-function inside(r, lat, lon) {
-  let hit = false; const n = r.length / 2;
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const yi = r[2*i], xi = r[2*i+1], yj = r[2*j], xj = r[2*j+1];
-    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-}
-function build(world) {
-  const rings = [];
-  for (const code in world) for (const r of world[code]) {
-    let s = 90, n = -90, w = 180, e = -180;
-    for (let i = 0; i < r.length; i += 2) { s = Math.min(s, r[i]); n = Math.max(n, r[i]); w = Math.min(w, r[i+1]); e = Math.max(e, r[i+1]); }
-    rings.push({ code, r, s, n, w, e });
-  }
-  for (let lat = 80; lat >= -56; lat -= 2.4) for (let lon = -168; lon <= 178; lon += 2.4) {
-    const hit = rings.find(k => lat >= k.s && lat <= k.n && lon >= k.w && lon <= k.e && inside(k.r, lat, lon));
-    if (hit) dots.push([lat, lon, hit.code]);
-  }
-}
-function draw() {
-  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1, 2);
-  if (canvas.width !== w * ratio) { canvas.width = w * ratio; canvas.height = h * ratio; }
-  g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, w, h);
-  // the map sits in the right two thirds, so the headline keeps clear ground on wide screens
-  const left = w > 760 ? w * .4 : 0, scale = Math.min((w - left) / 346, h / 136), ox = left + ((w - left) - 346 * scale) / 2, oy = (h - 136 * scale) / 2;
-  const r = Math.max(1, scale * .62);
-  for (const [lat, lon, code] of dots) {
-    const on = lit.has(code);
-    g.beginPath(); g.arc(ox + (lon + 168) * scale, oy + (80 - lat) * scale, on ? r * 1.25 : r, 0, 7);
-    g.fillStyle = on ? "#5c9eff" : "#1b2433"; g.fill();
-  }
-}
-function tick(t) {
-  if (!started) started = t;
-  const n = Math.min(LIT.length, Math.floor((t - started) / 420));
-  if (n !== lit.size) { lit = new Set(LIT.slice(0, n)); draw(); }
-  if (n < LIT.length) requestAnimationFrame(tick);
-}
-fetch("countries.json").then(r => r.json()).then(world => {
-  build(world);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { lit = new Set(LIT); draw(); } else { draw(); requestAnimationFrame(tick); }
-  addEventListener("resize", draw);
-}).catch(() => {});
-</script>
 </body>
 </html>

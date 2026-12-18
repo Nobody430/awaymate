@@ -16,3 +16,8 @@ new_sqlite_classes = ["SkylogState"]
 
 [observability]
 enabled = true
+
+# A request URL can include a private sharing link. Keep only explicit application logs.
+[observability.logs]
+enabled = true
+invocation_logs = false

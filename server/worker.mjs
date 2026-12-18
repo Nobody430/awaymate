@@ -1,15 +1,20 @@
 // Awaymate push server for Cloudflare Workers (free plan): one Durable Object keeps the state,
 // a cron trigger runs the flight check every minute.
 import { DurableObject } from "cloudflare:workers";
-import { createEngine } from "./core.mjs";
+import { createEngine, responseHeaders } from "./core.mjs";
+import { chunkStore } from "./document.mjs";
 import { pushViaFetch, pushViaRelay } from "./apns.mjs";
 
 // compared without giving away how much of it was right
 const sameText = (a, b) => { if (typeof a !== "string" || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
 export class SkylogState extends DurableObject {
-  async engine() {
-    if (this._engine) return this._engine;
+  engine() {
+    // Concurrent cold requests must share one revision queue and one in-memory state.
+    return this._engine ??= this.createEngine().catch((error) => { this._engine = null; throw error; });
+  }
+
+  async createEngine() {
     const env = this.env;
     const state = (await this.ctx.storage.get("state")) || { devices: {} };
     const creds = { keyId: env.APNS_KEY_ID || "", teamId: env.APPLE_TEAM_ID || "", p8: env.APNS_KEY_P8 || "",
@@ -24,30 +29,10 @@ export class SkylogState extends DurableObject {
     if (cfg.movedTo && cfg.movedTo === "https://" + ((await this.ctx.storage.get("selfHost")) || "")) cfg.movedTo = "";
     const sendPush = (t, p, o) => direct ? pushViaFetch(creds, t, p, o) : relay ? pushViaRelay(relay, t, p, o)
       : Promise.resolve({ ok: false, status: 0, reason: "no push configured" });
-    // Device sync document, stored in chunks (Durable Object values are size-limited)
-    const storage = this.ctx.storage;
-    const store = {
-      get: async () => {
-        const meta = await storage.get("sync:meta");
-        if (!meta) return null;
-        const parts = await storage.get(Array.from({ length: meta.chunks }, (_, i) => `sync:${i}`));
-        // no chunks: the owner took the document off the server
-        if (!meta.chunks) return { rev: meta.rev, data: null };
-        return { rev: meta.rev, data: Array.from({ length: meta.chunks }, (_, i) => parts.get(`sync:${i}`) || "").join("") };
-      },
-      put: async ({ rev, data }) => {
-        const size = 100_000, old = (await storage.get("sync:meta"))?.chunks || 0;
-        // data null = delete: every stored piece goes, only the revision counter stays
-        const chunks = typeof data === "string" ? Math.max(1, Math.ceil(data.length / size)) : 0;
-        for (let i = 0; i < chunks; i++) await storage.put(`sync:${i}`, data.slice(i * size, (i + 1) * size));
-        for (let i = chunks; i < old; i++) await storage.delete(`sync:${i}`);
-        await storage.put("sync:meta", { rev, chunks });
-      },
-    };
+    const store = chunkStore(this.ctx.storage);
     this._cfg = cfg;
-    this._engine = createEngine({ cfg, state, sendPush, store, log: (...a) => console.log(...a),
-                                  save: () => this.ctx.storage.put("state", state) });
-    return this._engine;
+    return createEngine({ cfg, state, sendPush, store, log: (...a) => console.log(...a),
+                          save: () => this.ctx.storage.put("state", state) });
   }
 
   async fetch(request) {
@@ -88,20 +73,13 @@ export class SkylogState extends DurableObject {
                                     ip: request.headers.get("cf-connecting-ip") || "",
                                     authorization: request.headers.get("authorization") || "",
                                     language: request.headers.get("accept-language") || "", body });
-    } catch (e) {
-      console.log("error", e.message);
-      return Response.json({ error: "server error" }, { status: 500 });
+    } catch {
+      console.log("request failed");
+      r = { status: 500, json: { error: "server error" } };
     }
     if (r.after) this.ctx.waitUntil(r.after());
-    if (r.redirect) return new Response(null, { status: r.status, headers: { location: r.redirect, "cache-control": "no-store" } });
-    if (r.empty) return new Response(null, { status: r.status });
-    if (r.text !== undefined) return new Response(r.text, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store", "strict-transport-security": "max-age=31536000" } });
-    if (r.html) {
-      return new Response(r.html, { status: r.status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer",
-        "x-frame-options": "DENY", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" } });
-    }
-    // nothing here is for a cache, and a browser that was here once only ever comes back encrypted
-    return Response.json(r.json, { status: r.status, headers: { "cache-control": "no-store", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff", ...(r.headers || {}) } });
+    const payload = r.redirect || r.empty ? null : r.text ?? r.html ?? JSON.stringify(r.json);
+    return new Response(payload, { status: r.status, headers: responseHeaders(r) });
   }
 }
 

@@ -5,7 +5,7 @@
 **Website:** <https://awaymate.ranobody.workers.dev> · **Ausprobieren:** [TestFlight](https://testflight.apple.com/join/daXXhRkg)
 
 Ein Flug- und Reisebegleiter fürs iPhone (SwiftUI, iOS 17+). Kein Abo und kein zentraler Dienst: Alle verwenden
-ihre eigenen API-Keys, und alle Daten bleiben auf dem Gerät. Wenn du magst, kannst du auch einen eigenen kleinen Push-Server betreiben.
+ihre eigenen API-Keys, und können Reisen lokal verwalten. Wenn du magst, kannst du auch einen eigenen kleinen Push-Server betreiben.
 
 Die App gibt es auf Deutsch, Englisch, Französisch, Italienisch und Spanisch.
 
@@ -602,7 +602,10 @@ Connector, mit dem Abo, das du schon hast.
 
 ## Datenschutz
 
-- Flüge, Reisen, Buchungen, Dokumente und alle Keys werden **nur auf dem iPhone** gespeichert. API-Keys, das
+- Für den Kalenderabgleich wählst du einen Zielkalender. Alle mit Leserechten sehen dort Reisedaten, Orte und Zeiten. Notizen und Buchungsreferenzen werden ausgelassen. Ältere Termine ohne App-Markierung bleiben bestehen. Prüfe diese nach einem Update selbst.
+- Persönliche Punkte einer einzelnen Packliste bleiben lokal. Beim Profilabgleich wird die Vorlage für neue Listen geteilt. Die Freigabe gilt pro Gerät. Ein anderes Gerät kann sein Profil weiterhin teilen.
+- Für neue Live-Links den eigenen Server aktualisieren. Pro Gerät sind bis zu fünf freigegebene Reisen mit je 60 Einträgen möglich. Erst nach der Bestätigung des Servers kann der Link geteilt werden.
+- Flüge, Reisen, Buchungen, Dokumente und alle Keys werden **standardmässig auf dem iPhone** gespeichert. API-Keys, das
   Server-Passwort, ein Einladungscode, das persönliche Profil und die Angaben des Entschädigungsformulars (Name, Adresse,
   Bankverbindung) liegen im Schlüsselbund des iPhones, nicht in der Einstellungsdatei. Es gibt kein Konto und keinen
   zentralen Server.
@@ -811,8 +814,7 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   der Einstellungen im Schlüsselbund enthält keine Schlüssel mehr und wird nur bei einer Neuinstallation zurückgespielt.
 - **Kopie vom Server nehmen:** Einstellungen → Echtzeit-Pushs → «Kopie auf dem Server löschen» entfernt die abgeglichenen
   Flüge, Reisen und Buchungen von deinem Server und schaltet den Abgleich auf diesem Gerät aus; auf dem Telefon bleibt alles.
-- **Der JSON-Export** enthält keine Buchungscodes und keine Links zu geteilten Seiten. Das Flug-PDF lässt Notizzeilen
-  mit einem Buchungscode weg, und die Kalenderdatei einer Reise enthält keine Buchungscodes.
+- Der JSON-Export enthält keine Notizen, Sitzplätze, Buchungsreferenzen oder Freigabelinks. Das Flug-PDF lässt Notizen weg. Die Kalenderdatei enthält keine Buchungsreferenzen.
 - **Ein Code vom Assistenten braucht dein Ja.** Was ein Assistent als Zugangshinweis hinterlegt, ersetzt oder entfernt von
   selbst nichts: Das Telefon meldet es, die Unterkunft zeigt den neuen Hinweis neben dem bisherigen, und erst «Übernehmen» (und danach
   das Sichern der Unterkunft) gilt; «Verwerfen» lässt ihn fallen. Lesen kann ein Assistent einen Hinweis nie.

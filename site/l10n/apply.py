@@ -1,33 +1,56 @@
 #!/usr/bin/env python3
-"""Writes the French, Italian and Spanish texts into public/index.html.
+"""Refresh the TestFlight invitation and localized attributes with python3 l10n/apply.py from site/."""
+import html
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import sys
 
-The page carries German and English in data-de / data-en. This script adds data-fr, data-it and data-es from
-l10n/<lang>.json (German text -> translation). Run it from the site folder after changing a text:
-    python3 l10n/apply.py
-It fails when a text has no translation, so nothing is published half translated."""
-import html, json, re, sys
+INVITATION = "https://testflight.apple.com/join/daXXhRkg"
+page = Path("public/index.html")
+src = page.read_text(encoding="utf-8")
+tr = {lang: json.loads(Path(f"l10n/{lang}.json").read_text(encoding="utf-8")) for lang in ("fr", "it", "es")}
 
-page = "public/index.html"
-src = open(page, encoding="utf-8").read()
-tr = {lang: json.load(open(f"l10n/{lang}.json", encoding="utf-8")) for lang in ("fr", "it", "es")}
-src = re.sub(r'\s+data-(?:fr|it|es)="[^"]*"', "", src)          # start from a clean page
-missing = []
 
-def add(match):
-    german = html.unescape(match.group(1))
-    out = match.group(0)
-    for lang in ("fr", "it", "es"):
-        text = tr[lang].get(german)
-        if not text:
-            missing.append((lang, german))
-            continue
-        out += f' data-{lang}="{html.escape(text, quote=True)}"'
-    return out
+class Localize(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.changes = []
+        self.missing = []
+        self.lines = src.splitlines(keepends=True)
 
-src = re.sub(r'data-de="([^"]*)"\s+data-en="[^"]*"', add, src)
-if missing:
-    for lang, german in missing:
-        print(f"MISSING {lang}: {german[:70]}")
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if "data-de" not in values:
+            return
+        german = values["data-de"]
+        if not german or not (values.get("data-en") or "").strip():
+            self.missing.append(("de/en", german))
+            return
+        original = self.get_starttag_text()
+        out = re.sub(r"""\s+data-(?:fr|it|es)=(?:"[^"]*"|'[^']*')""", "", original[:-1])
+        if tag == "a" and "testflight" in values.get("class", "").split():
+            out = re.sub(r' href="[^"]*"', f' href="{INVITATION}"', out)
+        for lang, translations in tr.items():
+            text = translations.get(german)
+            if not text:
+                self.missing.append((lang, german))
+                continue
+            out += f' data-{lang}="{html.escape(text, quote=True)}"'
+        line, column = self.getpos()
+        start = sum(map(len, self.lines[:line - 1])) + column
+        self.changes.append((start, len(original), out + ">"))
+
+
+parser = Localize()
+parser.feed(src)
+parser.close()
+if parser.missing:
+    for lang, german in parser.missing:
+        print(f"MISSING {lang}: {str(german)[:70]}")
     sys.exit(1)
-open(page, "w", encoding="utf-8").write(src)
-print("texts:", len(re.findall(r"data-de=", src)), "- every one in de, en, fr, it, es")
+for start, size, replacement in reversed(parser.changes):
+    src = src[:start] + replacement + src[start + size:]
+page.write_text(src, encoding="utf-8")
+print("texts:", len(parser.changes), "- every one in de, en, fr, it, es")

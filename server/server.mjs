@@ -5,7 +5,7 @@ import http from "node:http";
 import http2 from "node:http2";
 import fs from "node:fs";
 import path from "node:path";
-import { createEngine } from "./core.mjs";
+import { createEngine, responseHeaders } from "./core.mjs";
 import { apnsJwt, apnsHeaders, pushViaRelay } from "./apns.mjs";
 
 const env = process.env;
@@ -25,7 +25,7 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 // overwritten with an empty state (invitations, devices and the connector would be lost).
 let state = { devices: {} };
 try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); }
-catch (e) { if (e.code !== "ENOENT") { log("state file unreadable, not starting:", e.message); process.exit(1); } }
+catch (e) { if (e.code !== "ENOENT") { log("state file unreadable, not starting"); process.exit(1); } }
 async function save() {
   // written next to the file and then swapped in: a crash in the middle never leaves half a file
   try { fs.mkdirSync(dataDir, { recursive: true }); fs.writeFileSync(stateFile + ".tmp", JSON.stringify(state), { mode: 0o600 }); fs.renameSync(stateFile + ".tmp", stateFile); }
@@ -48,7 +48,8 @@ function apns() {
 async function sendDirect(deviceToken, payload, opts = {}) {
   const jwt = await apnsJwt(creds);
   return new Promise((resolve) => {
-    const req = apns().request({ ":method": "POST", ":path": `/3/device/${deviceToken}`, ...apnsHeaders(jwt, { ...opts, topic: creds.topic }) });
+    const connection = apns();
+    const req = connection.request({ ":method": "POST", ":path": `/3/device/${deviceToken}`, ...apnsHeaders(jwt, { ...opts, topic: creds.topic }) });
     let status = 0, body = "";
     req.on("response", (h) => { status = h[":status"]; });
     req.on("data", (d) => (body += d));
@@ -57,13 +58,14 @@ async function sendDirect(deviceToken, payload, opts = {}) {
       try { reason = JSON.parse(body).reason || ""; } catch {}
       resolve({ ok: status === 200, status, reason });
     });
-    req.on("error", (e) => resolve({ ok: false, status: 0, reason: e.message }));
+    req.on("error", () => resolve({ ok: false, status: 0, reason: "delivery failed" }));
+    req.on("close", () => resolve({ ok: false, status: 0, reason: "connection closed" }));
     // a connection that died without a word must not hold up the whole flight check: after 15 seconds it is given
     // up (and opened anew for the next push)
     req.setTimeout(15_000, () => {
       try { req.close(http2.constants.NGHTTP2_CANCEL); } catch {}
-      try { session?.destroy(); } catch {}
-      session = null;
+      try { connection.destroy(); } catch {}
+      if (session === connection) session = null;
       resolve({ ok: false, status: 0, reason: "timeout" });
     });
     req.end(JSON.stringify(payload));
@@ -139,23 +141,8 @@ http.createServer(async (req, res) => {
                                   origin: publicOrigin || `https://${trustProxy ? req.headers.host || "" : ""}`,
                                   authorization: req.headers.authorization,
                                   language: req.headers["accept-language"] || "", body })
-    .catch((e) => { log("error", e.message); return { status: 500, json: { error: "server error" } }; });
-  if (r.redirect) {
-    res.writeHead(r.status, { location: r.redirect, "cache-control": "no-store" });
-    res.end();
-  } else if (r.empty) {
-    res.writeHead(r.status);
-    res.end();
-  } else if (r.text !== undefined) {
-    res.writeHead(r.status, { "content-type": "application/json", "cache-control": "no-store" });
-    res.end(r.text);
-  } else if (r.html) {
-    res.writeHead(r.status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer",
-                             "x-frame-options": "DENY", "x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" });
-    res.end(r.html);
-  } else {
-    res.writeHead(r.status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", ...(r.headers || {}) });
-    res.end(JSON.stringify(r.json));
-  }
+    .catch(() => { log("request failed"); return { status: 500, json: { error: "server error" } }; });
+  res.writeHead(r.status, responseHeaders(r));
+  res.end(r.redirect || r.empty ? undefined : r.text ?? r.html ?? JSON.stringify(r.json));
   if (r.after) r.after().catch((e) => log("loop", e.message));
 }).listen(cfg.port, () => log(`Awaymate push server on :${cfg.port} (push ${cfg.pushMode}, flightaware ${cfg.faKey ? "on" : "per device"})`));

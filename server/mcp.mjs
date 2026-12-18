@@ -98,7 +98,9 @@ const booking = (b) => ({ kind: b.kind, name: b.name, city: b.city, address: b.a
                           // the note itself (a door code) never goes out; it only waits here until the phone has fetched it
                           accessNoteWaitingForPhone: b.accessSealed ? true : undefined });
 
-const checklist = (items) => (items || []).map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: i.note || undefined, personal: i.personal === true || undefined }));
+// Personal trip items stay local, even when the owner shares the separate profile.
+const checklist = (items, codes) => (items || []).filter((i) => !i.personal)
+  .map((i) => ({ item: i.name, done: !!i.done, group: i.category || undefined, note: codes ? i.note || undefined : undefined }));
 
 const PROFILE_OFF = "The personal profile is not on the server. In the Awaymate settings, under the sync between devices, the traveller can switch on that the personal profile is synced too; after the app has synced once it can be read and changed here.";
 const ANSWERS = { meds: "Medication taken regularly (name, how often)", allergies: "Allergies and intolerances",
@@ -129,12 +131,17 @@ const WRITE_TOOLS = [
   { name: "delete_trip", description: "Deletes a trip with its lists and plan (its flights and bookings stay). Ask the traveller before deleting.",
     inputSchema: obj({ trip: TRIP }, ["trip"]) },
   { name: "set_trip_plan", description: "Writes the day-by-day plan of a trip (it replaces the plan that is there; `days: []` removes it). On the phone the traveller ticks items off, moves them between days, pulls them into today and orders a ride to a place – so read the current plan with get_trip first, keep the items they already have unless asked otherwise, and give every place its exact name and an address. Items that keep their title keep their done mark and the place the phone found. Write it in the traveller's language. `kind` of an item: sight, food, activity, transport, relax, nightlife, shopping – or task for something to do and note for a reminder, which have no place. Give an address only for a real place the traveller goes to; a task or note gets none.",
-    inputSchema: obj({ trip: TRIP, summary: { type: "string" },
-                       days: { type: "array", items: obj({ date: DAY, title: { type: "string" },
-                                 items: { type: "array", items: obj({ time: { type: "string", description: "e.g. 09:30 or Morning" }, title: { type: "string", description: "Name of the place as a map knows it, e.g. \"Cementerio de la Recoleta\"" },
-                                                                         description: { type: "string" }, kind: { type: "string" },
-                                                                         address: { type: "string", description: "For every item that is a place: one line with street and house number, city, country – or, without a street address, the usual name of the place, city, country. Always include city and country. Items that are no place (kind task or note) get no address. Never give coordinates." } }, ["title"]) } }, ["date", "items"]) },
-                       tips: { type: "array", items: { type: "string" } }, budget: { type: "string" } }, ["trip", "days"]) },
+    inputSchema: obj({ trip: TRIP, summary: { type: "string", maxLength: 2000 },
+      days: { type: "array", maxItems: 60, items: obj({ date: DAY, title: { type: "string", maxLength: 120 },
+        items: { type: "array", maxItems: 30, items: obj({
+          time: { type: "string", maxLength: 20, description: "e.g. 09:30 or Morning" },
+          title: { type: "string", maxLength: 160, description: "Name of the place as a map knows it, e.g. Cementerio de la Recoleta" },
+          description: { type: "string", maxLength: 600 }, kind: { type: "string", maxLength: 20 },
+          address: { type: "string", maxLength: 300, description: "For real places, one line with street and house number, city, country. Without a street address use its usual name, city, country. No coordinates. Tasks and notes have no address." }
+        }, ["title"]) }
+      }, ["date", "items"]) },
+      tips: { type: "array", maxItems: 30, items: { type: "string", maxLength: 400 } },
+      budget: { type: "string", maxLength: 1000 } }, ["trip", "days"]) },
   { name: "update_checklist", description: "Changes the packing list (list: packing) or the checklist for home before leaving (list: preparation) of a trip: add items, tick them off, untick or remove them. Items are named as they appear in get_trip.",
     inputSchema: obj({ trip: TRIP, list: { type: "string", enum: ["packing", "preparation"] },
                        add: { type: "array", items: obj({ item: { type: "string" }, group: { type: "string", description: "packing: documents, health, tech, clothes, hygiene, other. preparation: early, week, day." } }, ["item"]) },
@@ -143,7 +150,7 @@ const WRITE_TOOLS = [
   { name: "update_profile", description: "Changes the traveller's personal profile. `about` replaces the free text (Markdown is fine). `answers` sets single answers by key (" + Object.keys(ANSWERS).join(", ") + "); an empty string clears one. `alwaysPack` replaces the list of things that go on every packing list. Only what is given changes. Read it first with get_profile, so nothing the traveller wrote gets lost.",
     inputSchema: obj({ about: { type: "string" },
                        answers: { type: "object", properties: Object.fromEntries(Object.keys(ANSWERS).map((k) => [k, { type: "string", description: ANSWERS[k] }])), additionalProperties: false },
-                       alwaysPack: { type: "array", items: obj({ item: { type: "string" }, group: { type: "string", enum: PACK_GROUPS },
+                       alwaysPack: { type: "array", maxItems: 60, items: obj({ item: { type: "string" }, group: { type: "string", enum: PACK_GROUPS },
                                                                   perDay: { type: "boolean", description: "Needed once per day of the trip and counted (medication, daily lenses)" } }, ["item"]) } }) },
   { name: "add_flight", description: "Adds a flight by hand. The app fills in times, gate and aircraft itself when it can look the flight up. Times are optional and in UTC.",
     inputSchema: obj({ number: { type: "string", description: "Flight number, e.g. LX 92" }, date: DAY,
@@ -167,8 +174,10 @@ function scoped(list, scope, time) {
 const findTrip = (trips, q0, exact = false) => {
   const q = String(q0 || "").trim().toLowerCase();
   if (!q) return null;
-  const sure = trips.find((x) => String(x.id).toLowerCase() === q) || trips.find((x) => String(x.name || "").toLowerCase() === q);
-  if (sure) return sure;
+  const byID = trips.find((x) => String(x.id).toLowerCase() === q);
+  if (byID) return byID;
+  const named = trips.filter((x) => String(x.name || "").toLowerCase() === q);
+  if (named.length) return exact && named.length > 1 ? null : named[0];
   const part = trips.filter((x) => String(x.name || "").toLowerCase().includes(q));
   return exact ? (part.length === 1 && q.length >= 3 ? part[0] : null) : part[0] || null;
 };
@@ -201,11 +210,10 @@ function read(name, args, doc, codes, tz) {
     return { id: t.id, name: t.name, from, to, notes: t.notes || undefined,
              flights: scoped(flights.filter((f) => inside(flightDay(f), flightDay(f))), "all", flightTime).map(flight),
              bookings: scoped(bookings.filter((b) => inside(day(b.start), day(b.end))), "all", (b) => Date.parse(b.start)).map((b) => ({ id: b.id, ...booking(b) })),
-             // notes on list items are free text (a medicine, a code): only with the owner's permission for personal details
-             // … and so are the things that came from the traveller's own profile (a medicine, an aid)
-             packingList: checklist(t.packing).filter((i) => codes || !i.personal).map((i) => ({ ...i, note: codes ? i.note : undefined, personal: undefined })),
-             preparation: checklist(t.prep).filter((i) => codes || !i.personal).map((i) => ({ ...i, note: codes ? i.note : undefined, personal: undefined })),
-             plan: t.plan ? { summary: t.plan.summary, days: t.plan.days, tips: t.plan.tips } : undefined };
+             packingList: checklist(t.packing, codes), preparation: checklist(t.prep, codes),
+             plan: t.plan ? { summary: t.plan.summary, tips: t.plan.tips, budget: t.plan.budget,
+               days: t.plan.days.map(({ date, title, items }) => ({ date, title,
+                 items: items.map(({ time, title, description, kind, address, done }) => ({ time, title, description, kind, address, done })) })) } : undefined };
   }
   if (name === "list_flights") {
     return scoped(flights, args.scope || "upcoming", flightTime).slice(0, Math.min(Number(args.limit) || 50, 200)).map(flight);
@@ -283,6 +291,33 @@ const placeHint = (b) => {
   return undefined;
 };
 
+// Check the subset of JSON Schema used by the write tools here too. A client can send a
+// tool call without ever requesting the schema. Errors name only the field, never its value.
+function inputError(schema, value, path = "arguments") {
+  if (schema.type === "object") {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return path + " must be an object.";
+    for (const key of schema.required || []) if (!Object.hasOwn(value, key)) return path + "." + key + " is required.";
+    for (const key of Object.keys(value)) {
+      if (!Object.hasOwn(schema.properties, key)) return path + " has an unknown field.";
+      const issue = inputError(schema.properties[key], value[key], path + "." + key);
+      if (issue) return issue;
+    }
+  } else if (schema.type === "array") {
+    if (!Array.isArray(value)) return path + " must be an array.";
+    if (value.length > schema.maxItems) return path + " may contain at most " + schema.maxItems + " entries.";
+    for (const [i, entry] of value.entries()) {
+      const issue = inputError(schema.items, entry, path + "[" + i + "]");
+      if (issue) return issue;
+    }
+  } else {
+    if (typeof value !== schema.type) return path + " must be a " + schema.type + ".";
+    if (schema.enum && !schema.enum.includes(value)) return path + " has an invalid value.";
+    if (schema === DAY && !isDay(value)) return path + " must be a valid calendar day (YYYY-MM-DD).";
+    if (schema.maxLength && value.length > schema.maxLength) return path + " is too long.";
+  }
+  return null;
+}
+
 function write(name, args, doc, codes, tz) {
   const now = stamp();
   // Without the owner's permission for personal details the assistant neither sees them nor overwrites them blind –
@@ -299,7 +334,8 @@ function write(name, args, doc, codes, tz) {
 
   if (name === "add_booking") {
     if (!KINDS.includes(args.kind) || !text(args.name) || !isDay(args.from)) return fail("kind, name and from (YYYY-MM-DD) are needed.");
-    const to = isDay(args.to) && args.to >= args.from ? args.to : args.from;
+    if (args.to && args.to < args.from) return fail("A booking cannot end before it starts.");
+    const to = args.to ?? args.from;
     const b = { id: uuid(), kind: args.kind, name: text(args.name), city: text(args.city, 80), address: text(args.address, 300),
                 start: bookingDay(args.from), end: bookingDay(to), bookingReference: text(args.bookingReference, 40),
                 provider: text(args.provider, 80), cancelled: false, modified: now };
@@ -324,7 +360,7 @@ function write(name, args, doc, codes, tz) {
     if (!b.name) return fail("A booking needs a name.");
     if (args.from !== undefined) { if (!isDay(args.from)) return fail("from must be YYYY-MM-DD."); b.start = bookingDay(args.from); }
     if (args.to !== undefined) { if (!isDay(args.to)) return fail("to must be YYYY-MM-DD."); b.end = bookingDay(args.to); }
-    if (Date.parse(b.end) < Date.parse(b.start)) b.end = b.start;
+    if (Date.parse(b.end) < Date.parse(b.start)) return fail("A booking cannot end before it starts.");
     if (typeof args.cancelled === "boolean") b.cancelled = args.cancelled;
     b.modified = now;
     return { updated: { id: b.id, ...booking(hide(b)) }, hint: placeHint(b) };
@@ -345,6 +381,18 @@ function write(name, args, doc, codes, tz) {
       return { deleted: t.name };
     }
     if (name === "set_trip_plan") {
+      if (args.days.length === 0) {
+        delete t.plan;
+        t.modified = now;
+        return { trip: t.name, plan: "removed" };
+      }
+      const { from, to } = daysOf(t);
+      for (const [di, day] of args.days.entries()) {
+        if (day.date < from || day.date > to) return fail(`days[${di}].date is outside the trip.`);
+        for (const [ii, item] of day.items.entries()) {
+          if (!text(item.title)) return fail(`days[${di}].items[${ii}].title must not be empty.`);
+        }
+      }
       // what the phone knows about an item (ticked off, the place its map found) survives a rewrite, as long as the
       // item keeps its title; a new address makes the phone look the place up again
       // (a title that stands on several days – "Breakfast" – is told apart by its day; by the title alone only when
@@ -362,9 +410,9 @@ function write(name, args, doc, codes, tz) {
         if (hit) taken.add(hit);
         return hit;
       };
-      const given = (Array.isArray(args.days) ? args.days : []).slice(0, 60).filter((d) => d && isDay(d.date)).map((d) => ({
+      const given = args.days.map((d) => ({
         date: d.date, title: text(d.title, 120),
-        items: (Array.isArray(d.items) ? d.items : []).slice(0, 30).filter((i) => i && text(i.title)).map((i) => {
+        items: d.items.map((i) => {
           const item = { time: text(i.time, 20), title: text(i.title, 160), description: text(i.description, 600), kind: text(i.kind, 20) || "sight" };
           const before = earlier(d.date, item.title);
           const address = text(i.address, 300) || before?.address;
@@ -380,20 +428,19 @@ function write(name, args, doc, codes, tz) {
       // One entry per date. A day written as two ("morning", "evening") is put together: the phone keeps one list
       // per day, and on the day itself it showed only the first of the two.
       const days = [];
-      for (const d of given) {
+      for (const [di, d] of given.entries()) {
         const same = days.find((x) => x.date === d.date);
         if (!same) { days.push(d); continue; }
-        same.items = [...same.items, ...d.items].slice(0, 60);
-        if (d.title && d.title !== same.title) same.title = text([same.title, d.title].filter(Boolean).join(" · "), 120);
-      }
-      if (!days.length) {
-        if (Array.isArray(args.days) && args.days.length) return fail("Every day needs a date (YYYY-MM-DD).");
-        delete t.plan;
-        t.modified = now;
-        return { trip: t.name, plan: "removed" };
+        if (same.items.length + d.items.length > 60) return fail(`days[${di}] would give one date more than 60 items.`);
+        same.items.push(...d.items);
+        if (d.title && d.title !== same.title) {
+          const title = [same.title, d.title].filter(Boolean).join(" · ");
+          if (title.length > 120) return fail(`days[${di}].title is too long when combined with the same date.`);
+          same.title = title;
+        }
       }
       // every field the app expects, also the ones not given
-      t.plan = { summary: text(args.summary, 2000), days, tips: (Array.isArray(args.tips) ? args.tips : []).slice(0, 30).map((x) => text(x, 400)).filter(Boolean),
+      t.plan = { summary: text(args.summary, 2000), days, tips: (args.tips || []).map((x) => text(x, 400)).filter(Boolean),
                  packing: [], budget: text(args.budget, 1000) };
       t.modified = now;
       return { trip: t.name, plan: { days: days.length, items: days.reduce((n, d) => n + d.items.length, 0) } };
@@ -418,9 +465,7 @@ function write(name, args, doc, codes, tz) {
     if (!prep && args.list !== "packing") return fail("list must be packing or preparation.");
     const groups = prep ? PREP_GROUPS : PACK_GROUPS;
     const list = Array.isArray(prep ? t.prep : t.packing) ? (prep ? t.prep : t.packing) : [];
-    // without the owner's permission for personal details, the personal items do not exist for the assistant – not for
-    // reading and not for changing (it cannot tick, remove or count them either)
-    const visible = (i) => codes || !i.personal;
+    const visible = (i) => !i.personal;
     const same = (i, n) => String(i.name).toLowerCase() === text(n).toLowerCase();
     const find = (n) => list.find((i) => visible(i) && same(i, n));
     const names = (v) => (Array.isArray(v) ? v : []).slice(0, 100);
@@ -527,7 +572,7 @@ export async function mcp(message, ctx) {
   if (typeof method !== "string") return bad(-32600, "invalid request");
   if (id === undefined || id === null) return null;
   const tools = [...READ_TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: true } })),
-                 ...(ctx.write ? WRITE_TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: false, destructiveHint: t.name.startsWith("delete_") } })) : [])];
+                 ...(ctx.write ? WRITE_TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: false, destructiveHint: t.name.startsWith("delete_") || t.name === "set_trip_plan" } })) : [])];
   if (method === "initialize") {
     return ok({ protocolVersion: VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0],
                 capabilities: { tools: {} }, serverInfo: { name: "awaymate", title: "Awaymate", version: "1.1" },
@@ -538,7 +583,12 @@ export async function mcp(message, ctx) {
   if (method === "ping") return ok({});
   if (method === "tools/list") return ok({ tools });
   if (method === "tools/call") {
-    if (!tools.some((t) => t.name === params.name)) return bad(-32602, "unknown tool");
+    const tool = tools.find((t) => t.name === params.name);
+    if (!tool) return bad(-32602, "unknown tool");
+    if (!tool.annotations.readOnlyHint) {
+      const issue = inputError(tool.inputSchema, params.arguments);
+      if (issue) return ok({ content: [{ type: "text", text: JSON.stringify(fail(issue)) }], isError: true });
+    }
     // setup help needs no travel data
     if (params.name === "setup_status") {
       const { at, tz: _zone, ...flags } = ctx.setup || {};
@@ -547,7 +597,8 @@ export async function mcp(message, ctx) {
       return ok({ content: [{ type: "text", text: JSON.stringify(result, null, 1) }] });
     }
     if (params.name === "get_setup_guide") {
-      const g = GUIDES[(params.arguments || {}).topic];
+      const topic = params.arguments?.topic;
+      const g = Object.hasOwn(GUIDES, topic) && GUIDES[topic];
       if (!g) return ok({ content: [{ type: "text", text: "Unknown topic. Topics: " + Object.keys(GUIDES).join(", ") }], isError: true });
       return ok({ content: [{ type: "text", text: `${RULES}\n\n# ${g.title}\n\n${g.text}` }] });
     }

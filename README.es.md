@@ -5,7 +5,7 @@
 **Web:** <https://awaymate.ranobody.workers.dev> · **Pruébala:** [TestFlight](https://testflight.apple.com/join/daXXhRkg)
 
 Un compañero de vuelos y viajes para iPhone (SwiftUI, iOS 17+). Sin suscripción y sin servicio central: cada persona usa
-sus propias claves de API y todos los datos se quedan en el dispositivo. Si quieres, también puedes tener tu propio servidor push.
+sus propias claves de API y puede gestionar sus viajes en el dispositivo. Si quieres, también puedes tener tu propio servidor push.
 
 La app está disponible en alemán, inglés, francés, italiano y español.
 
@@ -599,7 +599,10 @@ conector, con la suscripción que ya tienes.
 
 ## Privacidad
 
-- Los vuelos, los viajes, las reservas, los documentos y todas las claves se guardan **solo en el iPhone**. Las claves de
+- Elige el calendario de destino al activar la sincronización. Quien tenga acceso verá fechas, horas y lugares. Se omiten las notas y las referencias de reserva. Revisa los eventos antiguos sin marca de la app, ya que no se modifican.
+- Los elementos personales de cada lista de equipaje se quedan en el dispositivo. La sincronización del perfil comparte la plantilla para listas nuevas. Cada dispositivo decide si comparte su perfil.
+- Actualiza tu servidor para crear enlaces en directo. Cada dispositivo puede compartir hasta cinco viajes de 60 entradas cada uno. Podrás compartir el enlace cuando el servidor lo confirme.
+- Los vuelos, los viajes, las reservas, los documentos y todas las claves se guardan **por defecto en el iPhone**. Las claves de
   API, la contraseña del servidor, un código de invitación, el perfil personal y los datos del formulario de
   compensación (nombre, dirección, datos bancarios) están en el llavero del iPhone, no en el archivo de ajustes. No hay
   cuenta ni servidor central.
@@ -807,8 +810,7 @@ Secretos del editor para el relay y para el servidor del propio editor: `CLOUDFL
   copia de los ajustes en el llavero ya no contiene claves y solo se restaura en una instalación nueva.
 - **Quitar la copia del servidor:** Ajustes → push en tiempo real → «Borrar la copia del servidor» elimina de tu servidor
   los vuelos, viajes y reservas sincronizados y desactiva la sincronización en este dispositivo; el teléfono lo conserva todo.
-- **La exportación JSON** no incluye códigos de reserva ni enlaces a páginas compartidas. El PDF de un vuelo omite las
-  líneas de notas con un código de reserva, y el archivo de calendario de un viaje no incluye códigos de reserva.
+- La exportación JSON omite notas, asientos, referencias de reserva y enlaces compartidos. El PDF de vuelo omite las notas y el calendario omite las referencias de reserva.
 - **Un código de un asistente necesita tu sí.** Lo que un asistente guarda como nota de acceso no sustituye ni elimina
   nada por sí solo: el teléfono te avisa, el alojamiento muestra la nota nueva junto a la anterior, y solo vale con «Aceptar»
   (y después guardar el alojamiento); «Descartar» la elimina. Un asistente nunca puede leer una nota.

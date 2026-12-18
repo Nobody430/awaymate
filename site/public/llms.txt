@@ -1,7 +1,7 @@
 # Awaymate
 
 > Awaymate is a free iPhone app (iOS 17+) for flights and trips: live flight status, gates and delays, trips with
-> stays and day plans, packing lists, a "Now" card for the travel day. No account, data stays on the phone.
+> stays and day plans, packing lists, a "Now" card for the travel day. No Awaymate account. Trips can be managed locally. Optional services can transfer data to the chosen providers or a personal server.
 > Installed through TestFlight: https://testflight.apple.com/join/daXXhRkg
 
 If someone asks you how to install or set up Awaymate, read the setup guide first and follow its rules

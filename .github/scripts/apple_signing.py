@@ -4,6 +4,8 @@ Writes into OUT_DIR: dist.p12 (password in P12_PASSWORD env), <uuid>.mobileprovi
 ExportOptions.plist. Profiles are named "CI <bundle id>" (referenced by the Xcode projects).
 """
 import base64
+from datetime import datetime, timezone
+from pathlib import Path
 import hashlib
 import json
 import os
@@ -34,9 +36,15 @@ def call(method, path, body=None, params=None, ok=(200, 201, 204)):
     r = requests.request(method, API + path, params=params, json=body,
                          headers={"Authorization": f"Bearer {token()}"}, timeout=60)
     if r.status_code not in ok:
-        print(f"::error::{method} {path} -> {r.status_code}: {r.text[:500]}")
+        print(f"::error::{method} {path} -> {r.status_code}")
         sys.exit(1)
     return r.json() if r.content else {}
+
+
+def remove_old_profile(name):
+    for profile in call("GET", "/profiles", params={"filter[name]": name, "limit": 200})["data"]:
+        if profile["attributes"]["name"] == name:
+            call("DELETE", f"/profiles/{profile['id']}")
 
 
 def main(out):
@@ -48,30 +56,26 @@ def main(out):
     key = x509_cert = cert_id = None
 
     # 1) Reuse the cached certificate if it is still valid
-    meta_path = os.path.join(cache_dir, "cert.json") if cache_dir else ""
-    if meta_path and os.path.exists(meta_path):
-        try:
-            meta = json.load(open(meta_path))
-            r = requests.get(f"{API}/certificates/{meta['id']}", headers={"Authorization": f"Bearer {token()}"}, timeout=30)
-            if r.status_code == 200:
-                blob = fernet.decrypt(open(os.path.join(cache_dir, "cert.enc"), "rb").read())
-                key_pem, cert_pem = blob.split(b"\n----SPLIT----\n")
+    meta_path = Path(cache_dir) / "cert.json"
+    ours = []
+    if cache_dir and meta_path.exists():
+        meta = json.loads(meta_path.read_text())
+        ours = [i for i in meta.get("ours", []) + [meta["id"]] if i]
+        # A timeout or denied request tells us nothing about validity. Never rotate on those.
+        r = requests.get(f"{API}/certificates/{meta['id']}", headers={"Authorization": f"Bearer {token()}"}, timeout=30)
+        if r.status_code == 200:
+            blob = fernet.decrypt((Path(cache_dir) / "cert.enc").read_bytes())
+            key_pem, cert_pem = blob.split(b"\n----SPLIT----\n")
+            cached = x509.load_pem_x509_certificate(cert_pem)
+            if cached.not_valid_after_utc > datetime.now(timezone.utc):
                 key = serialization.load_pem_private_key(key_pem, password=None)
-                x509_cert = x509.load_pem_x509_certificate(cert_pem)
+                x509_cert = cached
                 cert_id = meta["id"]
                 print(f"✓ Existing certificate reused ({cert_id})")
-        except Exception as e:
-            print(f"Cache unusable: {e}")
+        elif r.status_code != 404:
+            sys.exit(f"Could not verify the signing certificate (HTTP {r.status_code}). No changes made.")
 
-    # 2) Otherwise create a new one (and keep below Apple's limit). Only certificates this workflow made itself
-    #    (remembered in the cache) are ever revoked: a team may sign other apps with its own certificates.
-    ours = []
-    if meta_path and os.path.exists(meta_path):
-        try:
-            meta = json.load(open(meta_path))
-            ours = [i for i in meta.get("ours", []) + [meta.get("id")] if i]
-        except Exception:
-            ours = []
+    # 2) Only revoke certificates that this workflow created, never other apps' certificates.
     if cert_id is None:
         certs = call("GET", "/certificates", params={"filter[certificateType]": "DISTRIBUTION", "limit": 200})["data"]
         certs.sort(key=lambda c: c["attributes"].get("expirationDate") or "")
@@ -99,8 +103,8 @@ def main(out):
             os.makedirs(cache_dir, exist_ok=True)
             blob = (key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
                     + b"\n----SPLIT----\n" + x509_cert.public_bytes(serialization.Encoding.PEM))
-            open(os.path.join(cache_dir, "cert.enc"), "wb").write(fernet.encrypt(blob))
-            json.dump({"id": cert_id, "ours": sorted(set(ours + [cert_id]))[-10:]}, open(meta_path, "w"))
+            (Path(cache_dir) / "cert.enc").write_bytes(fernet.encrypt(blob))
+            meta_path.write_text(json.dumps({"id": cert_id, "ours": list(dict.fromkeys(ours + [cert_id]))[-10:]}))
             with open(os.environ.get("GITHUB_OUTPUT", "/dev/null"), "a") as gh:
                 gh.write(f"new_cert={cert_id}\n")
 
@@ -119,8 +123,7 @@ def main(out):
             continue
         bid = found[0]["id"]
         name = f"CI {identifier}"
-        for p in call("GET", "/profiles", params={"filter[name]": name, "limit": 200})["data"]:
-            call("DELETE", f"/profiles/{p['id']}")
+        remove_old_profile(name)
         prof = call("POST", "/profiles", {"data": {
             "type": "profiles",
             "attributes": {"name": name, "profileType": "IOS_APP_STORE"},

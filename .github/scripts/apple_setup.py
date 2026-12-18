@@ -1,7 +1,6 @@
 """Registers bundle IDs and capabilities via the App Store Connect API (idempotent)."""
 # Runs on every TestFlight build (idempotent).
 # App records exist in App Store Connect since 2026-11-09.
-import json
 import os
 import sys
 import time
@@ -30,7 +29,7 @@ def call(method, path, body=None, params=None):
     r = requests.request(method, API + path, params=params, json=body,
                          headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"}, timeout=30)
     if r.status_code >= 400:
-        print(f"::warning::{method} {path} -> {r.status_code}: {r.text[:300]}")
+        print(f"::warning::{method} {path} -> {r.status_code}")
     return r
 
 

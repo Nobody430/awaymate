@@ -1,8 +1,25 @@
 // Awaymate push engine – watches the flights the app reports and decides which pushes to send.
 // Platform independent: storage, push sending and logging are injected (Node server or Cloudflare Worker).
 import { mcp } from "./mcp.mjs";
+import { InvalidDocument, syncData } from "./document.mjs";
 
 const MIN = 60_000;
+
+// The same protections apply to public links, OAuth, sync and guest responses on both runtimes.
+export function responseHeaders(r) {
+  const headers = {
+    "cache-control": "no-store", "referrer-policy": "no-referrer",
+    "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff",
+    ...r.headers,
+  };
+  if (r.redirect) headers.location = r.redirect;
+  else if (r.html) {
+    headers["content-type"] = "text/html; charset=utf-8";
+    headers["x-frame-options"] = "DENY";
+    headers["content-security-policy"] = "frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+  } else if (!r.empty) headers["content-type"] = "application/json";
+  return headers;
+}
 
 // Texts in the language of the device (sent by the app with each sync). {0}, {1} … are placeholders.
 const TEXTS = {
@@ -237,6 +254,21 @@ function t(lang, key, ...args) {
 export function createEngine({ cfg, state, save, sendPush, store = null, log = () => {} }) {
   state.devices ||= {};
 
+  // Even a stalled transport or a closed HTTP/2 stream must release the flight loop.
+  async function deliver(token, payload, options) {
+    let timer;
+    try {
+      return await Promise.race([
+        sendPush(token, payload, options),
+        new Promise((resolve) => {
+          timer = setTimeout(() => resolve({ ok: false, status: 0, reason: "timeout" }), cfg.pushTimeoutMs || 16_000);
+        }),
+      ]);
+    } catch {
+      return { ok: false, status: 0, reason: "delivery failed" };
+    } finally { clearTimeout(timer); }
+  }
+
   function forgetToken(t) {
     if (state.devices[t]) { delete state.devices[t]; return; }
     for (const d of Object.values(state.devices)) for (const [k, v] of Object.entries(d.live || {})) if (v === t) delete d.live[k];
@@ -277,12 +309,12 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       d.ticketAsked = Date.now();
     }
     // awaited: a request still running after the answer may be cut off (Cloudflare)
-    try { await sendPush(phone, null, liveToken ? { type: "ticket", liveToken } : { type: "ticket" }); } catch {}
+    await deliver(phone, null, liveToken ? { type: "ticket", liveToken } : { type: "ticket" });
   }
   const sendWithPass = async (token, payload, opts = {}) => {
     const relayed = cfg.pushMode === "relay";
     const pass = relayed ? relayPass(token) : {};
-    const r = await sendPush(token, payload, { ...opts, ...pass });
+    const r = await deliver(token, payload, { ...opts, ...pass });
     // The relay wants a pass and this one is missing or no longer accepted (its key changed): what could not go out
     // waits (half an hour at most), a pass that was refused is not taken again right away, and a new one is asked
     // for at once – that wakes the phone, it syncs, and what waited goes out.
@@ -314,7 +346,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       await new Promise((done) => setTimeout(done, 400));
       r = await sendWithPass(token, payload, opts);
     }
-    if (!r.ok) log("push", r.status, r.reason);
+    if (!r.ok) log("push", r.status);
     if (r.status === 410 || /BadDeviceToken|Unregistered/.test(r.reason || "")) forgetToken(token);
     return r.ok;
   }
@@ -494,7 +526,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       // from the phone in the last day before departure – its list of flights holds ours: same route, same time.
       const reg = String(f.reg || "").replace(/\s/g, "").toUpperCase();
       if (!match && !f.faFlightID && f.from && f.to && /^[A-Z0-9-]{3,10}$/.test(reg) && Math.abs(planned - Date.now()) < 26 * 3600_000) {
-        if (extra) extra();
+        if (extra && !extra()) return null;
         const r2 = await fetch(`https://aeroapi.flightaware.com/aeroapi/flights/${encodeURIComponent(reg)}?ident_type=registration`,
           { headers: { "x-apikey": key }, signal: AbortSignal.timeout(15000) });
         if (r2.ok) match = pick(((await r2.json()).flights || []).filter((x) => (x.destination?.code_iata || "") === f.to), 3 * 3600_000);
@@ -557,9 +589,14 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const g = guest(dev.guest);
     return g && g.used < g.limit ? ownerKey(kind) : "";
   }
+  // Reserve each lookup before awaiting it. Another request, the other provider or the
+  // registration fallback may already have consumed the last paid query for this guest.
   function spend(dev) {
-    const g = dev.guest ? guest(dev.guest) : null;
-    if (g) g.used += 1;
+    if (!dev.guest) return true;
+    const g = guest(dev.guest);
+    if (!g || g.used >= g.limit) return false;
+    g.used += 1;
+    return true;
   }
   function newCode() {
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
@@ -624,9 +661,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     const sinceFA = now - (prev.faAt || 0);
     // a cancelled flight is only looked at once an hour (nothing more is to come)
     const faEvery = snap.statusKey === "cancelled" ? 60 * MIN : now < dep - 4 * 3600_000 ? 120 * MIN : snap.landed ? 20 * MIN : 10 * MIN;
-    if (faKey && sinceFA > faEvery && !(snap.landed && snap.belt)) {
+    if (faKey && sinceFA > faEvery && !(snap.landed && snap.belt) && spend(dev)) {
       const x = await flightAware(f, faKey, () => spend(dev));
-      spend(dev);
       snap.faAt = now;
       fetched = true;
       if (x) {
@@ -708,9 +744,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
 
     // Paid fallback, only for flights shared via status link: FlightAware's last position (at most every 5 min)
     if (f.share && faKey && f.faFlightID && snap.inAir && !snap.landed &&
-        !(snap.pos && now - snap.pos.t < 5 * MIN) && now - (snap.faPosAt || 0) > 5 * MIN) {
+        !(snap.pos && now - snap.pos.t < 5 * MIN) && now - (snap.faPosAt || 0) > 5 * MIN && spend(dev)) {
       snap.faPosAt = now;
-      spend(dev);
       fetched = true;      // paid for and counted: must be stored, or it is asked and counted again after a restart
       try {
         const r = await fetch(`https://aeroapi.flightaware.com/aeroapi/flights/${encodeURIComponent(f.faFlightID)}/position`,
@@ -757,11 +792,10 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
     // 70 min before departure until the plane has left the gate (about 10 queries per flight).
     const depNow = Date.parse(snap.dep);
     if (adbKey && !snap.leftGate && !snap.inAir && !snap.landed && !cancelled &&
-        now > depNow - 70 * MIN && now < depNow + 45 * MIN && now - (prev.adbAt || 0) >= 6 * MIN) {
+        now > depNow - 70 * MIN && now < depNow + 45 * MIN && now - (prev.adbAt || 0) >= 6 * MIN && spend(dev)) {
       snap.adbAt = now;
       fetched = true;
       const a = await airportStatus(f, adbKey);
-      spend(dev);
       const st = (a?.status || "").toLowerCase();
       const key = st === "boarding" ? "boardingNow" : st === "gateclosed" ? "gateClosed" : null;
       if (key) {
@@ -819,7 +853,7 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
         if (dev.updated && Date.parse(dev.updated) < cutoff) { delete state.devices[token]; dirty = true; continue; }
         dev.last ||= {};
         for (const f of dev.flights || []) {
-          try { if (await checkFlight(token, dev, f)) dirty = true; } catch (e) { log("check", shown(f.number), e.message); }
+          try { if (await checkFlight(token, dev, f)) dirty = true; } catch { log("check failed"); }
         }
       }
     } finally { running = false; }
@@ -876,6 +910,8 @@ export function createEngine({ cfg, state, save, sendPush, store = null, log = (
       next.salt = randomToken(12);
       next.hash = await pwHash(next.salt, m.password);
     }
+    // Hashing can outlast a later request from the owner, including turning access off.
+    if (state.mcp && at < (state.mcp.changedAt || 0)) return false;
     // off, a new password or "sign everyone out": every assistant has to sign in again
     // … and so does a right that is newly granted: an assistant that signed in for reading does not silently get
     // to change things or to see personal details; it signs in again and the page says what it may do
@@ -945,7 +981,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.path === "/oauth/register" && req.method === "POST") {
       let b;
       try { b = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "invalid_client_metadata" } }; }
-      const uris = (Array.isArray(b.redirect_uris) ? b.redirect_uris : []).filter((u) => typeof u === "string" && u.length < 500 &&
+      const uris = (Array.isArray(b?.redirect_uris) ? b.redirect_uris : []).filter((u) => typeof u === "string" && u.length < 500 &&
         (/^https:\/\//.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u))).slice(0, 5);
       if (!uris.length) return { status: 400, json: { error: "invalid_redirect_uri" } };
       // not more than a handful of registrations per address and quarter of an hour, sixty from everywhere together
@@ -985,13 +1021,16 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       mine.n += 1; mine.at = nowMs; all.n += 1; all.at = nowMs;
       if (mine.n >= 10) { mine.n = 0; mine.until = nowMs + 15 * 60_000; }
       if (all.n >= 200) { all.n = 0; all.until = nowMs + 15 * 60_000; }
-      const good = await pwGood(state.mcp.salt, state.mcp.hash, String(q.password || ""));
+      const settings = state.mcp;
+      const good = await pwGood(settings.salt, settings.hash, String(q.password || ""));
       if (!good) {
         await save();
         return { status: 401, html: loginPage(q, lang, true) };
       }
       // a password stored the old way is stored again the slow way (same password, so nobody is signed out)
-      if (!String(state.mcp.hash).startsWith("pbkdf2:")) state.mcp.hash = await pwHash(state.mcp.salt, String(q.password || ""));
+      if (!String(settings.hash).startsWith("pbkdf2:")) settings.hash = await pwHash(settings.salt, String(q.password || ""));
+      // Password changes, revocation and new permissions remove the original client.
+      if (!connectorOn() || own(oauth().clients, q.client_id) !== client) return { status: 400, json: { error: "invalid_client" } };
       delete book[who];
       all.n = Math.max(0, all.n - 1);
       tidyOAuth();
@@ -1033,8 +1072,21 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     return { status: 404, json: { error: "not found" } };
   }
 
+  // One writer at a time, also across the awaits in load/modify/save. A request racing a
+  // deletion or another update must see the new revision. Reads can scrub older copies.
+  let pending = Promise.resolve();
+  function handle(req) {
+    if (!["/data", "/move/import", "/move/export", "/mcp"].includes(req.path)) return route(req);
+    const response = pending.then(() => route(req)).catch((error) => {
+      if (error instanceof InvalidDocument) return { status: 400, json: { error: error.message } };
+      throw error;
+    });
+    pending = response.then(() => {}, () => {});
+    return response;
+  }
+
   /** HTTP API shared by all platforms. `req` = { method, path, authorization, body } → { status, json }. */
-  async function handle(req) {
+  async function route(req) {
     if (cfg.movedTo) return movedAnswer(req);
     if (req.path === "/health") {
       // says only that the server is alive: how many phones it knows and what it is set up with is nobody's business
@@ -1057,8 +1109,9 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     if (req.path === "/mcp" || req.path.startsWith("/mcp/")) {
       if (!connectorOn() || req.path !== "/mcp") return { status: 404, json: { error: "not found" } };
       const token = (req.authorization || "").replace(/^Bearer\s+/i, "");
-      const grant = (await grantFor(oauth().access, token))?.entry || null;
-      if (!alive(grant)) {
+      const access = oauth().access;
+      const grant = (await grantFor(access, token))?.entry || null;
+      if (access !== oauth().access || !alive(grant)) {
         return { status: 401, json: { error: "unauthorized" },
                  headers: { "www-authenticate": `Bearer resource_metadata="${req.origin || ""}/.well-known/oauth-protected-resource"` } };
       }
@@ -1068,9 +1121,12 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const ctx = {
         codes: !!state.mcp.codes, write: !!state.mcp.write,
         setup: { ...(state.setup || {}), guests: Object.keys(state.guests || {}).length },
-        load: async () => { try { return JSON.parse(withoutAccess((await store.get())?.data || "null")); } catch { return null; } },
+        load: async () => {
+          const raw = (await store.get())?.data;
+          return raw == null ? null : JSON.parse(syncData(raw));
+        },
         // a change is a new revision of the sync document: the phone merges it at its next sync
-        save: async (doc) => { const cur = await store.get(); await store.put({ rev: (cur?.rev || 0) + 1, data: withoutAccess(JSON.stringify(doc)) }); },
+        save: async (doc) => { const cur = await store.get(); await store.put({ rev: (cur?.rev || 0) + 1, data: syncData(JSON.stringify(doc)) }); },
       };
       // one after the other: two changes in one batch must not overwrite each other
       const answers = [];
@@ -1116,7 +1172,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         let gb = {};
         try { gb = req.body ? JSON.parse(req.body) : {}; } catch { return { status: 400, json: { error: "json" } }; }
         if (req.path === "/g/sync") return syncDevice(gb, code);
-        if (!gb.deviceToken || state.devices[gb.deviceToken]?.guest !== code) return { status: 400, json: { error: "deviceToken" } };
+        if (typeof gb?.deviceToken !== "string" || state.devices[gb.deviceToken]?.guest !== code) return { status: 400, json: { error: "deviceToken" } };
         const lang = String(gb.lang || state.devices[gb.deviceToken].lang || "de").slice(0, 2).toLowerCase();
         const r = await sendWithPass(gb.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
         return { status: r.ok ? 200 : 502, json: { ok: r.ok, status: r.status, reason: r.reason || undefined } };
@@ -1133,7 +1189,15 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       // sent, and running the move twice changes nothing.
       let m;
       try { m = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "json" } }; }
-      const s = m && typeof m.state === "object" && m.state ? m.state : {};
+      // Validate the whole sync payload before touching even the invitations or devices.
+      if (!m || typeof m !== "object" || Array.isArray(m)) throw new InvalidDocument();
+      let incoming = null;
+      if (m.sync != null) {
+        const { rev = 0, data } = m.sync;
+        if (!Number.isSafeInteger(rev) || rev < 0 || rev >= Number.MAX_SAFE_INTEGER || (data === null && !rev)) throw new InvalidDocument();
+        incoming = { rev: rev || 1, data: data === null ? null : syncData(data) };
+      }
+      const s = m.state && typeof m.state === "object" ? m.state : {};
       let devices = 0, guests = 0;
       state.guests ||= {};
       // an invitation taken back here or on the old server is not brought back by a (repeated) hand-over
@@ -1163,15 +1227,8 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (!state.mcp?.hash && s.mcp && typeof s.mcp === "object") state.mcp = s.mcp;
       if (!state.setup && s.setup && typeof s.setup === "object") state.setup = s.setup;
       const cur = store ? await store.get() : null;
-      let sync = false;
-      if (store && !(cur?.rev > 0) && m.sync && typeof m.sync.data === "string" && m.sync.data.length <= 4_000_000) {
-        await store.put({ rev: Math.max(1, Number(m.sync.rev) || 1), data: withoutAccess(m.sync.data) });
-        sync = true;
-      } else if (store && !(cur?.rev > 0) && m.sync && m.sync.data === null && Number(m.sync.rev) > 0) {
-        // the copy had been deleted on purpose: it stays deleted at the new address too
-        await store.put({ rev: Number(m.sync.rev), data: null });
-        sync = true;
-      }
+      const sync = !!(store && incoming && !(cur?.rev > 0));
+      if (sync) await store.put(incoming);
       await save();
       return { status: 200, json: { ok: true, devices, guests, sync } };
     }
@@ -1180,9 +1237,12 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         const doc = await store.get();
         // `cleared`: the owner took the copy off the server on purpose – other devices must not put it back by themselves
         // a copy an older build left here may still hold door codes: they go at the first read
-        if (typeof doc?.data === "string" && withoutAccess(doc.data) !== doc.data) {
-          doc.data = withoutAccess(doc.data);
-          await store.put({ rev: doc.rev, data: doc.data });
+        if (doc?.data != null) {
+          const clean = syncData(doc.data);
+          if (clean !== doc.data) {
+            await store.put({ rev: doc.rev, data: clean });
+            doc.data = clean;
+          }
         }
         return { status: 200, json: { rev: doc?.rev || 0, data: doc?.data ?? null, cleared: (doc && doc.data == null && (doc.rev || 0) > 0) || undefined } };
       }
@@ -1195,12 +1255,13 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       if (req.method === "PUT") {
         let put;
         try { put = JSON.parse(req.body || ""); } catch { return { status: 400, json: { error: "json" } }; }
-        if (typeof put.data !== "string" || put.data.length > 4_000_000) return { status: 413, json: { error: "too large" } };
+        if (typeof put?.data !== "string" || !Number.isSafeInteger(put.rev) || put.rev < 0) throw new InvalidDocument();
+        if (put.data.length > 4_000_000) return { status: 413, json: { error: "too large" } };
         const cur = await store.get();
         // someone else wrote in between: the app must merge again
         const cleared = !!cur && cur.data == null && (cur.rev || 0) > 0;
         if ((cur?.rev || 0) !== (put.rev || 0)) {
-          return { status: 409, json: { rev: cur?.rev || 0, data: typeof cur?.data === "string" ? withoutAccess(cur.data) : null, cleared: cleared || undefined } };
+          return { status: 409, json: { rev: cur?.rev || 0, data: typeof cur?.data === "string" ? syncData(cur.data) : null, cleared: cleared || undefined } };
         }
         // The owner took the copy off the server. It only comes back when a device says the owner asked for that
         // (switched the sync on again) – an older build or a sync that was under way cannot put it back.
@@ -1208,15 +1269,18 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
         const rev = (cur?.rev || 0) + 1;
         // Door codes belong on the phone only. An older build of the app still sends them along: they are taken out
         // here, so they are never stored, whatever version uploads.
-        await store.put({ rev, data: withoutAccess(put.data) });
+        await store.put({ rev, data: syncData(put.data) });
         return { status: 200, json: { rev } };
       }
     }
     let body = {};
     try { body = req.body ? JSON.parse(req.body) : {}; } catch { return { status: 400, json: { error: "json" } }; }
 
+    if (req.method === "POST" && (!body || typeof body !== "object" || Array.isArray(body))) return { status: 400, json: { error: "json" } };
+
     async function syncDevice(body, guestCode) {
-      if (!body.deviceToken || !/^[0-9a-f]{32,200}$/i.test(body.deviceToken)) return { status: 400, json: { error: "deviceToken" } };
+      if (typeof body?.deviceToken !== "string" || !/^[0-9a-f]{32,200}$/i.test(body.deviceToken)) return { status: 400, json: { error: "deviceToken" } };
+      body.deviceToken = body.deviceToken.toLowerCase();
       const known = state.devices[body.deviceToken];
       // a guest can neither take over a phone that belongs to someone else nor fill the server with phones
       if (guestCode && known && known.guest !== guestCode) return { status: 409, json: { error: "device belongs to someone else" } };
@@ -1232,7 +1296,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       // Flights and trips are kept as plain facts only (short texts, numbers, yes/no): nothing a caller could use to
       // fill the server's memory. A guest's phone gets a ceiling on top – all phones share one small store.
       const flightsIn = (Array.isArray(body.flights) ? body.flights : []).slice(0, guestCode ? 10 : 50).map((f) => plain(f))
-        .filter((f) => f && typeof f.id === "string" && f.id.length <= 64);
+        .filter((f) => f && typeof f.id === "string" && f.id.length > 0 && f.id.length <= 64 && !Object.hasOwn(Object.prototype, f.id));
       const tripsIn = !Array.isArray(body.trips) ? null : body.trips.slice(0, 5)
         .filter((x) => x && typeof x === "object" && typeof x.token === "string")
         .map((x) => ({ token: x.token, name: String(x.name || "").slice(0, 80), end: /^\d{4}-\d\d-\d\d$/.test(x.end || "") ? x.end : undefined,
@@ -1293,7 +1357,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       for (const f of dev.flights) {
         const old = before.get(f.id);
         // what was said about the flight this entry stood for before does not belong on the page of another one
-        if (old && dev.said?.[f.id] && otherFlight(old, f)) delete dev.said[f.id];
+        if (old && otherFlight(old, f)) {
+          delete dev.said?.[f.id];
+          delete dev.last?.[f.id];
+          continue;
+        }
         // The flight turned to cancelled on the phone: to be said by the next check, unless the phone did so itself
         // (a flight that comes in cancelled the first time is no news).
         if (old && f.state === "canceled" && old.state !== "canceled" && f.told !== true) {
@@ -1386,6 +1454,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
           if (!relayPass(x.token).ticket) { dev.pendingPushes.push(x); continue; }
           await sendWithPass(x.token, x.payload, x.opts).catch(() => {});
         }
+        await save();
       }
       // how the phone's notifications travel: straight to Apple, or through the relay with or without its pass yet.
       // `renewRelayTicket`: the pass the phone sent was taken back – the phone forgets exactly that one (not a newer one)
@@ -1393,7 +1462,11 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       const renew = typeof body.relayTicket === "string" && isSpent(dev, body.relayTicket) ? body.relayTicket : null;
       // `over`: this server knows what to do with a flight the phone reports as landed or cancelled (belt, the
       // cancellation notice) – the phone only keeps sending such flights to a server that says so
-      return { status: 200, json: { ok: true, tracking: dev.flights.length, relay, over: true, ...(renew ? { renewRelayTicket: renew } : {}) }, after: loop };
+      const published = {
+        flights: dev.flights.filter((f) => f.share && flightShareAlive({ f, snap: dev.last?.[f.id] || {}, dev })).map((f) => f.share),
+        trips: (dev.trips || []).filter((x) => tripShareAlive(x, dev)).map((x) => ({ token: x.token, count: x.items.length })),
+      };
+      return { status: 200, json: { ok: true, tracking: dev.flights.length, published, relay, over: true, ...(renew ? { renewRelayTicket: renew } : {}) }, after: loop };
     }
     if (req.method === "POST" && req.path === "/sync") return syncDevice(body, null);
 
@@ -1436,7 +1509,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
       return { status: 200, json: { ok: true, applied, on: connectorOn(), needsPassword: !!state.mcp?.on && !state.mcp?.hash } };
     }
     if (req.method === "POST" && req.path === "/test") {
-      if (!body.deviceToken) return { status: 400, json: { error: "deviceToken" } };
+      if (typeof body.deviceToken !== "string" || !/^[0-9a-f]{32,200}$/i.test(body.deviceToken)) return { status: 400, json: { error: "deviceToken" } };
       const lang = (typeof body.lang === "string" ? body.lang : state.devices[body.deviceToken]?.lang || "de").slice(0, 2).toLowerCase();
       const r = await sendWithPass(body.deviceToken, { aps: { alert: { title: t(lang, "testTitle"), body: t(lang, "testBody") }, sound: "default" } }, { type: "alert" });
       return { status: r.ok ? 200 : 502, json: { ok: r.ok, status: r.status, reason: r.reason || undefined } };
@@ -1875,7 +1948,7 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
     const doc = store ? await store.get() : null;
     return { status: 200, json: { state: { devices: state.devices, guests: state.guests || {}, revokedGuests: state.revokedGuests || {},
                                            revokedShares: { ...(state.guestRevoked || {}), ...(state.revokedShares || {}) }, mcp: state.mcp, setup: state.setup },
-                                  sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? withoutAccess(doc.data) : null } : null } };
+                                  sync: doc ? { rev: doc.rev || 0, data: typeof doc.data === "string" ? syncData(doc.data) : null } : null } };
   }
 
   async function movedAnswer(req) {
@@ -1897,20 +1970,6 @@ ${wrong ? `<p class="e">${T.wrong}</p>` : ""}
   }
 
   return { loop, handle };
-}
-
-/** The sync document without any door code in the clear: the field `access` is dropped from every booking, however
- *  the text was written. Whatever cannot be read as a document is returned as it is (the caller refuses it elsewhere). */
-function withoutAccess(text) {
-  if (typeof text !== "string") return text;
-  let doc;
-  // not readable as a document: every "access" field is cut out of the text itself, so no code survives either way
-  const cut = () => text.replace(/"access"\s*:\s*"(?:[^"\\]|\\.)*"\s*,?/g, "");
-  try { doc = JSON.parse(text); } catch { return cut(); }
-  if (!doc || typeof doc !== "object" || !Array.isArray(doc.bookings)) return text;
-  let found = false;
-  for (const b of doc.bookings) if (b && typeof b === "object" && "access" in b) { delete b.access; found = true; }
-  return found ? JSON.stringify(doc) : text;
 }
 
 const DAY_AFTER = 24 * 3600e3;

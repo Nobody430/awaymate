@@ -5,7 +5,7 @@
 **Website:** <https://awaymate.ranobody.workers.dev> · **Try it:** [TestFlight](https://testflight.apple.com/join/daXXhRkg)
 
 A flight and travel companion for iPhone (SwiftUI, iOS 17+). No subscription and no central service: everyone uses
-their own API keys and all data stays on the device. If you like, you can also run your own small push server.
+their own API keys and can manage trips locally. If you like, you can also run your own small push server.
 
 The app is available in German, English, French, Italian and Spanish.
 
@@ -589,7 +589,10 @@ connector, with the subscription you already have.
 
 ## Privacy
 
-- Flights, trips, bookings, documents and all keys are stored **only on the iPhone**. API keys, the server password,
+- Choose a destination calendar when enabling calendar sync. Anyone who can read it can see travel dates, times and locations. Notes and booking references are excluded. Review older events yourself after an update. Events without an app marker are left alone.
+- Personal items on individual packing lists stay local. Profile sync shares the template for new lists. This permission is per device. Another device can still share its own profile.
+- Update your own server for new live links. Each device can share up to five trips of 60 entries each. Sharing becomes available once the server confirms publication.
+- Flights, trips, bookings, documents and all keys are stored **on the iPhone by default**. API keys, the server password,
   an invitation code, the personal profile and the details of the compensation form (name, address, bank details) are
   in the iPhone's keychain, not in the settings file. There is no account and no central server.
 - Queries go directly from the device to the services whose keys you entered.
@@ -795,8 +798,7 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
   contains keys and is only restored on a fresh install.
 - **Take the copy off the server:** Settings → real-time pushes → "Delete the copy on the server" removes the synced
   flights, trips and bookings from your server and switches the sync off on that device; the phone keeps everything.
-- **The JSON export** carries no booking codes and no links to shared pages. The flight PDF leaves out note lines
-  with a booking code, and the trip's calendar file carries no booking codes.
+- JSON exports omit notes, seats, booking references and sharing links. Flight PDFs omit notes. Calendar files omit booking references.
 - **A code from an assistant needs your yes.** What an assistant stores as access note does not replace or remove
   anything by itself: the phone notifies you, the stay shows the new note next to the old one, and only "Accept" (then saving the stay) takes it over;
   "Discard" drops it. An assistant can never read a note.

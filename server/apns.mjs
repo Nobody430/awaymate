@@ -29,36 +29,44 @@ export function apnsHeaders(jwt, { type = "alert", topic, priority = 10 }) {
   };
 }
 
+// Keep the deadline active until the response body is consumed. A timeout or malformed
+// relay response must never be treated as a successful delivery.
+async function sendWithDeadline(opts, send) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 12_000);
+  try {
+    return await send(controller.signal);
+  } catch {
+    return { ok: false, status: 0, reason: controller.signal.aborted ? "timeout" : "delivery failed" };
+  } finally { clearTimeout(timer); }
+}
+
 /** Direct to Apple with fetch (Cloudflare Workers). Returns { ok, status, reason }. */
 export async function pushViaFetch(creds, deviceToken, payload, opts = {}) {
-  const jwt = await apnsJwt(creds);
-  const host = creds.host || "https://api.push.apple.com";
-  try {
+  return sendWithDeadline(opts, async (signal) => {
+    const jwt = await apnsJwt(creds);
+    const host = creds.host || "https://api.push.apple.com";
     const r = await fetch(`${host}/3/device/${deviceToken}`, {
-      method: "POST", headers: apnsHeaders(jwt, { ...opts, topic: creds.topic }), body: JSON.stringify(payload),
+      method: "POST", signal, redirect: "error", headers: apnsHeaders(jwt, { ...opts, topic: creds.topic }), body: JSON.stringify(payload),
     });
     const text = r.status === 200 ? "" : await r.text();
     let reason = "";
     try { reason = JSON.parse(text).reason || ""; } catch { reason = text.slice(0, 120); }
     return { ok: r.status === 200, status: r.status, reason };
-  } catch (e) {
-    return { ok: false, status: 0, reason: String(e.message || e) };
-  }
+  });
 }
 
 /** Through the relay of whoever published the app (no Apple key needed on this server). */
 export async function pushViaRelay(relayUrl, deviceToken, payload, opts = {}) {
-  try {
+  return sendWithDeadline(opts, async (signal) => {
     // type "ticket": ask the relay to send this phone its pass (a silent push only the phone itself receives)
     const ticket = opts.type === "ticket";
     const r = await fetch(relayUrl.replace(/\/+$/, "") + (ticket ? "/ticket" : "/push"), {
-      method: "POST", headers: { "content-type": "application/json" },
+      method: "POST", signal, redirect: "error", headers: { "content-type": "application/json" },
       body: JSON.stringify(ticket ? { deviceToken, liveToken: opts.liveToken } : { deviceToken, payload, type: opts.type || "alert", priority: opts.priority || 10,
                                                         ticket: opts.ticket, owner: opts.owner }),
     });
-    const j = await r.json().catch(() => ({}));
-    return { ok: r.ok && j.ok !== false, status: j.status || r.status, reason: j.reason || "" };
-  } catch (e) {
-    return { ok: false, status: 0, reason: String(e.message || e) };
-  }
+    const j = await r.json();
+    return { ok: r.ok && j.ok === true, status: j.status || r.status, reason: j.reason || "" };
+  });
 }

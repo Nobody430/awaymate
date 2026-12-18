@@ -17,18 +17,25 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/verify-ios.yml
+
   apple-setup:
+    needs: checks
     runs-on: ubuntu-latest
-    env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Apple API dependencies
+        run: pip install --quiet pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
       - name: Register bundle IDs and capabilities
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           if [ -z "$ASC_KEY_ID" ]; then echo "::notice::Apple-Secrets fehlen noch"; exit 0; fi
-          pip install --quiet pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
           python .github/scripts/apple_setup.py
 
   testflight:
@@ -51,8 +58,10 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.check.outputs.ready == 'true'
+        with:
+          persist-credentials: false
 
       - name: Select latest Xcode (App Store requires the current SDK)
         if: steps.check.outputs.ready == 'true'
@@ -62,7 +71,7 @@ jobs:
 
       - name: Restore signing certificate
         if: steps.check.outputs.ready == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/certcache
           key: apple-dist-cert-none
@@ -71,6 +80,12 @@ jobs:
       - name: Install XcodeGen
         if: steps.check.outputs.ready == 'true'
         run: brew install xcodegen
+
+      - name: Prepare signing dependencies
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
 
       - name: Signing (certificate + App Store profiles)
         id: signing
@@ -85,8 +100,7 @@ jobs:
           xcodebuild -version
           # which Xcode versions this runner offers (to see when the next SDK can be used)
           ls -d /Applications/Xcode*.app | tr '\n' ' '; echo
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt==2.10.1 cryptography==44.0.0 requests==2.32.3
+          umask 077
           export P12_PASSWORD="$(uuidgen)"
           SIGN="$RUNNER_TEMP/signing"
           "$RUNNER_TEMP/venv/bin/python" .github/scripts/apple_signing.py "$SIGN"
@@ -114,7 +128,7 @@ jobs:
       # replaced by this workflow again, and Apple allows only two
       - name: Save signing certificate
         if: always() && steps.signing.outputs.new_cert != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/certcache
           key: apple-dist-cert-${{ steps.signing.outputs.new_cert }}
@@ -124,7 +138,6 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -o pipefail
@@ -147,3 +160,9 @@ jobs:
             echo "::endgroup::"
           done
           if [ -n "$FAILED" ]; then echo "::error::Fehlgeschlagen:$FAILED"; exit 1; fi
+
+      - name: Clean up signing files
+        if: always() && steps.check.outputs.ready == 'true'
+        run: |
+          security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/signing" "$RUNNER_TEMP/keys"

@@ -21,22 +21,22 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/verify.yml
+
   cloudflare:
+    needs: checks
     runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
-      # optional: the owner's own name for their server; the address then appears nowhere in this public project
-      SERVER_NAME: ${{ secrets.SERVER_NAME }}
-      APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
-      APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      RELAY_URL: ${{ secrets.RELAY_URL }}
-      FLIGHTAWARE_KEY: ${{ secrets.FLIGHTAWARE_KEY }}
     steps:
       - name: Check secrets
         id: check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
         run: |
           cf=false; relay=false; server=false
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then cf=true; fi
@@ -45,10 +45,12 @@ jobs:
           echo "cf=$cf" >> "$GITHUB_OUTPUT"; echo "relay=$relay" >> "$GITHUB_OUTPUT"; echo "server=$server" >> "$GITHUB_OUTPUT"
           $cf || echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID missing – Cloudflare skipped."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.check.outputs.cf == 'true'
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.check.outputs.cf == 'true'
         with:
           node-version: 22
@@ -56,8 +58,16 @@ jobs:
       - name: Deploy relay (publisher only)
         if: steps.check.outputs.relay == 'true'
         working-directory: relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -o pipefail
+          umask 077
+          trap 'rm -f secrets.json move.json import.json deploy.log' EXIT
           npx --yes wrangler@4.168.0 deploy 2>&1 | tee deploy.log
           python3 - <<'PY' > secrets.json
           import json, os
@@ -78,8 +88,20 @@ jobs:
       - name: Deploy push server
         if: steps.check.outputs.server == 'true'
         working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
+          APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          SERVER_NAME: ${{ secrets.SERVER_NAME }}
+          SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
+          RELAY_URL: ${{ secrets.RELAY_URL }}
+          FLIGHTAWARE_KEY: ${{ secrets.FLIGHTAWARE_KEY }}
         run: |
           set -o pipefail
+          umask 077
+          trap 'rm -f secrets.json move.json import.json deploy.log' EXIT
           secrets() {
             python3 - <<'PY' > secrets.json
           import json, os
@@ -196,24 +218,30 @@ jobs:
           echo "The address is not shown here. Awaymate takes it over by itself; it is in the app under Settings → Real-time pushes." >> "$GITHUB_STEP_SUMMARY"
 
   fly:
+    needs: checks
     runs-on: ubuntu-latest
     env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       APP: ${{ secrets.FLY_APP_NAME }}
     steps:
       - name: Check secrets
         id: check
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
           if [ -n "$FLY_API_TOKEN" ] && [ -n "$APP" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
           else echo "::notice::FLY_API_TOKEN / FLY_APP_NAME missing – Fly.io skipped."; echo "ready=false" >> "$GITHUB_OUTPUT"; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.check.outputs.ready == 'true'
+        with:
+          persist-credentials: false
 
       - uses: superfly/flyctl-actions/setup-flyctl@98172f70657cb3e15db199af139be99bd3e61200 # master, Nov 2026
         if: steps.check.outputs.ready == 'true'
 
       - name: Create app and volume (first run only)
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         if: steps.check.outputs.ready == 'true'
         run: |
           flyctl apps list --json | grep -q "\"$APP\"" || flyctl apps create "$APP" --org personal
@@ -222,6 +250,7 @@ jobs:
       - name: Set secrets
         if: steps.check.outputs.ready == 'true'
         env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
           APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
           APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
@@ -236,6 +265,8 @@ jobs:
           flyctl secrets set "${args[@]}" -a "$APP" --stage
 
       - name: Deploy
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         if: steps.check.outputs.ready == 'true'
         working-directory: server
         run: flyctl deploy --remote-only -a "$APP" --ha=false --yes

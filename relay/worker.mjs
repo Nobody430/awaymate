@@ -1,6 +1,6 @@
 // Awaymate push relay (Cloudflare Worker). Run by whoever publishes the app: it holds the Apple push key and
-// forwards pushes from users' own servers to Apple. It knows no flights and no API keys – only a device token
-// and the finished notification. It only ever sends to this one app.
+// forwards pushes from users' own servers to Apple. It receives push tokens and the finished notification
+// or Live Activity payload (which may contain flight details), never a flight-data API key. It only ever sends to this one app.
 import { pushViaFetch } from "../server/apns.mjs";
 
 const recent = new Map();   // deviceToken -> timestamps (best effort, per isolate)
@@ -72,6 +72,7 @@ function clean(payload, type) {
     gate: orNull(str(c.gate, 12)), terminal: orNull(str(c.terminal, 12)), delayMinutes: Math.max(0, Math.min(num(c.delayMinutes) || 0, 100000)),
     belt: orNull(str(c.belt, 12)), inAir: c.inAir === true, landed: c.landed === true,
     checkIn: orNull(str(c.checkIn, 40)), landing: orNull(num(c.landing)) } };
+  if (num(a["stale-date"]) !== undefined) aps["stale-date"] = a["stale-date"];
   if (num(a["dismissal-date"]) !== undefined) aps["dismissal-date"] = a["dismissal-date"];
   return { aps };
 }
