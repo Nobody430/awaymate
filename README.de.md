@@ -173,7 +173,7 @@ von Hand zugeordnet werden.
   Trinkgeld. Alles ausser dem Kurs geht auch ohne Internet.
 - **Reisedauer** in Tagen und Nächten, um Medikamente und Kleider abzuzählen. Erster und letzter Tag einer Reise sind Kalendertage: sie bleiben dieselben, auch wenn du in eine andere Zeitzone fliegst. Ein Flug gehört zu der Reise, an deren Tagen er abfliegt – gezählt wird der Tag am Abflughafen.
 - **Plan für den Reisetag:** am Flughafen sein, Gepäckaufgabe, Boarding, Abflug, Landung, Gepäck, mit automatischem Puffer.
-- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist (am Tag eines Umzugs gilt die alte Unterkunft, bis der Flug gestartet ist, ohne Flug bis zum Mittag) und wie weit die Reise ist, die Zahlen auf einen Blick, alle Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; was vorbei ist, wird Stück für Stück eingeklappt (auch der heutige Flug nach der Landung und die Unterkunft, die du verlassen hast). Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
+- **Teilen:** eine Live-Seite der Reise (mit eigenem Server) und eine Kalenderdatei (.ics) für Leute, die die App nicht verwenden. Die Reiseseite zeigt, wo du gerade bist (am Tag eines Umzugs gilt die alte Unterkunft, bis der Flug gestartet ist, ohne Flug bis zum Mittag) und wie weit die Reise ist, die Zahlen auf einen Blick, die geteilten Flüge auf einer Karte (erst auf Antippen geladen, weil die Karte von anderen Anbietern kommt; ebenso auf der Seite eines einzelnen Flugs) und die Reise Tag für Tag; was vorbei ist, wird Stück für Stück eingeklappt (auch der heutige Flug nach der Landung und die Unterkunft, die du verlassen hast). Von einer Unterkunft zeigt sie Name und Stadt, nie Adresse oder Türcode. Sie erscheint in der Sprache des Browsers (Englisch, wenn es keine der fünf ist); unten lässt sich die Sprache wechseln.
 - **Mit einem Assistenten besprechen:** ein Knopf auf der Reiseseite öffnet Claude, ChatGPT oder Gemini (du wählst) mit einer kurzen Zusammenfassung der Reise: Daten, Flüge, Namen und Orte der Buchungen, nie Codes, Adressen oder Notizen. Der Chat läuft in der App des Assistenten mit deinem Login dort; Awaymate braucht dafür keinen Schlüssel. Claude und ChatGPT bekommen die Zusammenfassung als erste Nachricht, bei Gemini liegt sie zum Einfügen in der Zwischenablage. Den Link des Chats kannst du pro Reise hinterlegen, dann öffnet der Knopf wieder denselben Chat (bleibt nur auf diesem Telefon).
 
 ### Reiseprofil
@@ -400,7 +400,7 @@ Im Nerd-Modus, mit einem verbundenen Postfach:
   (Gate, neue Abflugzeit, Boarding, Gate verlassen, Start, Landung, Gepäckband, Annullierung), mit ihrer Zeit, die neueste
   zuoberst. Der Link lässt sich nicht erraten, kann widerrufen werden, endet, wenn du den Flug löschst,
   und endet von selbst einen Tag nach der Landung.
-- **Reise-Link** (mit eigenem Server): eine Seite für eine ganze Reise mit allen Flügen und Unterkünften in der richtigen Reihenfolge, mit dem Ort, an dem
+- **Reise-Link** (mit eigenem Server): eine Seite für eine ganze Reise mit bis zu 60 Flügen und Unterkünften insgesamt in der richtigen Reihenfolge, mit dem Ort, an dem
   die reisende Person gerade ist, und der Live-Seite zu jedem Flug. Sie zeigt Namen, Städte und Daten der Unterkünfte – keine
   Adressen, Buchungscodes oder Zugangshinweise. Der Link endet, wenn du die Reise löschst, und von selbst einen Tag nach
   dem letzten Tag der Reise.
@@ -436,10 +436,7 @@ mit deinen Reisedaten arbeiten.
 - **Türcodes nur speichern, nie lesen:** Ein Assistent kann den Zugangshinweis einer Unterkunft hinterlegen oder ersetzen,
   aber nie auslesen – auch nicht mit „Persönliches mitgeben“. Kein Tool gibt ihn zurück; der Assistent sieht nur, dass einer auf das
   Telefon wartet.
-- **„Persönliches mitgeben“:** Buchungscodes, Notizen, der Tagesplan, Notizen an Listenpunkten, Packlisten-Punkte aus dem
-  persönlichen Profil und das Profil selbst werden aus dem, was der Assistent liest, weggelassen, solange das nicht
-  eingeschaltet ist. Adressen sieht er immer. Das Profil braucht zusätzlich «Persönliches Profil mit abgleichen»: Ist
-  das aus, kann ein Assistent das Profil weder lesen noch ausfüllen.
+- Mit „Persönliches mitgeben“ sieht der Assistent auch Buchungscodes, Notizen, Tagespläne und Notizen zu Listenpunkten. Adressen sieht er immer. Das Profil kann er nur lesen oder bearbeiten, wenn zusätzlich ein Profil auf dem Server liegt und die jeweilige Berechtigung aktiv ist.
 - **Feste Regeln für Orte:** Beim Verbinden erfährt der Assistent, wie er Namen (genau wie auf der Buchung, nicht übersetzt),
   Städte (nur die Stadt) und Adressen (eine Zeile: Strasse und Hausnummer, Postleitzahl falls bekannt, Stadt, Land; keine
   Wohnungs- oder Stockwerknummer, nie Koordinaten) schreiben muss, damit die Karte für eine Fahrt die richtige Tür
@@ -603,6 +600,7 @@ Connector, mit dem Abo, das du schon hast.
 ## Datenschutz
 
 - Für den Kalenderabgleich wählst du einen Zielkalender. Alle mit Leserechten sehen dort Reisedaten, Orte und Zeiten. Notizen und Buchungsreferenzen werden ausgelassen. Ältere Termine ohne App-Markierung bleiben bestehen. Prüfe diese nach einem Update selbst.
+- **Vor dem nächsten Abgleich alle Geräte aktualisieren.** Ältere Versionen können persönliche Häkchen und Notizen verlieren, wenn sie eine neuere Reise vom Server übernehmen.
 - Persönliche Punkte einer einzelnen Packliste bleiben lokal. Beim Profilabgleich wird die Vorlage für neue Listen geteilt. Die Freigabe gilt pro Gerät. Ein anderes Gerät kann sein Profil weiterhin teilen.
 - Für neue Live-Links den eigenen Server aktualisieren. Pro Gerät sind bis zu fünf freigegebene Reisen mit je 60 Einträgen möglich. Erst nach der Bestätigung des Servers kann der Link geteilt werden.
 - Flüge, Reisen, Buchungen, Dokumente und alle Keys werden **standardmässig auf dem iPhone** gespeichert. API-Keys, das
@@ -617,13 +615,8 @@ Connector, mit dem Abo, das du schon hast.
 - Dein eigener Push-Server erhält die kommenden Flüge, die Flüge, für die du einen Link geteilt hast, die Zeitzone des
   Telefons und, falls eingetragen, deine Keys für FlightAware und AeroDataBox. Ein Key, den du in der App entfernst,
   wird beim nächsten Abgleich vom Server entfernt.
-- Mit „Geräte abgleichen“ werden Flüge, Reisen und Buchungen auch auf deinem eigenen Server gespeichert – ohne
-  Zugangshinweise. Das persönliche Profil (einschliesslich deiner Angaben zu Medikamenten und Allergien) kommt nur
-  dorthin, wenn «Persönliches Profil mit abgleichen» eingeschaltet ist. Der Schalter ist standardmässig aus; dann
-  bleibt das Profil auf dem Telefon und wird vom Server entfernt.
-- Ein Status-Link zeigt den Flug allen, die den Link haben; ein Reise-Link zeigt alle Flüge sowie Namen, Städte
-  und Daten der Unterkünfte dieser Reise – keine Adressen, Buchungscodes oder Zugangshinweise. Die Karte lädt Kartenkacheln von
-  OpenStreetMap und die Kartenbibliothek von unpkg.com.
+- Beim Geräteabgleich speichert dein Server Flüge, Reisen und Buchungen ohne Türcodes im Klartext. Der Profilabgleich ist pro Gerät standardmässig aus. Schaltest du ihn aus, entfernt dieses Gerät das Profil beim nächsten erfolgreichen Abgleich. Andere Geräte mit aktiver Freigabe können es wieder hochladen.
+- Ein Status-Link zeigt den Flug allen, die den Link haben. Ein Reise-Link zeigt bis zu 60 Einträge mit Flügen und den Namen, Städten und Daten der Unterkünfte. Adressen, Buchungscodes und Zugangshinweise bleiben verborgen. Für die Karte werden Kacheln von OpenStreetMap und die Kartenbibliothek von unpkg.com geladen.
 - Die Antworten des Reiseprofils und die daraus erstellte Liste «Kommt auf jede Packliste» bleiben auf dem iPhone, im
   Schlüsselbund (und auf deinem eigenen Server nur mit «Persönliches Profil mit abgleichen»). Sprache wird
   auf dem Gerät in Text umgewandelt, wo das iPhone das für die Sprache unterstützt; sonst wird die Spracherkennung von Apple
@@ -825,10 +818,7 @@ Secrets des Herausgebers für das Relay und den eigenen Server des Herausgebers:
   trägt nie etwas ein und ersetzt nie etwas: Der Hinweis wartet verschlossen als Vorschlag, bis du ihn bei der Unterkunft bestätigst. Der Mailtext geht
   dabei samt Code an den KI-Anbieter, den du gewählt hast. Notizen an Pack- und Checklistenpunkten sieht ein Assistent nur mit
   «Persönliches mitgeben».
-- **Das persönliche Profil wird nur abgeglichen, wenn du es willst.** «Persönliches Profil mit abgleichen» ist standardmässig
-  aus: Das Profil mit den Gesundheitsangaben bleibt dann auf dem Telefon und wird vom Server genommen. Eingeschaltet liegt es
-  lesbar auf deinem Server, für deine anderen Geräte und, mit «Persönliches mitgeben», für einen Assistenten. Der
-  Schalter gilt pro Gerät.
+- **Das Profil enthält sensible Angaben wie Medikamente und Allergien.** Mit deiner Zustimmung liegt es für andere Geräte und freigegebene Assistenten lesbar auf deinem Server. Für einen vollständigen Widerruf schalte den Profilabgleich auf allen Geräten aus und prüfe, ob der Abgleich erfolgreich war.
 - **Freigabelinks enden von selbst:** der Link eines Flugs einen Tag nach der Landung, der Link einer Reise einen Tag nach der Reise.
 - **Der Zugangshinweis lässt sich nicht als Text markieren;** «Zugang kopieren» behält ihn auf dem Telefon und löscht ihn nach
   zehn Minuten. Auch die Bankverbindung aus dem Entschädigungsformular liegt im Schlüsselbund.

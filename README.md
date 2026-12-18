@@ -169,7 +169,7 @@ assigned by hand.
   tipping. Everything except the rate works offline.
 - **Trip length** in days and nights, for counting medication and clothes. The first and last day of a trip are calendar days: they stay the same when you fly into another time zone. A flight belongs to the trip on whose days it departs – counted is the day at the departure airport.
 - **Travel-day plan:** be at the airport, bag drop, boarding, departure, landing, baggage, with an automatic buffer.
-- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now (on the day of a move the old stay counts until the flight has left, without a flight until noon) and how far into the trip, the numbers at a glance, all flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; what is over is folded away piece by piece (also today's flight once it has landed and the stay you have left). It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
+- **Sharing:** a live trip page (with your own server) and a calendar file (.ics) for people who do not use the app. The trip page shows where you are now (on the day of a move the old stay counts until the flight has left, without a flight until noon) and how far into the trip, the numbers at a glance, the shared flights on a map (loaded only when the visitor taps it, since the map comes from other hosts; the same on a single flight's page) and the trip day by day; what is over is folded away piece by piece (also today's flight once it has landed and the stay you have left). It shows a stay's name and city, never its address or door code. It appears in the language of the visitor's browser (English when that language is not one of the five), and a row at the foot switches the language.
 - **Talk it over with an assistant:** a button on the trip page opens Claude, ChatGPT or Gemini (your choice) with a short summary of the trip: dates, flights, names and places of the bookings, never codes, addresses or notes. The chat runs in the assistant's own app with your login there; Awaymate needs no key for it. Claude and ChatGPT get the summary as the first message, for Gemini it is on the clipboard to paste. You can store the chat's link per trip, so the button opens the same chat again (kept on that phone only).
 
 ### Travel profile
@@ -391,7 +391,7 @@ In nerd mode, with a mailbox connected:
   flight (gate, new departure time, boarding, leaving the gate, take-off, landing, baggage belt, cancellation), each
   with its time, the newest first. The link cannot be guessed, can be revoked, ends when you delete the flight, and ends
   by itself a day after the landing.
-- **Trip link** (with your own server): one page for a whole trip with all flights and stays in order, where the
+- **Trip link** (with your own server): one page for a whole trip with up to 60 flights and stays in total in order, where the
   traveller is right now, and the live page for every flight. It shows the names, cities and dates of stays – no
   addresses, booking codes or access notes. The link ends when you delete the trip, and by itself a day after the
   trip's last day.
@@ -425,10 +425,7 @@ data through an MCP endpoint.
   store a code.
 - **Door codes are write-only:** an assistant can store or replace a stay's access note, but never read it – not
   even with "share codes" on. No tool returns it; the assistant only sees that one is waiting for the phone.
-- **"Share codes":** booking codes, notes, the day plan, notes on list items, packing-list items that came from the
-  personal profile, and the profile itself are left out of what the assistant reads unless this is switched on.
-  Addresses are always visible. The profile also needs "Sync the personal profile too": with that off, an assistant
-  can neither read nor fill in the profile.
+- With “Share codes” enabled the assistant also sees booking codes, notes, daily plans and notes on list items. Addresses are always visible. Reading or editing the profile requires the corresponding permission and a profile on the server.
 - **Fixed rules for places:** on connecting, the assistant is told how to write names (exactly as on the booking, not
   translated), cities (the city only) and addresses (one line: street and house number, postcode if known, city,
   country; no flat or floor number, never coordinates), so the map finds the right door for a ride. If an address is missing or has no house number, the answer to the assistant says so.
@@ -590,6 +587,7 @@ connector, with the subscription you already have.
 ## Privacy
 
 - Choose a destination calendar when enabling calendar sync. Anyone who can read it can see travel dates, times and locations. Notes and booking references are excluded. Review older events yourself after an update. Events without an app marker are left alone.
+- **Update all devices before the next sync.** Older versions may lose personal checkmarks and notes when they download a newer copy of a trip.
 - Personal items on individual packing lists stay local. Profile sync shares the template for new lists. This permission is per device. Another device can still share its own profile.
 - Update your own server for new live links. Each device can share up to five trips of 60 entries each. Sharing becomes available once the server confirms publication.
 - Flights, trips, bookings, documents and all keys are stored **on the iPhone by default**. API keys, the server password,
@@ -603,13 +601,8 @@ connector, with the subscription you already have.
 - Your own push server receives the upcoming flights, the flights you shared a link for, the phone's time zone and,
   if entered, your FlightAware and AeroDataBox keys. A key you remove in the app is removed from the server at the
   next sync.
-- With "sync devices", flights, trips and bookings are also stored on your own server – without access notes. The
-  personal profile (including what you entered about medication and allergies) goes there only with "Sync the personal
-  profile too" switched on. That switch is off by default; the profile then stays on the phone and is removed from the
-  server.
-- A status link shows the flight to anyone who has the link; a trip link shows all flights and the names, cities
-  and dates of the stays of that trip – no addresses, booking codes or access notes. The map loads map tiles from
-  OpenStreetMap and the map library from unpkg.com.
+- Device sync stores flights, trips and bookings on your server without plain-text door codes. Profile sync is off by default on each device. If you switch it off, the device removes the profile at the next successful sync. Other devices with sharing enabled can upload it again.
+- Anyone with the status link can see the flight. A trip link shows up to 60 entries with flights and the names, cities and dates of stays. Addresses, booking codes and access notes stay private. The map loads tiles from OpenStreetMap and its library from unpkg.com.
 - The answers of the travel profile and the "Goes on every packing list" items made from them stay on the iPhone, in the keychain
   (and on your own server only with "Sync the personal profile too"). Speech is
   turned into text on the device where the iPhone supports that for the language; otherwise Apple's speech
@@ -808,9 +801,7 @@ Publisher's secrets for the relay and the publisher's own server: `CLOUDFLARE_AP
 - **Door codes from mails:** with an AI key, the app finds a stay's way in (door code, key box) in the booking mail. A mail
   never enters or replaces anything: the note waits, locked, as a proposal until you confirm it on the stay. The mail text goes to the AI provider
   you chose, code included. Notes on packing- and checklist items reach an assistant only with "share codes".
-- **The personal profile is synced only if you say so.** "Sync the personal profile too" is off by default: the profile
-  with its health details then stays on the phone and is taken off the server. Switched on, it is readable on your
-  server for your other devices and, with "share codes", for an assistant. The switch is set on each device.
+- **Your profile includes sensitive details such as medication and allergies.** If you opt in, your other devices and authorized assistants can read it on your server. To remove it, switch off profile sync on all devices and check that they have synced successfully.
 - **Shared links end by themselves:** a flight's link a day after the landing, a trip's link a day after the trip.
 - **The access note cannot be selected as text;** "Copy access" keeps it on the phone and clears it after ten minutes.
   The bank details of the compensation form are in the keychain as well.

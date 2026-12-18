@@ -170,7 +170,7 @@ bisogna assegnare nulla a mano.
   mancia. Tutto tranne il cambio funziona offline.
 - **Durata del viaggio** in giorni e notti, per contare medicinali e vestiti. Il primo e l'ultimo giorno di un viaggio sono giorni di calendario: restano gli stessi anche quando voli in un altro fuso orario. Un volo fa parte del viaggio nei cui giorni decolla – conta il giorno all'aeroporto di partenza.
 - **Piano del giorno del viaggio:** essere in aeroporto, consegna bagagli, imbarco, partenza, atterraggio, bagagli, con un margine automatico.
-- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei (nel giorno di un cambio di alloggio vale quello vecchio finché il volo è partito, senza volo fino a mezzogiorno) e a che punto è il viaggio, i numeri a colpo d'occhio, tutti i voli su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; ciò che è passato viene ripiegato pezzo per pezzo (anche il volo di oggi dopo l'atterraggio e l'alloggio che hai lasciato). Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
+- **Condivisione:** una pagina live del viaggio (con il tuo server) e un file calendario (.ics) per chi non usa l'app. La pagina del viaggio mostra dove sei (nel giorno di un cambio di alloggio vale quello vecchio finché il volo è partito, senza volo fino a mezzogiorno) e a che punto è il viaggio, i numeri a colpo d'occhio, i voli condivisi su una mappa (caricata solo quando la si tocca, perché viene da altri fornitori; lo stesso sulla pagina di un singolo volo) e il viaggio giorno per giorno; ciò che è passato viene ripiegato pezzo per pezzo (anche il volo di oggi dopo l'atterraggio e l'alloggio che hai lasciato). Di un alloggio mostra nome e città, mai l'indirizzo o il codice della porta. Compare nella lingua del browser (in inglese se non è una delle cinque); in fondo si può cambiare lingua.
 - **Parlarne con un assistente:** un pulsante nella pagina del viaggio apre Claude, ChatGPT o Gemini (a scelta) con un breve riepilogo del viaggio: date, voli, nomi e luoghi delle prenotazioni, mai codici, indirizzi o note. La chat si svolge nell'app dell'assistente con il tuo accesso lì; Awaymate non ha bisogno di alcuna chiave. Claude e ChatGPT ricevono il riepilogo come primo messaggio, per Gemini è negli appunti, da incollare. Puoi salvare il link della chat per ogni viaggio: il pulsante riapre così la stessa chat (resta solo su questo telefono).
 
 ### Profilo di viaggio
@@ -398,7 +398,7 @@ In modalità nerd, con una casella di posta collegata:
   nuovo orario di partenza, imbarco, uscita dal gate, decollo, atterraggio, nastro bagagli, cancellazione), con il suo
   orario, la più recente in alto. Il link non si può indovinare, può essere revocato, finisce quando elimini il volo e
   scade da solo un giorno dopo l'atterraggio.
-- **Link del viaggio** (con il tuo server): una pagina per un intero viaggio con tutti i voli e gli alloggi in ordine, dove
+- **Link del viaggio** (con il tuo server): una pagina per un intero viaggio con un massimo di 60 voli e alloggi in totale in ordine, dove
   si trova il viaggiatore in questo momento e la pagina live di ogni volo. Mostra nomi, città e date degli alloggi – niente
   indirizzi, codici di prenotazione o note di accesso. Il link finisce quando elimini il viaggio, e scade da solo un
   giorno dopo l'ultimo giorno del viaggio.
@@ -433,10 +433,7 @@ tuoi dati di viaggio tramite un endpoint MCP.
 - **Codici della porta in sola scrittura:** un assistente può salvare o sostituire la nota di accesso di un alloggio,
   ma mai leggerla – nemmeno con "Includi i codici di prenotazione" attivo. Nessuno strumento la restituisce; l'assistente vede solo
   che una nota aspetta il telefono.
-- **"Includi i codici di prenotazione":** codici di prenotazione, note, piano giornaliero, note delle voci di lista, voci
-  della lista bagagli che vengono dal profilo personale e il profilo stesso restano fuori da ciò che l'assistente legge,
-  a meno che questa opzione non sia attiva. Gli indirizzi li vede sempre. Per il profilo serve anche «Sincronizza anche
-  il profilo personale»: senza, un assistente non può né leggere né compilare il profilo.
+- Con «Includi i codici di prenotazione» l’assistente vede anche i codici di prenotazione, le note, i programmi giornalieri e le note delle liste. Vede sempre gli indirizzi. Per leggere o modificare il profilo servono il relativo permesso e una copia del profilo sul server.
 - **Regole fisse per i luoghi:** al collegamento l'assistente viene istruito su come scrivere nomi (esattamente come sulla
   prenotazione, non tradotti), città (solo la città) e indirizzi (una riga: via e numero civico, CAP se noto, città,
   paese; niente numero di appartamento o di piano, mai coordinate), così la mappa trova la porta giusta per una corsa. Se manca un indirizzo o il numero civico, la risposta all'assistente lo dice.
@@ -599,6 +596,7 @@ il connettore, con l'abbonamento che hai già.
 ## Privacy
 
 - Scegli il calendario di destinazione quando attivi la sincronizzazione. Chi può leggerlo vede date, orari e luoghi. Note e codici di prenotazione sono esclusi. Controlla i vecchi eventi senza il contrassegno dell’app, che restano invariati.
+- **Aggiorna tutti i dispositivi prima della prossima sincronizzazione.** Le versioni precedenti possono perdere le spunte e le note personali quando scaricano una versione più recente del viaggio.
 - Gli elementi personali di ciascuna lista bagagli restano sul dispositivo. La sincronizzazione del profilo condivide il modello per le nuove liste. Ogni dispositivo può condividere il proprio profilo separatamente.
 - Aggiorna il server per creare nuovi link in tempo reale. Ogni dispositivo può condividere fino a cinque viaggi con 60 voci ciascuno. Puoi condividere il link dopo la conferma del server.
 - Voli, viaggi, prenotazioni, documenti e tutte le chiavi sono salvati **di norma sull'iPhone**. Le chiavi API, la password
@@ -613,13 +611,8 @@ il connettore, con l'abbonamento che hai già.
 - Il tuo server push riceve i prossimi voli, i voli per cui hai condiviso un link, il fuso orario del telefono e, se le
   hai inserite, le tue chiavi FlightAware e AeroDataBox. Una chiave che togli nell'app viene tolta dal server alla
   sincronizzazione successiva.
-- Con "Sincronizza dispositivi", voli, viaggi e prenotazioni vengono salvati anche sul tuo server – senza le note di
-  accesso. Il profilo personale (compreso ciò che hai inserito su medicinali e allergie) ci va solo con «Sincronizza
-  anche il profilo personale» attivo. L'opzione è disattivata per impostazione predefinita; il profilo resta allora sul
-  telefono e viene tolto dal server.
-- Un link di stato mostra il volo a chiunque abbia il link; un link del viaggio mostra tutti i voli e i nomi, le città
-  e le date degli alloggi di quel viaggio – niente indirizzi, codici di prenotazione o note di accesso. La mappa carica le
-  tessere da OpenStreetMap e la libreria della mappa da unpkg.com.
+- Il server conserva voli, viaggi e prenotazioni senza codici di accesso in chiaro. La sincronizzazione del profilo è disattivata per impostazione predefinita su ogni dispositivo. Se la disattivi, il dispositivo rimuove il profilo alla prossima sincronizzazione riuscita. Un altro dispositivo autorizzato può caricarlo di nuovo.
+- Chi ha il link di stato vede il volo. Il link del viaggio mostra fino a 60 voci con voli e nomi, città e date degli alloggi. Non mostra indirizzi, codici di prenotazione o note di accesso. La mappa carica le tessere di OpenStreetMap e la libreria di unpkg.com.
 - Le risposte del profilo di viaggio e la lista «Va su ogni lista bagagli» che ne deriva restano sull'iPhone, nel portachiavi
   (e sul tuo server solo con «Sincronizza anche il profilo personale»). La voce
   viene trasformata in testo sul dispositivo dove l'iPhone lo supporta per quella lingua; altrimenti viene usato il
@@ -821,10 +814,7 @@ Secret dell'editore per il relay e per il server dell'editore: `CLOUDFLARE_API_T
   nella mail di prenotazione. Una mail non salva e non sostituisce mai nulla: la nota resta in attesa, chiusa, come proposta finché non la confermi
   sull'alloggio. Il testo della mail va, codice compreso, al fornitore di IA che hai scelto. Le note delle liste
   sono visibili a un assistente solo con "Includi i codici di prenotazione".
-- **Il profilo personale si sincronizza solo se lo vuoi.** «Sincronizza anche il profilo personale» è disattivato per
-  impostazione predefinita: il profilo con i dati sanitari resta sul telefono e viene tolto dal server. Attivato, è
-  leggibile sul tuo server per gli altri tuoi dispositivi e, con "Includi i codici di prenotazione", per un assistente.
-  L'opzione si imposta su ogni dispositivo.
+- **Il profilo contiene dati sensibili come farmaci e allergie.** Con il tuo consenso è leggibile sul server dagli altri dispositivi e dagli assistenti autorizzati. Per rimuoverlo disattiva la sincronizzazione del profilo su tutti i dispositivi e controlla che la sincronizzazione sia riuscita.
 - **I link condivisi scadono da soli:** quello di un volo un giorno dopo l'atterraggio, quello di un viaggio un giorno dopo il viaggio.
 - **La nota di accesso non si può selezionare come testo;** «Copia l'accesso» la tiene sul telefono e la cancella dopo dieci
   minuti. Anche le coordinate bancarie del modulo di risarcimento sono nel portachiavi.
