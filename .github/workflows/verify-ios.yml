@@ -39,6 +39,20 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
                      for d in devices[runtime] if d["name"].startswith("iPhone")))')
-          xcodebuild test -quiet -project Skylog.xcodeproj -scheme Skylog \
+          # Boot while building so the first test doesn't have to wait for a cold simulator.
+          xcrun simctl boot "$device" || xcrun simctl bootstatus "$device" -b
+          xcodebuild test -quiet -resultBundlePath "$RUNNER_TEMP/Skylog.xcresult" \
+            -derivedDataPath "$RUNNER_TEMP/Derived" -project Skylog.xcodeproj -scheme Skylog \
             -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER=""
+          app="$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator/Skylog.app"
+          plutil -lint "$app/PrivacyInfo.xcprivacy" "$app/PlugIns/SkylogWidgets.appex/PrivacyInfo.xcprivacy"
+      - name: Verify the simulator actually ran tests
+        if: always()
+        run: |
+          set -o pipefail
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Skylog.xcresult" | python3 -c '
+          import json, sys
+          result = json.load(sys.stdin)
+          print(json.dumps(result, indent=2))
+          sys.exit(0 if result["passedTests"] > 0 and result["failedTests"] == 0 else 1)'

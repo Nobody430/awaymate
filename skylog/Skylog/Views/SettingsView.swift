@@ -256,13 +256,15 @@ struct SettingsView: View {
                         Button("Kopie auf dem Server löschen", role: .destructive) { askClearServer = true }
                             .confirmationDialog("Kopie auf dem Server löschen", isPresented: $askClearServer, titleVisibility: .visible) {
                                 Button("Nur die Kopie löschen", role: .destructive) {
-                                    Task { syncStatus = await DeviceSync.clearServer() }
+                                    let target = DeviceSync.destination
+                                    Task { syncStatus = await DeviceSync.clearServer(target) }
                                 }
                                 Button("Kopie löschen und alle Links beenden", role: .destructive) {
+                                    let target = DeviceSync.destination
                                     PushClient.revokeAllShares()
                                     Task {
                                         await PushClient.sync()
-                                        let cleared = await DeviceSync.clearServer()
+                                        let cleared = await DeviceSync.clearServer(target)
                                         // say it as it is: what became of the copy, and that the pages are still
                                         // up until the server has heard of it
                                         syncStatus = PushClient.revokesWaiting ? cleared + " " + linksStillLive : cleared

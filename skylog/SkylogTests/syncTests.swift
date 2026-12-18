@@ -101,4 +101,16 @@ final class SyncTests: XCTestCase {
         XCTAssertTrue(bookings.bookings.isEmpty)
         XCTAssertGreaterThanOrEqual(PersistenceFailure.count, failures + 2)
     }
+    @MainActor
+    func testServerSwitchInvalidatesDelayedSyncResponse() async throws {
+        let url = try XCTUnwrap(URL(string: "https://one.invalid/data"))
+        let original = DeviceSync.Destination(url: url, token: "first")
+        var current: DeviceSync.Destination? = original
+        try original.validate(current)
+        await Task.yield()
+        current = DeviceSync.Destination(url: try XCTUnwrap(URL(string: "https://two.invalid/data")), token: "first")
+        XCTAssertThrowsError(try original.validate(current))
+        XCTAssertThrowsError(try original.validate(DeviceSync.Destination(url: url, token: "second")))
+        XCTAssertThrowsError(try original.validate(nil))
+    }
 }

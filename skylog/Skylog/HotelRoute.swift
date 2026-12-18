@@ -194,7 +194,7 @@ enum HotelRoute {
     }
 
     static func times(from a: MKMapItem, to b: MKMapItem, departAt: Date? = nil, arriveBy: Date? = nil) async -> Times {
-        func eta(_ type: MKDirectionsTransportType) async -> MKDirections.ETAResponse? {
+        @Sendable func eta(_ type: MKDirectionsTransportType) async -> MKDirections.ETAResponse? {
             let r = MKDirections.Request()
             r.source = a
             r.destination = b

@@ -254,6 +254,22 @@ enum DeviceSync {
 
     // MARK: Sync
 
+    /// A response, retry or follow-up may only affect the owner who began this operation.
+    struct Destination: Equatable {
+        let url: URL
+        let token: String
+
+        func validate(_ current: Destination?) throws {
+            guard self == current else { throw CancellationError() }
+        }
+    }
+
+    static var destination: Destination? {
+        guard PushClient.isOwner, let url = PushClient.endpoint("/data") else { return nil }
+        let token = PushClient.serverToken
+        return token.isEmpty ? nil : Destination(url: url, token: token)
+    }
+
     private static var pending: Task<Void, Never>?
     enum Reason: Equatable {
         case automatic, profileChanged, enabled, manual
@@ -286,11 +302,11 @@ enum DeviceSync {
 
     /// Debounced sync after local changes.
     static func scheduleSync() {
-        guard enabled else { return }
+        guard enabled, let owner = destination else { return }
         pending?.cancel()
         pending = Task {
             try? await Task.sleep(for: .seconds(8))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, owner == destination else { return }
             pending = nil  // later edits must not cancel an in-flight upload
             await sync()
         }
@@ -301,23 +317,25 @@ enum DeviceSync {
     /// Only an explicit action can restore a copy already absent at the initial fetch.
     @discardableResult
     static func sync(_ reason: Reason = .automatic) async -> Bool {
-        guard enabled, !clearing, !StoreLock.waiting, queue.begin(reason) else { return false }
+        guard enabled, !clearing, !StoreLock.waiting, let owner = destination, queue.begin(reason) else { return false }
         // iOS may freeze the app right after it goes to the background – ask for time to finish the request
         let background = UIApplication.shared.beginBackgroundTask(withName: "DeviceSync")
         defer {
             UIApplication.shared.endBackgroundTask(background)
-            if let next = queue.finish() { Task { await sync(next) } }
+            if let next = queue.finish(), owner == destination {
+                Task { if owner == destination { await sync(next) } }
+            }
         }
         do {
             var remote: Envelope
-            do { remote = try await fetch() } catch is URLError {
+            do { remote = try await fetch(owner) } catch is URLError {
                 // first request after the app was asleep often hits a dead connection: one quiet retry
                 try await Task.sleep(for: .seconds(1))
-                remote = try await fetch()
+                remote = try await fetch(owner)
             }
             // The copy was taken off the server on purpose (on any of the owner's devices): this device does not
             // put it back by itself. It switches its own sync off and says so.
-            guard enabled, !clearing else { return false }
+            guard enabled, !clearing, owner == destination else { return false }
             let restart = reason.canRestart && queue.pending != .profileChanged && remote.cleared == true
             if remote.cleared == true, !restart {
                 UserDefaults.standard.set(false, forKey: "deviceSync")
@@ -326,7 +344,7 @@ enum DeviceSync {
             }
             BookingStore.shared.refreshAccess()
             for _ in 0..<3 {
-                guard enabled, !clearing else { return false }
+                guard enabled, !clearing, owner == destination else { return false }
                 if Profile.shared, !["aboutMe", "travelQuiz", "personalPacking"].allSatisfy({ Secrets.readable($0) }) {
                     throw AIClient.Failure(message: PersistenceFailure.keychainMessage)
                 }
@@ -407,7 +425,8 @@ enum DeviceSync {
                    merged.deleted == remoteDoc.deleted, sameSent(up.profile, remoteDoc.profile) {
                     unchanged = true
                 }
-                if !unchanged, let next = try await put(rev: remote.rev, data: text, restart: restart) {
+                if !unchanged, let next = try await put(owner, rev: remote.rev, data: text, restart: restart) {
+                    guard enabled, !clearing, owner == destination else { return false }
                     // A deletion that happened after our fetch always wins, even over an earlier tap.
                     if next.cleared == true {
                         UserDefaults.standard.set(false, forKey: "deviceSync")
@@ -417,7 +436,7 @@ enum DeviceSync {
                     remote = next          // someone else was faster – merge again with their version
                     continue
                 }
-                guard enabled, !clearing else { return false }
+                guard enabled, !clearing, owner == destination else { return false }
                 if !unchanged { lastUpload = Date() }
                 // what the server holds now: these locked notes got there
                 AccessSeal.sent((unchanged ? remoteDoc.bookings : up.bookings).compactMap(\.accessSealed))
@@ -461,30 +480,38 @@ enum DeviceSync {
             }
             throw AIClient.Failure(message: String(localized: "Abgleich im Moment nicht möglich – bitte später nochmal."))
         } catch {
+            guard owner == destination else { return false }
             lastStatus = String(localized: "Abgleich fehlgeschlagen: \(error.localizedDescription)")
             DiagLog.add("sync", "FEHLER \(error.localizedDescription)")
             return false
         }
     }
 
-    private static func request(_ method: String, body: Data? = nil) throws -> URLRequest {
-        guard let url = PushClient.endpoint("/data") else { throw APIError.notFound }
-        var r = URLRequest(url: url)
+    private static func send(_ method: String, to owner: Destination, body: Data? = nil) async throws -> (Data, URLResponse) {
+        try owner.validate(destination)
+        guard method == "DELETE" || (enabled && !clearing) else { throw CancellationError() }
+        var r = URLRequest(url: owner.url)
         r.httpMethod = method
         r.timeoutInterval = 30
-        r.setValue("Bearer \(PushClient.serverToken)", forHTTPHeaderField: "Authorization")
+        r.setValue("Bearer \(owner.token)", forHTTPHeaderField: "Authorization")
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = body
-        return r
+        let result = try await URLSession.shared.data(for: r, delegate: NoRedirects.shared)
+        try owner.validate(destination)
+        return result
     }
 
     /// Removes the copy on the server and switches the sync off on this device. What is on the device stays.
     /// Returns what to tell the user.
-    static func clearServer() async -> String {
+    static func clearServer(_ target: Destination?) async -> String {
+        guard !clearing, let owner = target, owner == destination else {
+            return String(localized: "Abgleich im Moment nicht möglich – bitte später nochmal.")
+        }
         clearing = true
         defer { clearing = false }
         do {
-            let (_, response) = try await URLSession.shared.data(for: try request("DELETE"), delegate: NoRedirects.shared)
+            let (_, response) = try await send("DELETE", to: owner)
+            try owner.validate(destination)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard code == 200 else { return String(localized: "Löschen fehlgeschlagen (Fehler \(code)).") }
             UserDefaults.standard.set(false, forKey: "deviceSync")
@@ -495,8 +522,9 @@ enum DeviceSync {
         }
     }
 
-    private static func fetch() async throws -> Envelope {
-        let (data, response) = try await URLSession.shared.data(for: try request("GET"), delegate: NoRedirects.shared)
+    private static func fetch(_ owner: Destination) async throws -> Envelope {
+        let (data, response) = try await send("GET", to: owner)
+        try owner.validate(destination)
         if PushClient.followMove(data, response) { throw APIError.http(410) }
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw APIError.http(code) }
@@ -504,9 +532,10 @@ enum DeviceSync {
     }
 
     /// Returns nil when stored; the newer server version when someone else wrote in between.
-    private static func put(rev: Int, data text: String, restart: Bool) async throws -> Envelope? {
+    private static func put(_ owner: Destination, rev: Int, data text: String, restart: Bool) async throws -> Envelope? {
         let body = try JSONSerialization.data(withJSONObject: ["rev": rev, "data": text, "restart": restart] as [String: Any])
-        let (data, response) = try await URLSession.shared.data(for: try request("PUT", body: body), delegate: NoRedirects.shared)
+        let (data, response) = try await send("PUT", to: owner, body: body)
+        try owner.validate(destination)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 409 { return try JSONDecoder().decode(Envelope.self, from: data) }
         guard code == 200 else { throw APIError.http(code) }
