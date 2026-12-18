@@ -1487,7 +1487,18 @@
   "Den Weg zum Gate findest du auch ohne Schilder.": "Tu trouves le chemin de la porte sans les panneaux.",
   "Geniesser": "Épicurien",
   "Wenige Flüge, dafür die richtigen.": "Peu de vols, mais les bons.",
-  "Mietwagen %@": "Voiture de location %@"
+  "Mietwagen %@": "Voiture de location %@",
+  "Ich plane mit der App Awaymate die Reise «%@» (%@ bis %@). Hilf mir dabei.": "Je prépare le voyage « %@ » (du %@ au %@) avec l’app Awaymate. Aide-moi.",
+  "Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein.": "Si tu es connecté à Awaymate, consulte le voyage là-bas et saisis-y directement les changements.",
+  "Flüge:": "Vols :",
+  "Unterkünfte und Buchungen:": "Hébergements et réservations :",
+  "Mit %@ besprechen": "En parler avec %@",
+  "Neuen Chat beginnen": "Commencer une nouvelle discussion",
+  "Assistent": "Assistant",
+  "Link zum Chat dieser Reise (optional)": "Lien vers la discussion de ce voyage (facultatif)",
+  "Das ist kein Link zu einem Chat bei %@.": "Ce n’est pas un lien vers une discussion avec %@.",
+  "Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen.": "Le résumé du voyage est dans le presse-papiers : s’il manque dans la discussion, colle-le.",
+  "Öffnet einen Chat mit einer kurzen Zusammenfassung der Reise (Daten, Flüge, Namen und Orte der Buchungen – keine Codes, Adressen oder Notizen). Füge hier den Link des Chats ein, dann öffnet der Knopf beim nächsten Mal denselben Chat.": "Ouvre une discussion avec un bref résumé du voyage (dates, vols, noms et lieux des réservations – ni codes, ni adresses, ni notes). Colle ici le lien de la discussion : le bouton rouvrira la même la prochaine fois."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Aucun vol prévu",

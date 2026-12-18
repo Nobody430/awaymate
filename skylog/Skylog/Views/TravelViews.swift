@@ -594,6 +594,7 @@ struct TripDetailView: View {
                     .listRowSeparator(.hidden)
                 }
                 TripShareSection(trip: trip, calendar: TripCalendarFile.make(trip: trip, flights: tripFlights, bookings: tripBookings))
+                TripAssistantSection(trip: trip, flights: tripFlights, bookings: tripBookings)
                 Section {
                     let countries = CountryInfoView.countries(of: tripFlights)
                     if !countries.isEmpty {

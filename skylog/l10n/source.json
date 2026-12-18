@@ -1487,7 +1487,18 @@
   "Den Weg zum Gate findest du auch ohne Schilder.",
   "Geniesser",
   "Wenige Flüge, dafür die richtigen.",
-  "Mietwagen %@"
+  "Mietwagen %@",
+  "Ich plane mit der App Awaymate die Reise «%@» (%@ bis %@). Hilf mir dabei.",
+  "Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein.",
+  "Flüge:",
+  "Unterkünfte und Buchungen:",
+  "Mit %@ besprechen",
+  "Neuen Chat beginnen",
+  "Assistent",
+  "Link zum Chat dieser Reise (optional)",
+  "Das ist kein Link zu einem Chat bei %@.",
+  "Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen.",
+  "Öffnet einen Chat mit einer kurzen Zusammenfassung der Reise (Daten, Flüge, Namen und Orte der Buchungen – keine Codes, Adressen oder Notizen). Füge hier den Link des Chats ein, dann öffnet der Knopf beim nächsten Mal denselben Chat."
  ],
  "SkylogWidgets": [
   " Kein Flug geplant",

@@ -292,6 +292,7 @@
 "Art" = "Tipo";
 "Art des Platzes" = "Tipo di posto";
 "Asien" = "Asia";
+"Assistent" = "Assistente";
 "Auch dein AeroDataBox-Key geht an deinen Server, damit er in der letzten Stunde vor Abflug den echten Boarding-Status abfragen kann." = "Anche la tua chiave AeroDataBox viene inviata al tuo server, così può chiedere il vero stato dell’imbarco nell’ultima ora prima della partenza.";
 "Auf Sperrbildschirm verfolgen" = "Segui sulla schermata di blocco";
 "Auf claude.ai: Einstellungen → Connectors → „Benutzerdefinierten Connector hinzufügen“. Als Name „Awaymate“, als Adresse die kopierte Adresse einfügen. Danach im Chat den Connector einschalten." = "Su claude.ai: Impostazioni → Connettori → «Aggiungi connettore personalizzato». Nome «Awaymate», poi incolla l’indirizzo copiato. Quindi attiva il connettore nella chat.";
@@ -416,6 +417,7 @@
 "Das Passwort darf höchstens 200 Zeichen lang sein." = "La password può avere al massimo 200 caratteri.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Cercare da sola nella casella nuovi voli e hotel.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Non è un codice d’invito. Incolla l’intero invito così come l’hai ricevuto.";
+"Das ist kein Link zu einem Chat bei %@." = "Questo non è un link a una chat con %@.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Tempi strettissimi – avvisa subito l’equipaggio.";
 "Dasselbe Flugzeug mehrmals" = "Stesso aereo più volte";
 "Datei (PDF, Wallet-Pass, …)" = "File (PDF, pass di Wallet, …)";
@@ -525,6 +527,7 @@
 "Die Stufe „Personal“ wählen und die Bedingungen akzeptieren." = "Scegli il livello “Personal” e accetta le condizioni.";
 "Die Unterkunft wurde auf der Karte nicht gefunden. Trag eine Adresse ein." = "L’alloggio non è stato trovato sulla mappa. Inserisci un indirizzo.";
 "Die Verbindung zum Mailserver wurde beendet." = "La connessione al server di posta è stata chiusa.";
+"Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen." = "Il riepilogo del viaggio è negli appunti: se manca nella chat, incollalo lì.";
 "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "I link condivisi sono ancora attivi: il server non ha ancora confermato la loro chiusura. L’app glielo comunica di nuovo appena lo raggiunge.";
 "Die innere Uhr führt darüber Buch." = "Il tuo orologio interno tiene il conto.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Queste cose compaiono in ogni nuova lista bagagli. Inseriscile tu, oppure chiedi al tuo assistente in chat di ricavarle dalle tue risposte. Scorri a sinistra per rimuovere.";
@@ -653,6 +656,7 @@
 "Flüge per Flugnummer suchen, Status und Gates." = "Cercare voli per numero, stato e gate.";
 "Flüge pro Monat" = "Voli al mese";
 "Flüge über 4000 km" = "Voli oltre 4000 km";
+"Flüge:" = "Voli:";
 "Formular der Airline suchen" = "Cerca il modulo della compagnia aerea";
 "Foto / Screenshot" = "Foto / screenshot";
 "Frage %lld von %lld" = "Domanda %lld di %lld";
@@ -773,6 +777,7 @@
 "Hygiene" = "Igiene";
 "Höhe" = "Altitudine";
 "IBAN" = "IBAN";
+"Ich plane mit der App Awaymate die Reise «%@» (%@ bis %@). Hilf mir dabei." = "Sto organizzando il viaggio «%@» (dal %@ al %@) con l’app Awaymate. Aiutami.";
 "Ignorieren" = "Ignora";
 "Im Anflug" = "In avvicinamento";
 "Im Dashboard einmal „Workers & Pages“ öffnen (legt deine workers.dev-Adresse an). Rechts steht die „Account ID“ – kopieren." = "Nella dashboard apri una volta “Workers & Pages” (crea il tuo indirizzo workers.dev). A destra trovi l’“Account ID”: copialo.";
@@ -879,6 +884,7 @@
 "Letzter Flug" = "Ultimo volo";
 "Liebster Wochentag" = "Giorno preferito";
 "Link entfernen" = "Rimuovi link";
+"Link zum Chat dieser Reise (optional)" = "Link alla chat di questo viaggio (facoltativo)";
 "Link zur Buchung" = "Link alla prenotazione";
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "A sinistra “Autorizzazioni API” → “Aggiungi un’autorizzazione” → Microsoft Graph → Autorizzazioni delegate → “Mail.Read” → Aggiungi.";
 "Links „Authentifizierung“ → „Plattform hinzufügen“ → „iOS/macOS“ → Bundle-ID: com.nobody430.skylog → Konfigurieren." = "A sinistra “Autenticazione” → “Aggiungi una piattaforma” → “iOS/macOS” → ID bundle: com.nobody430.skylog → Configura.";
@@ -941,6 +947,7 @@
 "Mietwagen %@" = "Auto a noleggio %@";
 "Mietwagentage" = "Giorni di noleggio";
 "Mikrofon und Spracherkennung sind nicht erlaubt (iPhone-Einstellungen → Awaymate)." = "Microfono e riconoscimento vocale non sono consentiti (Impostazioni iPhone → Awaymate).";
+"Mit %@ besprechen" = "Parlane con %@";
 "Mit Abspann" = "Titoli di coda compresi";
 "Mit Adresse und Passwort (Gmail, iCloud, GMX, Bluewin, Yahoo …). Die App findet dann neue Flüge in deinen Mails von selbst." = "Con indirizzo e password (Gmail, iCloud, GMX, Bluewin, Yahoo …). L’app trova poi da sola i nuovi voli nelle tue e-mail.";
 "Mit Claude oder ChatGPT verbinden" = "Collega a Claude o ChatGPT";
@@ -996,6 +1003,7 @@
 "Neue Buchung: %@" = "Nuova prenotazione: %@";
 "Neue Mails automatisch prüfen" = "Controlla automaticamente le nuove e-mail";
 "Neue Reise" = "Nuovo viaggio";
+"Neuen Chat beginnen" = "Inizia una nuova chat";
 "Neuer Zugangshinweis – antippen und prüfen" = "Nuova nota di accesso – tocca per controllare";
 "Neues Gate %@ (vorher %@)." = "Nuovo gate %@ (prima %@).";
 "Nicht abgedeckt" = "Non coperto";
@@ -1304,6 +1312,7 @@
 "Unterkunft oder Buchung hinzufügen" = "Aggiungi alloggio o prenotazione";
 "Unterkünfte" = "Alloggi";
 "Unterkünfte & Buchungen" = "Alloggi e prenotazioni";
+"Unterkünfte und Buchungen:" = "Alloggi e prenotazioni:";
 "Unterwegs" = "In viaggio";
 "Unterwegs %@" = "In viaggio %@";
 "Unterwegs nach %@." = "In viaggio verso %@.";
@@ -1367,6 +1376,7 @@
 "Weniger als 15 Min. zu spät · %lld Flüge mit bekannten Zeiten" = "Meno di 15 min di ritardo · %lld voli con orari noti";
 "Weniger anzeigen" = "Mostra meno";
 "Wenn der Flughafen leer wird, fängt deine Reise an." = "Quando l'aeroporto si svuota, il tuo viaggio comincia.";
+"Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein." = "Se sei collegato ad Awaymate, leggi lì il viaggio e inserisci direttamente le modifiche.";
 "Westlichster" = "Più a ovest";
 "Wetter bei Ankunft" = "Meteo all’arrivo";
 "Wetter beim Abflug" = "Meteo alla partenza";
@@ -1472,6 +1482,7 @@
 "ÖV-Route öffnen" = "Apri percorso con i mezzi";
 "Öffnen" = "Apri";
 "Öffnet LiveATC im Browser: der Funk zwischen Flugsicherung und Piloten am Flughafen. Nicht jeder Flughafen hat einen Stream, und in manchen Ländern ist das Mithören nicht erlaubt." = "Apre LiveATC nel browser: la radio tra il controllo del traffico aereo e i piloti in aeroporto. Non tutti gli aeroporti hanno uno stream e in alcuni Paesi l’ascolto non è consentito.";
+"Öffnet einen Chat mit einer kurzen Zusammenfassung der Reise (Daten, Flüge, Namen und Orte der Buchungen – keine Codes, Adressen oder Notizen). Füge hier den Link des Chats ein, dann öffnet der Knopf beim nächsten Mal denselben Chat." = "Apre una chat con un breve riepilogo del viaggio (date, voli, nomi e luoghi delle prenotazioni – niente codici, indirizzi o note). Incolla qui il link della chat: la prossima volta il pulsante aprirà la stessa chat.";
 "Östlichster" = "Più a est";
 "Über den Wolken" = "Sopra le nuvole";
 "Über mich" = "Su di me";

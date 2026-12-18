@@ -1487,7 +1487,18 @@
   "Den Weg zum Gate findest du auch ohne Schilder.": "Encuentras el camino a la puerta sin carteles.",
   "Geniesser": "Sibarita",
   "Wenige Flüge, dafür die richtigen.": "Pocos vuelos, pero los buenos.",
-  "Mietwagen %@": "Coche de alquiler %@"
+  "Mietwagen %@": "Coche de alquiler %@",
+  "Ich plane mit der App Awaymate die Reise «%@» (%@ bis %@). Hilf mir dabei.": "Estoy organizando el viaje «%@» (del %@ al %@) con la app Awaymate. Ayúdame.",
+  "Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein.": "Si estás conectado con Awaymate, consulta allí el viaje y anota los cambios directamente.",
+  "Flüge:": "Vuelos:",
+  "Unterkünfte und Buchungen:": "Alojamientos y reservas:",
+  "Mit %@ besprechen": "Hablarlo con %@",
+  "Neuen Chat beginnen": "Empezar un chat nuevo",
+  "Assistent": "Asistente",
+  "Link zum Chat dieser Reise (optional)": "Enlace al chat de este viaje (opcional)",
+  "Das ist kein Link zu einem Chat bei %@.": "Esto no es un enlace a un chat con %@.",
+  "Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen.": "El resumen del viaje está en el portapapeles: si falta en el chat, pégalo allí.",
+  "Öffnet einen Chat mit einer kurzen Zusammenfassung der Reise (Daten, Flüge, Namen und Orte der Buchungen – keine Codes, Adressen oder Notizen). Füge hier den Link des Chats ein, dann öffnet der Knopf beim nächsten Mal denselben Chat.": "Abre un chat con un breve resumen del viaje (fechas, vuelos, nombres y lugares de las reservas; sin códigos, direcciones ni notas). Pega aquí el enlace del chat y el botón abrirá el mismo chat la próxima vez."
  },
  "SkylogWidgets": {
   " Kein Flug geplant": " Sin vuelos programados",
