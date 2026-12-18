@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import UIKit
 import Observation
 
@@ -10,6 +11,45 @@ final class NoRedirects: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
         completionHandler(nil)
+    }
+}
+
+/// A confirmation can clear only its own server's and role's pending links. Rotating the
+/// owner's password does not change the server. Two guest invitations are distinct accounts.
+struct RevocationQueue {
+    private let defaults: UserDefaults
+    let key: String
+
+    init(server: String, guest: String?, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let identity = (guest.map { "guest|" + $0 } ?? "owner") + "|" + server
+        key = "revokedShares." + Data(SHA256.hash(data: Data(identity.utf8))).base64EncodedString()
+    }
+
+    var pending: [String] { defaults.stringArray(forKey: key) ?? [] }
+
+    func add(_ links: [String]) {
+        guard !links.isEmpty else { return }
+        let existing = pending
+        defaults.set(existing + links.filter { !existing.contains($0) }, forKey: key)
+    }
+
+    func confirm(_ links: [String]) {
+        let remaining = pending.filter { !links.contains($0) }
+        if remaining.isEmpty { defaults.removeObject(forKey: key) }
+        else { defaults.set(remaining, forKey: key) }
+    }
+
+    func adoptLegacy() {
+        guard let old = defaults.stringArray(forKey: "revokedSharesPending") else { return }
+        add(old)
+        defaults.removeObject(forKey: "revokedSharesPending")
+    }
+
+    func move(to destination: RevocationQueue) {
+        guard key != destination.key else { return }
+        destination.add(pending)
+        defaults.removeObject(forKey: key)
     }
 }
 
@@ -111,6 +151,7 @@ enum PushClient {
     /// Forgets an announced move that does not belong to the server in use any more (the invitation was left, or
     /// another server was entered meanwhile). Called at start and before a move is accepted.
     static func dropStaleMove() {
+        bindLegacyRevocations()
         let d = UserDefaults.standard
         guard d.string(forKey: "pendingServerMove") != nil, d.string(forKey: "pendingServerMoveFrom") != moveSource else { return }
         d.removeObject(forKey: "pendingServerMove")
@@ -124,7 +165,10 @@ enum PushClient {
         guard let host = d.string(forKey: "pendingServerMove") else { return }
         d.removeObject(forKey: "pendingServerMove")
         d.removeObject(forKey: "pendingServerMoveFrom")
+        let previous = revocations
         d.set(host, forKey: isGuest ? "inviteServer" : "pushServerURL")
+        // Only the explicit server-move confirmation transfers pending requests.
+        previous.move(to: revocations)
         DiagLog.add("server", "Neue Server-Adresse übernommen")
         scheduleSync()
         Task { await DeviceSync.sync() }
@@ -188,17 +232,21 @@ enum PushClient {
 
     /// Links the owner took back: they go to the server with the next sync and are kept there for good, so a phone
     /// that missed the change cannot publish them again.
-    private static var revokedPending: [String] {
-        get { UserDefaults.standard.stringArray(forKey: "revokedSharesPending") ?? [] }
-        set { UserDefaults.standard.set(newValue, forKey: "revokedSharesPending") }
+    private static var revocations: RevocationQueue {
+        RevocationQueue(server: endpoint("/")?.absoluteString ?? serverURL, guest: isGuest ? serverToken : nil)
+    }
+
+    /// The old format had no origin. Associate it with the configured account before any edit.
+    static func bindLegacyRevocations() {
+        if isConfigured { revocations.adoptLegacy() }
     }
 
     /// Links were taken back, but the server has not been told yet (no connection, or it did not answer).
-    static var revokesWaiting: Bool { !revokedPending.isEmpty }
+    static var revokesWaiting: Bool { !revocations.pending.isEmpty }
 
     static func revokeShare(_ token: String?) {
         guard let token, !token.isEmpty else { return }
-        revokedPending = revokedPending.filter { $0 != token } + [token]
+        revocations.add([token])
         scheduleSync()
     }
 
@@ -337,14 +385,14 @@ enum PushClient {
     }
 
     static func tripLink(_ token: String, count: Int) -> URL? {
-        guard isConfigured, validPass(token), !revokedPending.contains(token),
-              shares.receipt(for: moveSource)?.includesTrip(token, count: count) == true else { return nil }
+        guard isConfigured, validPass(token), !revocations.pending.contains(token),
+              shares.receipt(for: revocations.key)?.includesTrip(token, count: count) == true else { return nil }
         return endpoint("/t/" + token)
     }
 
     static func flightLink(_ token: String) -> URL? {
-        guard isConfigured, validPass(token), !revokedPending.contains(token),
-              shares.receipt(for: moveSource)?.flights.contains(token) == true else { return nil }
+        guard isConfigured, validPass(token), !revocations.pending.contains(token),
+              shares.receipt(for: revocations.key)?.flights.contains(token) == true else { return nil }
         return endpoint("/s/" + token)
     }
 
@@ -392,11 +440,12 @@ enum PushClient {
         syncID = id
         let source = moveSource
         let credential = serverToken
+        let queue = revocations
         var status = 0
         var reply = Data()
         defer {
             if syncID == id, source == moveSource, credential == serverToken {
-                shares.receive(source: source, status: status, data: reply)
+                shares.receive(source: queue.key, status: status, data: reply)
             }
         }
         // not while a file could not be read yet (phone not unlocked since it was switched on): the empty list would
@@ -424,7 +473,7 @@ enum PushClient {
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
-        let revoking = Array(revokedPending.prefix(200))
+        let revoking = Array(queue.pending.prefix(200))
         if !revoking.isEmpty { body["revokedShares"] = revoking }
         let p = passes
         if let ticket = p.pass { body["relayTicket"] = ticket }
@@ -472,7 +521,7 @@ enum PushClient {
             reply = data
             if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], json["ok"] as? Bool == true {
                 if !revoking.isEmpty {
-                    revokedPending = revokedPending.filter { !revoking.contains($0) }
+                    queue.confirm(revoking)
                     if revokesWaiting { scheduleSync() }
                 }
                 if let state = json["relay"] as? String { relayState = state }

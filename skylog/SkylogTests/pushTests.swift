@@ -165,4 +165,29 @@ final class PushTests: XCTestCase {
         draft.address = "https://wrong.invalid?query"
         XCTAssertFalse(draft.isValid)
     }
+
+    func testOfflineRevocationSurvivesSuccessfulSyncOnAnotherServerOrRole() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(["legacy"], forKey: "revokedSharesPending")
+        let first = RevocationQueue(server: "https://one.invalid/", guest: nil, defaults: defaults)
+        let second = RevocationQueue(server: "https://two.invalid/", guest: nil, defaults: defaults)
+        let guest = RevocationQueue(server: "https://one.invalid/", guest: "guest-secret", defaults: defaults)
+        first.adoptLegacy()
+        first.add([token])
+        second.adoptLegacy()
+        XCTAssertTrue(second.pending.isEmpty)
+        XCTAssertTrue(guest.pending.isEmpty)
+        second.add(["other"])
+        second.confirm(second.pending)
+        let resumed = RevocationQueue(server: "https://one.invalid/", guest: nil, defaults: defaults)
+        XCTAssertEqual(resumed.pending, ["legacy", token])
+        guest.add(["guest-link"])
+        XCTAssertFalse(defaults.dictionaryRepresentation().keys.contains { $0.contains("guest-secret") })
+        resumed.move(to: second)
+        XCTAssertTrue(first.pending.isEmpty)
+        XCTAssertEqual(second.pending, ["legacy", token])
+        XCTAssertEqual(guest.pending, ["guest-link"])
+    }
 }

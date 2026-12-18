@@ -55,7 +55,9 @@ struct SettingsView: View {
             .textInputAutocapitalization(.never).autocorrectionDisabled()
         if let draft = serverDraft {
             if !draft.isValid { Text("Ungültige Adresse.").foregroundStyle(.orange) }
+            if PushClient.revokesWaiting { Text(linksStillLive).foregroundStyle(.orange) }
             Button("Sichern") {
+                PushClient.bindLegacyRevocations()
                 guard draft.commit(writeToken: { Secrets.set($0, for: "pushServerToken") },
                                    writeAddress: { pushServerURL = $0 }) else {
                     message = PersistenceFailure.keychainMessage

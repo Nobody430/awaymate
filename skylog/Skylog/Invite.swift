@@ -92,6 +92,7 @@ enum Invite {
         }
         do {
             let r = try await check(server: server, code: code)
+            PushClient.bindLegacyRevocations()
             guard Secrets.set(code, for: "inviteCode") else { return PersistenceFailure.keychainMessage }
             d.set(server, forKey: "inviteServer")
             d.set(r.status.name, forKey: "inviteName")
@@ -115,6 +116,7 @@ enum Invite {
 
     @MainActor
     static func leave() -> Bool {
+        PushClient.bindLegacyRevocations()
         guard Secrets.set("", for: "inviteCode") else { return false }
         for k in ["inviteServer", "inviteName", "inviteFA", "inviteADB"] { d.removeObject(forKey: k) }
         return true
