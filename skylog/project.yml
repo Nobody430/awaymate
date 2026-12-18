@@ -85,6 +85,17 @@ targets:
         CFBundleName: Awaymate
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  SkylogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SkylogTests]
+    dependencies:
+      - target: Skylog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nobody430.skylog.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
 schemes:
   Skylog:
     build:
@@ -92,5 +103,9 @@ schemes:
         Skylog: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - SkylogTests
     archive:
       config: Release

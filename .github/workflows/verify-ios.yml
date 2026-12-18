@@ -1,0 +1,44 @@
+name: Verify iOS
+on:
+  push:
+    branches: ['fix/**']
+    paths: ['skylog/**', '.github/workflows/verify-ios.yml']
+  pull_request:
+    paths: ['skylog/**', '.github/workflows/verify-ios.yml']
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: skylog
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: '26'
+      - name: Check translations
+        run: |
+          for lang in en fr it es; do python3 l10n/validate.py "$lang"; done
+          python3 l10n/write_strings.py . en fr it es
+          git diff --exit-code -- '*.strings'
+      - name: Build app and widget, then run unit tests
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
+                     for d in devices[runtime] if d["name"].startswith("iPhone")))')
+          xcodebuild test -quiet -project Skylog.xcodeproj -scheme Skylog \
+            -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER=""
