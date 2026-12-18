@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createEngine} from '../server/core.mjs';
 import {mcp} from '../server/mcp.mjs';
-import {pushViaRelay, pushViaFetch} from '../server/apns.mjs';
+import {apnsJwt, pushViaRelay, pushViaFetch} from '../server/apns.mjs';
 import site from '../site/worker.mjs';
 const sample=()=>({version:5,trips:[{id:crypto.randomUUID().toUpperCase(),name:"Musterreise",
   start:"2027-01-20T12:00:00Z",end:"2027-02-10T12:00:00Z",notes:"",packing:[],
@@ -148,11 +148,14 @@ test('Freigaben bestätigen nur aktive Links und gespeicherte Einträge',async()
 test('Relay und APNs begrenzen auch die Wartezeit auf den Antworttext',async t=>{
   const keys=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
   const creds={keyId:'mock',teamId:'test',p8:Buffer.from(await crypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64')};
+  // Keep first-use crypto initialization outside the simulated network deadline.
+  await apnsJwt(creds);
   let calls=0;
   t.mock.method(globalThis,'fetch',async (_, {signal})=>{
     const stall=()=>new Promise((_,reject)=>{
       if(!signal) return reject(Error('Missing signal'));
-      signal.addEventListener('abort',()=>reject(signal.reason));
+      if(signal.aborted) return reject(signal.reason);
+      signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
       calls++;
     });
     return {ok:true,status:202,json:stall,text:stall};
