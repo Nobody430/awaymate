@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 25
     defaults:
       run:
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
-          xcode-version: '26'
+          xcode-version: '27'
       - name: Check translations
         run: |
           for lang in en fr it es; do python3 l10n/validate.py "$lang"; done
