@@ -104,7 +104,7 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         accessToken = nil
         expiry = .distantPast
         guard Keychain.set(nil, for: Self.refreshKey) else { return false }
-        MailBox.resetProgress()
+        if !IMAPAccount.isConnected { MailBox.resetProgress() }
         return true
     }
 
@@ -212,7 +212,7 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
             throw MailError.auth(String(localized: "kein Token"))
         }
         generation &+= 1
-        if form["grant_type"] == "authorization_code" { MailBox.resetProgress() }
+        if form["grant_type"] == "authorization_code", !IMAPAccount.isConnected { MailBox.resetProgress() }
         accessToken = access
         expiry = Date().addingTimeInterval(response.expires_in ?? 3600)
     }

@@ -175,7 +175,7 @@ enum AssistantConnector {
 
     /// What the server is told with every sync: nil on devices where the connector was never touched. The server
     /// keeps the newest setting, so a device where it was switched off long ago cannot undo what another set later.
-    /// The password only travels when it is set or changed.
+    /// Only the dedicated connector request carries the password.
     static var serverState: [String: Any]? {
         guard defaults.object(forKey: "mcpEnabled") != nil else { return nil }
         // A temporarily locked keychain is not a request to deactivate the connector on every device.

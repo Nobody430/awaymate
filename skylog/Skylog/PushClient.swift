@@ -250,8 +250,7 @@ enum PushClient {
         if base.lowercased().hasPrefix("http://") { base = "https://" + base.dropFirst(7) }
         if !base.lowercased().hasPrefix("https://") { base = "https://" + base }
         while base.hasSuffix("/") { base.removeLast() }
-        guard let url = URL(string: base + path), Safe.web(url), url.user == nil, url.password == nil,
-              url.query == nil, url.fragment == nil else { return nil }
+        guard let url = URL(string: base + path), Safe.web(url), url.query == nil, url.fragment == nil else { return nil }
         return url
     }
 

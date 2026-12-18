@@ -61,9 +61,10 @@ enum Weather {
     /// Hourly forecast at a place and time (Open-Meteo, free, ~16 days ahead).
     static func forecast(lat: Double, lon: Double, at date: Date) async throws -> Forecast? {
         guard abs(lat) <= 90, abs(lon) <= 180, date.timeIntervalSinceNow < 15 * 86400, date.timeIntervalSinceNow > -3600 else { return nil }
+        let utc = TimeZone(secondsFromGMT: 0)!
         let day = DateFormatter()
         day.locale = Locale(identifier: "en_US_POSIX")
-        day.timeZone = TimeZone(identifier: "UTC")
+        day.timeZone = utc
         day.dateFormat = "yyyy-MM-dd"
         var c = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
         c.queryItems = [
@@ -79,7 +80,7 @@ enum Weather {
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let hourly = json["hourly"] as? [String: Any],
-              let hour = Calendar(identifier: .gregorian).dateComponents(in: day.timeZone, from: date).hour else { return nil }
+              let hour = Calendar(identifier: .gregorian).dateComponents(in: utc, from: date).hour else { return nil }
         return Self.hourly(hourly, hour: hour)
     }
 

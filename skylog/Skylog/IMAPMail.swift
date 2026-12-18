@@ -372,6 +372,7 @@ enum IMAPMail {
     /// Mails received since a date (with `before`: and earlier than that), newest first, each cut off after 150 kB.
     /// A very full mailbox is read as far as 250 mails and about a minute reach; `cut` then says how far back the
     /// reading got, and the older mails are read in a later round. Nothing is marked as read.
+    @MainActor
     static func recentMails(since: Date, before: Date? = nil) async throws -> (mails: [OutlookMail.MailItem], cut: Date?) {
         let user = IMAPAccount.user, password = IMAPAccount.password
         let session = IMAPSession(host: IMAPAccount.host, port: IMAPAccount.port)

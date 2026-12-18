@@ -75,7 +75,7 @@ enum TripAssistant: String, CaseIterable, Identifiable {
         }
         if !legs.isEmpty { lines.append(""); lines.append(String(localized: "Flüge:")); lines.append(contentsOf: legs) }
         let stays = bookings.filter { !$0.cancelled }.sorted { $0.start < $1.start }.prefix(25).map { b in
-            let days = b.start.formatted(date: .abbreviated, time: .omitted) + " – " + b.end.formatted(date: .abbreviated, time: .omitted)
+            let days = b.startDay.formatted(date: .abbreviated, time: .omitted) + " – " + b.endDay.formatted(date: .abbreviated, time: .omitted)
             return "– " + [b.kind.label, b.name, b.city, days].filter { !$0.isEmpty }.joined(separator: " · ")
         }
         if !stays.isEmpty { lines.append(""); lines.append(String(localized: "Unterkünfte und Buchungen:")); lines.append(contentsOf: stays) }

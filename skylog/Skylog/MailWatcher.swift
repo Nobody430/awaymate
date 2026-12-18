@@ -14,6 +14,10 @@ enum MailWatcher {
 
     private static var running = false
 
+    private struct SaveError: LocalizedError {
+        var errorDescription: String? { PersistenceFailure.saveMessage }
+    }
+
     /// The stretch of a very full mailbox that is still unread: the mails from `from` up to `until`.
     private struct Backlog { var from: Date; var until: Date; var rescan: Bool }
     private static var backlog: Backlog? {
@@ -32,11 +36,18 @@ enum MailWatcher {
         }
     }
 
-    /// What newer mails called off while older ones are still unread: booking codes of cancelled stays and
+    private static func cancellationID(_ key: String) -> String {
+        "v1-" + SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Checksums of what newer mails called off while older ones are still unread: codes of cancelled stays and
     /// "number|day" of cancelled flights. The older stretches of a full mailbox are read after the newer ones, and
     /// a confirmation found there must not bring back what a later mail cancelled.
     private static var calledOff: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: "mailCancelled") ?? []) }
+        get {
+            let stored = UserDefaults.standard.stringArray(forKey: "mailCancelled") ?? []
+            return Set(stored.map { $0.hasPrefix("v1-") ? $0 : cancellationID($0) })
+        }
         set { UserDefaults.standard.set(Array(newValue.sorted().suffix(300)), forKey: "mailCancelled") }
     }
 
@@ -56,6 +67,9 @@ enum MailWatcher {
         let flightsBefore = store.flights.count + store.pending.count
         let known = Dictionary(BookingStore.shared.bookings.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         await check(store: store, force: true, rescanDays: rescanDays)
+        guard MailBox.isConnected else {
+            return String(localized: "Es ist kein Postfach verbunden. Verbinde es in den Einstellungen unter „E-Mail“.")
+        }
         if let error = lastError { return String(localized: "Die Mails konnten nicht geprüft werden: \(error)") }
         let flights = max(0, store.flights.count + store.pending.count - flightsBefore)
         let bookings = BookingStore.shared.bookings.filter { known[$0.id] != $0 }.count
@@ -88,14 +102,13 @@ enum MailWatcher {
         // traveller asked for the check.
         // (a second more than where the reading stopped: mails of that very second are looked at again, and the
         // list of mails already read keeps them from being used twice)
-        guard first.settled else { return }
         if let cut = first.cut {
             let known = backlog, stop = cut.addingTimeInterval(1)
             backlog = Backlog(from: min(known?.from ?? since, since), until: max(known?.until ?? stop, stop),
                               rescan: rescan || known?.rescan == true)
         }
         // (not while the newest mails are still open: the mailbox did not answer, or a mail is to be tried again)
-        guard older else { return }
+        guard first.settled, older else { return }
         var rounds = force ? 4 : 1
         while rounds > 0, let left = backlog {
             rounds -= 1
@@ -142,7 +155,7 @@ enum MailWatcher {
             }
             // Stage the checkpoint, including cancellation evidence, until every write has succeeded.
             let failuresBefore = PersistenceFailure.count
-            let saveError = IMAPError(message: PersistenceFailure.saveMessage)
+            let saveError = SaveError()
             var cancelled = calledOff
             var failed = Set<String>()
             var transient = false
@@ -159,7 +172,7 @@ enum MailWatcher {
                 candidates = result.flights
                 for b in result.bookings {
                     let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
-                    if b.cancelled, code.count >= 4 { cancelled.insert(code) }
+                    if b.cancelled, code.count >= 4 { cancelled.insert(cancellationID(code)) }
                     // An older stretch, read after the newer mails: what is stored is the newer word. A confirmation
                     // from back then must not bring back a stay that was cancelled since, nor put the dates of
                     // before next to a stay that was moved since (same code and name, other dates).
@@ -168,7 +181,7 @@ enum MailWatcher {
                             $0.kind == b.kind && !$0.cancelled && !$0.isSame(as: b) && $0.name.lowercased() == b.name.lowercased()
                                 && $0.bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code
                         }
-                        if cancelled.contains(code) || since {
+                        if cancelled.contains(cancellationID(code)) || since {
                             DiagLog.add("mail", "Ältere Mail zu einer seither geänderten oder stornierten Buchung übergangen")
                             continue
                         }
@@ -214,7 +227,7 @@ enum MailWatcher {
                 guard failuresBefore == PersistenceFailure.count else { throw saveError }
                 let flightKey = FlightStore.normalizedNumber(c.number) + "|" + Fmt.apiDate.string(from: c.date)
                 if c.cancelled {
-                    cancelled.insert(flightKey)
+                    cancelled.insert(cancellationID(flightKey))
                     if var existing = store.flights.first(where: {
                         FlightStore.normalizedNumber($0.number) == FlightStore.normalizedNumber(c.number) && $0.date == Fmt.apiDate.string(from: c.date) }),
                        existing.normalizedStatus != .canceled {
@@ -247,7 +260,7 @@ enum MailWatcher {
                 // asks to read the mails again, which is the way to get a flight back that was deleted by mistake
                 guard rescan || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
                       !store.contains(number: c.number, date: c.date),
-                      newest || !cancelled.contains(flightKey),          // (cancelled by a newer mail, see `calledOff`)
+                      newest || !cancelled.contains(cancellationID(flightKey)),          // (cancelled by a newer mail, see `calledOff`)
                       var flight = await ImportView.manualFlight(c) else { continue }
                 try checkMailbox()
                 guard !store.contains(number: c.number, date: c.date),
@@ -288,7 +301,10 @@ enum MailWatcher {
             try checkMailbox()
             guard failuresBefore == PersistenceFailure.count else { throw saveError }
             // A permanently unreadable mail gets one retry. Transient failures are never counted against it.
-            if !transient, !failed.isEmpty { failed.subtract(twiceFailed(Array(failed))) }
+            if !transient, !failed.isEmpty {
+                let exhausted = twiceFailed(Array(failed))
+                failed.subtract(exhausted)
+            }
             let done = relevant.map(\.id).filter { !failed.contains($0) }
             guard commit(done, checked: newest && failed.isEmpty ? started : nil, failuresBefore: failuresBefore)
             else { throw saveError }
@@ -304,6 +320,7 @@ enum MailWatcher {
             guard !Task.isCancelled, generation == MailBox.generation else { return (false, nil) }
             // Silent in the background; the next check tries again (lastCheck was not moved).
             seenFailure(error)
+            if error is SaveError { return (false, nil) }
             DiagLog.add("mail", "FEHLER \(type(of: error))")
             // An answer the AI got wrong costs money each time: after the second failure these mails are left alone.
             // Network trouble, overload and a bad key cost nothing and are simply tried again.

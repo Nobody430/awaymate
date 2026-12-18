@@ -104,7 +104,7 @@ enum TripCheck {
                 return b > a ? a..<b : nil
             }
             let overnight = bookings.compactMap { b -> Range<Int>? in
-                guard !b.cancelled, [.hotel, .train, .bus, .ferry].contains(b.kind) else { return nil }
+                guard !b.cancelled, [TravelBooking.Kind.hotel, .train, .bus, .ferry].contains(b.kind) else { return nil }
                 let start = TravelBooking.dayIndex(b.start), end = TravelBooking.dayIndex(b.end)
                 return end > start ? start..<end : nil
             }
@@ -310,7 +310,7 @@ enum TripExport {
             .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
         var name = ""
         for character in clean {
-            guard name.utf8.count + character.utf8.count <= 200 else { break }
+            guard name.utf8.count + String(character).utf8.count <= 200 else { break }
             name.append(character)
         }
         return folder.appendingPathComponent(name.isEmpty ? "Awaymate" : name).appendingPathExtension(suffix)

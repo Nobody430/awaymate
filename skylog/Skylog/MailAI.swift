@@ -199,8 +199,8 @@ enum MailAI {
     /// `new` is the re-booked version of `old`: same route, or same origin/destination within 2 days.
     private static func replaces(_ new: Extracted, _ old: Extracted) -> Bool {
         let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
         f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
         let days = f.date(from: new.date).flatMap { n in f.date(from: old.date).map { abs(n.timeIntervalSince($0)) / 86400 } } ?? 99
         let nf = new.from.uppercased(), nt = new.to.uppercased(), of = old.from.uppercased(), ot = old.to.uppercased()
         if nf == of && nt == ot { return days <= 3 }
@@ -416,8 +416,8 @@ enum MailAI {
             latest[key] = item
         }
         let day = DateFormatter()
-        day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
+        day.dateFormat = "yyyy-MM-dd"
         let flights: [FlightCandidate] = latest.values.compactMap { item -> FlightCandidate? in
             let (e, mail) = item
             guard Self.belongsToOwner(e), let d = day.date(from: e.date), day.string(from: d) == e.date,
@@ -455,8 +455,8 @@ enum MailAI {
     /// `moved`: the stays among them whose dates a mail called a change of the booking, and when it was received.
     static func convertBookings(_ items: [(ExtractedBooking, OutlookMail.MailItem)]) -> (bookings: [TravelBooking], moved: [UUID: Date]) {
         let day = DateFormatter()
-        day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
+        day.dateFormat = "yyyy-MM-dd"
         // One booking code can cover several things – the ride out and the ride back, two hotels of one itinerary:
         // the day and the name belong to the key, or the later one would replace the other.
         func key(_ b: ExtractedBooking) -> String {

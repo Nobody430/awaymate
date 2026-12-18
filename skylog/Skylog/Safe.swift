@@ -10,7 +10,9 @@ enum Safe {
     }
 
     /// Only ordinary web links may be opened from text that others can write (a booking's link, notes).
-    static func web(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" && !(url.host ?? "").isEmpty }
+    static func web(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == "https" && !(url.host ?? "").isEmpty && url.user == nil && url.password == nil
+    }
 
     /// Copies something private (a booking code): it stays on this phone and is gone from the clipboard after ten minutes.
     static func copyPrivate(_ text: String) {
