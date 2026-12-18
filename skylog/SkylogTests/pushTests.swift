@@ -143,4 +143,26 @@ final class PushTests: XCTestCase {
         flight.fromTZ = "Pacific/Honolulu"
         XCTAssertEqual(flight.departureTime, airportTime(flight.departure, "Pacific/Honolulu"))
     }
+
+    @MainActor
+    func testEditingTheServerNeverCombinesANewAddressWithThePreviousCredential() {
+        var saved = PushServerDraft(address: "first.invalid", token: "old")
+        var draft = saved
+        draft.address = "https://second.invalid"
+        draft.token = "new"
+        XCTAssertEqual(saved.address, "first.invalid")
+        XCTAssertFalse(draft.commit(writeToken: { _ in false }, writeAddress: { saved.address = $0 }))
+        XCTAssertEqual(saved.address, "first.invalid")
+        XCTAssertTrue(draft.commit(writeToken: { saved.token = $0; return true }, writeAddress: {
+            XCTAssertEqual(saved.token, "new")
+            saved.address = $0
+        }))
+        XCTAssertEqual(saved, draft)
+        draft.address = "https://label@wrong.invalid"
+        XCTAssertFalse(draft.isValid)
+        draft.address = "ftp://wrong.invalid"
+        XCTAssertFalse(draft.isValid)
+        draft.address = "https://wrong.invalid?query"
+        XCTAssertFalse(draft.isValid)
+    }
 }

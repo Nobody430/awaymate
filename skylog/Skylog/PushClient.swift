@@ -252,7 +252,13 @@ enum PushClient {
     }
 
     static func endpoint(_ path: String) -> URL? {
-        var base = serverURL
+        endpoint(path, server: serverURL)
+    }
+
+    static func endpoint(_ path: String, server: String) -> URL? {
+        var base = server.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !base.isEmpty, !base.contains(where: { $0.isWhitespace }) else { return nil }
+        if base.contains("://"), !base.lowercased().hasPrefix("http://"), !base.lowercased().hasPrefix("https://") { return nil }
         // always encrypted, also when someone typed http://
         if base.lowercased().hasPrefix("http://") { base = "https://" + base.dropFirst(7) }
         if !base.lowercased().hasPrefix("https://") { base = "https://" + base }
@@ -499,11 +505,13 @@ enum PushClient {
     static func test() async -> String {
         guard isConfigured else { return String(localized: "Server-Adresse und Token eintragen.") }
         guard let token = deviceToken else { return String(localized: "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen.") }
+        let source = moveSource, credential = serverToken
         await sync()
-        guard let url = endpoint(isGuest ? "/g/test" : "/test") else { return String(localized: "Ungültige Adresse.") }
+        guard source == moveSource, credential == serverToken,
+              let url = endpoint(isGuest ? "/g/test" : "/test") else { return String(localized: "Ungültige Adresse.") }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.setValue("Bearer \(serverToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(credential)", forHTTPHeaderField: "Authorization")
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["deviceToken": token, "lang": appLanguage])
         guard let (_, response) = try? await URLSession.shared.data(for: request, delegate: NoRedirects.shared) else { return String(localized: "Server nicht erreichbar.") }
         switch (response as? HTTPURLResponse)?.statusCode ?? 0 {

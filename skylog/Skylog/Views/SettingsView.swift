@@ -1,6 +1,22 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Keep partial edits out of live credentials, including while the app enters the background.
+struct PushServerDraft: Equatable {
+    var address: String
+    var token: String
+
+    @MainActor var isValid: Bool {
+        address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || PushClient.endpoint("/sync", server: address) != nil
+    }
+
+    @MainActor func commit(writeToken: (String) -> Bool, writeAddress: (String) -> Void) -> Bool {
+        guard isValid, writeToken(token.trimmingCharacters(in: .whitespacesAndNewlines)) else { return false }
+        writeAddress(address.trimmingCharacters(in: .whitespacesAndNewlines))
+        return true
+    }
+}
+
 struct SettingsView: View {
     @Environment(FlightStore.self) private var store
     @Secret("apiKey") private var apiKey = ""
@@ -21,6 +37,42 @@ struct SettingsView: View {
     @AppStorage("travelMode") private var travelMode = true
     @Secret("pushServerToken") private var pushServerToken = ""
     @State private var pushStatus: String?
+    @State private var serverDraft: PushServerDraft?
+
+    private func serverField(_ key: WritableKeyPath<PushServerDraft, String>) -> Binding<String> {
+        let saved = PushServerDraft(address: pushServerURL, token: pushServerToken)
+        return Binding(get: { (serverDraft ?? saved)[keyPath: key] }, set: { value in
+            var draft = serverDraft ?? saved
+            draft[keyPath: key] = value
+            serverDraft = draft == saved ? nil : draft
+        })
+    }
+
+    @ViewBuilder private var serverEditor: some View {
+        TextField("Server-Adresse (z.B. skylog-push.name.workers.dev)", text: serverField(\.address))
+            .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+        SecureField("Server-Token", text: serverField(\.token))
+            .textInputAutocapitalization(.never).autocorrectionDisabled()
+        if let draft = serverDraft {
+            if !draft.isValid { Text("Ungültige Adresse.").foregroundStyle(.orange) }
+            Button("Sichern") {
+                guard draft.commit(writeToken: { Secrets.set($0, for: "pushServerToken") },
+                                   writeAddress: { pushServerURL = $0 }) else {
+                    message = PersistenceFailure.keychainMessage
+                    return
+                }
+                serverDraft = nil
+                pushStatus = nil
+                syncStatus = nil
+                deviceSyncStatus = nil
+                PushClient.lastStatus = nil
+                PushClient.dropStaleMove()
+            }
+            .disabled(!draft.isValid)
+            Button("Abbrechen", role: .cancel) { serverDraft = nil }
+        }
+    }
+
     @State private var askEndLinks = false
     @AppStorage("mailAutoAdd") private var mailAutoAdd = false
     @AppStorage("homeStation") private var homeStation = ""
@@ -221,79 +273,78 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    TextField("Server-Adresse (z.B. skylog-push.name.workers.dev)", text: $pushServerURL)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    SecureField("Server-Token", text: $pushServerToken)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Button("Verbindung testen") {
-                        Task { pushStatus = await PushClient.test() }
-                    }
-                    .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
-                    if let s = pushStatus ?? PushClient.lastStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
-                    // how notifications reach this phone: straight to Apple, or through the relay once its pass has come
-                    switch PushClient.relayState {
-                    case "direct": Text("Mitteilungen gehen direkt an Apple.").font(.caption).foregroundStyle(.secondary)
-                    case "ready": Text("Mitteilungen über das Relay: Ausweis vorhanden, bereit.").font(.caption).foregroundStyle(.secondary)
-                    case "waiting": Text("Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.").font(.caption).foregroundStyle(.orange)
-                    default: EmptyView()
-                    }
-                    Toggle("Geräte abgleichen (iPhone, iPad)", isOn: Binding(get: { deviceSync }, set: { on in
-                        deviceSync = on
-                        syncStatus = nil
-                        if on { Task { await DeviceSync.sync(.enabled) } }
-                    }))
-                    .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
-                    if deviceSync {
-                        Toggle("Persönliches Profil mit abgleichen", isOn: Binding(get: { profileSync }, set: { on in
-                            profileSync = on
-                            DeviceSync.Profile.removePending = !on
-                            syncStatus = nil
-                            Task { await DeviceSync.sync(.profileChanged) }
-                        }))
-                        Text("Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal.")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Button("Jetzt abgleichen") {
-                            syncStatus = nil
-                            Task { await DeviceSync.sync(.manual) }
+                    serverEditor
+                    if serverDraft == nil {
+                        Button("Verbindung testen") {
+                            Task { pushStatus = await PushClient.test() }
                         }
-                        if let s = syncStatus ?? deviceSyncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
-                    }
-                    if !pushServerURL.isEmpty && !pushServerToken.isEmpty {
-                        Button("Kopie auf dem Server löschen", role: .destructive) { askClearServer = true }
-                            .confirmationDialog("Kopie auf dem Server löschen", isPresented: $askClearServer, titleVisibility: .visible) {
-                                Button("Nur die Kopie löschen", role: .destructive) {
-                                    let target = DeviceSync.destination
-                                    Task { syncStatus = await DeviceSync.clearServer(target) }
-                                }
-                                Button("Kopie löschen und alle Links beenden", role: .destructive) {
-                                    let target = DeviceSync.destination
-                                    let result = PushClient.revokeAllShares()
-                                    Task {
-                                        await PushClient.sync()
-                                        let cleared = await DeviceSync.clearServer(target)
-                                        // say it as it is: what became of the copy, and that the pages are still
-                                        // up until the server has heard of it
-                                        syncStatus = cleared + " " + linkStatus(result)
-                                    }
-                                }
-                                Button("Abbrechen", role: .cancel) {}
-                            } message: {
-                                Text("Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.")
+                        .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
+                        if let s = pushStatus ?? PushClient.lastStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                        // how notifications reach this phone: straight to Apple, or through the relay once its pass has come
+                        switch PushClient.relayState {
+                        case "direct": Text("Mitteilungen gehen direkt an Apple.").font(.caption).foregroundStyle(.secondary)
+                        case "ready": Text("Mitteilungen über das Relay: Ausweis vorhanden, bereit.").font(.caption).foregroundStyle(.secondary)
+                        case "waiting": Text("Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.").font(.caption).foregroundStyle(.orange)
+                        default: EmptyView()
+                        }
+                        Toggle("Geräte abgleichen (iPhone, iPad)", isOn: Binding(get: { deviceSync }, set: { on in
+                            deviceSync = on
+                            syncStatus = nil
+                            if on { Task { await DeviceSync.sync(.enabled) } }
+                        }))
+                        .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
+                        if deviceSync {
+                            Toggle("Persönliches Profil mit abgleichen", isOn: Binding(get: { profileSync }, set: { on in
+                                profileSync = on
+                                DeviceSync.Profile.removePending = !on
+                                syncStatus = nil
+                                Task { await DeviceSync.sync(.profileChanged) }
+                            }))
+                            Text("Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal.")
+                                .font(.caption).foregroundStyle(.secondary)
+                            Button("Jetzt abgleichen") {
+                                syncStatus = nil
+                                Task { await DeviceSync.sync(.manual) }
                             }
-                        Button("Alle geteilten Links beenden", role: .destructive) { askEndLinks = true }
-                            .confirmationDialog("Alle geteilten Links beenden", isPresented: $askEndLinks, titleVisibility: .visible) {
-                                Button("Beenden", role: .destructive) {
-                                    let result = PushClient.revokeAllShares()
-                                    Task {
-                                        await PushClient.sync()
-                                        syncStatus = linkStatus(result)
+                            if let s = syncStatus ?? deviceSyncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                        }
+                        if !pushServerURL.isEmpty && !pushServerToken.isEmpty {
+                            Button("Kopie auf dem Server löschen", role: .destructive) { askClearServer = true }
+                                .confirmationDialog("Kopie auf dem Server löschen", isPresented: $askClearServer, titleVisibility: .visible) {
+                                    Button("Nur die Kopie löschen", role: .destructive) {
+                                        let target = DeviceSync.destination
+                                        Task { syncStatus = await DeviceSync.clearServer(target) }
                                     }
+                                    Button("Kopie löschen und alle Links beenden", role: .destructive) {
+                                        let target = DeviceSync.destination
+                                        let result = PushClient.revokeAllShares()
+                                        Task {
+                                            await PushClient.sync()
+                                            let cleared = await DeviceSync.clearServer(target)
+                                            // say it as it is: what became of the copy, and that the pages are still
+                                            // up until the server has heard of it
+                                            syncStatus = cleared + " " + linkStatus(result)
+                                        }
+                                    }
+                                    Button("Abbrechen", role: .cancel) {}
+                                } message: {
+                                    Text("Die Kopie deiner Flüge, Reisen und Buchungen auf dem Server wird gelöscht und der Abgleich hier ausgeschaltet. Auf diesem Gerät bleibt alles erhalten. Deine anderen Geräte laden ihre Kopie nicht von selbst wieder hoch, erst wenn du dort den Abgleich bewusst wieder einschaltest. Geteilte Reise- und Flug-Links bleiben aktiv, ausser du beendest sie mit.")
                                 }
-                                Button("Abbrechen", role: .cancel) {}
-                            } message: {
-                                Text("Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.")
-                            }
-                        if !deviceSync, let s = syncStatus ?? deviceSyncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                            Button("Alle geteilten Links beenden", role: .destructive) { askEndLinks = true }
+                                .confirmationDialog("Alle geteilten Links beenden", isPresented: $askEndLinks, titleVisibility: .visible) {
+                                    Button("Beenden", role: .destructive) {
+                                        let result = PushClient.revokeAllShares()
+                                        Task {
+                                            await PushClient.sync()
+                                            syncStatus = linkStatus(result)
+                                        }
+                                    }
+                                    Button("Abbrechen", role: .cancel) {}
+                                } message: {
+                                    Text("Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.")
+                                }
+                            if !deviceSync, let s = syncStatus ?? deviceSyncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                        }
                     }
                     NavigationLink { KeyGuideView(guide: .pushServer) } label: {
                         Label("So richtest du den Server ein", systemImage: "questionmark.circle")
@@ -301,10 +352,11 @@ struct SettingsView: View {
                     NavigationLink { GuestsView() } label: {
                         Label("Familie & Freunde einladen", systemImage: "person.badge.plus")
                     }
-                    .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
+                    .disabled(serverDraft != nil || pushServerURL.isEmpty || pushServerToken.isEmpty)
                     NavigationLink { AssistantConnectorView() } label: {
                         Label("Mit Claude oder ChatGPT verbinden", systemImage: "bubble.left.and.text.bubble.right")
                     }
+                    .disabled(serverDraft != nil)
                 } header: {
                     Text("Echtzeit-Pushs (eigener Server)")
                 } footer: {

@@ -226,7 +226,7 @@ struct CalendarDestinationPicker: View {
         })) {
             Text("Kalender auswählen").tag("")
             ForEach(calendars, id: \.calendarIdentifier) { calendar in
-                Text(verbatim: "\(calendar.title ?? "") · \(calendar.source?.title ?? "")").tag(calendar.calendarIdentifier as String)
+                Text(verbatim: "\(calendar.title) · \(calendar.source?.title ?? "")").tag(calendar.calendarIdentifier as String)
             }
         }
         .onAppear { calendars = CalendarSync.choices }
