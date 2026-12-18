@@ -360,7 +360,11 @@ function write(name, args, doc, codes, tz) {
     if (!b.name) return fail("A booking needs a name.");
     if (args.from !== undefined) { if (!isDay(args.from)) return fail("from must be YYYY-MM-DD."); b.start = bookingDay(args.from); }
     if (args.to !== undefined) { if (!isDay(args.to)) return fail("to must be YYYY-MM-DD."); b.end = bookingDay(args.to); }
-    if (Date.parse(b.end) < Date.parse(b.start)) return fail("A booking cannot end before it starts.");
+    if (day(b.end) < day(b.start)) return fail("A booking cannot end before it starts.");
+    // Legacy stays used local midnight. Normalize a same-day edit with inverted instants.
+    if (day(b.end) === day(b.start) && Date.parse(b.end) < Date.parse(b.start)) {
+      b.start = b.end = bookingDay(day(b.start));
+    }
     if (typeof args.cancelled === "boolean") b.cancelled = args.cancelled;
     b.modified = now;
     return { updated: { id: b.id, ...booking(hide(b)) }, hint: placeHint(b) };

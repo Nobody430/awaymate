@@ -4,6 +4,16 @@ import XCTest
 final class PushTests: XCTestCase {
     private let token = "123456789abcdefghijklm"
 
+    func testRevocationIsQueuedEvenWhenCleanupFails() {
+        var queued: [String] = []
+        var result = ShareRevocation()
+        result.end(token, queue: { queued.append($0) }) { false }
+        result.end("second", queue: { queued.append($0) }) { true }
+        XCTAssertEqual(queued, [token, "second"])
+        XCTAssertEqual(result.count, 2)
+        XCTAssertFalse(result.savedLocally)
+    }
+
     func testConfirmationRequiresSuccessAndCorrectPage() throws {
         let body = Data("""
         {"ok":true,"published":{"trips":[{"token":"\(token)","count":60}],"flights":["abcdefghij1234567890"]}}

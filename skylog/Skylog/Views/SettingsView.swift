@@ -54,6 +54,11 @@ struct SettingsView: View {
         String(localized: "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.")
     }
 
+    private func linkStatus(_ result: ShareRevocation) -> String {
+        let status = PushClient.revokesWaiting ? linksStillLive : String(localized: "\(result.count) Links beendet.")
+        return result.savedLocally ? status : status + " " + PersistenceFailure.saveMessage
+    }
+
     private func recount() {
         dupes = store.duplicates.count
         junk = store.incomplete.count
@@ -210,6 +215,7 @@ struct SettingsView: View {
                     Text("E-Mail-Import")
                 } footer: {
                     Text("Die Prüfung liest nur neue Mails. Mit KI-Key erkennt sie Flüge, Hotels, Mietwagen und Züge und verbraucht dafür KI-Guthaben; ohne Key erkennt sie nur Flüge und kostet nichts. Sofort prüfen: Briefumschlag-Symbol in der Flug- oder Reiseliste.")
+                    if !AIClient.hasKey { Text("Ohne KI schlägt die automatische Mailprüfung erkannte Flüge zur Bestätigung vor, auch wenn automatisches Hinzufügen aktiviert ist.") }
                     if AIClient.hasKey { Text("Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.") }
                     Text("Einmalig: App registrieren → Kontotyp „Beliebiges Verzeichnis + persönliche Microsoft-Konten“ → Plattform „iOS/macOS“ mit Bundle-ID com.nobody430.skylog → Anwendungs-ID (Client-ID) hier einfügen. Details im README.")
                 }
@@ -261,13 +267,13 @@ struct SettingsView: View {
                                 }
                                 Button("Kopie löschen und alle Links beenden", role: .destructive) {
                                     let target = DeviceSync.destination
-                                    PushClient.revokeAllShares()
+                                    let result = PushClient.revokeAllShares()
                                     Task {
                                         await PushClient.sync()
                                         let cleared = await DeviceSync.clearServer(target)
                                         // say it as it is: what became of the copy, and that the pages are still
                                         // up until the server has heard of it
-                                        syncStatus = PushClient.revokesWaiting ? cleared + " " + linksStillLive : cleared
+                                        syncStatus = cleared + " " + linkStatus(result)
                                     }
                                 }
                                 Button("Abbrechen", role: .cancel) {}
@@ -277,10 +283,10 @@ struct SettingsView: View {
                         Button("Alle geteilten Links beenden", role: .destructive) { askEndLinks = true }
                             .confirmationDialog("Alle geteilten Links beenden", isPresented: $askEndLinks, titleVisibility: .visible) {
                                 Button("Beenden", role: .destructive) {
-                                    let n = PushClient.revokeAllShares()
+                                    let result = PushClient.revokeAllShares()
                                     Task {
                                         await PushClient.sync()
-                                        syncStatus = PushClient.revokesWaiting ? linksStillLive : String(localized: "\(n) Links beendet.")
+                                        syncStatus = linkStatus(result)
                                     }
                                 }
                                 Button("Abbrechen", role: .cancel) {}
@@ -302,7 +308,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Echtzeit-Pushs (eigener Server)")
                 } footer: {
-                    Text("Optional. Mit deinem Awaymate-Server kommen Gate-Wechsel, Verspätungen, Boarding (ca.), Gate verlassen, Start, Landung und Gepäckband sofort – und die Live-Aktivität aktualisiert sich in Echtzeit. Läuft gratis bei Cloudflare, mit deinen eigenen Keys. Mit „Geräte abgleichen“ hält derselbe Server Flüge, Reisen und Buchungen auf allen deinen Geräten gleich (auf jedem Gerät dieselbe Adresse und dasselbe Token eintragen). Dokumente und Keys werden nicht übertragen.")
+                    Text("Für Live-Meldungen erhält dein Push-Server die aktiven API-Keys von FlightAware und AeroDataBox über HTTPS. Der Geräteabgleich überträgt Flüge, Reisen und Buchungen ohne Dokumente und API-Keys. Verwende auf allen Geräten dieselbe Adresse und dasselbe Token.")
                     Text("Mit dem Server kannst du ausserdem einen Status-Link pro Flug und einen Live-Link für eine ganze Reise mit Familie & Freunden teilen.")
                 }
                 }

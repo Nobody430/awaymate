@@ -138,6 +138,13 @@ struct TravelBooking: Identifiable, Codable, Hashable {
         return c.isEmpty || d.isEmpty || c.contains(d) || d.contains(c)
     }
 
+    /// Mail can describe a changed booking. During automatic cleanup, conflicting dates
+    /// are not proof that either version may be deleted on all devices.
+    func canFoldDuplicate(_ other: TravelBooking) -> Bool {
+        cancelled == other.cancelled && Self.dayIndex(start) == Self.dayIndex(other.start)
+            && Self.dayIndex(end) == Self.dayIndex(other.end) && isSame(as: other)
+    }
+
     /// The words of the name that tell one place from another: no short words, no "hotel", not the city itself.
     private var nameWords: Set<String> {
         let common: Set<String> = ["hotel", "hostel", "apartment", "apartments", "apartamento", "apartamentos", "appartement",
@@ -352,7 +359,7 @@ final class BookingStore {
             return ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast)
         }
         for b in ordered {
-            if let i = kept.firstIndex(where: { $0.isSame(as: b) && $0.cancelled == b.cancelled }) {
+            if let i = kept.firstIndex(where: { $0.canFoldDuplicate(b) }) {
                 // Never delete the only copy of a code or a pending suggestion. In particular, don't
                 // move a legacy code onto a different ID while the keychain cannot confirm it.
                 let (stored, sure) = AccessVault.read(b.id)

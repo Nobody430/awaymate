@@ -99,7 +99,8 @@ struct FamilyCard: View {
     private func removeLink() {
         guard var f = store.flight(flight.id), let token = f.shareToken else { return }
         f.shareToken = nil
-        if store.update(f) { PushClient.revokeShare(token) }
+        PushClient.revokeShare(token)
+        store.update(f)
     }
 
     var body: some View {

@@ -323,3 +323,16 @@ test('Geräteabgleich akzeptiert alle bisherigen Dokumentfassungen',async()=>{
     assert.equal((await call('GET')).json.data,data);
   }
 });
+
+test('Änderungen vergleichen Buchungstage unabhängig von der ursprünglichen Zeitzone', async () => {
+  const id = crypto.randomUUID();
+  const doc = sample();
+  doc.bookings = [{id, name:'Stay', kind:'hotel', start:'2026-06-03T05:00:00Z', end:'2026-06-06T05:00:00Z'}];
+  let saved;
+  const update = to => mcp({id:1, method:'tools/call', params:{name:'update_booking', arguments:{id, to}}},
+    {write:true, codes:true, load:async () => structuredClone(doc), save:async d => { saved=d; }});
+  assert.equal((await update('2026-06-02')).result.isError, true);
+  assert.equal(saved, undefined);
+  assert.equal((await update('2026-06-03')).result.isError, false);
+  assert.equal(saved.bookings[0].start, saved.bookings[0].end);
+});

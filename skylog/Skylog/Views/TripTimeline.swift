@@ -556,7 +556,8 @@ struct TripShareSection: View {
     private func removeLink() {
         guard var current = store.trips.first(where: { $0.id == trip.id }), let token = current.shareToken else { return }
         current.shareToken = nil
-        if store.upsert(current) { PushClient.revokeShare(token) }
+        PushClient.revokeShare(token)
+        store.upsert(current)
     }
 
     var body: some View {

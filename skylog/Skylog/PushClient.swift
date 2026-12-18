@@ -13,6 +13,18 @@ final class NoRedirects: NSObject, URLSessionTaskDelegate {
     }
 }
 
+/// Queue the remote revocation first, even if a full disk prevents local cleanup.
+struct ShareRevocation {
+    private(set) var count = 0
+    private(set) var savedLocally = true
+
+    mutating func end(_ token: String, queue: (String) -> Void, cleanup: () -> Bool) {
+        queue(token)
+        count += 1
+        if !cleanup() { savedLocally = false }
+    }
+}
+
 /// The server can accept a sync yet omit expired, revoked or over-limit pages.
 struct ShareReceipt: Decodable {
     struct Page: Decodable { let token: String; let count: Int }
@@ -190,26 +202,21 @@ enum PushClient {
         scheduleSync()
     }
 
-    /// Ends every public link of this owner: trips and flights. Returns how many there were.
-    @discardableResult
-    static func revokeAllShares() -> Int {
-        var count = 0
-        for var t in TripStore.shared.trips where t.shareToken != nil {
-            let token = t.shareToken
-            t.shareToken = nil
-            guard TripStore.shared.upsert(t) else { continue }
-            revokeShare(token)
-            count += 1
+    /// Revocations and local cleanup are independent. Report both outcomes to the caller.
+    static func revokeAllShares() -> ShareRevocation {
+        var result = ShareRevocation()
+        for var trip in TripStore.shared.trips {
+            guard let token = trip.shareToken else { continue }
+            trip.shareToken = nil
+            result.end(token, queue: { revokeShare($0) }) { TripStore.shared.upsert(trip) }
         }
-        for var f in FlightStore.shared.flights where f.shareToken != nil {
-            let token = f.shareToken
-            f.shareToken = nil
-            guard FlightStore.shared.update(f) else { continue }
-            revokeShare(token)
-            count += 1
+        for var flight in FlightStore.shared.flights {
+            guard let token = flight.shareToken else { continue }
+            flight.shareToken = nil
+            result.end(token, queue: { revokeShare($0) }) { FlightStore.shared.update(flight) }
         }
         scheduleSync()
-        return count
+        return result
     }
 
     static func register() {

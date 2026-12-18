@@ -1522,6 +1522,8 @@
   "Nicht geteilte Stationen",
   "Wer den Link hat, sieht den Reisenamen, Flüge, Buchungen mit Namen und Orten sowie den Reiseverlauf. Die Kalenderdatei enthält Flüge und Unterkünfte.",
   "Der Kalenderimport hat %lld Flüge übernommen und %lld unvollständige Einträge übersprungen.",
+  "Für Live-Meldungen erhält dein Push-Server die aktiven API-Keys von FlightAware und AeroDataBox über HTTPS. Der Geräteabgleich überträgt Flüge, Reisen und Buchungen ohne Dokumente und API-Keys. Verwende auf allen Geräten dieselbe Adresse und dasselbe Token.",
+  "Ohne KI schlägt die automatische Mailprüfung erkannte Flüge zur Bestätigung vor, auch wenn automatisches Hinzufügen aktiviert ist.",
   "Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal.",
   "Der JSON-Export zum Teilen enthält Flugdaten ohne Notizen, Sitzplätze, Buchungscodes oder Freigabelinks. Er ist keine vollständige Sicherung.",
   "Du kannst jede Frage leer lassen. Nur mit Profilabgleich gelangen deine Antworten auf deinen Server. Ein verbundener Assistent kann sie dort lesen, wenn „Persönliches mitgeben“ aktiv ist.",

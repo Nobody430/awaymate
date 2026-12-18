@@ -113,4 +113,20 @@ final class SyncTests: XCTestCase {
         XCTAssertThrowsError(try original.validate(DeviceSync.Destination(url: url, token: "second")))
         XCTAssertThrowsError(try original.validate(nil))
     }
+
+    func testConflictingStaysCannotEraseAnExtensionOrADoorCode() {
+        let original = TravelBooking(kind: .hotel, name: "Inn", city: "Bern", start: day,
+                                     end: day.addingTimeInterval(2 * 86400), bookingReference: "REF123",
+                                     modified: day, access: "PIN")
+        var extended = original
+        extended.id = UUID()
+        extended.modified = day.addingTimeInterval(100)
+        extended.end = day.addingTimeInterval(5 * 86400)
+        extended.access = nil
+        XCTAssertTrue(original.isSame(as: extended))
+        XCTAssertFalse(original.canFoldDuplicate(extended))
+        XCTAssertFalse(extended.canFoldDuplicate(original))
+        extended.end = original.end
+        XCTAssertTrue(original.canFoldDuplicate(extended))
+    }
 }

@@ -3,6 +3,19 @@ import Security
 @testable import Skylog
 
 final class MailTests: XCTestCase {
+    @MainActor
+    func testFutureFlightFromLocalParserRequiresExplicitApproval() async throws {
+        let candidate = FlightCandidate(number: "LX42", date: Date().addingTimeInterval(86400),
+                                        source: "Test", airports: ["ZRH", "LHR"])
+        let prepared = await MailWatcher.prepare(candidate, automatic: true)
+        let result = try XCTUnwrap(prepared)
+        XCTAssertEqual(result.flight.departure.code, "ZRH")
+        XCTAssertEqual(result.flight.arrival.code, "LHR")
+        XCTAssertFalse(result.addAutomatically)
+        let unverified = await ImportView.manualFlight(candidate)
+        XCTAssertNil(unverified)
+    }
+
     func testCalendarEntryRequiresMatchingMarkerAndSelectedCalendar() {
         let flight = Flight(number: "LX42", date: "2030-02-01",
                             departure: FlightEndpoint(iata: "ZRH", gate: "E42"),

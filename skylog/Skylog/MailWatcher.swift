@@ -126,6 +126,15 @@ enum MailWatcher {
         }
     }
 
+    /// A local pattern match is a suggestion, never authorization to add or replace a flight.
+    static func prepare(_ c: FlightCandidate, automatic: Bool) async -> (flight: Flight, addAutomatically: Bool)? {
+        if !c.aiVerified {
+            guard c.airports.count == 2, c.airports.allSatisfy({ AirportLookup.knownInfo($0)?.located == true }) else { return nil }
+        }
+        guard let flight = await ImportView.manualFlight(c, forReview: !c.aiVerified) else { return nil }
+        return (flight, automatic && c.aiVerified)
+    }
+
     /// One reading of the mailbox: the mails between `since` and `before` (or now), and what comes of them.
     /// `newest`: this is the stretch up to now, so the time of the last check moves on with it.
     /// Result – settled: the mailbox answered and nothing in the stretch is left to be tried again.
@@ -261,7 +270,8 @@ enum MailWatcher {
                 guard rescan || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))),
                       !store.contains(number: c.number, date: c.date),
                       newest || !cancelled.contains(cancellationID(flightKey)),          // (cancelled by a newer mail, see `calledOff`)
-                      var flight = await ImportView.manualFlight(c) else { continue }
+                      let prepared = await prepare(c, automatic: autoAdd) else { continue }
+                var flight = prepared.flight
                 try checkMailbox()
                 guard !store.contains(number: c.number, date: c.date),
                       rescan || !FlightStore.dismissed.contains(FlightStore.dismissKey(c.number, Fmt.apiDate.string(from: c.date))) else { continue }
@@ -275,7 +285,7 @@ enum MailWatcher {
                         continue
                     }
                     let what = String(localized: "\(old.number) am \(Fmt.day(old.sortDate, old.departure.tz)) wurde umgebucht auf \(route)")
-                    if autoAdd {
+                    if prepared.addAutomatically {
                         guard store.rebook(flight, replacing: old.id) else { throw saveError }
                         Notifier.post(id: "mail-rebook-\(c.id)", title: String(localized: "✈️ Flug umgebucht"), body: what + String(localized: ". In Awaymate ersetzt."))
                     } else {
@@ -288,7 +298,7 @@ enum MailWatcher {
                     }
                     continue
                 }
-                if autoAdd {
+                if prepared.addAutomatically {
                     guard store.add(flight) else { throw saveError }
                     Notifier.post(id: "mail-new-\(c.id)", title: String(localized: "✈️ Neuer Flug hinzugefügt"), body: route + ".")
                 } else if store.suggest(flight) {
