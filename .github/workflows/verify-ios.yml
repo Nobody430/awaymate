@@ -39,8 +39,6 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
                      for d in devices[runtime] if d["name"].startswith("iPhone")))')
-          # Boot while building so the first test doesn't have to wait for a cold simulator.
-          xcrun simctl boot "$device" || xcrun simctl bootstatus "$device" -b
           xcodebuild test -quiet -resultBundlePath "$RUNNER_TEMP/Skylog.xcresult" \
             -derivedDataPath "$RUNNER_TEMP/Derived" -project Skylog.xcodeproj -scheme Skylog \
             -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
