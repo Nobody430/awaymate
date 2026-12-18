@@ -31,7 +31,8 @@ struct FlightEndpoint: Codable, Hashable {
 
     var coordinate: CLLocationCoordinate2D? {
         guard let lat, let lon else { return nil }
-        return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        let point = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        return CLLocationCoordinate2DIsValid(point) ? point : nil
     }
 
     var tz: TimeZone { timeZone.flatMap { TimeZone(identifier: $0) } ?? .current }
@@ -301,7 +302,7 @@ struct Flight: Identifiable, Codable, Hashable {
     }
 
     var computedDistanceKm: Double? {
-        if let distanceKm { return distanceKm }
+        if let distanceKm, (0...40_100).contains(distanceKm) { return distanceKm }
         guard let a = departure.coordinate, let b = arrival.coordinate else { return nil }
         return Geo.distanceKm(a, b)
     }

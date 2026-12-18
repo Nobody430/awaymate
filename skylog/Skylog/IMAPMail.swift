@@ -12,20 +12,22 @@ enum IMAPAccount {
     static var password: String { Keychain.get("imapPassword") ?? "" }
     static var isConnected: Bool { !user.isEmpty && !host.isEmpty && !password.isEmpty }
 
-    static func save(user: String, password: String, host: String, port: Int) {
+    @MainActor
+    static func save(user: String, password: String, host: String, port: Int) -> Bool {
+        guard Keychain.set(password, for: "imapPassword") else { return false }
         d.set(user, forKey: "imapUser")
         d.set(host, forKey: "imapHost")
         d.set(port, forKey: "imapPort")
-        Keychain.set(password, for: "imapPassword")
-        // another mailbox: what was left to read belonged to the old one
-        for k in ["mailBacklog", "mailCancelled"] { d.removeObject(forKey: k) }
+        MailBox.resetProgress()
+        return true
     }
 
-    static func disconnect() {
+    @MainActor
+    static func disconnect() -> Bool {
+        guard Keychain.set(nil, for: "imapPassword") else { return false }
         for k in ["imapUser", "imapHost", "imapPort"] { d.removeObject(forKey: k) }
-        Keychain.set(nil, for: "imapPassword")
-        // another mailbox: what was left to read belonged to the old one
-        for k in ["mailBacklog", "mailCancelled"] { d.removeObject(forKey: k) }
+        MailBox.resetProgress()
+        return true
     }
 
     enum Kind { case plain, appPassword, enableFirst, microsoft }
@@ -149,6 +151,8 @@ final class IMAPSession: @unchecked Sendable {
     /// Sends a command and collects the answers until the server says it is done.
     @discardableResult
     func command(_ text: String) async throws -> [Reply] {
+        guard !text.utf8.contains(where: { $0 == 0 || $0 == 10 || $0 == 13 }) else { throw IMAPError.closed }
+        try Task.checkCancellation()
         tag += 1
         let t = "a\(tag)"
         try await send(Data("\(t) \(text)\r\n".utf8))
@@ -158,12 +162,14 @@ final class IMAPSession: @unchecked Sendable {
             while true {
                 let l = String(decoding: try await line(), as: UTF8.self)
                 reply.text += l
-                guard let n = Self.literalSize(l), n >= 0, n < 3_000_000 else { break }
+                guard let n = Self.literalSize(l) else { break }
+                guard n >= 0, n < 3_000_000 else { throw IMAPError.closed }
                 reply.literals.append(try await bytes(n))
             }
             if reply.text.hasPrefix(t + " ") {
                 let rest = reply.text.dropFirst(t.count + 1)
                 guard rest.uppercased().hasPrefix("OK") else {
+                    if text.hasPrefix("LOGIN ") { throw IMAPError(message: String(localized: "Anmeldung fehlgeschlagen.")) }
                     throw IMAPError(message: String(localized: "Der Mailserver hat abgelehnt: \(String(rest.prefix(160)))"))
                 }
                 return replies
@@ -444,6 +450,16 @@ enum IMAPMail {
 /// The mailbox the app reads: IMAP when one is set up, otherwise Outlook.
 @MainActor
 enum MailBox {
+    private(set) static var generation = 0
+
+    static func resetProgress() {
+        generation &+= 1
+        for key in ["mailBacklog", "mailCancelled", "processedMailIDs", "lastMailCheck", "mailFailures",
+                    "mailLastAttempt", "mailWatchError"] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
     static var isConnected: Bool { IMAPAccount.isConnected || OutlookAuth.shared.isConnected }
 
     /// `cut`: the mailbox was too full to be read through; mails older than this time are still unread.

@@ -28,18 +28,27 @@ enum Invite {
         }
         var server = "", code = ""
         if let c = URLComponents(string: t), c.scheme?.lowercased() == "awaymate" {
-            server = c.queryItems?.first { $0.name == "s" }?.value ?? ""
-            code = c.queryItems?.first { $0.name == "c" }?.value ?? ""
+            guard c.host?.lowercased() == "invite", c.path.isEmpty, c.user == nil, c.password == nil,
+                  c.port == nil, let fields = c.queryItems, fields.count == 2 else { return nil }
+            server = fields.first { $0.name == "s" }?.value ?? ""
+            code = fields.first { $0.name == "c" }?.value ?? ""
         } else {
             let parts = t.split(whereSeparator: { $0 == "#" || $0 == " " || $0 == "\n" }).map(String.init)
             guard parts.count == 2 else { return nil }
             server = parts[0]
             code = parts[1]
         }
-        server = server.replacingOccurrences(of: "https://", with: "").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let okServer = server.contains(".") && server.allSatisfy { $0.isLetter || $0.isNumber || ".-:".contains($0) }
-        let okCode = (12...32).contains(code.count) && code.allSatisfy { $0.isLetter || $0.isNumber }
-        return okServer && okCode ? (server, code) : nil
+        if server.lowercased().hasPrefix("https://") { server.removeFirst(8) }
+        while server.hasSuffix("/") { server.removeLast() }
+        let parts = server.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 1 || (parts.count == 2 && (1...65535).contains(Int(parts[1]) ?? 0)),
+              let host = parts.first, host.contains("."), host.count <= 253,
+              host.split(separator: ".", omittingEmptySubsequences: false).allSatisfy({ label in
+                  (1...63).contains(label.count) && label.first != "-" && label.last != "-" &&
+                  label.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+              }),
+              (12...32).contains(code.count), code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
+        return (server, code)
     }
 
     struct Status {
@@ -60,13 +69,14 @@ enum Invite {
         var request = URLRequest(url: url)
         request.timeoutInterval = 20
         request.setValue("Bearer \(code)", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         // the inviting server has moved: an accepted invitation follows it
         if active, server == Invite.server, await PushClient.followMove(data, response) {
             throw AIClient.Failure(message: String(localized: "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App."))
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard status == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              json["ok"] as? Bool == true else {
             throw AIClient.Failure(message: status == 401 ? String(localized: "Dieser Einladungscode ist nicht (mehr) gültig.")
                                    : String(localized: "Der Server der Einladung antwortet nicht wie erwartet (Fehler \(status))."))
         }
@@ -75,14 +85,15 @@ enum Invite {
     }
 
     /// Redeems an invitation. Returns nil when it worked, otherwise what went wrong.
+    @MainActor
     static func accept(_ text: String) async -> String? {
         guard let (server, code) = parse(text) else {
             return String(localized: "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast.")
         }
         do {
             let r = try await check(server: server, code: code)
+            guard Secrets.set(code, for: "inviteCode") else { return PersistenceFailure.keychainMessage }
             d.set(server, forKey: "inviteServer")
-            Secrets.set(code, for: "inviteCode")
             d.set(r.status.name, forKey: "inviteName")
             d.set(r.fa, forKey: "inviteFA")
             d.set(r.adb, forKey: "inviteADB")
@@ -94,15 +105,19 @@ enum Invite {
 
     /// How much of this month's allowance is used; also refreshes what the server can look up.
     static func status() async -> Status? {
-        guard active, let r = try? await check(server: server, code: code) else { return nil }
+        let address = server, ticket = code
+        guard active, let r = try? await check(server: address, code: ticket),
+              active, server == address, code == ticket else { return nil }
         d.set(r.fa, forKey: "inviteFA")
         d.set(r.adb, forKey: "inviteADB")
         return r.status
     }
 
-    static func leave() {
+    @MainActor
+    static func leave() -> Bool {
+        guard Secrets.set("", for: "inviteCode") else { return false }
         for k in ["inviteServer", "inviteName", "inviteFA", "inviteADB"] { d.removeObject(forKey: k) }
-        Secrets.set("", for: "inviteCode")
+        return true
     }
 
     /// A request to one of the data services, sent to the inviting server instead ("adb" or "fa").

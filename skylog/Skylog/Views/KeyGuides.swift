@@ -92,7 +92,7 @@ struct KeyGuide: Identifiable {
             (String(localized: "Zurück in Awaymate: Einstellungen → E-Mail-Import → Client-ID einfügen."), nil),
             (String(localized: "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch."), nil),
         ],
-        note: String(localized: "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Die Mails werden nur auf deinem iPhone ausgewertet."))
+        note: String(localized: "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Mit KI-Key gehen Reise-Mails samt enthaltenen Codes an deinen KI-Anbieter."))
 }
 
 extension KeyGuide {
@@ -108,16 +108,17 @@ extension KeyGuide {
     }
 
     /// Stores a pasted key and switches the app over to use it.
-    func store(_ value: String) {
-        guard let storageKey else { return }
+    func store(_ value: String) -> Bool {
+        guard let storageKey else { return false }
         let d = UserDefaults.standard
-        Secrets.set(value.trimmingCharacters(in: .whitespacesAndNewlines), for: storageKey)
+        guard Secrets.set(value.trimmingCharacters(in: .whitespacesAndNewlines), for: storageKey) else { return false }
         let adb = !Secrets.get("apiKey").isEmpty, fa = !Secrets.get("flightawareKey").isEmpty
         if id == "adb" || id == "fa" {
             d.set((adb && fa ? FlightProvider.both : fa ? .flightaware : .aerodatabox).rawValue, forKey: "provider")
         }
         if id == "claude", !value.isEmpty { d.set(AIClient.Provider.claudeFast.rawValue, forKey: "aiProvider") }
         if id == "openai", !value.isEmpty { d.set(AIClient.Provider.openai.rawValue, forKey: "aiProvider") }
+        return true
     }
 }
 
@@ -201,14 +202,13 @@ struct KeyGuideView: View {
             }
             if let key = guide.storageKey {
                 Section {
-                    TextField("Schlüssel", text: $value, axis: .vertical)
+                    SecureField("Schlüssel", text: $value)
                         .autocorrectionDisabled().textInputAutocapitalization(.never).font(.footnote.monospaced())
                     Button {
                         if let pasted = UIPasteboard.general.string { value = pasted.trimmingCharacters(in: .whitespacesAndNewlines) }
                     } label: { Label("Aus der Zwischenablage einfügen", systemImage: "doc.on.clipboard") }
                     Button {
-                        guide.store(value)
-                        saved = true
+                        saved = guide.store(value)
                     } label: {
                         Label(saved ? String(localized: "Gespeichert") : String(localized: "Speichern und verwenden"),
                               systemImage: saved ? "checkmark.circle.fill" : "square.and.arrow.down")
@@ -217,9 +217,9 @@ struct KeyGuideView: View {
                 } header: {
                     Text("Schlüssel hier einfügen")
                 } footer: {
-                    Text("Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen.")
+                    Text("Die App speichert API-Schlüssel im Schlüsselbund. Bei eingerichtetem Push-Server erhält dieser auch die Flugdaten-Keys.")
                 }
-                .onAppear { value = UserDefaults.standard.string(forKey: key) ?? "" }
+                .onAppear { value = Secrets.get(key) }
                 .onChange(of: value) { _, _ in saved = false }
             }
             if let note = guide.note {

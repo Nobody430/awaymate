@@ -119,10 +119,13 @@ struct DotWorldMap: View {
                 draw(&context, size)
             }
             .contentShape(Rectangle())
-            .onTapGesture(count: 2) { flipped.toggle() }
-            .simultaneousGesture(SpatialTapGesture().onEnded { tap in
-                guard let onPick, let code = country(at: tap.location, in: geo.size) else { return }
-                onPick(code)
+            .gesture(SpatialTapGesture(count: 2).exclusively(before: SpatialTapGesture()).onEnded { value in
+                switch value {
+                case .first: flipped.toggle()
+                case .second(let tap):
+                    guard let onPick, let code = country(at: tap.location, in: geo.size) else { return }
+                    onPick(code)
+                }
             })
         }
         .task { if grid == nil { grid = await DotGrid.load() } }
@@ -151,15 +154,15 @@ struct DotWorldMap: View {
     }
 
     /// West, east, south, north of what is shown.
-    private func bounds() -> (west: Double, east: Double, south: Double, north: Double) {
-        let all = airports + places + planes
-        guard !whole, !all.isEmpty else { return (-170, 180, -58, 80) }
+    func bounds() -> (west: Double, east: Double, south: Double, north: Double) {
+        let all = (airports + places + planes).filter { CLLocationCoordinate2DIsValid($0) }
+        guard !whole, !all.isEmpty else { return (-180, 180, -90, 90) }
         var west = all.map(\.longitude).min() ?? -170, east = all.map(\.longitude).max() ?? 180
         var south = all.map(\.latitude).min() ?? -58, north = all.map(\.latitude).max() ?? 80
         west -= 12; east += 12; south -= 10; north += 10
         if east - west < 50 { let mid = (east + west) / 2; west = mid - 25; east = mid + 25 }
         if north - south < 34 { let mid = (north + south) / 2; south = mid - 17; north = mid + 17 }
-        return (max(west, -180), min(east, 180), max(south, -62), min(north, 84))
+        return (max(west, -180), min(east, 180), max(south, -90), min(north, 90))
     }
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
@@ -208,12 +211,12 @@ struct DotWorldMap: View {
             let p = point(c.latitude, c.longitude)
             context.fill(Path(CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4)), with: .color(Board.fg))
         }
-        for c in places {
+        for c in places where CLLocationCoordinate2DIsValid(c) {
             let p = point(c.latitude, c.longitude)
             context.fill(Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8)), with: .color(Board.bg))
             context.stroke(Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8)), with: .color(Board.fg), lineWidth: 1.5)
         }
-        for c in planes {
+        for c in planes where CLLocationCoordinate2DIsValid(c) {
             let p = point(c.latitude, c.longitude)
             context.fill(Path(ellipseIn: CGRect(x: p.x - 5, y: p.y - 5, width: 10, height: 10)), with: .color(Board.accent))
             context.stroke(Path(ellipseIn: CGRect(x: p.x - 8, y: p.y - 8, width: 16, height: 16)), with: .color(Board.accent.opacity(0.5)), lineWidth: 1)

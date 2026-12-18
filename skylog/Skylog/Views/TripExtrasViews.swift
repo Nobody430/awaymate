@@ -107,7 +107,7 @@ struct AddressCardView: View {
                     .foregroundStyle(address.isEmpty ? .secondary : .primary)
                 Spacer(minLength: 0)
                 Button {
-                    UIPasteboard.general.string = ([booking.name] + (address.isEmpty ? [] : [address])).joined(separator: "\n")
+                    Safe.copyPrivate(([booking.name] + (address.isEmpty ? [] : [address])).joined(separator: "\n"))
                     copied = true
                 } label: {
                     Label(copied ? String(localized: "Kopiert") : String(localized: "Adresse kopieren"),
@@ -168,9 +168,13 @@ struct CountryInfoView: View {
         }
         .navigationTitle("Landesinfo")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            for currency in Set(countries.compactMap { CountryInfo.info($0.code)?.currency }) where currency != FX.home {
-                if let r = try? await FX.perHome(currency) { rates[currency] = r }
+        .task(id: FX.home) {
+            let base = FX.home
+            rates = FXCache.rates
+            for currency in Set(countries.compactMap { CountryInfo.info($0.code)?.currency }) where currency != base {
+                let rate = try? await FX.perHome(currency)
+                guard !Task.isCancelled, base == FX.home else { return }
+                if let rate { rates[currency] = rate }
             }
             FXCache.rates = rates
         }
@@ -186,9 +190,7 @@ struct CountryInfoView: View {
 
     private func offset(_ tz: TimeZone) -> String {
         let diff = (tz.secondsFromGMT() - homeTZ.secondsFromGMT()) / 60
-        if diff == 0 { return String(localized: "keine") }
-        let h = Double(abs(diff)) / 60
-        return (diff > 0 ? "+" : "−") + h.formatted(.number.precision(.fractionLength(0...1))) + " h"
+        return CountryInfo.offset(minutes: diff)
     }
 }
 
@@ -270,9 +272,7 @@ struct NowCard {
     var phase: Phase = .before
     var stays: [TravelBooking] = []
     /// What the plan has for today and is not done yet, with a place found on the map
-    var places: [TripPlan.Item] = []
-    /// The trip each of today's places belongs to (same order as `places`), so one can be ticked off from the card.
-    var placeTrips: [UUID] = []
+    var places: [(tripID: UUID, spot: PlanSpot)] = []
 
     /// Set when the card was asked for from outside the app (shortcut, link) before the app was on screen.
     static var pending = false
@@ -306,11 +306,14 @@ struct NowCard {
         }
         if card.phase != .air {
             let key = TripPlan.dayKey()
-            let today = TripStore.shared.trips.flatMap { trip in
-                (trip.plan?.days ?? []).filter { $0.date == key }.flatMap(\.items).map { (trip.id, $0) }
-            }.filter { !$0.1.isDone && $0.1.coordinate != nil }
-            card.places = today.map(\.1)
-            card.placeTrips = today.map(\.0)
+            for trip in TripStore.shared.trips {
+                guard let plan = trip.plan else { continue }
+                for day in plan.days.indices where plan.days[day].date == key {
+                    for (index, item) in plan.days[day].items.enumerated() where !item.isDone && item.coordinate != nil {
+                        card.places.append((trip.id, PlanSpot(plan: plan, day: day, item: index)))
+                    }
+                }
+            }
         }
         return card.flight == nil && card.stays.isEmpty && card.places.isEmpty ? nil : card
     }
@@ -324,21 +327,14 @@ struct NowCardView: View {
 
     /// Ticks today's item off (or on again) in its trip's plan – the same as the tick in the trip plan.
     private func tick(_ index: Int) {
-        guard index < card.places.count, index < card.placeTrips.count,
-              var trip = TripStore.shared.trips.first(where: { $0.id == card.placeTrips[index] }),
-              var plan = trip.plan else { return }
-        let item = card.places[index]
-        let key = TripPlan.dayKey()
-        // in whichever of today's entries the item stands (a day can be written as more than one)
-        var hit: (day: Int, item: Int)?
-        for d in plan.days.indices where plan.days[d].date == key && hit == nil {
-            if let i = plan.days[d].items.firstIndex(where: { $0.title == item.title && $0.time == item.time }) { hit = (d, i) }
-        }
-        guard let hit else { return }
+        guard card.places.indices.contains(index) else { return }
+        let (tripID, spot) = card.places[index]
         let done = !ticked.contains(index)
-        plan.days[hit.day].items[hit.item].done = done ? true : nil
+        guard spot.date == TripPlan.dayKey(), var trip = TripStore.shared.trips.first(where: { $0.id == tripID }),
+              var plan = trip.plan, spot.matches(plan, ticked: !done) else { return }
+        plan.days[spot.day].items[spot.item].done = done ? true : spot.value.done
         trip.plan = plan
-        TripStore.shared.upsert(trip)
+        guard TripStore.shared.upsert(trip) else { return }
         if done { ticked.insert(index) } else { ticked.remove(index) }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
@@ -414,7 +410,8 @@ struct NowCardView: View {
     private var places: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Heute geplant", systemImage: "map").font(.headline).foregroundStyle(.secondary)
-            ForEach(Array(card.places.prefix(4).enumerated()), id: \.offset) { index, item in
+            ForEach(Array(card.places.prefix(4).enumerated()), id: \.offset) { index, place in
+                let item = place.spot.value
                 let isTicked = ticked.contains(index)
                 HStack(spacing: 10) {
                     Button { tick(index) } label: {

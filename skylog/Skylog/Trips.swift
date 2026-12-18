@@ -92,7 +92,8 @@ struct TripPlan: Codable, Hashable {
         var isDone: Bool { done == true }
         var coordinate: CLLocationCoordinate2D? {
             guard let lat, let lon else { return nil }
-            return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            let point = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            return CLLocationCoordinate2DIsValid(point) ? point : nil
         }
     }
     struct Day: Codable, Hashable {
@@ -170,6 +171,33 @@ struct Trip: Identifiable, Codable, Hashable {
     /// Today is one of its days.
     var isOn: Bool { firstDay <= TripDay.today && TripDay.today <= lastDay }
 
+    /// Only ordinary entries participate in trip sync. The profile has its own consent switch.
+    var forSync: Trip {
+        var t = self
+        t.packing.removeAll { $0.personal == true }
+        t.prep?.removeAll { $0.personal == true }
+        return t
+    }
+
+    /// A remote edit can replace the ordinary lists but never the personal checks and notes on this phone.
+    /// Only seed a newly received trip. An empty list on an existing trip may be a deliberate removal.
+    func withLocalItems(from local: Trip?, essentials: @autoclosure () -> [PackItem]) -> Trip {
+        var t = forSync
+        func restore(_ items: [PackItem], into list: [PackItem]) -> [PackItem] {
+            let ids = Set(items.map(\.id))
+            return list.filter { !ids.contains($0.id) } + items
+        }
+        if let local {
+            t.packing = restore(local.packing.filter { $0.personal == true }, into: t.packing)
+            let prepItems = local.prep?.filter { $0.personal == true } ?? []
+            if !prepItems.isEmpty { t.prep = restore(prepItems, into: t.prep ?? []) }
+        } else if !isOver {
+            let names = Set(t.packing.map { $0.name.lowercased() })
+            t.packing += essentials().filter { !names.contains($0.name.lowercased()) }
+        }
+        return t
+    }
+
     /// The standard list plus the things from the traveller's own profile.
     static func defaultPacking() -> [PackItem] {
         let base = PackCategory.defaults.map { PackItem(name: $0.0, category: $0.1.rawValue) }
@@ -183,9 +211,10 @@ struct Trip: Identifiable, Codable, Hashable {
 final class TripStore {
     static let shared = TripStore()
     private(set) var trips: [Trip] = []
-    private let file = URL.documentsDirectory.appending(path: "trips.json")
+    private let file: URL
 
-    init() {
+    init(file: URL = URL.documentsDirectory.appending(path: "trips.json")) {
+        self.file = file
         let d = JSONDecoder()
         d.dateDecodingStrategy = .iso8601
         let loaded = SafeFile.load([Trip].self, from: file, decoder: d)
@@ -211,13 +240,20 @@ final class TripStore {
         shareWithWidget()
     }
 
-    private func save() {
-        guard writable else { return }
+    private func save(_ next: [Trip]) -> Bool {
+        guard writable else { PersistenceFailure.report(); return false }
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
-        try? e.encode(trips).write(to: file, options: .atomic)
+        do {
+            try e.encode(next).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } catch {
+            PersistenceFailure.report()
+            return false
+        }
+        trips = next
         TripReminders.schedule(trips)
         shareWithWidget()
+        return true
     }
 
     /// The trips still ahead (or under way) for the countdown widget: only name, days and the number of flights.
@@ -280,14 +316,14 @@ final class TripStore {
             // (named by the moment of the first departure, as every build did: the same trip on every device)
             let key = String(Int(group.from.timeIntervalSince1970 / 3600))
             guard !known.contains(key) else { continue }
-            known.append(key)
-            UserDefaults.standard.set(Array(known.suffix(200)), forKey: "autoTrips")
             var trip = t
             // the same flights give the same trip on every device, so two devices cannot create it twice
             trip.id = Self.autoID(key)
             guard !trips.contains(where: { $0.id == trip.id }) else { continue }
             trip.prep = TripPrep.items(days: trip.days, abroad: flights(for: trip, in: store).contains { AirportBuffer.isInternational($0) })
-            upsert(trip)
+            guard upsert(trip) else { return }
+            known.append(key)
+            UserDefaults.standard.set(Array(known.suffix(200)), forKey: "autoTrips")
         }
     }
 
@@ -302,63 +338,64 @@ final class TripStore {
     }
 
     /// New things from the travel profile go onto the packing lists of all trips that are still ahead.
-    func addEssentials(_ items: [PackItem]) {
-        for var trip in trips where !trip.isOver {
-            let existing = Set(trip.packing.map { $0.name.lowercased() })
-            let new = items.filter { !existing.contains($0.name.lowercased()) }
-            guard !new.isEmpty else { continue }
-            trip.packing += new
-            upsert(trip)
+    func addEssentials(_ items: [PackItem]) -> Bool {
+        var next = trips
+        for i in next.indices where !next[i].isOver {
+            let existing = Set(next[i].packing.map { $0.name.lowercased() })
+            next[i].packing += items.filter { !existing.contains($0.name.lowercased()) }
         }
+        return next == trips || save(next)
     }
 
     /// `touch: false` for changes the app makes by itself (e.g. creating the checklist for home): they must not
     /// look newer than what the user changed on another device.
-    func upsert(_ trip: Trip, touch: Bool = true) {
+    @discardableResult
+    func upsert(_ trip: Trip, touch: Bool = true) -> Bool {
         var t = settled(trip, FlightStore.shared.flights)
-        if touch { t.modified = Date() }
-        if let i = trips.firstIndex(where: { $0.id == t.id }) { trips[i] = t } else { trips.append(t) }
-        trips.sort { $0.start > $1.start }
-        save()
-        DeviceSync.scheduleSync()
-        // a trip with a public page: the page follows what was changed
-        if t.shareToken != nil { PushClient.scheduleSync() }
+        var next = trips
+        let index = next.firstIndex(where: { $0.id == t.id })
+        // Ticking a personal item must not win over a concurrent edit of the public trip.
+        let localOnly = index.map { next[$0].forSync == t.forSync } ?? false
+        if touch && !localOnly { t.modified = Date() }
+        if let index { next[index] = t } else { next.append(t) }
+        guard save(next.sorted { $0.start > $1.start }) else { return false }
+        if !localOnly {
+            DeviceSync.scheduleSync()
+            if t.shareToken != nil { PushClient.scheduleSync() }
+        }
+        return true
     }
 
     func delete(_ ids: [UUID]) {
-        // a deleted trip's public page ends with it – also where another device still lists the trip
-        for t in trips where ids.contains(t.id) { PushClient.revokeShare(t.shareToken) }
-        // Its flights stay. Without a note the next look at the flights would make a new trip of them – at once
-        // when the trip was made by hand, and after any change of the first flight's time otherwise.
-        let marks = trips.filter { ids.contains($0.id) }.flatMap { flights(for: $0, in: FlightStore.shared) }.map { Self.declinedMark($0.id) }
-        trips.removeAll { ids.contains($0.id) }
-        save()
+        let removed = trips.filter { ids.contains($0.id) }
+        guard save(trips.filter { !ids.contains($0.id) }) else { return }
+        // Only revoke and mark a deletion once it is safely on disk.
+        for t in removed { PushClient.revokeShare(t.shareToken) }
+        let marks = removed.flatMap { flights(for: $0, in: FlightStore.shared) }.map { Self.declinedMark($0.id) }
         DeviceSync.noteDeleted(ids + marks)
     }
 
     /// Result of a sync with the other devices.
-    func replaceAll(_ merged: [Trip]) {
-        // (a trip that a device with an earlier build stored as moments becomes days here, and goes up that way)
+    @discardableResult
+    func replaceAll(_ merged: [Trip]) -> Bool {
         let flights = FlightStore.shared.flights
         let fixed = merged.map { settled($0, flights) }
-        if fixed != merged { DeviceSync.scheduleSync() }
         let sorted = fixed.sorted { $0.start > $1.start }
-        guard sorted != trips else { return }
-        trips = sorted
-        save()
+        guard sorted == trips || save(sorted) else { return false }
+        if fixed != merged { DeviceSync.scheduleSync() }
+        return true
     }
 
-    /// Trips stored the old way (as moments) become days – once. From then on they stay where they are, whatever
-    /// time zone the phone is in.
+    /// Trips stored the old way (as moments) become days once.
     func settleDays(_ store: FlightStore) {
-        guard !locked, !store.locked else { return }
+        guard writable, !store.locked else { return }
         let first = !UserDefaults.standard.bool(forKey: "tripDaysSettled")
         let fixed = trips.map { settled($0, store.flights, first: first) }
+        if fixed != trips {
+            guard save(fixed.sorted { $0.start > $1.start }) else { return }
+            DeviceSync.scheduleSync()
+        }
         if first { UserDefaults.standard.set(true, forKey: "tripDaysSettled") }
-        guard fixed != trips else { return }
-        trips = fixed.sorted { $0.start > $1.start }
-        save()
-        DeviceSync.scheduleSync()
     }
 
     /// A trip with its first and last day in the form of days (see TripDay). One that an earlier build stored as
@@ -483,7 +520,7 @@ enum FlightDocs {
     }
 
     static func list(_ id: UUID) -> [URL] {
-        (try? FileManager.default.contentsOfDirectory(at: folder(id), includingPropertiesForKeys: [.creationDateKey]))?
+        (try? FileManager.default.contentsOfDirectory(at: folder(id), includingPropertiesForKeys: nil))?
             .sorted { $0.lastPathComponent < $1.lastPathComponent } ?? []
     }
 
@@ -497,15 +534,24 @@ enum FlightDocs {
         if FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) {
             target = folder(id).appending(path: "\(Int(Date().timeIntervalSince1970))-\(source.lastPathComponent)")
         }
-        return (try? FileManager.default.copyItem(at: source, to: target)) != nil
+        do {
+            try FileManager.default.copyItem(at: source, to: target)
+            return true
+        } catch {
+            PersistenceFailure.report()
+            return false
+        }
     }
 
     static func addImage(_ data: Data, to id: UUID) {
-        let target = folder(id).appending(path: "Foto-\(Int(Date().timeIntervalSince1970)).jpg")
-        try? data.write(to: target)
+        let target = folder(id).appending(path: "Foto-\(UUID().uuidString).jpg")
+        do { try data.write(to: target, options: .atomic) } catch { PersistenceFailure.report() }
     }
 
-    static func delete(_ url: URL) { try? FileManager.default.removeItem(at: url) }
+    static func delete(_ url: URL) {
+        do { try FileManager.default.removeItem(at: url) }
+        catch { PersistenceFailure.report() }
+    }
 
     private static func place(_ id: UUID) -> URL { URL.documentsDirectory.appending(path: "docs/\(id.uuidString)") }
 
@@ -516,7 +562,11 @@ enum FlightDocs {
     /// One entry was folded into another or replaced by it: its documents go along to the entry that stays.
     static func move(from old: UUID, to kept: UUID) {
         guard old != kept else { return }
-        let files = (try? FileManager.default.contentsOfDirectory(at: place(old), includingPropertiesForKeys: nil)) ?? []
+        guard FileManager.default.fileExists(atPath: place(old).path(percentEncoded: false)) else { return }
+        guard let files = try? FileManager.default.contentsOfDirectory(at: place(old), includingPropertiesForKeys: nil) else {
+            PersistenceFailure.report()
+            return
+        }
         var left = false
         for file in files {
             // a name that is free at the new place: counted up until nothing is in the way
@@ -530,6 +580,9 @@ enum FlightDocs {
             if (try? FileManager.default.moveItem(at: file, to: target)) == nil { left = true }
         }
         // a file that could not be moved stays where it is rather than being deleted along with the folder
-        if !left { removeAll(for: old) }
+        if left { PersistenceFailure.report() }
+        else if (try? FileManager.default.contentsOfDirectory(atPath: place(old).path(percentEncoded: false)))?.isEmpty == true {
+            removeAll(for: old)
+        }
     }
 }

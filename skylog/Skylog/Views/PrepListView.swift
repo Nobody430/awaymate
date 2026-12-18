@@ -10,12 +10,13 @@ struct PrepListView: View {
     @State private var confirmReset = false
     @State private var sharedPDF: SharedFile?
 
-    private func change(_ edit: (inout [PackItem]) -> Void) {
-        guard var t = store.trips.first(where: { $0.id == tripID }) else { return }
+    @discardableResult
+    private func change(_ edit: (inout [PackItem]) -> Void) -> Bool {
+        guard var t = store.trips.first(where: { $0.id == tripID }) else { return false }
         var list = t.prep ?? []
         edit(&list)
         t.prep = list
-        store.upsert(t)
+        return store.upsert(t)
     }
 
     private func fresh(_ trip: Trip) -> [PackItem] {
@@ -111,8 +112,7 @@ struct PrepListView: View {
     private func addItem() {
         let name = newItem.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return }
-        change { $0.append(PackItem(name: name, category: newGroup.rawValue)) }
-        newItem = ""
+        if change({ $0.append(PackItem(name: name, category: newGroup.rawValue)) }) { newItem = "" }
     }
 }
 

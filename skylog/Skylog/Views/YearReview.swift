@@ -24,6 +24,15 @@ enum YearReview {
         return cal
     }
 
+    /// Half-open calendar day indices. A stay ending on 1 January has no nights in that year.
+    static func days(in year: Int) -> Range<Int> {
+        var utc = calendar
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        guard let first = utc.date(from: DateComponents(year: year, month: 1, day: 1)),
+              let end = utc.date(byAdding: .year, value: 1, to: first) else { return 0..<0 }
+        return TripDay.index(first, in: utc.timeZone)..<TripDay.index(end, in: utc.timeZone)
+    }
+
     /// The year whose review is on offer. A year that is over: whenever it is picked. The running year: from
     /// 1 December on, with everything still planned counted in. In January the year that has just ended is offered
     /// without picking it.
@@ -197,10 +206,8 @@ struct YearReviewData: Identifiable {
 
     /// Share of the year's days spent away, in percent.
     var nightsShare: Int? {
-        let cal = YearReview.calendar
-        guard nights > 0, let start = cal.date(from: DateComponents(year: year, month: 1, day: 1)),
-              let end = cal.date(from: DateComponents(year: year + 1, month: 1, day: 1)) else { return nil }
-        let days = Int((end.timeIntervalSince(start) / 86400).rounded())
+        guard nights > 0 else { return nil }
+        let days = YearReview.days(in: year).count
         return days > 0 ? min(100, nights * 100 / days) : nil
     }
 
@@ -214,15 +221,7 @@ struct YearReviewData: Identifiable {
         let fresh = earlier.isEmpty ? [] : stats.countries.subtracting(FlightStats(flights: earlier).countries).sorted()
 
         // stays, rides and trips as the statistics count them: only what lies within one of the trips
-        let cal = YearReview.calendar
-        var seen: Set<UUID> = []
-        let booked = TripStore.shared.trips.flatMap { BookingStore.shared.bookings(for: $0) }
-            .filter { !$0.cancelled && seen.insert($0.id).inserted }
-            .filter { cal.component(.year, from: $0.startDay) == year }
-        let trips = TripStore.shared.trips.filter { cal.component(.year, from: $0.startDay) == year }
-        let stays = StayStats(stays: booked.filter { $0.kind == .hotel },
-                              rides: booked.filter { $0.kind != .hotel && $0.kind != .activity && $0.kind != .other },
-                              trips: trips, cutoff: nil)
+        let stays = StayStats.inTrips(year: year, cutoff: nil)
 
         func top(_ list: [(String, Int)]) -> Top? { list.first.map { (name: $0.0, count: $0.1) } }
         let airline = top(stats.top({ [$0.airlineName] }, limit: 1))
@@ -369,6 +368,7 @@ struct YearReviewView: View {
                 .background(card.tint, in: RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
+        .disabled(card == .map && grid == nil)
     }
 
     private func step(_ by: Int) {
@@ -391,8 +391,8 @@ struct YearReviewView: View {
         let renderer = ImageRenderer(content: YearReviewCard(card: card, data: data, grid: grid))
         renderer.scale = 3
         guard let image = renderer.uiImage, let png = image.pngData() else { return }
-        let url = FileManager.default.temporaryDirectory.appending(path: "Awaymate-\(data.year)-\(card.rawValue + 1).png")
-        if (try? png.write(to: url)) != nil { shared = SharedFile(url: url) }
+        guard let url = try? TripExport.url(title: "Awaymate-\(data.year)-\(card.rawValue + 1)", suffix: "png") else { return }
+        if (try? png.write(to: url, options: [.atomic, .completeFileProtection])) != nil { shared = SharedFile(url: url) }
     }
 }
 
@@ -597,7 +597,7 @@ struct YearReviewCard: View {
             rows {
                 row(String(localized: "In der Luft"), Fmt.countdown(Double(stats.minutes) * 60))
                 if measured > 0 { row(String(localized: "Im Schnitt pro Flug"), Fmt.km(km / Double(measured))) }
-                row(String(localized: "Pro Tag des Jahres"), Fmt.km(km / 365))
+                row(String(localized: "Pro Tag des Jahres"), Fmt.km(km / Double(max(1, YearReview.days(in: data.year).count))))
                 if fun.long > 0 { row(String(localized: "Flüge über 4000 km"), String(fun.long)) }
             }
         }
@@ -637,7 +637,7 @@ struct YearReviewCard: View {
     private var airCard: some View {
         let m = Double(fun.minutes)
         let hours = String(Int((m / 60).rounded()))
-        let share = m / 525_600 * 100
+        let share = m / (Double(max(1, YearReview.days(in: data.year).count)) * 1440) * 100
         let lines = [
             String(localized: "Tomatensaft schmeckt nur dort oben."),
             String(localized: "\(hours) Stunden Flugmodus. Niemand konnte dich erreichen."),
@@ -776,7 +776,7 @@ struct YearReviewCard: View {
     private var mapCard: some View {
         let all = stats.flights
         let lines = DotWorldMap.routes(all)
-        let visited = stats.countries.union(data.stays.stays.compactMap { $0.country?.uppercased() })
+        let visited = stats.countries.union(data.stays.stays.compactMap { Countries.code($0.country) })
         let places = data.stays.stays.compactMap { b -> CLLocationCoordinate2D? in
             guard let lat = b.lat, let lon = b.lon else { return nil }
             return CLLocationCoordinate2D(latitude: lat, longitude: lon)

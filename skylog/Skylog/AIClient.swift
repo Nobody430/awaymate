@@ -146,7 +146,7 @@ enum AIClient {
     }
 
     private static func performOnce(_ request: URLRequest) async throws -> [String: Any] {
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         let http = response as? HTTPURLResponse
         let status = http?.statusCode ?? 0
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
@@ -161,7 +161,7 @@ enum AIClient {
             let raw = (err?["message"] as? String ?? "").lowercased()
             let kind = (err?["type"] as? String ?? err?["code"] as? String ?? "").filter { $0.isLetter || $0 == "_" }.prefix(40)
             let msg = kind.isEmpty ? "HTTP \(status)" : "\(kind), HTTP \(status)"
-            let wait = http?.value(forHTTPHeaderField: "retry-after").flatMap(Double.init).map { min($0, 60) }
+            let wait = http?.value(forHTTPHeaderField: "retry-after").flatMap(Double.init).map { $0.isFinite ? max(0, min($0, 60)) : 60 }
             switch status {
             case 401: throw Failure(message: String(localized: "API-Key ungültig."), fatal: true)
             case 402: throw Failure(message: String(localized: "Kein Guthaben mehr auf dem KI-Konto."), fatal: true)

@@ -23,12 +23,13 @@ struct ProfileSettingsView: View {
 
             if AppMode.nerd {
                 Section {
-                    TextEditor(text: $aboutMe).frame(minHeight: 200).font(.footnote)
-                        .onChange(of: aboutMe) { _, _ in DeviceSync.Profile.touch() }
+                    TextEditor(text: Binding(get: { aboutMe }, set: { value in
+                        if value != aboutMe, Secrets.set(value, for: "aboutMe") { DeviceSync.Profile.touch() }
+                    })).frame(minHeight: 200).font(.footnote)
                 } header: {
                     Text("Über mich")
                 } footer: {
-                    Text("Was dein Assistent über dich wissen soll: Gewohnheiten, Gesundheit, Hobbys, Geräte … Er kann den Text über den Connector lesen und ergänzen, wenn du „Persönliches mitgeben“ eingeschaltet hast.")
+                    Text("Nur mit Profilabgleich gelangt dieser Text auf deinen Server. Mit „Persönliches mitgeben“ kann dein Assistent ihn lesen und mit Schreibzugriff ergänzen.")
                 }
             }
         }

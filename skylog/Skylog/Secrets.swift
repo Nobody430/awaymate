@@ -1,5 +1,4 @@
 import Foundation
-import Security
 import SwiftUI
 
 /// Keys, the server password, the invitation code and the health profile. They live in the iPhone's keychain, not
@@ -9,86 +8,49 @@ enum Secrets {
     static let names: Set<String> = ["apiKey", "flightawareKey", "anthropicKey", "openaiKey", "pushServerToken",
                                      "inviteCode", "aboutMe", "travelQuiz", "personalPacking", "claimantData", "relayPass"]
     private static let service = "com.nobody430.skylog.secrets"
-    private static let lock = NSLock()
+    private static let lock = NSRecursiveLock()
     private static var cache: [String: String] = [:]
-    private static var waiting: [String: String] = [:]
 
-    /// Writes what could not be written before.
-    static func flush() {
-        lock.lock(); let open = waiting; lock.unlock()
-        for (key, value) in open where write(value, key) {
-            UserDefaults.standard.removeObject(forKey: key)
-            lock.lock(); if waiting[key] == value { waiting[key] = nil }; lock.unlock()
-        }
-    }
-
-    private static func base(_ key: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]
-    }
-
-    /// (value, sure): `sure` is false while the keychain cannot be read (phone not unlocked since it was switched on).
-    private static func read(_ key: String) -> (String?, Bool) {
-        var query = base(key)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var out: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &out)
-        if status == errSecSuccess, let data = out as? Data { return (String(data: data, encoding: .utf8), true) }
-        return (nil, status == errSecItemNotFound)
-    }
-
-    private static func write(_ value: String, _ key: String) -> Bool {
-        SecItemDelete(base(key) as CFDictionary)
-        guard !value.isEmpty else { return true }
-        var item = base(key)
-        item[kSecValueData as String] = Data(value.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
-    }
-
-    /// false while the keychain cannot be read (phone not unlocked since it was switched on): an empty answer then
-    /// does not mean "there is none".
-    static func readable(_ key: String) -> Bool { read(key).1 }
+    /// False when locked: a missing answer does not mean the item was deleted.
+    static func readable(_ key: String) -> Bool { Keychain.read(key, namespace: service).1 }
 
     static func get(_ key: String) -> String {
         guard names.contains(key) else { return UserDefaults.standard.string(forKey: key) ?? "" }
-        lock.lock()
-        if let known = cache[key] { lock.unlock(); return known }
-        lock.unlock()
-        let (kept, sure) = read(key)
-        // what an older build left in the settings file counts until it has been moved over
+        lock.lock(); defer { lock.unlock() }
+        if let known = cache[key] { return known }
+        let (kept, sure) = Keychain.read(key, namespace: service)
+        guard sure else { return "" }
         let value = kept ?? UserDefaults.standard.string(forKey: key) ?? ""
-        if sure { lock.lock(); cache[key] = value; lock.unlock() }
+        cache[key] = value
         return value
     }
 
-    static func set(_ value: String, for key: String) {
-        guard names.contains(key) else { UserDefaults.standard.set(value, forKey: key); return }
-        // Never into the settings file. If the keychain does not take it right now (phone not unlocked since it was
-        // switched on), the value waits in memory and is written at the next chance.
-        if write(value, key) {
-            UserDefaults.standard.removeObject(forKey: key)
-            lock.lock(); cache[key] = value; waiting[key] = nil; lock.unlock()
-        } else {
-            lock.lock(); cache[key] = value; waiting[key] = value; lock.unlock()
-            DiagLog.add("schluesselbund", "\(key) konnte gerade nicht gespeichert werden – wird wiederholt")
+    /// Only confirmed writes reach the cache. Never apply an unconfirmed change later to another account.
+    @discardableResult
+    static func set(_ value: String, for key: String) -> Bool {
+        guard names.contains(key) else { UserDefaults.standard.set(value, forKey: key); return true }
+        lock.lock(); defer { lock.unlock() }
+        guard Keychain.set(value.isEmpty ? nil : value, for: key, namespace: service) else {
+            cache[key] = nil
+            return false
         }
+        UserDefaults.standard.removeObject(forKey: key)
+        cache[key] = value
         DispatchQueue.main.async { SecretBox.shared.tick += 1 }
+        return true
     }
 
-    /// Moves what an older build kept in the settings file into the keychain. A value leaves the settings file only
-    /// once the keychain has given it back unchanged.
+    /// Retry legacy migration on unlock. A confirmed newer value wins over a stale settings copy.
     static func migrate() {
-        flush()
+        lock.lock(); defer { lock.unlock() }
         let d = UserDefaults.standard
         for key in names {
             guard let old = d.string(forKey: key) else { continue }
-            // an empty entry holds nothing to move; it only made the diagnosis report an old copy
             if old.isEmpty { d.removeObject(forKey: key); continue }
-            if write(old, key), read(key).0 == old {
-                d.removeObject(forKey: key)
-                lock.lock(); cache[key] = old; lock.unlock()
-            }
+            let (stored, sure) = Keychain.read(key, namespace: service)
+            guard sure, stored != nil || Keychain.set(old, for: key, namespace: service) else { continue }
+            cache[key] = stored ?? old
+            d.removeObject(forKey: key)
         }
     }
 }

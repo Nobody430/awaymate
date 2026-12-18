@@ -118,11 +118,14 @@ enum MailAI {
 
     /// True if the flight is the owner's: name among the passengers, or (no names) a direct, non-forwarded mail.
     static func belongsToOwner(_ e: Extracted) -> Bool {
-        let variants = nameVariants(passengerName)
-        guard variants.contains(where: { !$0.isEmpty }) else { return !e.forwarded }
-        if e.passengers.isEmpty { return !e.forwarded }
+        matchesOwner(e.passengers, forwarded: e.forwarded, owner: passengerName)
+    }
+
+    static func matchesOwner(_ names: [String], forwarded: Bool, owner: String) -> Bool {
+        let variants = nameVariants(owner)
+        guard variants.contains(where: { !$0.isEmpty }), !names.isEmpty else { return !forwarded }
         let titles: Set<String> = ["mr", "mrs", "ms", "miss", "mstr", "herr", "frau", "dr", "prof", "sr", "sra", "m", "mme"]
-        return e.passengers.contains { p in
+        return names.contains { p in
             let tokens = tokens(p)
             return variants.contains { parts in
                 // Any name after the first may be the one on the ticket ("Juan García López" flies as GARCIA/JUAN).
@@ -273,6 +276,7 @@ enum MailAI {
 
     private static func request(_ batch: [(Int, OutlookMail.MailItem)]) async throws -> ([(Extracted, OutlookMail.MailItem)], [(ExtractedBooking, OutlookMail.MailItem)]) {
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         let body = batch.map { index, m in
             "### Mail \(index)\nVon: \(m.from)\nDatum: \(f.string(from: m.received))\nBetreff: \(m.subject)\n\n\(relevantText(m))"
@@ -347,7 +351,9 @@ enum MailAI {
             let r = try await request(batch)
             return (r.0, r.1, [], nil)
         } catch {
-            guard batch.count > 1, !(error is AIClient.Failure && (error as? AIClient.Failure)?.fatal == true) else {
+            let failure = error as? AIClient.Failure
+            guard batch.count > 1, !Task.isCancelled, !(error is URLError),
+                  failure?.fatal != true, failure?.retryable != true else {
                 return ([], [], batch.map { $0.1.id }, error)
             }
             var flights: [(Extracted, OutlookMail.MailItem)] = [], bookings: [(ExtractedBooking, OutlookMail.MailItem)] = []
@@ -355,6 +361,7 @@ enum MailAI {
             var last: Error? = nil
             for one in batch {
                 do {
+                    try Task.checkCancellation()
                     let r = try await request([one])
                     flights += r.0
                     bookings += r.1
@@ -382,6 +389,7 @@ enum MailAI {
         var failedIDs: [String] = []
 
         for chunk in stride(from: 0, to: batches.count, by: 3).map({ Array(batches[$0..<min($0 + 3, batches.count)]) }) {
+            try Task.checkCancellation()
             await withTaskGroup(of: (flights: [(Extracted, OutlookMail.MailItem)], bookings: [(ExtractedBooking, OutlookMail.MailItem)], failed: [String], error: Error?).self) { group in
                 for b in chunk { group.addTask { await requestResilient(b) } }
                 for await r in group {
@@ -394,6 +402,7 @@ enum MailAI {
                 }
             }
         }
+        try Task.checkCancellation()
         if found.isEmpty && foundBookings.isEmpty, let lastError { throw lastError }
 
         // Only the owner's flights take part in reconciliation (someone else's newer mail must not replace ours)
@@ -411,7 +420,8 @@ enum MailAI {
         day.locale = Locale(identifier: "en_US_POSIX")
         let flights: [FlightCandidate] = latest.values.compactMap { item -> FlightCandidate? in
             let (e, mail) = item
-            guard Self.belongsToOwner(e), let d = day.date(from: e.date),
+            guard Self.belongsToOwner(e), let d = day.date(from: e.date), day.string(from: d) == e.date,
+                  (-1...2).contains(e.arrivalDayOffset),
                   e.flightNumber.uppercased().replacingOccurrences(of: " ", with: "").range(of: "^[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?$", options: .regularExpression) != nil,
                   e.from.range(of: "^[A-Za-z]{3}$", options: .regularExpression) != nil,
                   e.to.range(of: "^[A-Za-z]{3}$", options: .regularExpression) != nil else { return nil }
@@ -447,20 +457,6 @@ enum MailAI {
         let day = DateFormatter()
         day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
-        // every name after the first may be the family name on the booking (Spanish and Latin American names have two)
-        let nameParts = passengerName.lowercased().folding(options: .diacriticInsensitive, locale: nil).split(separator: " ").map(String.init)
-        let surnames = nameParts.count > 1 ? Array(nameParts.dropFirst()) : nameParts
-        // A mail that does not count for the owner – another traveller's booking, or one forwarded without guest
-        // names – is left out before anything is compared: it must not cancel or replace what the owner's own
-        // mails say either.
-        func mine(_ b: ExtractedBooking) -> Bool {
-            if b.guests.isEmpty { return !b.forwarded }
-            if surnames.isEmpty { return true }
-            return b.guests.contains { g in
-                let folded = g.lowercased().folding(options: .diacriticInsensitive, locale: nil)
-                return surnames.contains { folded.contains($0) }
-            }
-        }
         // One booking code can cover several things – the ride out and the ride back, two hotels of one itinerary:
         // the day and the name belong to the key, or the later one would replace the other.
         func key(_ b: ExtractedBooking) -> String {
@@ -475,7 +471,7 @@ enum MailAI {
         var named: [String: Set<String>] = [:]
         // the calendar day as written in the mail, at midnight UTC: read the same in every time zone
         day.timeZone = TimeZone(identifier: "UTC")
-        for item in items where mine(item.0) {
+        for item in items where matchesOwner(item.0.guests, forwarded: item.0.forwarded, owner: passengerName) {
             let b = item.0
             let k = key(b)
             named[item.1.id, default: []].insert(k)

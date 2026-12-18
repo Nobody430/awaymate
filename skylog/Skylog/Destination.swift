@@ -60,7 +60,7 @@ enum Weather {
 
     /// Hourly forecast at a place and time (Open-Meteo, free, ~16 days ahead).
     static func forecast(lat: Double, lon: Double, at date: Date) async throws -> Forecast? {
-        guard date.timeIntervalSinceNow < 15 * 86400, date.timeIntervalSinceNow > -3600 else { return nil }
+        guard abs(lat) <= 90, abs(lon) <= 180, date.timeIntervalSinceNow < 15 * 86400, date.timeIntervalSinceNow > -3600 else { return nil }
         let day = DateFormatter()
         day.locale = Locale(identifier: "en_US_POSIX")
         day.timeZone = TimeZone(identifier: "UTC")
@@ -74,14 +74,21 @@ enum Weather {
             URLQueryItem(name: "start_date", value: day.string(from: date)),
             URLQueryItem(name: "end_date", value: day.string(from: date)),
         ]
-        let (data, _) = try await URLSession.shared.data(from: c.url!)
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+        guard let url = c.url else { return nil }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let hourly = json["hourly"] as? [String: Any],
-              let temps = hourly["temperature_2m"] as? [Double], !temps.isEmpty else { return nil }
-        let hour = min(max(Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "UTC")!, from: date).hour ?? 12, 0), temps.count - 1)
-        let rain = (hourly["precipitation_probability"] as? [Any])?[safe: hour] as? Int
-        let code = (hourly["weather_code"] as? [Int])?[safe: hour] ?? 0
-        return Forecast(temperature: temps[hour], precipitationChance: rain, code: code)
+              let hour = Calendar(identifier: .gregorian).dateComponents(in: day.timeZone, from: date).hour else { return nil }
+        return Self.hourly(hourly, hour: hour)
+    }
+
+    static func hourly(_ values: [String: Any], hour: Int) -> Forecast? {
+        // A missing hour is null. Keep each column's original indices, including after a gap.
+        guard let temp = (values["temperature_2m"] as? [Any])?[safe: hour] as? Double, temp.isFinite,
+              let code = (values["weather_code"] as? [Any])?[safe: hour] as? Int else { return nil }
+        let rain = (values["precipitation_probability"] as? [Any])?[safe: hour] as? Int
+        return Forecast(temperature: temp, precipitationChance: rain, code: code)
     }
 }
 
@@ -104,10 +111,12 @@ enum FX {
     static func perHome(_ currency: String) async throws -> Double? {
         guard let base = home.addingPercentEncoding(withAllowedCharacters: .alphanumerics),
               let url = URL(string: "https://api.coinbase.com/v2/exchange-rates?currency=" + base) else { return nil }
-        let (data, _) = try await URLSession.shared.data(from: url)
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let rates = (json["data"] as? [String: Any])?["rates"] as? [String: Any] else { return nil }
-        return rates[currency].flatMap { Double("\($0)") }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200, base == home,
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rates = (json["data"] as? [String: Any])?["rates"] as? [String: Any],
+              let raw = rates[currency], let rate = Double("\(raw)"), rate.isFinite, rate > 0 else { return nil }
+        return rate
     }
 }
 

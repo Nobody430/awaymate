@@ -1,199 +1,239 @@
 import Foundation
 import EventKit
 import CryptoKit
+import SwiftUI
 
-/// Writes upcoming flights (and hotel stays) into the iPhone calendar and keeps them up to date.
+/// The entire selection of fields allowed into a potentially shared calendar.
+struct CalendarEntry {
+    let key: String
+    let title: String
+    let start: Date
+    let end: Date
+    let timeZone: TimeZone?
+    let location: String
+    let notes: String?
+
+    init(_ f: Flight, departure: Date, arrival: Date) {
+        key = f.id.uuidString
+        title = "✈️ \(f.number) \(f.departure.code) → \(f.arrival.code)"
+        start = departure
+        end = arrival
+        timeZone = f.departure.tz
+        location = f.departure.name ?? f.departure.code
+        var lines = [String(localized: "Abflug \(Fmt.time(departure, f.departure.tz)) (\(f.departure.displayCity)), Ankunft \(Fmt.time(arrival, f.arrival.tz)) (\(f.arrival.displayCity)) – Ortszeiten")]
+        if let t = f.departure.terminal { lines.append(String(localized: "Terminal \(t)")) }
+        if let g = f.departure.gate { lines.append(String(localized: "Gate \(g)")) }
+        notes = lines.joined(separator: "\n")
+    }
+
+    init(_ b: TravelBooking) {
+        key = "booking-" + b.id.uuidString
+        title = "🏨 \(b.name)"
+        start = b.startDay
+        end = b.endDay
+        timeZone = nil
+        location = b.address.isEmpty ? b.city : b.address
+        notes = nil
+    }
+
+    private static func digest(_ value: String) -> String {
+        SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Stable for the same record across devices. A title, time or cached EventKit ID alone is never proof.
+    private static func marker(for key: String) -> URL {
+        URL(string: "awaymate://calendar/" + digest(key))!
+    }
+    var marker: URL { Self.marker(for: key) }
+
+    static func owns(_ url: URL?, key: String, calendar: String?, destination: String) -> Bool {
+        !destination.isEmpty && calendar == destination && url == marker(for: key)
+    }
+
+    var fingerprint: String {
+        Self.digest([title, String(start.timeIntervalSince1970), String(end.timeIntervalSince1970),
+                     timeZone?.identifier ?? "", location, notes ?? ""].joined(separator: "\u{1F}"))
+    }
+}
+
 @MainActor
 enum CalendarSync {
     static var enabled: Bool { UserDefaults.standard.bool(forKey: "calendarSync") }
     private static let store = EKEventStore()
-
+    private static var destination: String {
+        get { UserDefaults.standard.string(forKey: "calendarDestination") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "calendarDestination") }
+    }
     private static var map: [String: String] {
         get { UserDefaults.standard.dictionary(forKey: "calendarEvents") as? [String: String] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: "calendarEvents") }
     }
-
-    /// Asks for calendar access; returns false if the user declined.
-    static func requestAccess() async -> Bool {
-        (try? await store.requestFullAccessToEvents()) ?? false
-    }
-
-    /// What this device last wrote into each entry, as a fingerprint (see `sync`).
     private static var said: [String: String] {
         get { UserDefaults.standard.dictionary(forKey: "calendarWritten") as? [String: String] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: "calendarWritten") }
     }
-    private static func fingerprint(_ parts: [String]) -> String {
-        SHA256.hash(data: Data(parts.joined(separator: "\u{1F}").utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+    private static var looked: Date?
+    static let accessChanged = Notification.Name("calendarAccessChanged")
+
+    static func requestAccess() async -> Bool {
+        let granted = (try? await store.requestFullAccessToEvents()) ?? false
+        NotificationCenter.default.post(name: accessChanged, object: nil)
+        return granted
     }
 
-    /// When the calendar was last searched for entries of another device (see `written`).
-    private static var looked: Date?
+    static var choices: [EKCalendar] {
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return [] }
+        return store.calendars(for: .event).filter(\.allowsContentModifications)
+    }
 
-    /// What is in the calendar and looks like an entry of Awaymate (by the title), by title. Another of the owner's
-    /// devices may write the same flights and stays into the same calendar – iCloud carries its entries here – and
-    /// this is how they are found: the list of this device's own entries knows nothing of them.
-    /// Only the calendar this device writes to is looked at: an entry in another one – the calendar of a fellow
-    /// traveller that is shared with this phone – belongs to someone else and is neither taken over nor touched.
-    private static func written(until end: Date, in calendar: EKCalendar) -> [String: [EKEvent]] {
+    static func select(_ id: String) async {
+        guard enabled, id != destination, id.isEmpty || choices.contains(where: { $0.calendarIdentifier == id }) else { return }
+        removeAll()
+        destination = id
+        await sync(FlightStore.shared.flights, bookings: BookingStore.shared.bookings)
+    }
+
+    private static func owned(_ event: EKEvent, key: String) -> Bool {
+        event.calendar?.allowsContentModifications == true && !event.hasRecurrenceRules && !event.hasAttendees &&
+            CalendarEntry.owns(event.url, key: key, calendar: event.calendar?.calendarIdentifier, destination: destination)
+    }
+
+    private static func existing(_ id: String?, key: String) -> EKEvent? {
+        guard let id, let event = store.event(withIdentifier: id), owned(event, key: key) else { return nil }
+        return event
+    }
+
+    private static func failed() {
+        PersistenceFailure.warn(String(localized: "Der Kalender konnte nicht vollständig aktualisiert werden. Prüfe deine Termine und die Kalenderfreigabe."))
+    }
+
+    /// Only look for marked copies in the chosen calendar. Another device might have written them first.
+    private static func written(until end: Date, in calendar: EKCalendar) -> [URL: [EKEvent]] {
         let from = Date().addingTimeInterval(-3 * 86400)
-        // (the calendar looks at four years at most in one go)
         let to = min(max(end, from).addingTimeInterval(2 * 86400), from.addingTimeInterval(4 * 365 * 86400))
-        var found: [String: [EKEvent]] = [:]
-        for e in store.events(matching: store.predicateForEvents(withStart: from, end: to, calendars: nil)) {
-            guard let title = e.title, title.hasPrefix("✈️ ") || title.hasPrefix("🏨 "),
-                  e.calendar?.allowsContentModifications == true,
-                  e.calendar?.calendarIdentifier == calendar.calendarIdentifier else { continue }
-            found[title, default: []].append(e)
+        let predicate = store.predicateForEvents(withStart: from, end: to, calendars: [calendar])
+        var found: [URL: [EKEvent]] = [:]
+        for event in store.events(matching: predicate) {
+            guard let url = event.url, url.scheme == "awaymate", url.host == "calendar" else { continue }
+            found[url, default: []].append(event)
         }
         return found
     }
 
-    /// Of several entries that say the same thing, the one this device goes by: the one with the smallest identifier
-    /// the calendar service gave it. That identifier is the same on every device, so all of them settle on the same
-    /// entry. A device only ever removes the entry it wrote itself (`own`), when another one is the one to keep –
-    /// never somebody else's: two devices cannot delete each other's entries in turn, and an entry of another
-    /// person in a shared calendar stays.
-    private static func settle(_ own: EKEvent?, _ twins: [EKEvent]) -> (keep: EKEvent?, removed: String?) {
-        var all = twins
-        if let own, !all.contains(where: { $0.eventIdentifier == own.eventIdentifier }) { all.append(own) }
-        func rank(_ e: EKEvent) -> String { e.calendarItemExternalIdentifier ?? e.eventIdentifier ?? "" }
-        guard let keep = all.min(by: { rank($0) < rank($1) }) else { return (nil, nil) }
-        guard let own, let mine = own.eventIdentifier, mine != keep.eventIdentifier else { return (keep, nil) }
-        // (when it cannot be removed, this device stays with its own entry)
-        guard (try? store.remove(own, span: .thisEvent)) != nil else { return (own, nil) }
-        return (keep, mine)
-    }
-
     static func sync(_ flights: [Flight], bookings: [TravelBooking]) async {
-        guard enabled, EKEventStore.authorizationStatus(for: .event) == .fullAccess,
-              let calendar = store.defaultCalendarForNewEvents else { return }
+        guard enabled, !destination.isEmpty, !StoreLock.waiting,
+              let calendar = choices.first(where: { $0.calendarIdentifier == destination }) else { return }
         var ids = map
-        var alive: Set<String> = []
         var wrote = said
-        let ahead = flights.filter { f in
-            guard !f.isPast, f.normalizedStatus != .canceled, let dep = f.departure.best, let arr = f.arrival.best else { return false }
-            return arr > dep
+        var entries = flights.compactMap { f -> CalendarEntry? in
+            guard !f.isPast, f.normalizedStatus != .canceled, let dep = f.departure.best,
+                  let arr = f.arrival.best, arr > dep else { return nil }
+            return CalendarEntry(f, departure: dep, arrival: arr)
         }
-        let stays = bookings.filter { $0.kind == .hotel && !$0.cancelled && $0.endDay > Date().addingTimeInterval(-86400) }
-        // Two devices, one calendar: before this device writes an entry it takes the one that is there already
-        // (same title, same start), and where it wrote a second one before, it removes its own. The calendar is
-        // searched when an entry of this device is missing, and otherwise every ten minutes – not with every refresh.
-        let missing = ahead.contains { f in ids[f.id.uuidString].flatMap { store.event(withIdentifier: $0) } == nil }
-            || stays.contains { b in ids["booking-" + b.id.uuidString].flatMap { store.event(withIdentifier: $0) } == nil }
-        var others: [String: [EKEvent]] = [:]
+        for b in bookings where b.kind == .hotel && !b.cancelled && b.endDay > Date().addingTimeInterval(-86400) {
+            entries.append(CalendarEntry(b))
+        }
+        let missing = entries.contains { existing(ids[$0.key], key: $0.key) == nil }
+        var others: [URL: [EKEvent]] = [:]
         if missing || looked.map({ Date().timeIntervalSince($0) > 600 }) ?? true {
-            let last = (ahead.compactMap { $0.arrival.best } + stays.map(\.endDay)).max() ?? Date()
-            others = written(until: last, in: calendar)
+            others = written(until: entries.map(\.end).max() ?? Date(), in: calendar)
             looked = Date()
         }
-        // which entry belongs to which flight or stay here, and what was removed in this run
-        var owner: [String: String] = [:]
-        for (key, id) in ids { owner[id] = key }
-        var gone: Set<String> = []
 
-        for f in ahead {
-            guard let dep = f.departure.best, let arr = f.arrival.best, arr > dep else { continue }
-            let key = f.id.uuidString
-            alive.insert(key)
-            let title = "✈️ \(f.number) \(f.departure.code) → \(f.arrival.code)"
-            let twins = (others[title] ?? []).filter { e in
-                guard !e.isAllDay, let start = e.startDate, let id = e.eventIdentifier, !gone.contains(id) else { return false }
-                return abs(start.timeIntervalSince(dep)) < 60 && (owner[id] ?? key) == key
+        var alive = Set<String>()
+        for entry in entries {
+            let key = entry.key
+            guard alive.insert(key).inserted else { continue }
+            let before = existing(ids[key], key: key)
+            var twins = (others[entry.marker] ?? []).filter { owned($0, key: key) }
+            if let before, !twins.contains(where: { $0.eventIdentifier == before.eventIdentifier }) { twins.append(before) }
+            // Devices agree on the same copy. Only remove a duplicate that we also tracked locally.
+            func rank(_ e: EKEvent) -> String { e.calendarItemExternalIdentifier ?? e.eventIdentifier ?? "" }
+            var keep = twins.min { rank($0) < rank($1) }
+            if let before, let keepID = keep?.eventIdentifier, before.eventIdentifier != keepID {
+                do { try store.remove(before, span: .thisEvent) }
+                catch { failed(); keep = before }
             }
-            let before = ids[key].flatMap { store.event(withIdentifier: $0) }
-            let settled = settle(before, twins)
-            if let removed = settled.removed { gone.insert(removed) }
-            if let id = settled.keep?.eventIdentifier { ids[key] = id; owner[id] = key }
-            let event = settled.keep ?? EKEvent(eventStore: store)
-            var notes = [String(localized: "Abflug \(Fmt.time(dep, f.departure.tz)) (\(f.departure.displayCity)), Ankunft \(Fmt.time(arr, f.arrival.tz)) (\(f.arrival.displayCity)) – Ortszeiten")]
-            if let t = f.departure.terminal { notes.append(String(localized: "Terminal \(t)")) }
-            if let g = f.departure.gate { notes.append(String(localized: "Gate \(g)")) }
-            if !f.seat.isEmpty { notes.append(String(localized: "Sitz \(f.seat)")) }
-            if !f.notes.isEmpty { notes.append(f.notes) }
-            let text = notes.joined(separator: "\n")
-            let wish = fingerprint([title, String(dep.timeIntervalSince1970), String(arr.timeIntervalSince1970), text])
-            if event.title == title, event.startDate == dep, event.endDate == arr, event.notes == text {
-                wrote[key] = wish
+            // Some providers discard URL fields. Never replace such an event on each refresh.
+            if keep == nil, let id = ids[key], store.event(withIdentifier: id) != nil {
+                failed()
                 continue
             }
-            // An entry just taken over from another device is taken as it is. And an entry that someone else changed
-            // since this device last wrote it – another device that knows more or less, or the traveller by hand –
-            // is left alone as long as nothing changed here: two devices must not overwrite each other in turn.
-            if settled.keep != nil, before == nil || wrote[key] == wish {
+            let wish = entry.fingerprint
+            if let id = keep?.eventIdentifier {
+                ids[key] = id
+                // Leave changes made by hand or by another device alone until our data changes.
+                if before == nil || wrote[key] == wish {
+                    wrote[key] = wish
+                    continue
+                }
+            }
+            let event = keep ?? EKEvent(eventStore: store)
+            if keep == nil { event.calendar = calendar }
+            event.url = entry.marker
+            event.title = entry.title
+            event.isAllDay = entry.timeZone == nil
+            event.timeZone = entry.timeZone
+            event.startDate = entry.start
+            event.endDate = entry.end
+            event.location = entry.location
+            event.notes = entry.notes
+            do {
+                try store.save(event, span: .thisEvent)
+                ids[key] = event.eventIdentifier
                 wrote[key] = wish
-                continue
-            }
-            event.calendar = event.calendar ?? calendar
-            event.title = title
-            event.startDate = dep
-            event.endDate = arr
-            event.timeZone = f.departure.tz
-            event.location = f.departure.name ?? f.departure.code
-            event.notes = text
-            if (try? store.save(event, span: .thisEvent)) != nil, let id = event.eventIdentifier {
-                ids[key] = id; owner[id] = key; wrote[key] = wish
-            }
+            } catch { failed() }
         }
 
-        for b in stays {
-            let key = "booking-" + b.id.uuidString
-            alive.insert(key)
-            let title = "🏨 \(b.name)"
-            let twins = (others[title] ?? []).filter { e in
-                guard e.isAllDay, let start = e.startDate, let id = e.eventIdentifier, !gone.contains(id) else { return false }
-                return Calendar.current.isDate(start, inSameDayAs: b.startDay) && (owner[id] ?? key) == key
-            }
-            let before = ids[key].flatMap { store.event(withIdentifier: $0) }
-            let settled = settle(before, twins)
-            if let removed = settled.removed { gone.insert(removed) }
-            if let id = settled.keep?.eventIdentifier { ids[key] = id; owner[id] = key }
-            let event = settled.keep ?? EKEvent(eventStore: store)
-            let place = b.address.isEmpty ? b.city : b.address
-            let notes: String? = b.bookingReference.isEmpty ? nil : String(localized: "Buchung \(b.bookingReference)")
-            let wish = fingerprint([title, String(TravelBooking.dayIndex(b.start)), String(TravelBooking.dayIndex(b.end)), place, notes ?? ""])
-            // Unchanged only when the last day, the place and the notes are the same too: a stay that was extended
-            // (one more camper night) or moved must reach the calendar. The calendar keeps whole days for an all-day
-            // entry and need not hand back the exact moment that was written, so the end is compared by its day.
-            if event.title == title, event.startDate == b.startDay, event.isAllDay,
-               let end = event.endDate, Calendar.current.isDate(end, inSameDayAs: b.endDay),
-               (event.location ?? "") == place, (event.notes ?? "") == (notes ?? "") {
-                wrote[key] = wish
-                continue
-            }
-            // (taken over or changed by someone else: left alone, as for the flights above)
-            if settled.keep != nil, before == nil || wrote[key] == wish {
-                wrote[key] = wish
-                continue
-            }
-            event.calendar = event.calendar ?? calendar
-            event.title = title
-            event.isAllDay = true
-            event.startDate = b.startDay
-            event.endDate = b.endDay
-            event.location = place
-            event.notes = notes
-            if (try? store.save(event, span: .thisEvent)) != nil, let id = event.eventIdentifier {
-                ids[key] = id; owner[id] = key; wrote[key] = wish
-            }
-        }
-
-        // deleted or cancelled flights disappear from the calendar again
         for (key, id) in ids where !alive.contains(key) {
-            if let e = store.event(withIdentifier: id), e.endDate > Date() { try? store.remove(e, span: .thisEvent) }
+            if let event = existing(id, key: key), let end = event.endDate, end > Date() {
+                do { try store.remove(event, span: .thisEvent) }
+                catch { failed(); continue }
+            }
             ids[key] = nil
         }
-        map = ids
+        if ids != map { map = ids }
         wrote = wrote.filter { alive.contains($0.key) }
         if wrote != said { said = wrote }
     }
 
-    /// Removes everything Awaymate put into the calendar (when the option is switched off).
     static func removeAll() {
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return }
-        for id in map.values { if let e = store.event(withIdentifier: id) { try? store.remove(e, span: .thisEvent) } }
+        if !destination.isEmpty, !map.isEmpty {
+            if EKEventStore.authorizationStatus(for: .event) == .fullAccess {
+                for (key, id) in map {
+                    guard let event = existing(id, key: key) else { continue }
+                    do { try store.remove(event, span: .thisEvent) }
+                    catch { failed() }
+                }
+            } else { failed() }
+        }
         map = [:]
         said = [:]
+        destination = ""
+        looked = nil
+    }
+}
+
+struct CalendarDestinationPicker: View {
+    @AppStorage("calendarDestination") private var destination = ""
+    @State private var calendars: [EKCalendar] = []
+
+    var body: some View {
+        Picker("Zielkalender", selection: Binding(get: {
+            calendars.contains(where: { $0.calendarIdentifier == destination }) ? destination : ""
+        }, set: { id in
+            Task { await CalendarSync.select(id) }
+        })) {
+            Text("Kalender auswählen").tag("")
+            ForEach(calendars, id: \.calendarIdentifier) { calendar in
+                Text(verbatim: "\(calendar.title ?? "") · \(calendar.source?.title ?? "")").tag(calendar.calendarIdentifier as String)
+            }
+        }
+        .onAppear { calendars = CalendarSync.choices }
+        .onReceive(NotificationCenter.default.publisher(for: CalendarSync.accessChanged)) { _ in calendars = CalendarSync.choices }
+        .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in calendars = CalendarSync.choices }
+        Text("Wer den Kalender sieht, sieht auch Reisezeiten und Orte. Notizen und Buchungscodes bleiben privat. Prüfe ältere Einträge selbst, da sie noch solche Angaben enthalten können.")
+            .font(.caption).foregroundStyle(.secondary)
     }
 }
 
@@ -229,7 +269,7 @@ enum CalendarImport {
             let predicate = store.predicateForEvents(withStart: from, end: to, calendars: nil)
             for event in store.events(matching: predicate) {
                 // skip all-day entries and the ones Awaymate wrote itself
-                guard !event.isAllDay, let id = event.eventIdentifier, !ownEvents.contains(id),
+                guard !(event.url?.scheme == "awaymate" && event.url?.host == "calendar"), !event.isAllDay, let id = event.eventIdentifier, !ownEvents.contains(id),
                       let title = event.title, let start = event.startDate else { continue }
                 let text = [title, event.location ?? "", event.notes ?? ""].joined(separator: "\n")
                 let range = NSRange(text.startIndex..., in: text)

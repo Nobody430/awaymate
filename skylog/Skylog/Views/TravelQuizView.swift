@@ -31,7 +31,7 @@ struct TravelQuizView: View {
                 } header: {
                     Text("Frage \(step + 1) von \(questions.count)")
                 } footer: {
-                    Text("Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt.")
+                    Text("Du kannst jede Frage leer lassen. Nur mit Profilabgleich gelangen deine Antworten auf deinen Server. Ein verbundener Assistent kann sie dort lesen, wenn „Persönliches mitgeben“ aktiv ist.")
                     Text("Gesprochenes wandelt das iPhone selbst in Text um, wenn es das für deine Sprache kann. Sonst hilft Apples Spracherkennung dabei, und die Aufnahme geht dafür an Apple.")
                 }
                 Section {
@@ -146,7 +146,7 @@ struct TravelQuizView: View {
         }
         stored.append(TravelProfile.Essential(name: name, category: PackCategory.guess(name).rawValue, perDay: false))
         TravelProfile.essentials = stored
-        essentials = stored
-        newEssential = ""
+        essentials = TravelProfile.essentials
+        if essentials == stored { newEssential = "" }
     }
 }

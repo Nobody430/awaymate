@@ -61,7 +61,7 @@ enum AeroDataBox {
         }
 
         let began = Date()
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         DiagLog.detail("netz", "AeroDataBox \(path) → \(code), \(data.count) Bytes, \(Int(Date().timeIntervalSince(began) * 1000)) ms")
@@ -195,7 +195,7 @@ enum OpenSky {
         guard let url = URL(string: "https://opensky-network.org/api/states/all?icao24=\(icao24.lowercased())") else { return nil }
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let states = obj["states"] as? [[Any]],

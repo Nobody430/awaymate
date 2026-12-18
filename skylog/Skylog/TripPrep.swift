@@ -86,7 +86,7 @@ enum ChecklistPDF {
     static func make(title: String, subtitle: String, groups: [(title: String, items: [PackItem])], days: Int) -> URL? {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let margin: CGFloat = 48
-        let url = URL.temporaryDirectory.appending(path: title.replacingOccurrences(of: "/", with: "-") + ".pdf")
+        guard let url = try? TripExport.url(title: title, suffix: "pdf") else { return nil }
         let ink = UIColor.black, grey = UIColor(white: 0.4, alpha: 1)
         do {
             try UIGraphicsPDFRenderer(bounds: page).writePDF(to: url) { ctx in
@@ -165,7 +165,7 @@ enum AssistantConnector {
     /// Stores the setting and tells the server. `password`: nil keeps the current one. `revoke`: every assistant
     /// has to sign in again. Returns nil when the server took it, otherwise what went wrong.
     static func set(on: Bool, write: Bool, codes: Bool, password new: String? = nil, revoke: Bool = false) async -> String? {
-        if let new { Keychain.set(new, for: "mcpPassword") }
+        if let new, !Keychain.set(new, for: "mcpPassword") { return PersistenceFailure.keychainMessage }
         defaults.set(on, forKey: "mcpEnabled")
         defaults.set(write, forKey: "mcpWrite")
         defaults.set(codes, forKey: "mcpCodes")
@@ -178,21 +178,45 @@ enum AssistantConnector {
     /// The password only travels when it is set or changed.
     static var serverState: [String: Any]? {
         guard defaults.object(forKey: "mcpEnabled") != nil else { return nil }
-        return ["on": enabled, "write": mayWrite, "codes": shareCodes, "changedAt": defaults.double(forKey: "mcpChangedAt")]
+        // A temporarily locked keychain is not a request to deactivate the connector on every device.
+        let on = defaults.bool(forKey: "mcpEnabled")
+        guard !on || enabled else { return nil }
+        return ["on": on, "write": mayWrite, "codes": shareCodes, "changedAt": defaults.double(forKey: "mcpChangedAt")]
+    }
+
+    static func replyError(_ data: Data, requestedOn: Bool) -> String? {
+        struct Reply: Decodable {
+            let ok, applied, on, needsPassword: Bool
+        }
+        let unexpected = String(localized: "Unerwartete Antwort vom Server.")
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: data), reply.ok else { return unexpected }
+        guard reply.applied else {
+            return String(localized: "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.")
+        }
+        if requestedOn, reply.needsPassword {
+            return String(localized: "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.")
+        }
+        return reply.on == requestedOn ? nil : unexpected
     }
 
     /// Sends the setting on its own (not with the flight sync, which needs notifications to be allowed).
     @discardableResult
     static func send(password: String? = nil, revoke: Bool = false) async -> String? {
         defaults.set(false, forKey: "mcpConfirmed")
+        if revoke { defaults.set(true, forKey: "mcpRevokePending") }
         // the connector password only ever goes to the own server, never to one a guest was invited to
         guard PushClient.isOwner, var state = serverState, let url = PushClient.endpoint("/mcp-config") else { return String(localized: "Kein Server eingerichtet.") }
         // the server has the password only as a fingerprint; send it again whenever the connector is on, so a server
         // that was set up anew knows it as well
-        if enabled { state["password"] = password ?? Self.password }
+        let requestedOn = state["on"] as? Bool == true
+        let changedAt = defaults.double(forKey: "mcpChangedAt")
+        if requestedOn {
+            let secret = password ?? Self.password
+            guard secret.count >= minimumLength, secret.utf16.count <= maximumLength else { return PersistenceFailure.keychainMessage }
+            state["password"] = secret
+        }
         // "sign everyone out" stays asked for until the server has taken it: a second try after a failed one used to
         // go out without it, succeeded – and nobody was signed out
-        if revoke { defaults.set(true, forKey: "mcpRevokePending") }
         let revoking = defaults.bool(forKey: "mcpRevokePending")
         if revoking { state["revoke"] = true }
         var request = URLRequest(url: url)
@@ -202,22 +226,18 @@ enum AssistantConnector {
         request.setValue("Bearer \(PushClient.serverToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = try? JSONSerialization.data(withJSONObject: state)
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-            let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-            // another device changed the setting later: the server kept that one
-            if code == 200, json?["applied"] as? Bool == false {
-                return String(localized: "Auf einem anderen Gerät wurde der Connector später geändert. Schalte ihn hier nochmals um, damit diese Einstellung gilt.")
-            }
             guard code == 200 else {
                 return code == 404 || code == 400 ? String(localized: "Dein Server kennt den Connector noch nicht. Er muss zuerst aktualisiert werden.")
                     : String(localized: "Der Server hat die Einstellung nicht angenommen (Fehler \(code)).")
             }
-            if revoking { defaults.removeObject(forKey: "mcpRevokePending") }
-            // switched on, but the server holds no password for it: nobody could sign in
-            if enabled, json?["needsPassword"] as? Bool == true {
-                return String(localized: "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.")
+            guard changedAt == defaults.double(forKey: "mcpChangedAt"),
+                  PushClient.isOwner, PushClient.endpoint("/mcp-config") == url else {
+                return String(localized: "Unerwartete Antwort vom Server.")
             }
+            if let problem = replyError(data, requestedOn: requestedOn) { return problem }
+            if revoking { defaults.removeObject(forKey: "mcpRevokePending") }
             defaults.set(true, forKey: "mcpConfirmed")
             return nil
         } catch {
@@ -231,16 +251,25 @@ enum AssistantConnector {
 /// Three days before a trip: what is still open on the packing list and the checklist for home.
 @MainActor
 enum TripReminders {
+    private static var pending: Task<Void, Never>?
+
     static func schedule(_ trips: [Trip]) {
+        let previous = pending
+        previous?.cancel()
         let center = UNUserNotificationCenter.current()
         let wanted = Settings.reminders
-        Task {
+        pending = Task {
+            // Finish any notification already being added before taking the list to clear.
+            await previous?.value
+            guard !Task.isCancelled else { return }
             // also the reminders of trips that no longer exist (deleted here or on another device)
             let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("trip-") }
+            guard !Task.isCancelled else { return }
             center.removePendingNotificationRequests(withIdentifiers: old)
             guard wanted else { return }
             let cal = Calendar.current
             for trip in trips {
+                guard !Task.isCancelled else { return }
                 let pack = trip.packing.filter { !$0.done }.count, prep = (trip.prep ?? []).filter { !$0.done }.count
                 guard pack + prep > 0,
                       let day = cal.date(byAdding: .day, value: -3, to: trip.startDay),

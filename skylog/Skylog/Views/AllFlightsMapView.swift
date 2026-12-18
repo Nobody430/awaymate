@@ -28,6 +28,7 @@ enum Scratched {
 /// themselves; any other country is marked with a tap. Part of the statistics.
 struct ScratchMap: View {
     let flights: [Flight]
+    let stays: [TravelBooking]
     @State private var picked: String?
     @State private var byHand = Scratched.countries
     @State private var importing = false
@@ -35,11 +36,11 @@ struct ScratchMap: View {
 
     var body: some View {
         let stats = FlightStats(flights: flights)
-        let stays = BookingStore.shared.bookings.filter { !$0.cancelled && $0.lat != nil && $0.lon != nil }
+        let stays = self.stays.filter { $0.lat != nil && $0.lon != nil }
         let places = stays.map { CLLocationCoordinate2D(latitude: $0.lat ?? 0, longitude: $0.lon ?? 0) }
-        let known = stats.countries.union(stays.compactMap { $0.country?.uppercased() })
+        let known = stats.countries.union(stays.compactMap { Countries.code($0.country) })
         let visited = known.union(byHand)
-        let share = "\(visited.count * 100 / 195) %"
+        let share = "\(min(100, visited.count * 100 / 195)) %"
         let continents = Set(visited.compactMap { FlightStats.continents[$0] }).count
         VStack(alignment: .leading, spacing: 0) {
             DotWorldMap(lit: visited, routes: DotWorldMap.routes(flights), airports: DotWorldMap.airports(flights), places: places,

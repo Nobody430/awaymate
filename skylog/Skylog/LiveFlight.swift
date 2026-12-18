@@ -149,19 +149,20 @@ enum LiveFlight {
 
     /// Publishes upcoming flights for the home screen widget.
     static func publish(_ flights: [Flight]) {
-        let list = flights.filter { !$0.isPast }.prefix(5).compactMap { f -> WidgetFlight? in
+        let list = Array(flights.lazy.filter { !$0.isPast }.compactMap { f -> WidgetFlight? in
             guard let dep = f.departure.best, let arr = f.arrival.best else { return nil }
             return WidgetFlight(id: f.id.uuidString, number: f.number, from: f.departure.code, to: f.arrival.code,
                                 fromCity: f.departure.displayCity, toCity: f.arrival.displayCity,
                                 departure: dep, arrival: arr, gate: f.departure.gate, terminal: f.departure.terminal,
                                 status: f.normalizedStatus.label, delayMinutes: max(0, f.departure.delayMinutes ?? 0),
-                                checkIn: f.isInAir || f.departure.runway != nil ? nil : f.departure.checkInDesk)
-        }
+                                checkIn: f.isInAir || f.departure.runway != nil ? nil : f.departure.checkInDesk,
+                                fromTZ: f.departure.tz.identifier, toTZ: f.arrival.tz.identifier)
+        }.prefix(5))
         // Widget reloads are budgeted by iOS – only reload when something visible changed
-        let data = try? JSONEncoder().encode(Array(list))
+        let data = try? JSONEncoder().encode(list)
         guard data != lastPublished else { return }
         lastPublished = data
-        SharedStore.write(Array(list))
+        SharedStore.write(list)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

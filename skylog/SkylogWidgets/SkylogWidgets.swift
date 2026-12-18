@@ -56,7 +56,7 @@ struct NextFlightView: View {
         if family == .accessoryInline {
             // one line above the clock
             if let f = entry.flight {
-                let line = " \(f.number) \(f.from)→\(f.to) \(f.departure.formatted(date: .omitted, time: .shortened))" + (f.gate.map { " · \($0)" } ?? "")
+                let line = " \(f.number) \(f.from)→\(f.to) \(f.departureTime)" + (f.gate.map { " · \($0)" } ?? "")
                 Text(Image(systemName: "airplane")) + Text(line)
             } else {
                 Text(Image(systemName: "airplane")) + Text(" Kein Flug geplant")
@@ -69,7 +69,7 @@ struct NextFlightView: View {
                     if f.departure > entry.date {
                         Text("Abflug \(f.departure, style: .relative)").font(.caption).lineLimit(1)
                     } else {
-                        Text("Landung \(f.arrival.formatted(date: .omitted, time: .shortened))").font(.caption)
+                        Text("Landung \(f.arrivalTime)").font(.caption)
                     }
                     Text([f.delayMinutes >= 5 ? String(localized: "+\(f.delayMinutes) Min") : f.status, f.terminal.map { String(localized: "T\($0)") }, f.gate.map { String(localized: "Gate \($0)") }]
                         .compactMap { $0 }.joined(separator: " · "))
@@ -105,7 +105,7 @@ struct NextFlightView: View {
                 }
                 if family != .systemSmall {
                     HStack {
-                        Text("\(f.departure.formatted(date: .abbreviated, time: .shortened))")
+                        Text(f.departureDateAndTime)
                         Spacer()
                         if let c = f.checkIn, f.departure > entry.date { Text("Check-in \(c)") }
                         if let t = f.terminal { Text("T\(t)") }
@@ -424,6 +424,7 @@ struct LockScreenFlightView: View {
 /// "Pünktlich" / "49 Min. später" / "16 Min. früher"
 func delayText(_ minutes: Int) -> String {
     if minutes >= 5 { return String(localized: "\(minutes) Min. später") }
+    if minutes == Int.min { return "–" }
     if minutes <= -5 { return String(localized: "\(-minutes) Min. früher") }
     return String(localized: "Pünktlich")
 }

@@ -125,16 +125,21 @@ enum Compensation {
             // name, address and bank details: kept in the keychain (what an older build left in the settings is moved over)
             get {
                 let d = UserDefaults.standard
-                if let old = d.data(forKey: "claimant"), let text = String(data: old, encoding: .utf8) {
-                    Secrets.set(text, for: "claimantData")
-                    if Secrets.get("claimantData") == text { d.removeObject(forKey: "claimant") }
+                let saved = Secrets.get("claimantData")
+                if let current = try? JSONDecoder().decode(Claimant.self, from: Data(saved.utf8)) {
+                    d.removeObject(forKey: "claimant")
+                    return current
                 }
-                let text = Secrets.get("claimantData")
-                return (try? JSONDecoder().decode(Claimant.self, from: Data(text.utf8))) ?? Claimant()
+                guard saved.isEmpty, let old = d.data(forKey: "claimant"),
+                      let legacy = try? JSONDecoder().decode(Claimant.self, from: old) else { return Claimant() }
+                if Secrets.readable("claimantData"), Secrets.set(String(decoding: old, as: UTF8.self), for: "claimantData") {
+                    d.removeObject(forKey: "claimant")
+                }
+                return legacy
             }
             set {
-                let text = (try? JSONEncoder().encode(newValue)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-                Secrets.set(text, for: "claimantData")
+                guard let data = try? JSONEncoder().encode(newValue),
+                      Secrets.set(String(decoding: data, as: UTF8.self), for: "claimantData") else { return }
                 UserDefaults.standard.removeObject(forKey: "claimant")
             }
         }

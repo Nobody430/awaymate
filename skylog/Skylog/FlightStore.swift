@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import Observation
 
 @MainActor
@@ -10,8 +11,9 @@ final class FlightStore {
     var isRefreshing = false
     var lastError: String?
 
-    private let fileURL = URL.documentsDirectory.appending(path: "flights.json")
-    private let pendingURL = URL.documentsDirectory.appending(path: "pending.json")
+    private let fileURL: URL
+    private let pendingURL: URL
+    @ObservationIgnored private var pendingWritable = true
 
     /// Flights found in new mails, waiting for the user's confirmation.
     private(set) var pending: [Flight] = []
@@ -30,22 +32,16 @@ final class FlightStore {
         let k = Self.key(f)
         guard !ignoredKeys.contains(k), !pending.contains(where: { Self.key($0) == k }),
               !flights.contains(where: { Self.key($0) == k }) else { return false }
-        pending.append(f)
-        savePending()
-        return true
+        return savePending(pending + [f])
     }
 
     func acceptPending(_ id: UUID) {
-        guard let i = pending.firstIndex(where: { $0.id == id }) else { return }
-        var f = pending.remove(at: i)
-        savePending()
-        // a re-booking replaces the old flight
+        guard var f = pending.first(where: { $0.id == id }) else { return }
         let replaced = f.replacesID
-        if let old = replaced { delete([old], dismiss: false) }
         f.replacesID = nil
-        add(f)
-        // … and takes its documents along
-        if let replaced, let now = flights.first(where: { Self.isSameFlight($0, f) }) { FlightDocs.move(from: replaced, to: now.id) }
+        // Persist the flight before consuming its suggestion. Retrying the same suggestion is idempotent.
+        let saved = replaced.map { rebook(f, replacing: $0) } ?? add(f)
+        if saved { savePending(pending.filter { $0.id != id }) }
     }
 
     /// Stored upcoming flight that a new flight from a re-booking mail replaces:
@@ -55,7 +51,7 @@ final class FlightStore {
         guard let ref = new.bookingReference?.uppercased(), ref.count >= 5 else { return nil }
         return flights.first { old in
             let inNotes = old.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == ref }
-            guard !old.isPast, old.bookingReference?.uppercased() == ref || inNotes, !Self.isSameFlight(old, new),
+            guard !old.isPast, old.bookingReference?.uppercased() == ref || ((old.bookingReference ?? "").isEmpty && inNotes), !Self.isSameFlight(old, new),
                   !stillBooked.contains(Self.normalizedNumber(old.number) + "|" + old.date) else { return false }
             let days = abs(old.sortDate.timeIntervalSince(new.sortDate)) / 86400
             let sameFrom = old.departure.code == new.departure.code, sameTo = old.arrival.code == new.arrival.code
@@ -70,7 +66,7 @@ final class FlightStore {
         merged.first { new in
             guard known[new.id] == nil, let ref = new.bookingReference?.uppercased(), ref.count >= 5 else { return false }
             let inNotes = old.notes.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == ref }
-            guard old.bookingReference?.uppercased() == ref || inNotes else { return false }
+            guard old.bookingReference?.uppercased() == ref || ((old.bookingReference ?? "").isEmpty && inNotes) else { return false }
             let days = abs(old.sortDate.timeIntervalSince(new.sortDate)) / 86400
             let sameFrom = old.departure.code == new.departure.code, sameTo = old.arrival.code == new.arrival.code
             return (sameFrom && sameTo && days <= 3) || ((sameFrom || sameTo) && days <= 2)
@@ -108,12 +104,12 @@ final class FlightStore {
               !Self.isThroughFlight(f, next),          // the same plane flies on – no connection to miss
               let layover = Self.layoverMinutes(f, next), let planned = f.arrival.scheduled.flatMap({ s in
                   next.departure.scheduled.map { Int($0.timeIntervalSince(s) / 60) } }) else { return }
-        guard layover < 75, layover <= planned - 15, layover <= (f.warnedLayover ?? Int.max) - 15 else { return }
+        guard layover < 75, layover <= planned - 15, layover + 15 <= (f.warnedLayover ?? Int.max) else { return }
         f.warnedLayover = layover
         let text = layover < 0 ? String(localized: "Anschluss \(next.number) wird voraussichtlich verpasst")
             : String(localized: "Nur noch \(layover) Min. zum Umsteigen auf \(next.number) in \(f.arrival.code)")
         f.log(text)
-        update(f)
+        guard update(f) else { return }
         if notify && Settings.notifyChanges {
             Notifier.post(id: "\(id)-connection", title: String(localized: "\(f.number): Anschluss wird knapp"),
                           body: text + String(localized: " (geplant waren \(planned) Min.). Sprich früh mit der Crew oder dem Transfer-Schalter."))
@@ -122,19 +118,23 @@ final class FlightStore {
 
     func ignorePending(_ id: UUID) {
         guard let i = pending.firstIndex(where: { $0.id == id }) else { return }
-        let f = pending.remove(at: i)
+        let f = pending[i]
+        guard savePending(pending.filter { $0.id != id }) else { return }
         ignoredKeys.insert(Self.key(f))
-        savePending()
     }
 
-    private func savePending() {
-        try? Self.encoder.encode(pending).write(to: pendingURL, options: .atomic)
+    @discardableResult
+    private func savePending(_ next: [Flight]) -> Bool {
+        guard write(next, to: pendingURL, allowed: pendingWritable) else { return false }
+        pending = next
+        return true
     }
 
-    init() {
+    init(directory: URL = .documentsDirectory) {
+        fileURL = directory.appending(path: "flights.json")
+        pendingURL = directory.appending(path: "pending.json")
         load()
         fillAirports()
-        if let data = try? Data(contentsOf: pendingURL), let p = try? Self.decoder.decode([Flight].self, from: data) { pending = p }
     }
 
     // MARK: Queries
@@ -156,13 +156,10 @@ final class FlightStore {
 
     @discardableResult
     func removeDuplicates() -> Int {
-        let dupes = duplicates
-        let ids = dupes.map(\.id)
-        delete(ids, dismiss: false)
-        // the documents of an entry that was folded away go along to the one that stays
-        for d in dupes {
-            if let kept = flights.first(where: { Self.isSameFlight($0, d) }) { FlightDocs.move(from: d.id, to: kept.id) }
-        }
+        let ids = Set(duplicates.map(\.id))
+        guard !ids.isEmpty else { return 0 }
+        let plan = makePlan(flights.filter { !ids.contains($0.id) })
+        guard plan.removedCount == 0, commitImport(plan) else { return 0 }
         return ids.count
     }
 
@@ -221,7 +218,7 @@ final class FlightStore {
             var found = false
             var unknown: [String] = []
             for code in codes {
-                if let info = await AirportLookup.info(code), info.lat != nil {
+                if let info = await AirportLookup.info(code), info.located {
                     found = true
                     DiagLog.add("airport", "\(code) live gefunden: \(info.city ?? "–")")
                 } else if FlightAware.hasKey || Settings.hasKey {
@@ -237,15 +234,15 @@ final class FlightStore {
             }
             guard found else { return }
             let refreshed = flights.map(Self.tidied)
-            if refreshed != flights { flights = refreshed; save() }
+            if refreshed != flights { save(refreshed) }
         }
     }
 
     private static func filled(_ e: FlightEndpoint) -> FlightEndpoint {
-        guard e.lat == nil || e.lon == nil || (e.city ?? "").isEmpty || e.timeZone == nil,
+        guard e.coordinate == nil || (e.city ?? "").isEmpty || e.timeZone == nil,
               let code = e.iata ?? e.icao, let info = AirportLookup.knownInfo(code) else { return e }
         var e = e
-        if e.lat == nil || e.lon == nil, let lat = info.lat, let lon = info.lon { e.lat = lat; e.lon = lon }
+        if e.coordinate == nil, let lat = info.lat, let lon = info.lon { e.lat = lat; e.lon = lon }
         if (e.city ?? "").isEmpty { e.city = info.city }
         if (e.name ?? "").isEmpty { e.name = info.name }
         if (e.countryCode ?? "").isEmpty { e.countryCode = info.countryCode }
@@ -282,10 +279,19 @@ final class FlightStore {
     }
 
     /// `typed`: entered by the owner in the form, not read from a mail or a data source.
-    func add(_ flight: Flight, typed entered: Bool = false) {
+    @discardableResult
+    func add(_ flight: Flight, typed entered: Bool = false) -> Bool {
+        var next = flights
+        Self.insert(flight, into: &next, typed: entered)
+        guard next != flights else { return true }
+        guard save(next) else { return false }
+        if let saved = next.first(where: { Self.isSameFlight($0, flight) }) { added([saved]) }
+        return true
+    }
+
+    /// Build a candidate list in memory. A merge must not trigger disk or network operations.
+    private static func insert(_ flight: Flight, into flights: inout [Flight], typed entered: Bool = false) {
         var f = Self.tidied(flight)
-        // added again on purpose: no longer counted as deleted
-        if Self.dismissed.contains(Self.dismissKey(f.number, f.date)) { Self.dismissed.remove(Self.dismissKey(f.number, f.date)) }
         f.modified = Date()
         f.fixAirlineName()
         if let i = flights.firstIndex(where: { Self.isSameFlight($0, f) }) {
@@ -299,8 +305,9 @@ final class FlightStore {
                 if kept.notes.isEmpty { kept.notes = f.notes }
                 if (kept.bookingReference ?? "").isEmpty, !(f.bookingReference ?? "").isEmpty { kept.bookingReference = f.bookingReference }
                 if kept != flights[i] {
-                    update(kept)
-                    DeviceSync.scheduleSync()
+                    kept.modified = f.modified
+                    kept.edited = f.modified
+                    flights[i] = kept
                 }
                 return
             }
@@ -324,14 +331,98 @@ final class FlightStore {
         } else {
             flights.append(f)
         }
-        save()
-        Notifier.scheduleReminders(for: f)
+    }
+
+    private func added(_ entries: [Flight]) {
+        let keys = Set(entries.map(Self.key))
+        if !Self.dismissed.isDisjoint(with: keys) { Self.dismissed.subtract(keys) }
+        for f in entries { Notifier.scheduleReminders(for: f) }
         DeviceSync.scheduleSync()
         fillAirports()
     }
 
-    func update(_ flight: Flight) {
-        guard let i = flights.firstIndex(where: { $0.id == flight.id }) else { return }
+    /// A rebooking, including one accepted from the suggestion list, replaces its predecessor in one write.
+    @discardableResult
+    func rebook(_ flight: Flight, replacing oldID: UUID) -> Bool {
+        guard let old = self.flight(oldID) else { return add(flight) }
+        var next = flights.filter { $0.id != oldID }
+        Self.insert(flight, into: &next)
+        guard let saved = next.first(where: { Self.isSameFlight($0, flight) }), save(next) else { return false }
+        if saved.id != oldID {
+            FlightDocs.move(from: oldID, to: saved.id)
+            removed([old])
+        }
+        added([saved])
+        return true
+    }
+
+    struct ImportPlan {
+        fileprivate let before: [Flight]
+        fileprivate let after: [Flight]
+        fileprivate let removed: [Flight]
+        fileprivate let destinations: [UUID: UUID]
+        var count: Int { after.count }
+        var removedCount: Int { removed.count - destinations.count }
+    }
+
+    /// Reuse the identity (and therefore documents and public link) of each matching flight. Resolve any
+    /// duplicates' document destinations before the confirmation. Never treat an empty result as a deletion.
+    func prepareImport(_ incoming: [Flight], replacing: Bool) -> ImportPlan? {
+        guard !incoming.isEmpty else { return nil }
+        var next = replacing ? [] : flights
+        for entry in incoming {
+            let f = Self.tidied(entry)
+            if replacing {
+                guard f.departure.coordinate != nil, f.arrival.coordinate != nil else { return nil }
+                if !next.contains(where: { Self.isSameFlight($0, f) }),
+                   let existing = flights.first(where: { Self.isSameFlight($0, f) }),
+                   !next.contains(where: { $0.id == existing.id }) { next.append(existing) }
+            }
+            Self.insert(f, into: &next)
+        }
+        return makePlan(next)
+    }
+
+    private func makePlan(_ entries: [Flight]) -> ImportPlan {
+        var next = entries
+        let kept = Set(next.map(\.id))
+        let gone = flights.filter { !kept.contains($0.id) }
+        var destinations: [UUID: UUID] = [:]
+        for old in gone {
+            guard let i = next.firstIndex(where: { Self.isSameFlight($0, old) }) else { continue }
+            destinations[old.id] = next[i].id
+            // When duplicates collapse, the entry with live data may lack the owner's personal details.
+            let before = next[i]
+            if next[i].seat.isEmpty { next[i].seat = old.seat }
+            if next[i].notes.isEmpty { next[i].notes = old.notes }
+            if (next[i].bookingReference ?? "").isEmpty { next[i].bookingReference = old.bookingReference }
+            if next[i] != before { next[i].edited = Date() }
+            if next[i].shareToken == nil { next[i].shareToken = old.shareToken }
+            if next[i] != before { next[i].modified = Date() }
+        }
+        return ImportPlan(before: flights, after: next, removed: gone, destinations: destinations)
+    }
+
+    func commitImport(_ plan: ImportPlan) -> Bool {
+        guard !Task.isCancelled, plan.before == flights, !plan.after.isEmpty else { return false }
+        let before = Dictionary(flights.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let changed = plan.after.filter { before[$0.id] != $0 }
+        guard !Task.isCancelled, save(plan.after) else { return false }
+        removed(plan.removed)
+        for old in plan.removed {
+            if let target = plan.destinations[old.id] {
+                FlightDocs.move(from: old.id, to: target)
+            } else {
+                FlightDocs.removeAll(for: old.id)
+            }
+        }
+        added(changed)
+        return true
+    }
+
+    @discardableResult
+    func update(_ flight: Flight) -> Bool {
+        guard let i = flights.firstIndex(where: { $0.id == flight.id }) else { return false }
         var f = Self.tidied(flight)
         f.modified = Date()
         // The stamp of the last typed change: set when one of the three really changed, kept otherwise. A refresh
@@ -339,17 +430,22 @@ final class FlightStore {
         // take the older seat or note of another device for the newer one.
         let typed = f.seat != flights[i].seat || f.notes != flights[i].notes || f.bookingReference != flights[i].bookingReference
         f.edited = typed ? f.modified : (f.edited ?? flights[i].edited)
-        flights[i] = f
-        save()
+        var next = flights
+        next[i] = f
+        guard save(next) else { return false }
         Task { await LiveFlight.update(f) }
+        return true
     }
 
     /// Result of a sync with the other devices.
-    func replaceAll(_ merged: [Flight]) {
+    @discardableResult
+    func replaceAll(_ merged: [Flight]) -> Bool {
         let merged = merged.map(Self.tidied)
-        guard merged != flights else { return }
-        let before = Dictionary(flights.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        for f in flights where !merged.contains(where: { $0.id == f.id }) {
+        guard merged != flights else { return true }
+        let previous = flights
+        guard save(merged) else { return false }
+        let before = Dictionary(previous.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for f in previous where !merged.contains(where: { $0.id == f.id }) {
             Notifier.cancelReminders(for: f)
             // its documents are kept on this phone only: along to the entry it was folded into or re-booked to on
             // another device, otherwise gone with it
@@ -363,14 +459,13 @@ final class FlightStore {
         // the next mail about it would bring it back. Not when the flight is still there as another entry (two entries
         // folded into one, another leg under the same number). And only flights still ahead, the ones the next mails
         // are about: a long history wiped on another device would otherwise push the real entries out of the list.
-        let goneForGood = flights.filter { f in
+        let goneForGood = previous.filter { f in
             !f.isPast && !merged.contains(where: { $0.id == f.id || Self.key($0) == Self.key(f) || Self.isSameFlight($0, f) })
         }
         if !goneForGood.isEmpty { Self.dismissed.formUnion(goneForGood.map { Self.dismissKey($0.number, $0.date) }) }
-        flights = merged
-        save()
         for f in merged where before[f.id] != f { Notifier.scheduleReminders(for: f) }
         fillAirports()
+        return true
     }
 
     /// Flights the owner deleted (number and day): a later mail about them does not bring them back by itself.
@@ -390,19 +485,32 @@ final class FlightStore {
 
     /// `dismiss`: the owner deleted them, so a later mail must not bring them back. Not for a flight the app itself
     /// replaces (a re-booking) or folds away (a duplicate): the airline may put the traveller back on it.
-    func delete(_ ids: [UUID], dismiss: Bool = true) {
-        if dismiss { Self.dismissed.formUnion(ids.compactMap { flight($0) }.map { Self.dismissKey($0.number, $0.date) }) }
-        for id in ids { if let f = flight(id) { Notifier.cancelReminders(for: f) } }
-        let links = Set(ids.compactMap { flight($0)?.shareToken })
-        flights.removeAll { ids.contains($0.id) }
-        // a deleted flight's public page ends with it – also where another device still lists the flight. Not when a
-        // remaining flight carries the same link (a double entry that was folded away).
-        for link in links where !flights.contains(where: { $0.shareToken == link }) { PushClient.revokeShare(link) }
-        for id in ids { attempts[id] = nil; inboundAttempts[id] = nil; positionQueries[id] = nil }
-        // deleted by the owner: boarding passes and scans kept for the flight go with it, as the dialog says
-        if dismiss { ids.forEach { FlightDocs.removeAll(for: $0) } }
-        save()
-        DeviceSync.noteDeleted(ids)
+    @discardableResult
+    func delete(_ ids: [UUID], dismiss: Bool = true) -> Bool {
+        let selected = Set(ids)
+        let gone = flights.filter { selected.contains($0.id) }
+        guard !gone.isEmpty else { return true }
+        guard save(flights.filter { !selected.contains($0.id) }) else { return false }
+        if dismiss {
+            Self.dismissed.formUnion(gone.map(Self.key))
+            gone.forEach { FlightDocs.removeAll(for: $0.id) }
+        }
+        removed(gone)
+        return true
+    }
+
+    /// Only called once the new list is on disk. A folded duplicate may still share its link with another entry.
+    private func removed(_ gone: [Flight]) {
+        for f in gone {
+            Notifier.cancelReminders(for: f)
+            attempts[f.id] = nil
+            inboundAttempts[f.id] = nil
+            positionQueries[f.id] = nil
+        }
+        for link in Set(gone.compactMap(\.shareToken)) where !flights.contains(where: { $0.shareToken == link }) {
+            PushClient.revokeShare(link)
+        }
+        DeviceSync.noteDeleted(gone.map(\.id))
     }
 
     /// Flights without times and without resolvable airports (typically false matches from mail import).
@@ -416,21 +524,17 @@ final class FlightStore {
     @discardableResult
     func removeIncomplete() -> Int {
         let ids = incomplete.map(\.id)
-        delete(ids)
-        return ids.count
+        return delete(ids) ? ids.count : 0
     }
 
-    /// `dismiss`: the owner wants them gone, so a later mail must not bring the ones still ahead back (as after
-    /// deleting a single flight), and their documents go with them. Not for "start over" in the mail import, which
-    /// reads the flights in again right away and hands the documents on to the new entries.
-    func deleteAll(dismiss: Bool = true) {
-        if dismiss { Self.dismissed.formUnion(flights.filter { !$0.isPast }.map { Self.dismissKey($0.number, $0.date) }) }
-        DeviceSync.noteDeleted(flights.map(\.id))
-        flights.forEach { Notifier.cancelReminders(for: $0) }
-        flights.forEach { PushClient.revokeShare($0.shareToken) }
-        if dismiss { flights.forEach { FlightDocs.removeAll(for: $0.id) } }
-        flights = []
-        save()
+    @discardableResult
+    func deleteAll() -> Bool {
+        let gone = flights
+        guard save([]) else { return false }
+        Self.dismissed.formUnion(gone.filter { !$0.isPast }.map(Self.key))
+        gone.forEach { FlightDocs.removeAll(for: $0.id) }
+        removed(gone)
+        return true
     }
 
     // MARK: Refresh
@@ -594,6 +698,7 @@ final class FlightStore {
             let title = change.title.replacingOccurrences(of: "\(new.number): ", with: "").replacingOccurrences(of: "\(new.number) ", with: "")
             new.log(title.prefix(1).uppercased() + String(title.dropFirst()) + " – " + change.body)
         }
+        guard update(new) else { throw CocoaError(.fileWriteUnknown) }
         // with an own push server, the server sends these – don't notify twice. What only the phone can know
         // (a cancelled flight listed again) is said here in any case.
         if notify && Settings.notifyChanges {
@@ -601,7 +706,6 @@ final class FlightStore {
                 Notifier.post(id: "\(new.id)-\(change.title)", title: change.title, body: change.body)
             }
         }
-        update(new)
         Notifier.scheduleReminders(for: new)
         HotelRoute.scheduleReminders(for: new, flights: flights)
         checkConnection(id, notify: notify)
@@ -730,10 +834,10 @@ final class FlightStore {
         guard var current = flight(id) else { return }
         let old = current.inbound
         current.inbound = new
-        if let legs = FlightData.lastLegs[id] { current.planeLegs = legs }
+        if let legs = FlightData.lastLegs(for: id) { current.planeLegs = legs }
         if new.departed && old?.departed != true { current.log(String(localized: "Dein Flugzeug ist in \(new.fromCode) gestartet (\(new.number))")) }
         if new.landed && old?.landed != true { current.log(String(localized: "Dein Flugzeug ist aus \(new.fromCode) gelandet")) }
-        update(current)
+        guard update(current) else { return }
         Notifier.scheduleReminders(for: current)     // "boarding soon" waits for an aircraft that is still coming in
         guard notify, Settings.notifyChanges else { return }
         let ourDep = current.departure.best
@@ -765,8 +869,6 @@ final class FlightStore {
             let asked = Date()
             var fix = await LiveADSB.lookup(callsign: cs)
             var via = "cs=\(cs)"
-            // No hit under the published callsign: try the aircraft itself. While it may still be flying the
-            // previous leg, only a position on the ground counts.
             // The aircraft itself (transponder code, then registration). While it may still be flying the previous leg,
             // only a position on the ground counts.
             let previousLegOver = f.inbound?.landed == true || (f.inbound == nil && (f.departure.best.map { Date() > $0 } ?? false))
@@ -780,12 +882,12 @@ final class FlightStore {
             }
             guard var current = flight(id) else { return }
             // "no aircraft found" and "nobody answered" are two different things when something has to be looked into
-            let nothing = LiveADSB.lastAnswer >= asked ? "kein Treffer" : "keine Antwort vom Positionsdienst"
+            let nothing = LiveADSB.lastAnswer(for: cs) >= asked ? "kein Treffer" : "keine Antwort vom Positionsdienst"
             DiagLog.add("adsb", "\(f.number) \(via) " + (fix.map { String(format: "%.3f/%.3f %@ boden=%@", $0.position.lat, $0.position.lon, $0.position.source, $0.onGround ? "ja" : "nein") } ?? nothing))
-            let notes = LiveADSB.apply(fix, to: &current)
+            let notes = LiveADSB.apply(fix, to: &current, asked: asked)
             if fix != nil || !notes.isEmpty {
                 for n in notes { current.log(n.takeoff ? String(localized: "Gestartet (Live-Position)") : String(localized: "Gelandet (Live-Position)")) }
-                update(current)
+                guard update(current) else { return }
                 if Settings.notifyChanges && !PushClient.isConfigured {
                     for n in notes { Notifier.post(id: "\(id)-\(n.title)", title: n.title, body: n.body) }
                 }
@@ -845,7 +947,10 @@ final class FlightStore {
     private func load() {
         let loaded = SafeFile.load([Flight].self, from: fileURL, decoder: Self.decoder)
         writable = loaded.writable
-        locked = loaded.locked
+        let suggestions = SafeFile.load([Flight].self, from: pendingURL, decoder: Self.decoder)
+        pending = suggestions.value ?? []
+        pendingWritable = suggestions.writable
+        locked = loaded.locked || suggestions.locked
         flights = (loaded.value ?? []).map(Self.tidied)
     }
 
@@ -855,33 +960,85 @@ final class FlightStore {
         load()
         guard !locked else { return }
         fillAirports()
-        if let data = try? Data(contentsOf: pendingURL), let p = try? Self.decoder.decode([Flight].self, from: data) { pending = p }
         LiveFlight.publish(upcoming)
         PushClient.scheduleSync()
     }
 
-    private func save() {
-        guard writable, let data = try? Self.encoder.encode(flights) else { return }
-        try? data.write(to: fileURL, options: .atomic)
+    private func write(_ entries: [Flight], to url: URL, allowed: Bool) -> Bool {
+        do {
+            guard allowed else { throw CocoaError(.fileWriteNoPermission) }
+            try Self.encoder.encode(entries).write(to: url, options: .atomic)
+            return true
+        } catch {
+            PersistenceFailure.report()
+            return false
+        }
+    }
+
+    @discardableResult
+    private func save(_ next: [Flight]) -> Bool {
+        guard write(next, to: fileURL, allowed: writable) else { return false }
+        flights = next
         LiveFlight.publish(upcoming)
         PushClient.scheduleSync()
+        return true
+    }
+
+    /// The share format has its own allowlist, including at the airport level. Keep empty strings for the
+    /// two required keys of the original Flight decoder. Never include user text, links or change history.
+    private struct SharedFlightRecord: Encodable {
+        struct Endpoint: Encodable {
+            let iata: String?, icao: String?, countryCode: String?, timeZone: String?
+            let lat: Double?, lon: Double?
+            let scheduled: Date?, revised: Date?, predicted: Date?, runway: Date?
+
+            init(_ e: FlightEndpoint) {
+                iata = Self.code(e.iata, length: 3)
+                icao = Self.code(e.icao, length: 4)
+                countryCode = Self.code(e.countryCode, length: 2)
+                timeZone = e.timeZone.flatMap { TimeZone(identifier: $0)?.identifier }
+                lat = e.coordinate?.latitude
+                lon = e.coordinate?.longitude
+                scheduled = e.scheduled
+                revised = e.revised
+                predicted = e.predicted
+                runway = e.runway
+            }
+
+            private static func code(_ value: String?, length: Int) -> String? {
+                guard let value, value.count == length,
+                      value.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
+                return value
+            }
+        }
+
+        let id: UUID
+        let number: String, date: String, status: String
+        let departure: Endpoint, arrival: Endpoint
+        let distanceKm: Double?
+        let notes = ""
+        let seat = ""
+
+        init(_ f: Flight) {
+            id = f.id
+            number = f.number.range(of: #"^[A-Za-z0-9]{2,3} ?[0-9]{1,4}[A-Za-z]?\z"#, options: .regularExpression) != nil ? f.number : "?"
+            date = f.date.range(of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}\z"#, options: .regularExpression) != nil ? f.date : ""
+            status = f.normalizedStatus.rawValue
+            departure = Endpoint(f.departure)
+            arrival = Endpoint(f.arrival)
+            distanceKm = f.computedDistanceKm
+        }
     }
 
     func exportURL() -> URL? {
         let url = FileManager.default.temporaryDirectory.appending(path: "Awaymate-Fluege.json")
-        // The file is meant to be passed on or kept somewhere: booking codes and the links to shared pages stay out.
-        let plain = flights.map { flight -> Flight in
-            var f = flight
-            if let code = f.bookingReference?.uppercased(), !code.isEmpty {
-                f.notes = f.notes.split(separator: "\n", omittingEmptySubsequences: false)
-                    .filter { !$0.uppercased().contains(code) }.joined(separator: "\n")
-            }
-            f.bookingReference = nil
-            f.shareToken = nil
-            return f
+        do {
+            try Self.encoder.encode(flights.map(SharedFlightRecord.init)).write(to: url, options: .atomic)
+            return url
+        } catch {
+            PersistenceFailure.report()
+            return nil
         }
-        guard let data = try? Self.encoder.encode(plain), (try? data.write(to: url)) != nil else { return nil }
-        return url
     }
 
     @discardableResult
@@ -890,8 +1047,9 @@ final class FlightStore {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let data = try Data(contentsOf: url)
         let imported = try Self.decoder.decode([Flight].self, from: data)
-        var added = 0
-        for f in imported where !flights.contains(where: { $0.id == f.id || Self.isSameFlight($0, f) }) {
+        var next = flights
+        var importedFlights: [Flight] = []
+        for f in imported where !next.contains(where: { $0.id == f.id || Self.isSameFlight($0, f) }) {
             // a public link belongs to the phone that made it: a file from outside must not bring one along
             var own = Self.tidied(f)
             own.shareToken = nil
@@ -899,10 +1057,12 @@ final class FlightStore {
             // the flight away again. A flight brought back on purpose is a new entry.
             if DeviceSync.deleted[own.id.uuidString] != nil { own.id = UUID() }
             own.modified = Date()
-            flights.append(own)
-            added += 1
+            next.append(own)
+            importedFlights.append(own)
         }
-        save()
-        return added
+        guard !importedFlights.isEmpty else { return 0 }
+        guard save(next) else { throw CocoaError(.fileWriteUnknown) }
+        added(importedFlights)
+        return importedFlights.count
     }
 }

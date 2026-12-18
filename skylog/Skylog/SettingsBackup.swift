@@ -14,6 +14,7 @@ enum SettingsBackup {
     /// of it any more: they have their own keychain entries (see Secrets) and survive a reinstall by themselves.
     static func save() {
         let d = UserDefaults.standard
+        guard d.bool(forKey: "installSeen") else { return }
         var out: [String: Any] = [:]
         for k in strings where !Secrets.names.contains(k) { if let v = d.string(forKey: k), !v.isEmpty { out[k] = v } }
         for k in flags { if let v = d.object(forKey: k) as? Bool { out[k] = v } }
@@ -31,9 +32,11 @@ enum SettingsBackup {
     static func restoreIfNeeded() -> Bool {
         let d = UserDefaults.standard
         guard !d.bool(forKey: "installSeen") else { return false }
-        d.set(true, forKey: "installSeen")
         let used = (strings + flags + ["welcomed"]).contains { d.object(forKey: $0) != nil }
-        guard !used, let text = Keychain.get(account), let data = text.data(using: .utf8),
+        let (backup, readable) = Keychain.read(account)
+        guard used || readable else { return false }
+        d.set(true, forKey: "installSeen")
+        guard !used, let text = backup, let data = text.data(using: .utf8),
               let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any], !saved.isEmpty else { return false }
         for (k, v) in saved where strings.contains(k) || flags.contains(k) {
             // a backup written by an older build still carries keys: they go where keys belong, unless one is there already

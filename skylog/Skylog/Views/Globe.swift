@@ -58,7 +58,7 @@ struct FlightGlobe: View {
     }
 
     private var countries: Set<String> {
-        Set(flights.flatMap { [$0.departure.countryCode, $0.arrival.countryCode] }.compactMap { $0?.uppercased() })
+        FlightStats(flights: flights).countries
     }
 
     var body: some View {

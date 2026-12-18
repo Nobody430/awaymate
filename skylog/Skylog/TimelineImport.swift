@@ -57,21 +57,21 @@ enum TimelineImport {
             }
         }
         var result = Result()
-        var cells: [String: String] = [:]           // places close together share one lookup
-        var seen: Set<String> = []
+        // The coarse cells count places. Two visits in the same cell may be on opposite sides of a border.
+        var cells: [String: (lat: Double, lon: Double, code: String)] = [:]
         for (lat, lon) in found {
             let cell = "\(Int((lat * 20).rounded()))/\(Int((lon * 20).rounded()))"
-            if seen.insert(cell).inserted { result.places += 1 }
             let code: String
-            if let known = cells[cell] { code = known } else {
+            if let known = cells[cell], known.lat == lat, known.lon == lon { code = known.code } else {
                 if let tiny = smallCountry(lat, lon) { code = tiny } else {
                     let ring = rings.first { lat >= $0.south && lat <= $0.north && lon >= $0.west && lon <= $0.east && inside($0.points, lat, lon) }
                     code = ring?.code ?? ""
                 }
-                cells[cell] = code
+                cells[cell] = (lat, lon, code)
             }
             if !code.isEmpty { result.countries[code, default: 0] += 1 }
         }
+        result.places = cells.count
         // an export of raw position pings (not visits) is noisy: a country needs several of them
         if found.count > 50_000 { result.countries = result.countries.filter { $0.value >= 5 } }
         return result

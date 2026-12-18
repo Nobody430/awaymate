@@ -21,28 +21,54 @@ enum MailError: LocalizedError {
 enum Keychain {
     private static let service = "com.nobody430.skylog"
 
-    static func set(_ value: String?, for key: String) {
-        let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                   kSecAttrService as String: service,
-                                   kSecAttrAccount as String: key]
-        SecItemDelete(base as CFDictionary)
-        guard let value, let data = value.data(using: .utf8) else { return }
-        var item = base
-        item[kSecValueData as String] = data
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(item as CFDictionary, nil)
+    private static func base(_ key: String, _ namespace: String?) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: namespace ?? service,
+         kSecAttrAccount as String: key]
     }
 
-    static func get(_ key: String) -> String? {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service,
-                                    kSecAttrAccount as String: key,
-                                    kSecReturnData as String: true,
-                                    kSecMatchLimit as String: kSecMatchLimitOne]
-        var out: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+    /// Only add when the item is known to be missing. An inaccessible existing item must survive an update.
+    static func change(_ value: String?, update: () -> OSStatus, add: () -> OSStatus, delete: () -> OSStatus) -> Bool {
+        guard value != nil else {
+            let status = delete()
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
+        let status = update()
+        return status == errSecItemNotFound ? add() == errSecSuccess : status == errSecSuccess
     }
+
+    @discardableResult
+    static func set(_ value: String?, for key: String, namespace: String? = nil) -> Bool {
+        let query = base(key, namespace)
+        let attributes: [String: Any] = [kSecValueData as String: Data((value ?? "").utf8),
+                                         kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+        let changed = change(value, update: {
+            SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        }, add: {
+            let item = query.merging(attributes) { _, new in new }
+            return SecItemAdd(item as CFDictionary, nil)
+        }, delete: {
+            SecItemDelete(query as CFDictionary)
+        })
+        let (stored, sure) = read(key, namespace: namespace)
+        guard changed, sure, stored == value else {
+            PersistenceFailure.report(PersistenceFailure.keychainMessage)
+            return false
+        }
+        return true
+    }
+
+    static func read(_ key: String, namespace: String? = nil) -> (String?, Bool) {
+        var query = base(key, namespace)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        guard status == errSecSuccess, let data = out as? Data, let value = String(data: data, encoding: .utf8)
+        else { return (nil, status == errSecItemNotFound) }
+        return (value, true)
+    }
+
+    static func get(_ key: String) -> String? { read(key).0 }
 }
 
 /// Microsoft account login (Outlook.com / Hotmail / MSN / Microsoft 365) via OAuth 2.0 + PKCE.
@@ -70,12 +96,16 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
     }
     var isConnected: Bool { Keychain.get(Self.refreshKey) != nil }
 
-    func signOut() {
-        Keychain.set(nil, for: Self.refreshKey)
-        // another mailbox: what was left to read belonged to the old one
-        for k in ["mailBacklog", "mailCancelled"] { UserDefaults.standard.removeObject(forKey: k) }
+    @MainActor private var generation = 0
+
+    @MainActor @discardableResult
+    func signOut() -> Bool {
+        generation &+= 1
         accessToken = nil
         expiry = .distantPast
+        guard Keychain.set(nil, for: Self.refreshKey) else { return false }
+        MailBox.resetProgress()
+        return true
     }
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
@@ -88,12 +118,15 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
     @MainActor
     func signIn() async throws {
         guard !clientID.isEmpty else { throw MailError.noClientID }
+        let id = clientID
+        let state = Self.randomString()
         let verifier = Self.randomString()
         let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
 
         var comps = URLComponents(string: Self.authority + "/authorize")!
         comps.queryItems = [
-            URLQueryItem(name: "client_id", value: clientID),
+            URLQueryItem(name: "client_id", value: id),
+            URLQueryItem(name: "state", value: state),
             URLQueryItem(name: "response_type", value: "code"),
             URLQueryItem(name: "redirect_uri", value: Self.redirectURI),
             URLQueryItem(name: "response_mode", value: "query"),
@@ -109,16 +142,19 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
             }
             session.presentationContextProvider = self
             self.session = session
-            session.start()
+            if !session.start() { cont.resume(throwing: MailError.cancelled) }
         }
 
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard clientID == id, callback.scheme == Self.callbackScheme, callback.host == "auth",
+              callback.path.isEmpty, items.first(where: { $0.name == "state" })?.value == state
+        else { throw MailError.cancelled }
         if let err = items.first(where: { $0.name == "error_description" })?.value ?? items.first(where: { $0.name == "error" })?.value {
             throw MailError.auth(err.replacingOccurrences(of: "+", with: " "))
         }
         guard let code = items.first(where: { $0.name == "code" })?.value else { throw MailError.auth(String(localized: "kein Code")) }
         try await token([
-            "client_id": clientID,
+            "client_id": id,
             "grant_type": "authorization_code",
             "code": code,
             "redirect_uri": Self.redirectURI,
@@ -127,6 +163,7 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         ])
     }
 
+    @MainActor
     func validToken() async throws -> String {
         if let accessToken, expiry > Date().addingTimeInterval(60) { return accessToken }
         guard let refresh = Keychain.get(Self.refreshKey) else { throw MailError.auth(String(localized: "nicht verbunden")) }
@@ -148,7 +185,9 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         let error: String?
     }
 
+    @MainActor
     private func token(_ form: [String: String]) async throws {
+        let started = generation
         var request = URLRequest(url: URL(string: Self.authority + "/token")!)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
@@ -158,22 +197,28 @@ final class OutlookAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
             "\(k)=\(v.addingPercentEncoding(withAllowedCharacters: allowed) ?? v)"
         }.joined(separator: "&").data(using: .utf8)
 
-        let (data, _) = try await URLSession.shared.data(for: request)
+        let (data, _) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
+        // A pending refresh must never restore credentials after sign-out or replace a newer account.
+        guard generation == started, clientID == form["client_id"] else { throw MailError.cancelled }
         let response = try JSONDecoder().decode(TokenResponse.self, from: data)
         guard let access = response.access_token else {
             // Only a really invalid login signs out – not a temporary server problem
             if form["grant_type"] == "refresh_token", ["invalid_grant", "interaction_required"].contains(response.error ?? "") { signOut() }
             throw MailError.auth(response.error_description ?? String(localized: "unbekannt"))
         }
+        if let refresh = response.refresh_token, !refresh.isEmpty {
+            guard Keychain.set(refresh, for: Self.refreshKey) else { throw MailError.auth(PersistenceFailure.keychainMessage) }
+        } else if form["grant_type"] == "authorization_code" {
+            throw MailError.auth(String(localized: "kein Token"))
+        }
+        generation &+= 1
+        if form["grant_type"] == "authorization_code" { MailBox.resetProgress() }
         accessToken = access
         expiry = Date().addingTimeInterval(response.expires_in ?? 3600)
-        if let r = response.refresh_token { Keychain.set(r, for: Self.refreshKey) }
     }
 
     private static func randomString() -> String {
-        var bytes = [UInt8](repeating: 0, count: 48)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        return Data(bytes).base64URL
+        Data((0..<48).map { _ in UInt8.random(in: .min ... .max) }).base64URL
     }
 }
 
@@ -198,6 +243,14 @@ enum OutlookMail {
                           "réservation", "reserva", "prenotazione", "carte d'embarquement", "tarjeta de embarque",
                           "carta d'imbarco", "cartão de embarque", "il tuo volo", "seu voo",
                           "united", "american airlines", "latam", "avianca", "aeromexico", "vueling", "ita airways", "air europa"]
+
+    static func nextPage(_ link: String?) throws -> URL? {
+        guard let link else { return nil }
+        guard let url = URL(string: link), url.scheme?.lowercased() == "https",
+              url.host?.lowercased() == "graph.microsoft.com", url.user == nil, url.password == nil,
+              url.port == nil || url.port == 443 else { throw MailError.http(0) }
+        return url
+    }
 
     private struct Page: Decodable {
         let value: [Message]
@@ -244,7 +297,7 @@ enum OutlookMail {
             var request = URLRequest(url: url)
             request.timeoutInterval = 20
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             // a mailbox without that folder: nothing to leave out
             if code == 404 { continue }
@@ -283,11 +336,11 @@ enum OutlookMail {
             request.timeoutInterval = 45
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             request.setValue("outlook.body-content-type=\"text\"", forHTTPHeaderField: "Prefer")
-            var (data, response) = try await URLSession.shared.data(for: request)
+            var (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
             if let code = (response as? HTTPURLResponse)?.statusCode, (500...599).contains(code) {
                 // gateway hiccup: one more try after a short pause
                 try await Task.sleep(for: .seconds(3))
-                (data, response) = try await URLSession.shared.data(for: request)
+                (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
             }
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw MailError.http((response as? HTTPURLResponse)?.statusCode ?? 0) }
             let page = try JSONDecoder().decode(Page.self, from: data)
@@ -301,7 +354,7 @@ enum OutlookMail {
                     received: msg.receivedDateTime.flatMap { iso.date(from: $0) } ?? Date(),
                     text: DocumentText.stripHTML(msg.body?.content ?? "")))
             }
-            next = page.nextLink.flatMap(URL.init(string:))
+            next = try nextPage(page.nextLink)
             pages += 1
         }
         // more than 20 pages: the older ones are read in a later round, from where this one stopped
@@ -334,7 +387,7 @@ enum OutlookMail {
                 var request = URLRequest(url: url)
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
                 request.setValue("outlook.body-content-type=\"text\"", forHTTPHeaderField: "Prefer")
-                let (data, response) = try await URLSession.shared.data(for: request)
+                let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                 guard code == 200 else { throw MailError.http(code) }
                 let page = try JSONDecoder().decode(Page.self, from: data)
@@ -346,7 +399,7 @@ enum OutlookMail {
                         received: msg.receivedDateTime.flatMap { iso.date(from: $0) } ?? Date(),
                         text: DocumentText.stripHTML(msg.body?.content ?? "")))
                 }
-                next = page.nextLink.flatMap(URL.init(string:))
+                next = try nextPage(page.nextLink)
                 pages += 1
             }
         }
@@ -375,7 +428,7 @@ enum OutlookMail {
                 var request = URLRequest(url: url)
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
                 request.setValue("outlook.body-content-type=\"text\"", forHTTPHeaderField: "Prefer")
-                let (data, response) = try await URLSession.shared.data(for: request)
+                let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
                 let code = (response as? HTTPURLResponse)?.statusCode ?? 0
                 guard code == 200 else { throw MailError.http(code) }
                 let page = try JSONDecoder().decode(Page.self, from: data)
@@ -388,7 +441,7 @@ enum OutlookMail {
                         result[c.id] = c
                     }
                 }
-                next = page.nextLink.flatMap(URL.init(string:))
+                next = try nextPage(page.nextLink)
                 pages += 1
             }
         }

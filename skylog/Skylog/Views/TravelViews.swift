@@ -73,7 +73,7 @@ struct ClaimView: View {
                         Label("Teilen / per Mail senden", systemImage: "square.and.arrow.up")
                     }
                     Button {
-                        UIPasteboard.general.string = Compensation.letter(flight, claimant, result: result, english: english)
+                        Safe.copyPrivate(Compensation.letter(flight, claimant, result: result, english: english))
                     } label: { Label("Text kopieren", systemImage: "doc.on.doc") }
                     if let url = URL(string: "https://www.google.com/search?q=\((flight.airlineName ?? flight.number).addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")+Entsch%C3%A4digung+Formular+EU261") {
                         Link(destination: url) { Label("Formular der Airline suchen", systemImage: "safari") }
@@ -358,7 +358,7 @@ struct TripsView: View {
             .onAppear { campRunning = CampLog.running }
             .confirmationDialog("Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.",
                                 isPresented: $endingCamp, titleVisibility: .visible) {
-                Button("Camping-Reise beenden") { CampLog.end(); campRunning = false }
+                Button("Camping-Reise beenden") { CampLog.end(); campRunning = CampLog.running }
             }
             .confirmationDialog("Reise wirklich löschen?", isPresented: Binding(get: { !toDelete.isEmpty }, set: { if !$0 { toDelete = [] } }),
                                 titleVisibility: .visible) {
@@ -406,7 +406,10 @@ struct TripEditor: View {
                         let before = original ?? trip
                         // Only what this sheet edits is written. The trip as it is stored now can carry a newer plan,
                         // list or tick (another device, an assistant) than the copy the sheet started from.
-                        var kept = TripStore.shared.trips.first(where: { $0.id == trip.id }) ?? trip
+                        let current = TripStore.shared.trips.first(where: { $0.id == trip.id })
+                        // A trip removed while its editor was open must not be recreated on save.
+                        if current == nil, DeviceSync.deleted[trip.id.uuidString] != nil { dismiss(); return }
+                        var kept = current ?? trip
                         if trip.name != before.name { kept.name = trip.name }
                         if trip.start != before.start { kept.start = trip.start }
                         if trip.end != before.end { kept.end = trip.end }
@@ -420,8 +423,7 @@ struct TripEditor: View {
                             let more = TripPrep.items(days: kept.days, abroad: abroad(kept)).filter { !had.contains($0.name) && !names.contains($0.name) }
                             kept.prep = prep + more
                         }
-                        TripStore.shared.upsert(kept)
-                        dismiss()
+                        if TripStore.shared.upsert(kept) { dismiss() }
                     }
                     .disabled(trip.name.isEmpty)
                 }

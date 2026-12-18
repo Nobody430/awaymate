@@ -5,10 +5,24 @@ import MapKit
 struct HotelRouteCard: View {
     let flight: Flight
     @Environment(FlightStore.self) private var store
-    @Environment(\.openURL) private var openURL
     @State private var toHotel: Leg?
     @State private var fromHotel: Leg?
-    @State private var loaded = false
+    private struct RouteKey: Equatable {
+        let flight: UUID
+        let departure: Date?
+        let arrival: Date?
+        let inAir: Bool
+        let finished: Bool
+        let before: TravelBooking?
+        let after: TravelBooking?
+    }
+
+    private var routeKey: RouteKey {
+        RouteKey(flight: flight.id, departure: flight.departure.best, arrival: flight.arrival.best,
+                 inAir: flight.isInAir, finished: flight.normalizedStatus.isFinal,
+                 before: HotelRoute.hotel(before: flight, flights: store.flights),
+                 after: HotelRoute.hotel(after: flight, flights: store.flights))
+    }
 
     struct Leg {
         let hotel: TravelBooking
@@ -31,7 +45,7 @@ struct HotelRouteCard: View {
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
-        .task(id: flight.id.uuidString + "\(flight.departure.best?.timeIntervalSince1970 ?? 0)") { await load() }
+        .task(id: routeKey) { await load() }
     }
 
     @ViewBuilder
@@ -59,12 +73,12 @@ struct HotelRouteCard: View {
                 Text("Check-out am Abflugtag – Gepäckaufbewahrung im Hotel fragen, falls der Flug spät ist.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
-            HStack {
+            if leg.item != nil, (outbound ? flight.departure : flight.arrival).coordinate != nil {
                 Button { openRoute(leg, outbound: outbound) } label: {
                     Label("Route öffnen", systemImage: "arrow.triangle.turn.up.right.diamond")
                 }
+                .buttonStyle(.bordered).font(.caption)
             }
-            .buttonStyle(.bordered).font(.caption)
         }
     }
 
@@ -73,6 +87,8 @@ struct HotelRouteCard: View {
     }
 
     private func load() async {
+        fromHotel = nil
+        toHotel = nil
         let arrHotel = HotelRoute.hotel(after: flight, flights: store.flights)
         let depHotel = HotelRoute.hotel(before: flight, flights: store.flights)
         if let h = arrHotel, flight.arrival.best.map({ $0 > Date().addingTimeInterval(-12 * 3600) }) ?? true {
@@ -81,6 +97,7 @@ struct HotelRouteCard: View {
             if let item, let ap = HotelRoute.airportItem(flight.arrival) {
                 times = await HotelRoute.times(from: ap, to: item, departAt: flight.arrival.best?.addingTimeInterval(30 * 60))
             }
+            guard !Task.isCancelled else { return }
             toHotel = item == nil && flight.arrival.coordinate != nil ? nil : Leg(hotel: h, item: item, times: times)
         } else { toHotel = nil }
         if let h = depHotel, !flight.isInAir, !flight.normalizedStatus.isFinal {
@@ -90,6 +107,7 @@ struct HotelRouteCard: View {
                 times = await HotelRoute.times(from: item, to: ap,
                                                arriveBy: dep.addingTimeInterval(-Double(AirportBuffer.minutes(for: flight)) * 60))
             }
+            guard !Task.isCancelled else { return }
             fromHotel = item == nil && flight.departure.coordinate != nil ? nil : Leg(hotel: h, item: item, times: times)
         } else { fromHotel = nil }
         if let travel = fromHotel?.times.transit ?? fromHotel?.times.car {
@@ -101,13 +119,7 @@ struct HotelRouteCard: View {
     /// The route between hotel and airport in the map app the user chose.
     private func openRoute(_ leg: Leg, outbound: Bool) {
         guard let airport = HotelRoute.airportItem(outbound ? flight.departure : flight.arrival) else { return }
-        // a hotel that was not found on the map still has a name and an address to search for
-        let hotel = leg.item ?? {
-            let item = MKMapItem(placemark: MKPlacemark(coordinate: airport.placemark.coordinate,
-                                                        addressDictionary: ["Street": leg.hotel.address.isEmpty ? leg.hotel.city : leg.hotel.address]))
-            item.name = leg.hotel.name
-            return item
-        }()
+        guard let hotel = leg.item else { return }
         if outbound { Maps.route(from: hotel, to: airport, mode: .transit) } else { Maps.route(from: airport, to: hotel, mode: .transit) }
     }
 }

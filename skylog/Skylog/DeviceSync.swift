@@ -49,6 +49,15 @@ enum DeviceSync {
         /// stores with it; only the owner's devices hold the key that opens it.
         var accessKey: String? = nil
         static let current = 5      // 5: flights carry `edited`
+
+        /// The only form uploaded. Personal items (including checks and notes) are local to each
+        /// device. With consent, the reusable list goes through profile.essentials separately.
+        var forUpload: Document {
+            var outgoing = self
+            outgoing.trips = trips.map(\.forSync)
+            outgoing.bookings = bookings.map { var b = $0; b.access = nil; return b }
+            return outgoing
+        }
     }
 
     /// The personal profile as it travels: every field optional, so a partly filled one (written by an assistant
@@ -95,24 +104,22 @@ enum DeviceSync {
 
         /// Takes over a newer profile from another device or from an assistant.
         @MainActor
-        func apply() {
+        func apply() -> Bool {
             let d = UserDefaults.standard
-            guard let modified, modified > (d.object(forKey: Profile.stampKey) as? Date ?? .distantPast) else { return }
-            if let aboutMe { Secrets.set(aboutMe, for: "aboutMe") }
-            if let answers { TravelProfile.answers = answers }
-            if let essentials {
+            guard let modified, modified > (d.object(forKey: Profile.stampKey) as? Date ?? .distantPast) else { return true }
+            if let aboutMe, aboutMe != Secrets.get("aboutMe"), !Secrets.set(aboutMe, for: "aboutMe") { return false }
+            if let answers, answers != TravelProfile.answers, !TravelProfile.storeAnswers(answers) { return false }
+            if let essentials, essentials != TravelProfile.essentials {
                 let known = Set(TravelProfile.essentials)
-                TravelProfile.essentials = essentials
-                // what is new on the "always pack" list goes onto the packing lists of the trips ahead
                 let new = essentials.filter { !known.contains($0) }
-                if !new.isEmpty {
-                    TripStore.shared.addEssentials(new.map { PackItem(name: $0.name, category: $0.category, perDay: $0.perDay ? true : nil, personal: true) })
-                }
+                // Seed first so that even a failed disk write is retried next sync. Existing entries
+                // are matched by name, so retrying a failed keychain write does not duplicate items.
+                let items = new.map { PackItem(name: $0.name, category: $0.category, perDay: $0.perDay ? true : nil, personal: true) }
+                guard TripStore.shared.addEssentials(items), TravelProfile.storeEssentials(essentials) else { return false }
             }
-            // after the setters, which count as a change of their own
             d.set(modified, forKey: Profile.stampKey)
-            // a page that shows the profile reads it again
             NotificationCenter.default.post(name: .profileApplied, object: nil)
+            return true
         }
     }
 
@@ -201,7 +208,16 @@ enum DeviceSync {
             if new.firstDay != old.firstDay { return new.firstDay < old.firstDay }
             return new.lastDay > old.lastDay
         })
-        out.bookings = combine(local.bookings, remote.bookings, modified: { $0.modified })
+        let localTrips = Dictionary(local.trips.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        out.trips = out.trips.map { $0.withLocalItems(from: localTrips[$0.id], essentials: TravelProfile.packItems) }
+        // Always retain the current local code, including during the second merge after a PUT:
+        // iCloud Keychain can have changed the code while the booking itself kept its timestamp.
+        let localBookings = Dictionary(local.bookings.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        out.bookings = combine(local.bookings, remote.bookings, modified: { $0.modified }).map { booking in
+            var b = booking
+            b.access = localBookings[b.id]?.access
+            return b
+        }
         // the same flight entered on two devices independently: keep the better one
         var kept: [Flight] = []
         for f in out.flights.sorted(by: { stamp($0.modified ?? $0.lastUpdated) > stamp($1.modified ?? $1.lastUpdated) }) {
@@ -220,28 +236,52 @@ enum DeviceSync {
         out.flights = kept
         out.version = Document.current
         out.accessKey = AccessSeal.publicKey(known: remote.accessKey ?? local.accessKey)
-        // the profile as a whole: the one changed last
-        let a = local.profile, b = remote.profile
+        out.profile = profileForSync(local: local.profile, remote: remote.profile,
+                                     share: Profile.shared, removePending: Profile.removePending)
+        return out
+    }
+
+    /// Consent is per device. Revoke once, then leave another device's intentional upload intact.
+    static func profileForSync(local: Profile?, remote: Profile?, share: Bool, removePending: Bool) -> Profile? {
+        guard share else { return removePending ? nil : remote }
         func filled(_ p: Profile?) -> Bool {
             !(p?.aboutMe ?? "").isEmpty || !(p?.answers ?? [:]).isEmpty || !(p?.essentials ?? []).isEmpty
         }
-        if !Profile.shared {
-            // not shared: nothing is taken from the server; what this device put there earlier is removed once
-            out.profile = Profile.removePending ? nil : b
-        } else if stamp(b?.modified) > stamp(a?.modified) || (stamp(b?.modified) == stamp(a?.modified) && !filled(a) && filled(b)) {
-            // newer – or, while neither was ever changed, the one that has something in it (a second, empty device
-            // must not replace the profile of the first)
-            out.profile = b
-        } else {
-            out.profile = a ?? b
-        }
-        return out
+        let here = stamp(local?.modified), there = stamp(remote?.modified)
+        if there > here || (there == here && !filled(local) && filled(remote)) { return remote }
+        return local ?? remote
     }
 
     // MARK: Sync
 
     private static var pending: Task<Void, Never>?
-    private static var running = false
+    enum Reason: Equatable {
+        case automatic, profileChanged, enabled, manual
+        var canRestart: Bool { self == .enabled || self == .manual }
+    }
+
+    /// An edit during a request needs a fresh read when it completes. A newer profile decision
+    /// supersedes any older restart request, never granting permission to restore deleted data.
+    struct SyncQueue {
+        private var running = false
+        private(set) var pending: Reason?
+
+        mutating func begin(_ reason: Reason) -> Bool {
+            guard !running else {
+                if pending == nil || reason != .automatic { pending = reason }
+                return false
+            }
+            running = true
+            return true
+        }
+
+        mutating func finish() -> Reason? {
+            defer { running = false; pending = nil }
+            return pending
+        }
+    }
+    private static var queue = SyncQueue()
+    private static var clearing = false
     private static var lastUpload: Date?
 
     /// Debounced sync after local changes.
@@ -251,24 +291,22 @@ enum DeviceSync {
         pending = Task {
             try? await Task.sleep(for: .seconds(8))
             guard !Task.isCancelled else { return }
+            pending = nil  // later edits must not cancel an in-flight upload
             await sync()
         }
     }
 
     private struct Envelope: Decodable { let rev: Int; let data: String?; var cleared: Bool? = nil }
 
-    /// `restart`: the owner asked for it on this device (switched the sync on, tapped "sync now"). Only then is a
-    /// copy that was deleted on the server on purpose written again.
+    /// Only an explicit action can restore a copy already absent at the initial fetch.
     @discardableResult
-    static func sync(restart: Bool = false) async -> Bool {
-        // not while a file of this device could not be read yet: an empty list would be taken for the truth
-        guard enabled, !running, !StoreLock.waiting else { return false }
-        running = true
+    static func sync(_ reason: Reason = .automatic) async -> Bool {
+        guard enabled, !clearing, !StoreLock.waiting, queue.begin(reason) else { return false }
         // iOS may freeze the app right after it goes to the background – ask for time to finish the request
         let background = UIApplication.shared.beginBackgroundTask(withName: "DeviceSync")
         defer {
-            running = false
             UIApplication.shared.endBackgroundTask(background)
+            if let next = queue.finish() { Task { await sync(next) } }
         }
         do {
             var remote: Envelope
@@ -279,6 +317,8 @@ enum DeviceSync {
             }
             // The copy was taken off the server on purpose (on any of the owner's devices): this device does not
             // put it back by itself. It switches its own sync off and says so.
+            guard enabled, !clearing else { return false }
+            let restart = reason.canRestart && queue.pending != .profileChanged && remote.cleared == true
             if remote.cleared == true, !restart {
                 UserDefaults.standard.set(false, forKey: "deviceSync")
                 lastStatus = String(localized: "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.")
@@ -286,6 +326,10 @@ enum DeviceSync {
             }
             BookingStore.shared.refreshAccess()
             for _ in 0..<3 {
+                guard enabled, !clearing else { return false }
+                if Profile.shared, !["aboutMe", "travelQuiz", "personalPacking"].allSatisfy({ Secrets.readable($0) }) {
+                    throw AIClient.Failure(message: PersistenceFailure.keychainMessage)
+                }
                 let remoteDoc = try remote.data.flatMap { try decoder.decode(Document.self, from: Data($0.utf8)) } ?? Document()
                 let local = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
                                      bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.shared ? Profile.local : nil)
@@ -293,14 +337,13 @@ enum DeviceSync {
                 // Door codes never stay on the server and are never taken from it: every booking keeps the code of
                 // this device, whatever the server's copy says (a server build from before the lock, or anything
                 // else that writes the document, cannot replace or remove one). What goes up carries no code.
-                let mine = Dictionary(local.bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
                 let waiting = Dictionary(remoteDoc.bookings.map { ($0.id, $0.accessSealed) }, uniquingKeysWith: { a, _ in a })
                 // the notes that waited on this device before the merge
                 let here = Dictionary(local.bookings.map { ($0.id, $0.accessSealed) }, uniquingKeysWith: { a, _ in a })
+                var notices: [(id: UUID, sealed: String, body: String)] = []
                 merged.bookings = merged.bookings.map { booking in
                     var b = booking
-                    let own = mine[b.id] ?? ""
-                    b.access = own.isEmpty ? nil : own
+                    let own = b.access ?? ""
                     let theirs: String? = waiting[b.id] ?? nil
                     let ours: String? = here[b.id] ?? nil
                     // a note an assistant stored arrives locked; it must not get lost when this device's copy of the
@@ -328,13 +371,12 @@ enum DeviceSync {
                     // (not announced: a mail's note that says what this device holds already or what was decided
                     // here – another of the owner's devices read the same mail)
                     if let sealed = b.accessSealed, let note = AccessSeal.read(sealed),
-                       !AccessSeal.isKnown(note.text, from: note.origin, stored: own, stay: b.id), AccessSeal.announce(sealed) {
+                       !AccessSeal.isKnown(note.text, from: note.origin, stored: own, stay: b.id) {
                         // nor the very text that waited here already under this device's own lock
                         let before = ours.flatMap { $0 == sealed ? nil : AccessSeal.read($0) }
                         let repeated = note.origin == .mail && before?.origin == .mail && before?.text == note.text
                         if !repeated {
-                            Notifier.post(id: "access-\(b.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
-                                          body: AccessSeal.notice(note.origin, stay: b.name))
+                            notices.append((b.id, sealed, AccessSeal.notice(note.origin, stay: b.name)))
                         }
                     }
                     // A note these steps changed on the copy that won the merge is a change of the stay like any
@@ -344,9 +386,8 @@ enum DeviceSync {
                     if b.accessSealed != booking.accessSealed { b.modified = Date() }
                     return b
                 }
-                var up = merged
+                let up = merged.forUpload
                 DiagLog.detail("sync", "Stand Server rev \(remote.rev): \(remoteDoc.flights.count) Flüge, \(remoteDoc.bookings.count) Buchungen, Profil \(remoteDoc.profile == nil ? "nein" : "ja"), Schloss \(remoteDoc.accessKey == nil ? "nein" : "ja"); Vorschläge offen \(merged.bookings.filter { $0.accessSealed != nil }.count); Neustart \(restart)")
-                up.bookings = merged.bookings.map { var b = $0; b.access = nil; return b }
                 // Safety net: a merge can only drop entries that were deleted on purpose
                 let explained = merged.deleted.count
                 guard merged.flights.count + explained >= local.flights.count / 2 else {
@@ -359,15 +400,16 @@ enum DeviceSync {
                 // Live data of a flight in progress changes every minute: upload such changes at most every 5 minutes.
                 // Added or removed entries, edited trips or bookings and a typed seat or note always go up at once.
                 // So does the personal profile: switched off, it leaves the server with this very sync.
-                if !unchanged, !restart, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
+                if !unchanged, reason == .automatic, let last = lastUpload, Date().timeIntervalSince(last) < 5 * 60,
                    Set(merged.flights.map(\.id)) == Set(remoteDoc.flights.map(\.id)),
                    typed(merged.flights) == typed(remoteDoc.flights),
-                   sameSent(merged.trips, remoteDoc.trips), sameSent(up.bookings, remoteDoc.bookings),
+                   sameSent(up.trips, remoteDoc.trips), sameSent(up.bookings, remoteDoc.bookings),
                    merged.deleted == remoteDoc.deleted, sameSent(up.profile, remoteDoc.profile) {
                     unchanged = true
                 }
                 if !unchanged, let next = try await put(rev: remote.rev, data: text, restart: restart) {
-                    if next.cleared == true, !restart {
+                    // A deletion that happened after our fetch always wins, even over an earlier tap.
+                    if next.cleared == true {
                         UserDefaults.standard.set(false, forKey: "deviceSync")
                         lastStatus = String(localized: "Die Kopie auf dem Server wurde gelöscht. Der Abgleich ist auf diesem Gerät jetzt aus.")
                         return false
@@ -375,6 +417,7 @@ enum DeviceSync {
                     remote = next          // someone else was faster – merge again with their version
                     continue
                 }
+                guard enabled, !clearing else { return false }
                 if !unchanged { lastUpload = Date() }
                 // what the server holds now: these locked notes got there
                 AccessSeal.sent((unchanged ? remoteDoc.bookings : up.bookings).compactMap(\.accessSealed))
@@ -384,13 +427,30 @@ enum DeviceSync {
                 let now = Document(flights: FlightStore.shared.flights, trips: TripStore.shared.trips,
                                    bookings: BookingStore.shared.bookings, deleted: deleted, profile: Profile.shared ? Profile.local : nil)
                 let settled = merge(local: now, remote: merged)
-                FlightStore.shared.replaceAll(settled.flights)
-                TripStore.shared.replaceAll(settled.trips)
-                BookingStore.shared.replaceAll(settled.bookings)
-                deleted = settled.deleted
+                guard FlightStore.shared.replaceAll(settled.flights),
+                      TripStore.shared.replaceAll(settled.trips),
+                      BookingStore.shared.replaceAll(settled.bookings) else {
+                    throw AIClient.Failure(message: String(localized: "Abgleich im Moment nicht möglich – bitte später nochmal."))
+                }
+                for notice in notices where BookingStore.shared.bookings.contains(where: { $0.id == notice.id && $0.accessSealed == notice.sealed }) {
+                    if AccessSeal.announce(notice.sealed) {
+                        Notifier.post(id: "access-\(notice.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"), body: notice.body)
+                    }
+                }
+                // Folding duplicate bookings can itself add tombstones while applying the snapshot.
+                deleted = settled.deleted.merging(deleted) { max($0, $1) }
                 // "taken off the server" only counts when the copy that is there now really has no profile: the one
                 // just stored, or the server's own when nothing was stored
-                if Profile.shared { settled.profile?.apply() } else if (unchanged ? remoteDoc.profile : up.profile) == nil { Profile.removePending = false }
+                if Profile.shared {
+                    if settled.profile?.apply() == false {
+                        throw AIClient.Failure(message: String(localized: "Abgleich im Moment nicht möglich – bitte später nochmal."))
+                    }
+                } else if (unchanged ? remoteDoc.profile : up.profile) == nil {
+                    Profile.removePending = false
+                } else if Profile.removePending {
+                    // The switch changed during PUT, or a newer document was read-only.
+                    throw AIClient.Failure(message: String(localized: "Abgleich im Moment nicht möglich – bitte später nochmal."))
+                }
                 if settled.flights != merged.flights || settled.trips != merged.trips || settled.bookings != merged.bookings
                     || settled.deleted != merged.deleted { scheduleSync() }
                 if !unchanged || merged.flights != local.flights || merged.bookings != local.bookings {
@@ -421,8 +481,10 @@ enum DeviceSync {
     /// Removes the copy on the server and switches the sync off on this device. What is on the device stays.
     /// Returns what to tell the user.
     static func clearServer() async -> String {
+        clearing = true
+        defer { clearing = false }
         do {
-            let (_, response) = try await URLSession.shared.data(for: try request("DELETE"))
+            let (_, response) = try await URLSession.shared.data(for: try request("DELETE"), delegate: NoRedirects.shared)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard code == 200 else { return String(localized: "Löschen fehlgeschlagen (Fehler \(code)).") }
             UserDefaults.standard.set(false, forKey: "deviceSync")
@@ -434,7 +496,7 @@ enum DeviceSync {
     }
 
     private static func fetch() async throws -> Envelope {
-        let (data, response) = try await URLSession.shared.data(for: try request("GET"))
+        let (data, response) = try await URLSession.shared.data(for: try request("GET"), delegate: NoRedirects.shared)
         if PushClient.followMove(data, response) { throw APIError.http(410) }
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw APIError.http(code) }
@@ -444,7 +506,7 @@ enum DeviceSync {
     /// Returns nil when stored; the newer server version when someone else wrote in between.
     private static func put(rev: Int, data text: String, restart: Bool) async throws -> Envelope? {
         let body = try JSONSerialization.data(withJSONObject: ["rev": rev, "data": text, "restart": restart] as [String: Any])
-        let (data, response) = try await URLSession.shared.data(for: try request("PUT", body: body))
+        let (data, response) = try await URLSession.shared.data(for: try request("PUT", body: body), delegate: NoRedirects.shared)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 409 { return try JSONDecoder().decode(Envelope.self, from: data) }
         guard code == 200 else { throw APIError.http(code) }

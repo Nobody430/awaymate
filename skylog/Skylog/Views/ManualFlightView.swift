@@ -16,10 +16,11 @@ struct ManualFlightView: View {
     @State private var arrivalNextDay = false
     @State private var airline = ""
     @State private var seat = ""
+    @State private var reference = ""
 
     private var fromInfo: AirportLookup.Info? { from.count == 3 ? AirportLookup.bundledInfo(from) : nil }
     private var toInfo: AirportLookup.Info? { to.count == 3 ? AirportLookup.bundledInfo(to) : nil }
-    private var valid: Bool { number.count >= 3 && fromInfo != nil && toInfo != nil && from != to }
+    private var valid: Bool { FlightStore.normalizedNumber(number).count >= 3 && fromInfo != nil && toInfo != nil && from != to }
 
     var body: some View {
         Form {
@@ -48,6 +49,7 @@ struct ManualFlightView: View {
                     Text("Bei einem Nachtflug erkennt die App den nächsten Tag auch von selbst.").font(.caption).foregroundStyle(.secondary)
                 }
                 TextField("Sitzplatz (optional)", text: $seat).textInputAutocapitalization(.characters)
+                TextField("Buchungscode", text: $reference).textInputAutocapitalization(.characters).autocorrectionDisabled()
             }
         }
         .navigationTitle("Flug manuell eintragen")
@@ -113,7 +115,9 @@ struct ManualFlightView: View {
                        status: isFuture ? "Expected" : "Arrived", departure: dep, arrival: arr)
         f.airlineName = airline.isEmpty ? nil : airline
         f.seat = seat
-        store.add(f, typed: true)
+        let code = reference.trimmingCharacters(in: .whitespacesAndNewlines)
+        f.bookingReference = code.isEmpty ? nil : code.uppercased()
+        guard store.add(f, typed: true) else { return }
         onSaved?()
         dismiss()
     }

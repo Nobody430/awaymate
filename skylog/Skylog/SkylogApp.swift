@@ -25,7 +25,8 @@ struct SkylogApp: App {
                                                object: nil, queue: .main) { _ in
             Task { @MainActor in
                 StoreLock.retry()
-                Secrets.flush()
+                SettingsBackup.restoreIfNeeded()
+                Secrets.migrate()
                 TravelMode.shared.evaluate(FlightStore.shared)
             }
         }
@@ -102,6 +103,7 @@ struct ImportFile: Identifiable {
 }
 
 struct RootView: View {
+    @ObservedObject private var persistence = PersistenceFailure.shared
     @State private var importFile: ImportFile?
     @State private var attachFile: ImportFile?
     @State private var welcome = !AppMode.welcomed
@@ -130,6 +132,17 @@ struct RootView: View {
                 .tabItem { Label("Einstellungen", systemImage: "gearshape") }
         }
         .tint(Theme.accent)
+        .safeAreaInset(edge: .top) {
+            if let warning = persistence.warning {
+                HStack {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.subheadline).foregroundStyle(.orange)
+                    Spacer()
+                    Button("OK") { persistence.warning = nil }
+                }
+                .padding().background(.regularMaterial)
+            }
+        }
         // shaking the phone shows what is on right now: the flight, the way to the stay, how to get in
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
             guard now == nil, let card = NowCard.current() else { return }

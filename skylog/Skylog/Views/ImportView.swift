@@ -7,18 +7,30 @@ struct ImportView: View {
 
     @Environment(FlightStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("outlookClientID") private var clientID = ""
 
     @State private var candidates: [FlightCandidate] = []
     @State private var selected: Set<String> = []
     @State private var status: String?
-    @State private var busy = false
+    @State private var activeJobs = 0
+    private var busy: Bool { activeJobs > 0 }
+    @State private var importTask: Task<Void, Never>?
+    @State private var processedAfterSave: [String] = []
+    @State private var prepared: PreparedImport?
+    @State private var confirmReplacement = false
+
     @State private var pasteText = ""
     @State private var picking = false
     @State private var connected = OutlookAuth.shared.isConnected
     @State private var pendingMails: [OutlookMail.MailItem] = []
     @State private var replaceExisting = false
     @State private var wipeOnImport = false
+
+    private struct PreparedImport {
+        let plan: FlightStore.ImportPlan
+        let live: Int
+        let manual: Int
+        let skipped: Int
+    }
 
     var body: some View {
         NavigationStack {
@@ -37,7 +49,14 @@ struct ImportView: View {
                         .disabled(busy)
                         if connected {
                             Button("Outlook abmelden", role: .destructive) {
-                                OutlookAuth.shared.signOut()
+                                guard OutlookAuth.shared.signOut() else {
+                                    status = PersistenceFailure.keychainMessage
+                                    return
+                                }
+                                pendingMails = []
+                                processedAfterSave = []
+                                wipeOnImport = false
+                                replaceExisting = false
                                 connected = false
                             }
                         }
@@ -53,7 +72,7 @@ struct ImportView: View {
                 if !pendingMails.isEmpty {
                     Section {
                         Text("\(pendingMails.count) Reise-Mails gefunden.")
-                        Toggle("Bisherige Flüge vorher löschen (sauberer Neuimport)", isOn: $replaceExisting)
+                        Toggle("Flüge nach Prüfung ersetzen", isOn: $replaceExisting)
                         if replaceExisting {
                             Text("Gelöscht werden nur Flüge, und erst wenn du die neuen importierst. Unterkünfte und andere Buchungen bleiben.")
                                 .font(.caption).foregroundStyle(.secondary)
@@ -154,7 +173,7 @@ struct ImportView: View {
                     }
                     Section {
                         Button {
-                            Task { await importSelected() }
+                            importTask = Task { await importSelected() }
                         } label: {
                             Text("\(selected.count) Flüge importieren").frame(maxWidth: .infinity).fontWeight(.semibold)
                         }
@@ -164,10 +183,26 @@ struct ImportView: View {
                     }
                 }
             }
+            .disabled(busy)
             .navigationTitle("Aus E-Mails importieren")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Fertig") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Fertig") {
+                        importTask?.cancel()
+                        dismiss()
+                    }
+                }
+            }
+            .onDisappear { importTask?.cancel() }
+            .alert("Flugliste ersetzen?", isPresented: $confirmReplacement, presenting: prepared) { result in
+                Button("Abbrechen", role: .cancel) {
+                    prepared = nil
+                    status = String(localized: "Deine bisherigen Flüge bleiben erhalten.")
+                }
+                Button("Ersetzen", role: .destructive) { finish(result) }
+            } message: { result in
+                Text("Die neue Liste enthält \(result.plan.count) Flüge. Übersprungen wurden \(result.skipped) Treffer. \(result.plan.removedCount) bisherige Flüge samt Dokumenten und Freigaben werden gelöscht.")
             }
             .fileImporter(isPresented: $picking,
                           allowedContentTypes: [.pdf, .emailMessage, .plainText, .html, .text],
@@ -183,8 +218,7 @@ struct ImportView: View {
     // MARK: Actions
 
     private func merge(_ found: [FlightCandidate], ignoreStored: Bool = false) {
-        // "delete the stored flights first" belongs to the mail run it was chosen for, not to what a file, a pasted
-        // text or the calendar adds afterwards
+        // Replacement belongs only to the mail run for which it was selected.
         if !ignoreStored { wipeOnImport = false }
         for c in found where !c.cancelled && !candidates.contains(where: { $0.id == c.id }) {
             candidates.append(c)
@@ -194,8 +228,8 @@ struct ImportView: View {
     }
 
     private func scanCalendar() async {
-        busy = true
-        defer { busy = false }
+        activeJobs += 1
+        defer { activeJobs -= 1 }
         do {
             let found = try await CalendarImport.scan()
             merge(found)
@@ -222,23 +256,28 @@ struct ImportView: View {
     }
 
     private func analyzeWithAI(_ text: String, source: String) async {
-        busy = true
-        defer { busy = false }
+        activeJobs += 1
+        defer { activeJobs -= 1 }
         let document = OutlookMail.MailItem(id: "file-" + source, subject: source, from: "", received: Date(), text: String(text.prefix(20_000)))
-        guard let result = try? await MailAI.extractAll([document], progress: { _ in }) else { return }
+        let result: MailAI.ExtractResult
+        do {
+            result = try await MailAI.extractAll([document], progress: { _ in })
+        } catch {
+            status = error.localizedDescription
+            return
+        }
         merge(result.flights)
-        var stays = 0
-        for b in result.bookings where BookingStore.shared.upsert(b, moved: result.moved[b.id]) && !b.cancelled { stays += 1 }
+        guard let stays = saveBookings(result) else { return }
         if stays > 0 { status = (status ?? "") + String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") }
     }
 
     private func scanOutlook() async {
-        busy = true
+        activeJobs += 1
         // Keep the screen awake and ask iOS for extra time if the app goes to the background
         UIApplication.shared.isIdleTimerDisabled = true
         let bgTask = UIApplication.shared.beginBackgroundTask(withName: "MailScan")
         defer {
-            busy = false
+            activeJobs -= 1
             UIApplication.shared.isIdleTimerDisabled = false
             UIApplication.shared.endBackgroundTask(bgTask)
         }
@@ -263,31 +302,31 @@ struct ImportView: View {
     }
 
     private func runAI() async {
-        busy = true
+        activeJobs += 1
+        wipeOnImport = false
         UIApplication.shared.isIdleTimerDisabled = true
         let bgTask = UIApplication.shared.beginBackgroundTask(withName: "MailAI")
         defer {
-            busy = false
+            activeJobs -= 1
             UIApplication.shared.isIdleTimerDisabled = false
             UIApplication.shared.endBackgroundTask(bgTask)
         }
         do {
             let result = try await MailAI.extractAll(pendingMails) { message in status = message }
-            // The stored flights are only deleted when the new ones are really imported (importSelected):
-            // closing this sheet in between must not leave an empty app.
-            // … and never after a run in which mails could not be read: what comes back then is only a part, and
-            // the stored flights must not be given up for a part.
+            // Failed analyses may leave gaps. In that case only offer an additive import.
             wipeOnImport = replaceExisting && !result.flights.isEmpty && result.failedMails == 0
-            // these mails were read and paid for: the automatic check does not send them again
-            let ordered = (UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []) + pendingMails.map(\.id)
-            UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
-            pendingMails = []
+            processedAfterSave = []
             candidates = []
             selected = []
             merge(result.flights, ignoreStored: wipeOnImport)
-            // "start over" is about flights only: stays (with their door codes) are merged, never wiped by an import
-            var stays = 0
-            for b in result.bookings where BookingStore.shared.upsert(b, moved: result.moved[b.id]) && !b.cancelled { stays += 1 }
+            guard let stays = saveBookings(result) else {
+                wipeOnImport = false
+                return
+            }
+            let failed = Set(result.failedIDs)
+            processedAfterSave = pendingMails.map(\.id).filter { !failed.contains($0) }
+            pendingMails = []
+            if candidates.isEmpty { rememberProcessed() }
             var text = String(localized: "\(result.flights.count) Flüge erkannt – prüfen und importieren.")
             if stays > 0 { text += String(localized: " \(stays) Hotels/Mietwagen/Züge wurden direkt den Reisen hinzugefügt.") }
             if result.failedMails > 0 {
@@ -295,65 +334,97 @@ struct ImportView: View {
                 text += String(localized: " Achtung: \(result.failedMails) Mails konnten nicht gelesen werden (\(why)) – später nochmal scannen.")
                 if replaceExisting { text += String(localized: " Deine bisherigen Flüge bleiben deshalb erhalten.") }
             }
+            replaceExisting = false
             status = text
         } catch {
             status = error.localizedDescription
         }
     }
 
-    private func importSelected() async {
-        busy = true
-        defer { busy = false }
-        let todo = candidates.filter { selected.contains($0.id) }
-        var replaced: [Flight] = []
-        if wipeOnImport, !todo.isEmpty {
-            replaced = store.flights
-            store.deleteAll(dismiss: false)
-            wipeOnImport = false
-        }
-        var ok = 0, fallback = 0, skipped = 0
-        for (i, c) in todo.enumerated() {
-            status = String(localized: "Importiere \(i + 1)/\(todo.count): \(c.number) …")
-            do {
-                // Save the API quota: only flights around today get live data; everything else from the mail.
-                let near = abs(c.date.timeIntervalSinceNow) < 3 * 86400
-                guard near, FlightData.isConfigured else { throw APIError.notFound }
-                let results = try await FlightData.search(number: c.number, date: c.date)
-                guard var pick = results.first(where: { c.airports.contains($0.departure.code) }) ?? results.first else { throw APIError.notFound }
-                // the live record cannot know the booking code – the mail does. Without it a later cancellation
-                // mail for this very booking could not be matched to the flight.
-                if let ref = c.bookingReference?.trimmingCharacters(in: .whitespaces).uppercased(), !ref.isEmpty {
-                    pick.bookingReference = ref
-                    if pick.notes.isEmpty { pick.notes = String(localized: "Buchungscode: \(ref)") }
-                }
-                store.add(pick)
-                ok += 1
-            } catch {
-                // Not confirmed by the flight data service: only keep plausible past flights with real airports
-                if let manual = await Self.manualFlight(c) {
-                    store.add(manual)
-                    fallback += 1
-                } else {
-                    skipped += 1
-                }
-            }
-            selected.remove(c.id)
-        }
-        // "start over": a boarding pass or scan kept for a flight follows it to its new entry; what belonged to a
-        // flight that was not read in again goes with that flight
-        for old in replaced {
-            if let now = store.flights.first(where: { FlightStore.isSameFlight($0, old) }) {
-                FlightDocs.move(from: old.id, to: now.id)
-            } else {
-                FlightDocs.removeAll(for: old.id)
+    private func saveBookings(_ result: MailAI.ExtractResult) -> Int? {
+        var stays = 0
+        for b in result.bookings {
+            let prior = PersistenceFailure.count
+            if BookingStore.shared.upsert(b, moved: result.moved[b.id]) && !b.cancelled { stays += 1 }
+            guard PersistenceFailure.count == prior else {
+                status = PersistenceFailure.saveMessage
+                return nil
             }
         }
-        status = String(localized: "\(ok) Flüge mit Live-Daten")
-            + (fallback > 0 ? String(localized: ", \(fallback) aus den Mail-Angaben importiert") : "")
-            + (skipped > 0 ? String(localized: ", \(skipped) unplausible Treffer verworfen") : "") + "."
+        return stays
     }
 
-    /// Known airline, two airport codes, in the past.
+    /// Never suppress future checks for a failed analysis or for a batch that was abandoned before saving.
+    private func rememberProcessed() {
+        guard !processedAfterSave.isEmpty else { return }
+        let ids = Set(processedAfterSave)
+        let previous = UserDefaults.standard.stringArray(forKey: "processedMailIDs") ?? []
+        let ordered = previous.filter { !ids.contains($0) } + processedAfterSave
+        UserDefaults.standard.set(Array(ordered.suffix(500)), forKey: "processedMailIDs")
+        processedAfterSave = []
+    }
+
+    private func importSelected() async {
+        activeJobs += 1
+        defer { activeJobs -= 1; importTask = nil }
+        let todo = candidates.filter { selected.contains($0.id) }
+        let replacing = wipeOnImport
+        var incoming: [Flight] = []
+        var live = 0
+        for (i, c) in todo.enumerated() {
+            guard !Task.isCancelled else { return }
+            status = String(localized: "Importiere \(i + 1)/\(todo.count): \(c.number) …")
+            if abs(c.date.timeIntervalSinceNow) < 3 * 86400, FlightData.isConfigured,
+               let results = try? await FlightData.search(number: c.number, date: c.date),
+               var pick = Self.match(c, in: results),
+               (!replacing || (pick.departure.coordinate != nil && pick.arrival.coordinate != nil)) {
+                if let ref = c.bookingReference?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), !ref.isEmpty {
+                    pick.bookingReference = ref
+                }
+                incoming.append(pick)
+                live += 1
+            } else if !Task.isCancelled, let manual = await Self.manualFlight(c) {
+                incoming.append(manual)
+            }
+        }
+        guard !Task.isCancelled else { return }
+        guard let plan = store.prepareImport(incoming, replacing: replacing) else {
+            status = String(localized: "Keine Flüge übernommen. Deine bisherigen Flüge bleiben erhalten.")
+            return
+        }
+        let result = PreparedImport(plan: plan, live: live, manual: incoming.count - live, skipped: todo.count - incoming.count)
+        if replacing {
+            prepared = result
+            confirmReplacement = true
+        } else {
+            finish(result)
+        }
+    }
+
+    private func finish(_ result: PreparedImport) {
+        prepared = nil
+        guard store.commitImport(result.plan) else {
+            status = String(localized: "Import nicht gespeichert. Bitte prüfe die Auswahl und versuche es erneut.")
+            return
+        }
+        wipeOnImport = false
+        selected = []
+        if result.skipped == 0 { rememberProcessed() }
+        status = String(localized: "\(result.live) Flüge mit Live-Daten")
+            + (result.manual > 0 ? String(localized: ", \(result.manual) aus den Mail-Angaben importiert") : "")
+            + (result.skipped > 0 ? String(localized: ", \(result.skipped) unplausible Treffer verworfen") : "") + "."
+    }
+
+    /// A through flight can have multiple legs under one number. Only a matching route may carry a booking code.
+    static func match(_ candidate: FlightCandidate, in flights: [Flight]) -> Flight? {
+        if let from = candidate.airports.first, let to = candidate.airports.dropFirst().first {
+            if let exact = flights.first(where: { $0.departure.code == from && $0.arrival.code == to }) { return exact }
+        }
+        if candidate.aiVerified || candidate.bookingReference != nil { return nil }
+        return flights.first(where: { $0.departure.code == candidate.airports.first }) ?? flights.first
+    }
+
+    /// Known airline and two airport codes, or a verified result with two airport codes.
     static func isPlausible(_ c: FlightCandidate) -> Bool {
         if c.aiVerified { return c.airports.count == 2 }
         let code = String(c.number.prefix(2))
@@ -375,8 +446,7 @@ struct ImportView: View {
         let future = (dep.scheduled ?? c.date) > Date()
         var f = Flight(number: c.number, date: Fmt.apiDate.string(from: c.date), status: future ? "Expected" : "Arrived",
                        departure: dep, arrival: arr)
-        if let ref = c.bookingReference {
-            f.notes = String(localized: "Buchungscode: \(ref)")
+        if let ref = c.bookingReference?.trimmingCharacters(in: .whitespacesAndNewlines), !ref.isEmpty {
             f.bookingReference = ref.uppercased()
         }
         return f
@@ -384,8 +454,8 @@ struct ImportView: View {
 
     private static func localDate(_ day: Date, time: String?, tz: TimeZone, dayOffset: Int) -> Date? {
         guard let time, time.count >= 4 else { return nil }
-        let parts = time.split(separator: ":").compactMap { Int($0) }
-        guard parts.count >= 2 else { return nil }
+        let parts = time.split(separator: ":", omittingEmptySubsequences: false).map { Int($0) ?? -1 }
+        guard parts.count >= 2, (0...23).contains(parts[0]), (0...59).contains(parts[1]), (-1...2).contains(dayOffset) else { return nil }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         // Gregorian numbers for a Gregorian date – the phone's own calendar may count years differently

@@ -111,7 +111,7 @@ enum DiagLog {
         let inVault = withCode.filter { AccessVault.get($0.id) == $0.access }.count
         out += "Zugangshinweise: \(withCode.count) hinterlegt, davon \(inVault) im Schlüsselbund bestätigt, \(stays.filter { $0.accessSealed != nil }.count) Vorschläge offen\n"
         out += "Abgleich: Profil mit abgleichen \(yes(d.bool(forKey: "profileSync"))), Profil ausgefüllt \(yes(!Secrets.get("aboutMe").isEmpty || !Secrets.get("travelQuiz").isEmpty)), letzter Stand «\(DeviceSync.lastStatus ?? "–")»\n"
-        out += "Connector: \(yes(d.bool(forKey: "mcpEnabled"))), Postfach-Prüfung \(yes(d.bool(forKey: "mailWatch"))), Einladung aktiv \(yes(Invite.active))\n"
+        out += "Connector: \(yes(d.bool(forKey: "mcpEnabled"))), Postfach-Prüfung \(yes(MailWatcher.enabled)), Einladung aktiv \(yes(Invite.active))\n"
         out += "Bestand: \(FlightStore.shared.flights.count) Flüge, \(TripStore.shared.trips.count) Reisen, \(stays.count) Buchungen\n"
         if let crash = d.string(forKey: "diagLastCrash") { out += "Letzter Absturz: \(crash)\n" }
         return out
@@ -136,8 +136,10 @@ enum DiagLog {
         // Errors of the older kind announce themselves – written down before the app ends.
         NSSetUncaughtExceptionHandler { exception in
             let where_ = exception.callStackSymbols.prefix(12).joined(separator: " | ")
-            DiagLog.addNow("absturz", "Ausnahme \(exception.name.rawValue): \(exception.reason ?? "–") @ \(where_)")
-            UserDefaults.standard.set("Ausnahme \(exception.name.rawValue): \(exception.reason ?? "–")", forKey: "diagLastCrash")
+            // Exception reasons may include user input or request contents.
+            guard DiagLog.level != .off else { return }
+            DiagLog.addNow("absturz", "Ausnahme \(exception.name.rawValue) @ \(where_)")
+            UserDefaults.standard.set("Ausnahme \(exception.name.rawValue)", forKey: "diagLastCrash")
         }
         // iOS itself reports crashes and hangs of the last run (usually at the next start, sometimes a day later).
         MXMetricManager.shared.add(CrashReports.shared)
@@ -155,6 +157,7 @@ final class CrashReports: NSObject, MXMetricManagerSubscriber {
     static let shared = CrashReports()
 
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        guard DiagLog.level != .off else { return }
         for payload in payloads {
             guard let top = try? JSONSerialization.jsonObject(with: payload.jsonRepresentation()) as? [String: Any] else { continue }
             for (key, title) in [("crashDiagnostics", "Absturz"), ("hangDiagnostics", "Hänger"), ("cpuExceptionDiagnostics", "CPU-Limit"),

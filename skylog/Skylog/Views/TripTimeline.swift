@@ -226,8 +226,11 @@ struct StayCard: View {
             }
             Spacer(minLength: 0)
         }
-        .task(id: "\(booking.id)|\(booking.city)|\(booking.start.timeIntervalSince1970)|\(booking.end.timeIntervalSince1970)") {
-            if booking.kind == .hotel, !booking.cancelled { weather = await Weather.stay(booking) }
+        .task(id: booking) {
+            weather = nil
+            guard booking.kind == .hotel, !booking.cancelled else { return }
+            let forecast = await Weather.stay(booking)
+            if !Task.isCancelled { weather = forecast }
         }
         .contextMenu {
             if !booking.hasPlace {
@@ -401,7 +404,7 @@ struct TripLegRow: View {
         func part(_ p: TripLeg.Place) -> String {
             switch p {
             case .airport(let e): return e.code
-            case .stay(let b): return [b.id.uuidString, b.address, b.city, b.name].joined(separator: "|")
+            case .stay(let b): return HotelRoute.placeKey(b)
             }
         }
         return part(leg.from) + ">" + part(leg.to)
@@ -420,7 +423,8 @@ struct TripLegRow: View {
         if let cached = TripLegCache.entries[key] { entry = cached; done = true; return }
         if TripLegCache.failed.contains(key) {
             // no travel times, but the two ends still make a route and a ride
-            if let a = await item(leg.from), let b = await item(leg.to) { ends = (a, b) }
+            if let a = await item(leg.from), let b = await item(leg.to), !Task.isCancelled { ends = (a, b) }
+            guard !Task.isCancelled else { return }
             done = true
             return
         }
@@ -437,10 +441,12 @@ struct TripLegRow: View {
             return
         }
         guard let a = await item(leg.from), let b = await item(leg.to) else {
+            guard !Task.isCancelled else { return }
             TripLegCache.failed.insert(key)
             done = true
             return
         }
+        guard !Task.isCancelled else { return }
         ends = (a, b)
         let times = await HotelRoute.times(from: a, to: b, departAt: leg.departAt, arriveBy: leg.arriveBy)
         guard !Task.isCancelled else { return }
@@ -480,7 +486,7 @@ struct RideApp: Identifiable {
 
     @MainActor
     func open(destination: String) {
-        UIPasteboard.general.string = destination
+        Safe.copyPrivate(destination)
         guard let app = URL(string: scheme) else { return }
         UIApplication.shared.open(app) { ok in
             if !ok, let site = URL(string: web) { UIApplication.shared.open(site) }
@@ -507,21 +513,50 @@ struct RideMenu<L: View>: View {
     }
 }
 
-/// Public page for a whole trip on the user's own server: all flights and stays, and where the traveller is right now.
+/// An unconfirmed link stays removable even if the server cannot be reached.
+struct PendingShare: View {
+    @Binding var publishing: Bool
+
+    var body: some View {
+        if publishing {
+            ProgressView()
+        } else {
+            Text("Der Server hat den Link noch nicht bestätigt. Er kann beim nächsten Abgleich aktiv werden. Prüfe die Verbindung und die Serverversion.")
+                .font(.caption).foregroundStyle(.secondary)
+            Button("Link erneut prüfen") {
+                publishing = true
+                Task {
+                    await PushClient.sync()
+                    publishing = false
+                }
+            }
+        }
+    }
+}
+
+/// Public page for the flights and bookings of a trip.
 struct TripShareSection: View {
     let trip: Trip
     let calendar: TripCalendarFile
     @State private var store = TripStore.shared
+    @State private var publishing = false
 
-    private var link: URL? { trip.shareToken.flatMap { PushClient.endpoint("/t/" + $0) } }
+    private func createLink() {
+        guard var current = store.trips.first(where: { $0.id == trip.id }), current.shareToken == nil,
+              TripPublication.hasRoom(for: current, in: store.trips) else { return }
+        current.shareToken = PushClient.newShareToken()
+        guard store.upsert(current) else { return }
+        publishing = true
+        Task {
+            await PushClient.sync()
+            publishing = false
+        }
+    }
 
-    private func setToken(_ token: String?) {
-        var t = trip
-        // a link that is switched off ends for good, also where another device still has it
-        if token == nil { PushClient.revokeShare(t.shareToken) }
-        t.shareToken = token
-        store.upsert(t)
-        PushClient.scheduleSync()
+    private func removeLink() {
+        guard var current = store.trips.first(where: { $0.id == trip.id }), let token = current.shareToken else { return }
+        current.shareToken = nil
+        if store.upsert(current) { PushClient.revokeShare(token) }
     }
 
     var body: some View {
@@ -531,15 +566,44 @@ struct TripShareSection: View {
                     Text("Mit einem eigenen Push-Server (Einstellungen) kannst du einen Live-Link für die ganze Reise teilen.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-            } else if let link {
-                ShareLink(item: link) { Label("Live-Link zur Reise teilen", systemImage: "square.and.arrow.up") }
-                Button("Link entfernen", role: .destructive) { setToken(nil) }
             } else {
-                Button {
-                    // 32 random characters – the link can't be guessed
-                    let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
-                    setToken(String((0..<32).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] }))
-                } label: { Label("Live-Link für die Reise erstellen", systemImage: "link") }
+                if !TripPublication.hasRoom(for: trip, in: store.trips) {
+                    Text("Du kannst fünf Reisen gleichzeitig teilen. Entferne zuerst einen anderen Reiselink.")
+                        .font(.footnote).foregroundStyle(.orange)
+                } else if PushClient.deviceToken == nil {
+                    Text("Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    let page = PushClient.tripItems(flights: store.flights(for: trip, in: FlightStore.shared),
+                                                    bookings: BookingStore.shared.bookings(for: trip))
+                    if page.items.count < page.total {
+                        Text("Der Link zeigt nur \(page.items.count) von \(page.total) Stationen. Maximal 60 Stationen und nur Flüge mit Abflugzeit sind möglich.")
+                            .font(.footnote).foregroundStyle(.orange)
+                        DisclosureGroup("Nicht geteilte Stationen") {
+                            ForEach(page.omitted) { step in
+                                switch step {
+                                case .flight(let f):
+                                    Text(verbatim: "\(f.number) · \(f.date) · \(f.departure.code) → \(f.arrival.code)")
+                                case .booking(let b):
+                                    Text(verbatim: "\(b.name) · \(b.city) · \(b.startDay.formatted(date: .abbreviated, time: .omitted))")
+                                }
+                            }
+                        }
+                        .font(.footnote)
+                    }
+                    if let token = trip.shareToken {
+                        if let link = PushClient.tripLink(token, count: page.items.count) {
+                            ShareLink(item: link) { Label("Live-Link zur Reise teilen", systemImage: "square.and.arrow.up") }
+                        } else {
+                            PendingShare(publishing: $publishing)
+                        }
+                    } else {
+                        Button { createLink() } label: { Label("Live-Link für die Reise erstellen", systemImage: "link") }
+                    }
+                }
+                if trip.shareToken != nil {
+                    Button("Link entfernen", role: .destructive) { removeLink() }
+                }
             }
             ShareLink(item: calendar, preview: SharePreview(trip.name)) {
                 Label("Reise als Kalenderdatei teilen", systemImage: "calendar.badge.plus")
@@ -548,7 +612,7 @@ struct TripShareSection: View {
             Text("Familie & Freunde")
         } footer: {
             if PushClient.isConfigured {
-                Text("Die Seite zeigt alle Flüge und Unterkünfte dieser Reise, wo du gerade bist, und jeden Flug live. Wer den Link hat, kann sie sehen. Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender.")
+                Text("Wer den Link hat, sieht den Reisenamen, Flüge, Buchungen mit Namen und Orten sowie den Reiseverlauf. Die Kalenderdatei enthält Flüge und Unterkünfte.")
             } else {
                 Text("Die Kalenderdatei enthält Flüge und Unterkünfte zum Eintragen in jeden Kalender.")
             }
@@ -585,7 +649,7 @@ enum Ride {
     static func uber(to booking: TravelBooking) async {
         guard booking.hasPlace else { return }
         let text = booking.address.isEmpty ? booking.name : HotelRoute.streetAddress(booking)
-        UIPasteboard.general.string = text
+        Safe.copyPrivate(text)
         if let item = await HotelRoute.exact(booking, near: nil) {
             // only the outcome: the log is made to be passed on, and where someone stays is nobody's business
             DiagLog.add("uber", "Ziel auf der Karte bestätigt")

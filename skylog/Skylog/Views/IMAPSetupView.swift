@@ -21,7 +21,11 @@ struct IMAPSetupView: View {
                     LabeledContent("Postfach", value: IMAPAccount.user)
                     LabeledContent("Server", value: IMAPAccount.host)
                     Button("Postfach trennen", role: .destructive) {
-                        IMAPAccount.disconnect()
+                        guard IMAPAccount.disconnect() else {
+                            failed = true
+                            message = PersistenceFailure.keychainMessage
+                            return
+                        }
                         connected = false
                         password = ""
                         message = nil
@@ -67,7 +71,11 @@ struct IMAPSetupView: View {
                 if outlook {
                     Label("Mit Outlook verbunden", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                     Button("Outlook trennen", role: .destructive) {
-                        OutlookAuth.shared.signOut()
+                        guard OutlookAuth.shared.signOut() else {
+                            failed = true
+                            message = PersistenceFailure.keychainMessage
+                            return
+                        }
                         outlook = false
                     }
                 } else {
@@ -98,6 +106,9 @@ struct IMAPSetupView: View {
                 Section { Text(message).foregroundStyle(failed ? Color.orange : Color.secondary) }
             }
             Section {} footer: {
+                if AIClient.hasKey {
+                    Text("Mit KI-Key gehen Reise-Mails mit Betreff und Text an deinen gewählten KI-Anbieter (Anthropic oder OpenAI) – auch darin stehende Türcodes und Buchungscodes.")
+                }
                 Text("Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter.")
             }
         }
@@ -126,10 +137,14 @@ struct IMAPSetupView: View {
         busy = true
         message = nil
         let u = user.trimmingCharacters(in: .whitespaces), h = host.trimmingCharacters(in: .whitespaces), p = password
+        let testedPort = port
         Task {
             do {
-                let count = try await IMAPMail.test(user: u, password: p, host: h, port: port)
-                IMAPAccount.save(user: u, password: p, host: h, port: port)
+                let count = try await IMAPMail.test(user: u, password: p, host: h, port: testedPort)
+                guard IMAPAccount.save(user: u, password: p, host: h, port: testedPort) else {
+                    throw IMAPError(message: PersistenceFailure.keychainMessage)
+                }
+                password = ""
                 connected = true
                 failed = false
                 message = String(localized: "Verbunden. \(count) Mails im Posteingang.")

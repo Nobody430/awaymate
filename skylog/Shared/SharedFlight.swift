@@ -28,6 +28,18 @@ struct WidgetFlight: Codable, Hashable, Identifiable {
     var delayMinutes: Int
     /// Check-in desks (shown until departure)
     var checkIn: String? = nil
+    var fromTZ: String? = nil
+    var toTZ: String? = nil
+
+    var departureTime: String { airportTime(departure, fromTZ) }
+    var arrivalTime: String { airportTime(arrival, toTZ) }
+    var departureDateAndTime: String {
+        let f = DateFormatter()
+        f.timeZone = fromTZ.flatMap(TimeZone.init(identifier:)) ?? .current
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        return f.string(from: departure)
+    }
 }
 
 enum SharedStore {
@@ -64,7 +76,7 @@ enum TripDay {
 
     /// Stored in the form of a day (noon UTC)?
     static func isDay(_ d: Date) -> Bool {
-        d.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400) == 43200
+        abs(d.timeIntervalSince1970.truncatingRemainder(dividingBy: 86400)) == 43200
     }
 
     /// The calendar day (days since 1970) a stored trip date means.
@@ -72,7 +84,7 @@ enum TripDay {
         let t = d.timeIntervalSince1970
         let rest = t.truncatingRemainder(dividingBy: 86400)
         // noon UTC is a day; so is midnight UTC, which the server wrote for a phone so far east that noon would not do
-        if rest == 43200 || rest == 0 { return Int(floor(t / 86400)) }
+        if abs(rest) == 43200 || rest == 0 { return Int(floor(t / 86400)) }
         // a moment from an earlier build: the day it falls on here
         return index(d, in: .current)
     }

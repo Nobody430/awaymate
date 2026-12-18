@@ -19,7 +19,9 @@ enum FlightPDF {
         }
 
         let name = flights.count == 1 ? "Flug \(flights[0].number) \(flights[0].date)" : "Reiseplan"
-        let url = FileManager.default.temporaryDirectory.appending(path: "\(name).pdf")
+        // Number and date can come from an external file. Keep them in a single filename component.
+        let fileName = String(name.filter { $0.isLetter || $0.isNumber || $0 == " " || $0 == "-" }.prefix(80))
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(fileName).pdf")
         // One page per few flights instead of a single endless page
         let perPage = maps.isEmpty ? 5 : 2
         let pages = stride(from: 0, to: flights.count, by: perPage).map { Array(flights[$0..<min($0 + perPage, flights.count)]) }
@@ -156,7 +158,7 @@ private struct FlightPDFCard: View {
 
             let extras: [(String, String?)] = [
                 (String(localized: "Flugzeug"), f.aircraftModel), (String(localized: "Kennzeichen"), f.aircraftReg),
-                (String(localized: "Sitzplatz"), f.seat.isEmpty ? nil : f.seat), (String(localized: "Gepäckband"), f.arrival.baggageBelt),
+                (String(localized: "Sitzplatz"), f.seat.range(of: #"^[0-9]{1,3}[A-Za-z]\z"#, options: .regularExpression) == nil ? nil : f.seat), (String(localized: "Gepäckband"), f.arrival.baggageBelt),
             ]
             let shown = extras.filter { $0.1 != nil }
             if !shown.isEmpty {
@@ -169,31 +171,9 @@ private struct FlightPDFCard: View {
                     }
                 }
             }
-            let notes = notesToPassOn
-            if !notes.isEmpty {
-                Text(notes).font(.system(size: 11)).foregroundStyle(.gray)
-            }
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 12).stroke(Color.gray.opacity(0.35)))
-    }
-
-    /// The notes without the booking code. This page is made to be sent to family and friends, and whoever has the
-    /// code and the surname can change or cancel the booking at the airline. So every line that carries the code, or
-    /// that is labelled as one, stays out – the export file does the same (FlightStore.exportURL).
-    private var notesToPassOn: String {
-        let code = (flight.bookingReference ?? "").trimmingCharacters(in: .whitespaces).uppercased()
-        // how the import labels the code in each of the app's languages, and how it is usually written by hand
-        let labels = ["BUCHUNGSCODE", "BUCHUNGSNUMMER", "BUCHUNGSNR", "BUCHUNGSREFERENZ", "BOOKING CODE", "BOOKING REF",
-                      "BOOKING NUMBER", "CODE DE RÉSERVATION", "CÓDIGO DE RESERVA", "CODICE DI PRENOTAZIONE", "PNR"]
-        return flight.notes.split(separator: "\n", omittingEmptySubsequences: false)
-            .filter { line in
-                let upper = line.uppercased()
-                if !code.isEmpty, upper.contains(code) { return false }
-                return !labels.contains(where: { upper.contains($0) })
-            }
-            .joined(separator: "\n")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func endpoint(_ title: String, _ e: FlightEndpoint, leading: Bool) -> some View {

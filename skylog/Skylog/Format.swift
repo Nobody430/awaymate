@@ -73,7 +73,7 @@ enum Fmt {
     }
 
     static func countdown(_ interval: TimeInterval) -> String {
-        let total = Int(max(interval, 0) / 60)
+        let total = Safe.int(max(interval, 0) / 60)
         let d = total / 1440, h = (total % 1440) / 60, m = total % 60
         if d > 0 { return String(localized: "\(d)T \(h)h") }
         if h > 0 { return "\(h)h \(m)m" }
@@ -81,7 +81,7 @@ enum Fmt {
     }
 
     static func delay(_ minutes: Int?) -> String? {
-        guard let minutes, abs(minutes) >= 5 else { return nil }
+        guard let minutes, minutes != Int.min, abs(minutes) >= 5 else { return nil }
         return minutes > 0 ? "+\(Fmt.duration(minutes))" : "−\(Fmt.duration(-minutes))"
     }
 

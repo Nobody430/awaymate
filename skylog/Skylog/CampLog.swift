@@ -22,16 +22,30 @@ final class OneShotLocation: NSObject, CLLocationManagerDelegate {
     private var waiting: CheckedContinuation<CLLocation?, Never>?
 
     func current() async -> CLLocation? {
-        manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
-        if manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted { return nil }
-        return await withCheckedContinuation { continuation in
-            waiting = continuation
-            if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { manager.requestLocation() }
+        guard !Task.isCancelled, waiting == nil,
+              manager.authorizationStatus != .denied, manager.authorizationStatus != .restricted else { return nil }
+        let token = UUID()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                waiting = continuation
+                requestID = token
+                manager.delegate = self
+                manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+                if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() } else { manager.requestLocation() }
+            }
+        } onCancel: {
+            Task { @MainActor in
+                if self.requestID == token { self.finish(nil) }
+            }
         }
     }
 
+    private var requestID: UUID?
+
     private func finish(_ location: CLLocation?) {
+        requestID = nil
+        manager.stopUpdatingLocation()
+        manager.delegate = nil
         waiting?.resume(returning: location)
         waiting = nil
     }
@@ -49,7 +63,7 @@ final class OneShotLocation: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        let last = locations.last
+        let last = locations.last { $0.horizontalAccuracy >= 0 && CLLocationCoordinate2DIsValid($0.coordinate) }
         Task { @MainActor in self.finish(last) }
     }
 
@@ -62,7 +76,10 @@ final class OneShotLocation: NSObject, CLLocationManagerDelegate {
 @MainActor
 enum CampLog {
     private static var entries: [TravelBooking] {
-        BookingStore.shared.bookings.filter { $0.camp != nil && !$0.cancelled }.sorted { $0.start < $1.start }
+        let day = TripDay.today
+        return BookingStore.shared.bookings.filter {
+            $0.camp != nil && !$0.cancelled && TravelBooking.dayIndex($0.start) <= day
+        }.sorted { $0.start < $1.start }
     }
 
     /// Today's calendar day here, in the form bookings are stored in (see TravelBooking.stored)
@@ -86,12 +103,13 @@ enum CampLog {
 
     /// The drive between two points as the map routes it – an estimate, without detours on the way.
     private static func drive(from: CLLocationCoordinate2D, to: CLLocationCoordinate2D) async -> (km: Double, minutes: Int)? {
+        guard CLLocationCoordinate2DIsValid(from), CLLocationCoordinate2DIsValid(to) else { return nil }
         let request = MKDirections.Request()
         request.source = MKMapItem(placemark: MKPlacemark(coordinate: from))
         request.destination = MKMapItem(placemark: MKPlacemark(coordinate: to))
         request.transportType = .automobile
         guard let route = try? await MKDirections(request: request).calculate().routes.first else { return nil }
-        return (route.distance / 1000, Int(route.expectedTravelTime / 60))
+        return (route.distance / 1000, Safe.int(route.expectedTravelTime / 60))
     }
 
     /// A camper trip is under way: the last logged night is last night or tonight, and it was not ended.
@@ -104,7 +122,10 @@ enum CampLog {
     static func end() {
         guard var last = entries.last else { return }
         // a stay booked past today ends today – unless tonight was just logged
-        if TravelBooking.dayIndex(last.end) > TravelBooking.dayIndex(nextDay(today)) { last.end = nextDay(today); BookingStore.shared.store(last) }
+        if TravelBooking.dayIndex(last.end) > TravelBooking.dayIndex(nextDay(today)) {
+            last.end = nextDay(today)
+            guard BookingStore.shared.store(last) else { return }
+        }
         let store = TripStore.shared
         // (a trip's days and a stay's days are calendar days, counted alike)
         let from = TravelBooking.dayIndex(last.start), until = TravelBooking.dayIndex(last.end)
@@ -115,7 +136,7 @@ enum CampLog {
             let laterStay = BookingStore.shared.bookings(for: trip).contains { !$0.cancelled && TravelBooking.dayIndex($0.end) > until }
             if !laterFlight && !laterStay {
                 trip.end = TripDay.stored(until)
-                store.upsert(trip)
+                guard store.upsert(trip) else { return }
             }
         }
         endedAfter = last.id.uuidString
@@ -123,24 +144,28 @@ enum CampLog {
 
     /// The entry of last night, when the phone is still at that place (within 300 m): the stay just goes on.
     static func ongoing(at location: CLLocation) -> TravelBooking? {
-        guard let last = entries.last, let lat = last.lat, let lon = last.lon,
-              TravelBooking.dayIndex(last.end) >= TravelBooking.dayIndex(today),
-              location.distance(from: CLLocation(latitude: lat, longitude: lon)) < 300 else { return nil }
+        guard let last = entries.last, canExtend(last, at: location, endedAfter: endedAfter) else { return nil }
         return last
+    }
+
+    static func canExtend(_ last: TravelBooking, at location: CLLocation, endedAfter: String?) -> Bool {
+        guard endedAfter != last.id.uuidString, let lat = last.lat, let lon = last.lon,
+              abs(lat) <= 90, abs(lon) <= 180,
+              TravelBooking.dayIndex(last.end) >= TripDay.today else { return false }
+        return location.distance(from: CLLocation(latitude: lat, longitude: lon)) <= 300
     }
 
     /// Logs tonight at this position. Returns the stored entry.
     @discardableResult
     static func log(at location: CLLocation, name: String, city: String, country: String?, kind: CampKind, note: String,
-                    startedFrom: String = "") async -> TravelBooking {
+                    startedFrom: String = "") async -> TravelBooking? {
         let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         if var same = ongoing(at: location) {
             // one more night at the same place
             if TravelBooking.dayIndex(same.end) <= TravelBooking.dayIndex(today) { same.end = nextDay(today) }
             same.camp = kind.rawValue
             if !cleanNote.isEmpty { same.note = cleanNote }
-            BookingStore.shared.store(same)
-            coverByTrip(same)
+            guard BookingStore.shared.store(same), coverByTrip(same) else { return nil }
             return same
         }
         let before = entries.last
@@ -152,8 +177,7 @@ enum CampLog {
         entry.lon = location.coordinate.longitude
         entry.country = country
         entry.note = cleanNote.isEmpty ? nil : cleanNote
-        BookingStore.shared.store(entry)
-        coverByTrip(entry, fresh: fresh)
+        guard BookingStore.shared.store(entry), coverByTrip(entry, fresh: fresh) else { return nil }
         // the drive here: from the place before, or – for the first night of a trip – from where the trip started
         var origin: CLLocationCoordinate2D?
         if !first, let before, let lat = before.lat, let lon = before.lon {
@@ -165,25 +189,28 @@ enum CampLog {
                 origin = try? await CLGeocoder().geocodeAddressString(start).first?.location?.coordinate
             }
         }
-        if let origin, let way = await drive(from: origin, to: location.coordinate) {
-            entry.driveKm = way.km
-            entry.driveMinutes = way.minutes
-            BookingStore.shared.store(entry)
+        // While Maps was busy a sync could have edited or deleted the night.
+        if let origin, let way = await drive(from: origin, to: location.coordinate),
+           var current = BookingStore.shared.bookings.first(where: { $0.id == entry.id }), !current.cancelled,
+           current.camp != nil, current.lat == entry.lat, current.lon == entry.lon {
+            current.driveKm = way.km
+            current.driveMinutes = way.minutes
+            if BookingStore.shared.store(current) { return current }
         }
         return entry
     }
 
     /// Nights on the road belong to a trip: the one that covers today is stretched, otherwise a new one begins.
-    private static func coverByTrip(_ entry: TravelBooking, fresh: Bool = false) {
+    private static func coverByTrip(_ entry: TravelBooking, fresh: Bool = false) -> Bool {
         let store = TripStore.shared
         // (a trip's days and a stay's days are calendar days, counted alike)
         let day = TravelBooking.dayIndex(entry.start), end = TravelBooking.dayIndex(entry.end)
-        if !fresh, var trip = store.trips.first(where: { $0.firstDay <= day + 1 && $0.lastDay >= day - 1 }) {
-            guard trip.lastDay < end else { return }
+        if !fresh, var trip = store.trips.first(where: { $0.firstDay <= day && $0.lastDay >= day }) {
+            guard trip.lastDay < end else { return true }
             trip.end = TripDay.stored(end)
-            store.upsert(trip)
+            return store.upsert(trip)
         } else {
-            store.upsert(Trip(name: String(localized: "Unterwegs \(entry.startDay.formatted(.dateTime.month(.wide).year()))"),
+            return store.upsert(Trip(name: String(localized: "Unterwegs \(entry.startDay.formatted(.dateTime.month(.wide).year()))"),
                               start: TripDay.stored(day), end: TripDay.stored(end)))
         }
     }
@@ -258,9 +285,10 @@ struct CampNightView: View {
                         saving = true
                         Task {
                             let title = name.trimmingCharacters(in: .whitespaces).isEmpty ? kind.label : name
-                            await CampLog.log(at: location, name: title, city: city, country: country, kind: kind, note: note,
-                                              startedFrom: firstNight ? startedFrom : "")
-                            dismiss()
+                            let entry = await CampLog.log(at: location, name: title, city: city, country: country, kind: kind,
+                                                         note: note, startedFrom: firstNight ? startedFrom : "")
+                            saving = false
+                            if entry != nil { dismiss() }
                         }
                     }
                     .disabled(location == nil || saving)
@@ -271,7 +299,10 @@ struct CampNightView: View {
     }
 
     private func locate() async {
-        guard let found = await locator.current() else { failed = true; return }
+        let found = await locator.current()
+        guard !Task.isCancelled else { return }
+        guard let found else { failed = true; return }
+        failed = false
         if let same = CampLog.ongoing(at: found) {
             staying = same
             kind = CampKind(rawValue: same.camp ?? "") ?? .site

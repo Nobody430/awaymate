@@ -73,8 +73,14 @@ enum LiveADSB {
 
     /// When a network last answered at all. "No aircraft found" only means something when the question got through:
     /// a phone without a connection (on board) must not conclude that the plane has landed.
-    nonisolated(unsafe) private(set) static var lastAnswer = Date.distantPast
+    @MainActor private static var answers: [String: Date] = [:]
 
+    @MainActor
+    static func lastAnswer(for callsign: String) -> Date {
+        answers["callsign/" + callsign] ?? .distantPast
+    }
+
+    @MainActor
     private static func lookup(path: String, matches isMatch: ([String: Any]) -> Bool) async -> Fix? {
         for base in hosts {
             guard let url = URL(string: base + path) else { continue }
@@ -85,7 +91,10 @@ enum LiveADSB {
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let list = json["ac"] as? [[String: Any]] else { continue }
-            lastAnswer = Date()
+            if path.hasPrefix("callsign/") {
+                answers = answers.filter { $0.value.timeIntervalSinceNow > -120 }
+                answers[path] = Date()
+            }
             // pick the freshest aircraft that matches exactly
             let matches = list.filter(isMatch)
             guard let ac = matches.min(by: { (($0["seen"] as? NSNumber)?.doubleValue ?? 99) < (($1["seen"] as? NSNumber)?.doubleValue ?? 99) }),
@@ -94,6 +103,7 @@ enum LiveADSB {
             let onGround = (ac["alt_baro"] as? String) == "ground"
             let altFt = (ac["alt_baro"] as? NSNumber)?.doubleValue ?? (ac["alt_geom"] as? NSNumber)?.doubleValue
             let seen = (ac["seen_pos"] as? NSNumber)?.doubleValue ?? (ac["seen"] as? NSNumber)?.doubleValue ?? 0
+            guard (0...1200).contains(seen) else { continue }
             let pos = LivePosition(
                 lat: lat, lon: lon,
                 altitudeM: onGround ? 0 : altFt.map { $0 * 0.3048 },
@@ -109,12 +119,14 @@ enum LiveADSB {
     }
 
     /// Applies an ADS-B fix to a flight: departure/landing detection and a live ETA. Returns notification texts.
-    static func apply(_ fix: Fix?, to f: inout Flight, now: Date = Date()) -> [(title: String, body: String, takeoff: Bool)] {
+    @MainActor
+    static func apply(_ fix: Fix?, to f: inout Flight, asked: Date = .distantPast, now: Date = Date()) -> [(title: String, body: String, takeoff: Bool)] {
         var notes: [(title: String, body: String, takeoff: Bool)] = []
         let status = f.normalizedStatus
         guard let fix else {
             // Was airborne and is no longer seen well after the expected arrival → landed
-            if status.isAirborne, now.timeIntervalSince(lastAnswer) < 120, let arr = f.arrival.best, now > arr.addingTimeInterval(20 * 60),
+            if status.isAirborne, let cs = callsign(for: f), lastAnswer(for: cs) >= asked,
+               now.timeIntervalSince(lastAnswer(for: cs)) < 120, let arr = f.arrival.best, now > arr.addingTimeInterval(20 * 60),
                let last = f.lastPosition, now.timeIntervalSince(last.timestamp) > 15 * 60 {
                 f.status = "Arrived"
                 if f.arrival.runway == nil { f.arrival.runway = last.timestamp }
@@ -123,7 +135,8 @@ enum LiveADSB {
             return notes
         }
         // another aircraft with the same callsign, or a bogus fix: ignore
-        guard f.isPlausible(fix.position) else { return notes }
+        guard f.isPlausible(fix.position), (-30...1200).contains(now.timeIntervalSince(fix.position.timestamp)),
+              fix.position.timestamp > (f.lastPosition?.timestamp ?? .distantPast) else { return notes }
         f.lastPosition = fix.position
         let p = fix.position.coordinate
         let distToDest = f.arrival.coordinate.map { Geo.distanceKm(p, $0) } ?? .infinity

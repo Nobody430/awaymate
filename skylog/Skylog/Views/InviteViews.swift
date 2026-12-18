@@ -16,7 +16,8 @@ struct InviteSection: View {
                     LabeledContent("Diesen Monat genutzt", value: String(localized: "\(status.used) von \(status.limit) Abfragen"))
                 }
                 Button("Einladung entfernen", role: .destructive) {
-                    Invite.leave()
+                    guard Invite.leave() else { problem = PersistenceFailure.keychainMessage; return }
+                    problem = nil
                     active = false
                     status = nil
                 }
@@ -42,8 +43,8 @@ struct InviteSection: View {
                     }
                 }
                 .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if let problem { Text(problem).font(.caption).foregroundStyle(.orange) }
             }
+            if let problem { Text(problem).font(.caption).foregroundStyle(.orange) }
         } header: {
             Text("Einladung")
         } footer: {
@@ -82,7 +83,7 @@ struct GuestsView: View {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("Bearer \(PushClient.serverToken)", forHTTPHeaderField: "Authorization")
         if let body { request.httpBody = try JSONSerialization.data(withJSONObject: body) }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard code == 200 else { throw APIError.http(code) }
         return data

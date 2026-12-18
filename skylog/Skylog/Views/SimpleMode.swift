@@ -183,6 +183,7 @@ struct CalendarImportSheet: View {
     @State private var selected: Set<String> = []
     @State private var status: String?
     @State private var busy = true
+    @State private var importing: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -203,12 +204,17 @@ struct CalendarImportSheet: View {
                     }
                 }
             }
+            .disabled(busy)
+            .onDisappear { importing?.cancel() }
             .navigationTitle("Aus dem Kalender")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Übernehmen") { Task { await importSelected() } }.disabled(selected.isEmpty || busy)
+                    Button("Übernehmen") {
+                        busy = true
+                        importing = Task { await importSelected() }
+                    }.disabled(selected.isEmpty || busy)
                 }
             }
             .task {
@@ -226,10 +232,26 @@ struct CalendarImportSheet: View {
     }
 
     private func importSelected() async {
-        busy = true
+        defer { busy = false }
+        var ready: [Flight] = []
+        var imported = Set<String>()
         for c in found where selected.contains(c.id) {
-            if let flight = await ImportView.manualFlight(c, trusted: true) { store.add(flight) }
+            guard !Task.isCancelled else { return }
+            if let flight = await ImportView.manualFlight(c, trusted: true) {
+                ready.append(flight)
+                imported.insert(c.id)
+            }
         }
-        dismiss()
+        guard !Task.isCancelled else { return }
+        if !ready.isEmpty {
+            guard let plan = store.prepareImport(ready, replacing: false), store.commitImport(plan) else {
+                status = String(localized: "Import nicht gespeichert. Bitte prüfe die Auswahl und versuche es erneut.")
+                return
+            }
+        }
+        selected.subtract(imported)
+        if selected.isEmpty { dismiss(); return }
+        found.removeAll { imported.contains($0.id) }
+        status = String(localized: "Der Kalenderimport hat \(ready.count) Flüge übernommen und \(selected.count) unvollständige Einträge übersprungen.")
     }
 }

@@ -9,6 +9,11 @@ enum AirportLookup {
         var lat: Double?
         var lon: Double?
         var timeZone: String?
+
+        var located: Bool {
+            guard let lat, let lon else { return false }
+            return (-90...90).contains(lat) && (-180...180).contains(lon)
+        }
     }
 
     private static func cacheKey(_ code: String) -> String { "airport-\(code.uppercased())" }
@@ -44,21 +49,23 @@ enum AirportLookup {
 
     /// What is known without asking anyone: the bundled list, then an airport looked up live before.
     static func knownInfo(_ code: String) -> Info? {
-        if let local = bundledInfo(code), local.lat != nil { return local }
+        if let local = bundledInfo(code), local.located { return local }
         if let data = UserDefaults.standard.data(forKey: cacheKey(code)), let i = try? JSONDecoder().decode(Info.self, from: data) { return i }
         return bundledInfo(code)
     }
 
     static func info(_ code: String) async -> Info? {
-        if let known = knownInfo(code), known.lat != nil { return known }
+        if let known = knownInfo(code), known.located { return known }
+        guard (3...4).contains(code.count), code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
         var result: Info?
         if FlightAware.hasKey, let a = await FlightAware.airport(code.uppercased()) {
             result = Info(name: a.name, city: a.city, countryCode: a.country_code?.uppercased(), lat: a.latitude, lon: a.longitude, timeZone: a.timezone)
-        } else if Settings.hasKey {
-            result = try? await aeroDataBox(code)
+        }
+        if result?.located != true, Settings.hasKey, code.count == 3, let fallback = try? await aeroDataBox(code) {
+            result = fallback
         }
         // only a found place is kept, so an airport the live sources do not know yet is asked again another day
-        if let result, result.lat != nil, let data = try? JSONEncoder().encode(result) { UserDefaults.standard.set(data, forKey: cacheKey(code)) }
+        if let result, result.located, let data = try? JSONEncoder().encode(result) { UserDefaults.standard.set(data, forKey: cacheKey(code)) }
         return result ?? bundledInfo(code)
     }
 
@@ -73,7 +80,7 @@ enum AirportLookup {
 
     private static func aeroDataBox(_ code: String) async throws -> Info? {
         guard let request = AeroDataBox.request(path: "/airports/iata/\(code.uppercased())") else { return nil }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         Usage.increment()
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         let a = try JSONDecoder().decode(ADBAirportFull.self, from: data)

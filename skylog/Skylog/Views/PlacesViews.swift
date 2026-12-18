@@ -2,6 +2,12 @@ import SwiftUI
 import MapKit
 
 enum Countries {
+    static func code(_ value: String?) -> String? {
+        guard let code = value?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+              code.utf8.count == 2, code.utf8.allSatisfy({ (65...90).contains($0) }) else { return nil }
+        return code
+    }
+
     static func name(_ code: String) -> String {
         Locale.current.localizedString(forRegionCode: code) ?? code
     }
@@ -17,7 +23,7 @@ enum Countries {
         var cities: [String] {
             var seen: [String] = []
             for f in flights {
-                for e in [f.departure, f.arrival] where e.countryCode?.uppercased() == code {
+                for e in [f.departure, f.arrival] where Countries.code(e.countryCode) == code {
                     let c = e.displayCity
                     if !seen.contains(c) { seen.append(c) }
                 }
@@ -25,14 +31,14 @@ enum Countries {
             return seen
         }
         /// Arrivals into the country (= visits), departures alone count as well when no arrival is known
-        var arrivals: Int { flights.filter { $0.arrival.countryCode?.uppercased() == code }.count }
+        var arrivals: Int { flights.filter { Countries.code($0.arrival.countryCode) == code }.count }
     }
 
     /// All countries touched by the flights (departure or arrival), most visited first.
     static func visits(_ flights: [Flight]) -> [Visit] {
         var map: [String: [Flight]] = [:]
         for f in flights {
-            for code in Set([f.departure.countryCode, f.arrival.countryCode].compactMap { $0?.uppercased() }) {
+            for code in Set([f.departure.countryCode, f.arrival.countryCode].compactMap(Countries.code)) {
                 map[code, default: []].append(f)
             }
         }
@@ -85,7 +91,7 @@ struct PlacesMap: View {
         for f in flights {
             for e in [f.departure, f.arrival] {
                 guard let c = e.coordinate else { continue }
-                if let h = highlightCountry, e.countryCode?.uppercased() != h { continue }
+                if let h = highlightCountry, Countries.code(e.countryCode) != h { continue }
                 seen[e.code] = c
             }
         }

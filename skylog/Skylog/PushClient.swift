@@ -1,5 +1,62 @@
 import Foundation
 import UIKit
+import Observation
+
+/// Requests with credentials or a private body must never follow an HTTP redirect.
+/// A server move uses a 410 response and requires the user's confirmation.
+final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    static let shared = NoRedirects()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+/// The server can accept a sync yet omit expired, revoked or over-limit pages.
+struct ShareReceipt: Decodable {
+    struct Page: Decodable { let token: String; let count: Int }
+    let trips: [Page]
+    let flights: [String]
+
+    static func parse(status: Int, data: Data) -> ShareReceipt? {
+        struct Response: Decodable { let ok: Bool; let published: ShareReceipt }
+        guard status == 200, let response = try? JSONDecoder().decode(Response.self, from: data), response.ok else { return nil }
+        return response.published
+    }
+
+    func includesTrip(_ token: String, count: Int) -> Bool {
+        trips.contains { $0.token == token && $0.count == count }
+    }
+}
+
+/// In-memory only. Switching servers or an unsuccessful sync requires fresh confirmation.
+@Observable
+final class ShareConfirmation {
+    private var source = ""
+    private var last: ShareReceipt?
+
+    func receive(source: String, status: Int, data: Data) {
+        self.source = source
+        last = ShareReceipt.parse(status: status, data: data)
+    }
+
+    func receipt(for source: String) -> ShareReceipt? { self.source == source ? last : nil }
+}
+
+enum TripPublication {
+    static let maxTrips = 5
+    static let maxItems = 60
+
+    static func selected(_ trips: [Trip]) -> [Trip] {
+        Array(trips.lazy.filter { $0.shareToken != nil }.prefix(maxTrips))
+    }
+
+    static func hasRoom(for trip: Trip, in trips: [Trip]) -> Bool {
+        let pages = selected(trips)
+        return pages.count < maxTrips || pages.contains { $0.id == trip.id }
+    }
+}
 
 /// Connection to the Awaymate push server: registers the device and syncs upcoming flights.
 @MainActor
@@ -19,11 +76,12 @@ enum PushClient {
     /// Returns true when a move was announced.
     @discardableResult
     static func followMove(_ data: Data, _ response: URLResponse?) -> Bool {
-        guard (response as? HTTPURLResponse)?.statusCode == 410,
+        guard (response as? HTTPURLResponse)?.statusCode == 410, let origin = response?.url,
+              (isGuest ? ["/g/sync", "/g/hello"] : ["/sync", "/data"]).contains(where: { endpoint($0) == origin }),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let to = json["moved"] as? String, let url = URL(string: to), url.scheme == "https",
               let host = url.host, host.range(of: "^[a-z0-9.-]+$", options: .regularExpression) != nil else { return false }
-        guard host != (isGuest ? Invite.server : ownURL) else { return false }
+        guard host != origin.host else { return false }
         if UserDefaults.standard.string(forKey: "pendingServerMove") != host {
             UserDefaults.standard.set(host, forKey: "pendingServerMove")
             DiagLog.add("server", "Server meldet eine neue Adresse – wartet auf Bestätigung")
@@ -120,7 +178,7 @@ enum PushClient {
     /// that missed the change cannot publish them again.
     private static var revokedPending: [String] {
         get { UserDefaults.standard.stringArray(forKey: "revokedSharesPending") ?? [] }
-        set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: "revokedSharesPending") }
+        set { UserDefaults.standard.set(newValue, forKey: "revokedSharesPending") }
     }
 
     /// Links were taken back, but the server has not been told yet (no connection, or it did not answer).
@@ -137,10 +195,18 @@ enum PushClient {
     static func revokeAllShares() -> Int {
         var count = 0
         for var t in TripStore.shared.trips where t.shareToken != nil {
-            revokeShare(t.shareToken); t.shareToken = nil; TripStore.shared.upsert(t); count += 1
+            let token = t.shareToken
+            t.shareToken = nil
+            guard TripStore.shared.upsert(t) else { continue }
+            revokeShare(token)
+            count += 1
         }
         for var f in FlightStore.shared.flights where f.shareToken != nil {
-            revokeShare(f.shareToken); f.shareToken = nil; FlightStore.shared.update(f); count += 1
+            let token = f.shareToken
+            f.shareToken = nil
+            guard FlightStore.shared.update(f) else { continue }
+            revokeShare(token)
+            count += 1
         }
         scheduleSync()
         return count
@@ -173,6 +239,7 @@ enum PushClient {
         pending = Task {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
+            pending = nil
             await sync()
         }
     }
@@ -183,7 +250,9 @@ enum PushClient {
         if base.lowercased().hasPrefix("http://") { base = "https://" + base.dropFirst(7) }
         if !base.lowercased().hasPrefix("https://") { base = "https://" + base }
         while base.hasSuffix("/") { base.removeLast() }
-        return URL(string: base + path)
+        guard let url = URL(string: base + path), Safe.web(url), url.user == nil, url.password == nil,
+              url.query == nil, url.fragment == nil else { return nil }
+        return url
     }
 
     /// Flights whose cancellation this phone announced itself (see MailWatcher). Everything else the data source
@@ -247,29 +316,57 @@ enum PushClient {
         return p
     }
 
-    /// Trips with a public link: every flight and stay in the order they happen (for the trip page on the server).
-    private static func sharedTrips() -> [[String: Any]] {
+    private static let shares = ShareConfirmation()
+    private static var syncID = UUID()
+
+    static func newShareToken() -> String {
+        let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
+        return String((0..<32).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] })
+    }
+
+    static func tripLink(_ token: String, count: Int) -> URL? {
+        guard isConfigured, validPass(token), !revokedPending.contains(token),
+              shares.receipt(for: moveSource)?.includesTrip(token, count: count) == true else { return nil }
+        return endpoint("/t/" + token)
+    }
+
+    static func flightLink(_ token: String) -> URL? {
+        guard isConfigured, validPass(token), !revokedPending.contains(token),
+              shares.receipt(for: moveSource)?.flights.contains(token) == true else { return nil }
+        return endpoint("/s/" + token)
+    }
+
+    /// Build the preview and upload from the same allowed fields and limits.
+    static func tripItems(flights: [Flight], bookings: [TravelBooking]) -> (total: Int, items: [[String: Any]], omitted: [TripStep]) {
         let iso = ISO8601DateFormatter()
-        return TripStore.shared.trips.filter { $0.shareToken != nil }.prefix(5).map { trip -> [String: Any] in
-            let steps = TripStep.timeline(flights: TripStore.shared.flights(for: trip, in: FlightStore.shared),
-                                          bookings: BookingStore.shared.bookings(for: trip).filter { !$0.cancelled })
-            let items: [[String: Any]] = steps.prefix(60).compactMap { step -> [String: Any]? in
-                switch step {
-                case .flight(let f):
-                    guard let dep = f.departure.best ?? f.departure.scheduled else { return nil }
-                    var item: [String: Any] = ["kind": "flight", "id": f.id.uuidString, "number": FlightStore.normalizedNumber(f.number),
-                            "from": f.departure.code, "to": f.arrival.code, "fromCity": f.departure.displayCity, "toCity": f.arrival.displayCity,
-                            "dep": iso.string(from: dep), "arr": iso.string(from: f.arrival.best ?? f.arrival.scheduled ?? dep),
-                            "depTz": f.departure.tz.identifier, "arrTz": f.arrival.tz.identifier, "state": f.normalizedStatus.rawValue]
-                    // the airports' places (public), so the trip page can draw the route on a map
-                    if let c = f.departure.coordinate { item["fromLat"] = c.latitude; item["fromLon"] = c.longitude }
-                    if let c = f.arrival.coordinate { item["toLat"] = c.latitude; item["toLon"] = c.longitude }
-                    return item
-                case .booking(let b):
-                    return ["kind": "stay", "type": b.kind.rawValue, "name": b.name, "city": b.city,
-                            "start": Fmt.apiDate.string(from: b.startDay), "end": Fmt.apiDate.string(from: b.endDay)]
-                }
+        let steps = TripStep.timeline(flights: flights, bookings: bookings.filter { !$0.cancelled })
+        var omitted: [TripStep] = []
+        var items: [[String: Any]] = []
+        for step in steps {
+            guard items.count < TripPublication.maxItems else { omitted.append(step); continue }
+            switch step {
+            case .flight(let f):
+                guard let dep = f.departure.best else { omitted.append(step); continue }
+                var item: [String: Any] = ["kind": "flight", "id": f.id.uuidString, "number": FlightStore.normalizedNumber(f.number),
+                        "from": f.departure.code, "to": f.arrival.code, "fromCity": f.departure.displayCity, "toCity": f.arrival.displayCity,
+                        "dep": iso.string(from: dep), "arr": iso.string(from: f.arrival.best ?? f.arrival.scheduled ?? dep),
+                        "depTz": f.departure.tz.identifier, "arrTz": f.arrival.tz.identifier, "state": f.normalizedStatus.rawValue]
+                // the airports' places (public), so the trip page can draw the route on a map
+                if let c = f.departure.coordinate { item["fromLat"] = c.latitude; item["fromLon"] = c.longitude }
+                if let c = f.arrival.coordinate { item["toLat"] = c.latitude; item["toLon"] = c.longitude }
+                items.append(item)
+            case .booking(let b):
+                items.append(["kind": "stay", "type": b.kind.rawValue, "name": b.name, "city": b.city,
+                              "start": TripDay.key(TravelBooking.dayIndex(b.start)), "end": TripDay.key(TravelBooking.dayIndex(b.end))])
             }
+        }
+        return (steps.count, items, omitted)
+    }
+
+    private static func sharedTrips() -> [[String: Any]] {
+        TripPublication.selected(TripStore.shared.trips).map { trip -> [String: Any] in
+            let items = tripItems(flights: TripStore.shared.flights(for: trip, in: FlightStore.shared),
+                                  bookings: BookingStore.shared.bookings(for: trip)).items
             // the trip's last day: the public link ends a day after it, also when the trip has nothing in it yet
             return ["token": trip.shareToken ?? "", "name": trip.name, "end": TripDay.key(trip.lastDay), "items": items,
                     "tz": TimeZone.current.identifier]
@@ -277,6 +374,19 @@ enum PushClient {
     }
 
     static func sync() async {
+        pending?.cancel()
+        pending = nil
+        let id = UUID()
+        syncID = id
+        let source = moveSource
+        let credential = serverToken
+        var status = 0
+        var reply = Data()
+        defer {
+            if syncID == id, source == moveSource, credential == serverToken {
+                shares.receive(source: source, status: status, data: reply)
+            }
+        }
         // not while a file could not be read yet (phone not unlocked since it was switched on): the empty list would
         // take every flight and every shared page off the server. A silent push is one of the things that starts the
         // app in that state, so the files are tried again here.
@@ -302,7 +412,7 @@ enum PushClient {
         var body: [String: Any] = ["deviceToken": token, "flights": flights, "liveTokens": liveTokens, "lang": appLanguage,
                                    "clock12": DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false,
                                    "trips": sharedTrips()]
-        let revoking = revokedPending
+        let revoking = Array(revokedPending.prefix(200))
         if !revoking.isEmpty { body["revokedShares"] = revoking }
         let p = passes
         if let ticket = p.pass { body["relayTicket"] = ticket }
@@ -339,17 +449,20 @@ enum PushClient {
         request.httpMethod = "POST"
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(serverToken)", forHTTPHeaderField: "Authorization")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        request.setValue("Bearer \(credential)", forHTTPHeaderField: "Authorization")
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
+            guard source == moveSource, credential == serverToken, syncID == id, !Task.isCancelled else { return }
             if followMove(data, response) { return }
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-            if code == 200 {
-                // the server keeps the taken-back links now
-                if !revoking.isEmpty { revokedPending = revokedPending.filter { !revoking.contains($0) } }
-            }
-            if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            status = code
+            reply = data
+            if code == 200, let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], json["ok"] as? Bool == true {
+                if !revoking.isEmpty {
+                    revokedPending = revokedPending.filter { !revoking.contains($0) }
+                    if revokesWaiting { scheduleSync() }
+                }
                 if let state = json["relay"] as? String { relayState = state }
                 let knowsOver = json["over"] as? Bool ?? false
                 if knowsOver != serverKnowsOver {
@@ -366,9 +479,12 @@ enum PushClient {
                     passes = p
                     DiagLog.add("push", "Ausweis für das Push-Relay ist abgelaufen – ein neuer wird angefordert")
                 }
+                lastStatus = String(localized: "Verbunden · \(watched.count) Flüge beobachtet")
+            } else {
+                lastStatus = code == 200 ? String(localized: "Unerwartete Antwort vom Server.") : APIError.http(code).localizedDescription
             }
-            lastStatus = code == 200 ? String(localized: "Verbunden · \(watched.count) Flüge beobachtet") : String(localized: "Fehler \(code): \(String(data: data, encoding: .utf8) ?? "")")
         } catch {
+            guard syncID == id, source == moveSource, credential == serverToken else { return }
             lastStatus = String(localized: "Server nicht erreichbar")
         }
     }
@@ -383,7 +499,7 @@ enum PushClient {
         request.httpMethod = "POST"
         request.setValue("Bearer \(serverToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["deviceToken": token, "lang": appLanguage])
-        guard let (_, response) = try? await URLSession.shared.data(for: request) else { return String(localized: "Server nicht erreichbar.") }
+        guard let (_, response) = try? await URLSession.shared.data(for: request, delegate: NoRedirects.shared) else { return String(localized: "Server nicht erreichbar.") }
         switch (response as? HTTPURLResponse)?.statusCode ?? 0 {
         case 200: return String(localized: "Test-Push gesendet – sollte gleich erscheinen.")
         case 401: return String(localized: "Token falsch.")

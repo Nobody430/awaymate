@@ -262,6 +262,7 @@
 "Ankunftszeit unbekannt" = "Orario di arrivo sconosciuto";
 "Anmeldung" = "Accesso";
 "Anmeldung abgebrochen." = "Accesso annullato.";
+"Anmeldung fehlgeschlagen." = "Accesso non riuscito.";
 "Anmeldung fehlgeschlagen: %@" = "Accesso non riuscito: %@";
 "Anmeldung …" = "Accesso …";
 "Annehmen" = "Accetta";
@@ -416,6 +417,7 @@
 "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "La password resta nel portachiavi del tuo iPhone e va, cifrata, solo al tuo provider di posta.";
 "Das Passwort darf höchstens 200 Zeichen lang sein." = "La password può avere al massimo 200 caratteri.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Cercare da sola nella casella nuovi voli e hotel.";
+"Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal." = "Con il tuo consenso, il server conserva il tuo profilo in chiaro, inclusi i dati sanitari e gli oggetti personali da portare. Se disattivi questa opzione, il profilo viene rimosso alla sincronizzazione successiva. Gli altri dispositivi autorizzati possono caricarlo di nuovo. Le spunte e le note sugli oggetti personali restano su questo dispositivo.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Non è un codice d’invito. Incolla l’intero invito così come l’hai ricevuto.";
 "Das ist kein Link zu einem Chat bei %@." = "Questo non è un link a una chat con %@.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Tempi strettissimi – avvisa subito l’equipaggio.";
@@ -461,6 +463,7 @@
 "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "I tuoi voli verranno quindi inviati al server %@ perché li cerchi per te. Accetta solo inviti da persone che conosci.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "La tua fermata di casa (ad es. Frauenfeld)";
 "Deine Strecken" = "Le tue rotte";
+"Deine bisherigen Flüge bleiben erhalten." = "I tuoi voli esistenti restano invariati.";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "Trovi il link nell’e-mail di conferma («Gestisci prenotazione»). Senza link l’app apre la pagina delle prenotazioni del fornitore.";
 "Den Weg zum Gate findest du auch ohne Schilder." = "La strada per il gate la trovi anche senza cartelli.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "L’assistente lavora con lo stato dell’ultima sincronizzazione. I menu di Claude e ChatGPT cambiano spesso e possono avere altri nomi. Chi aveva collegato il connettore con il vecchio indirizzo segreto lo aggiunge di nuovo con questo indirizzo.";
@@ -471,16 +474,22 @@
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Il volo %@, che doveva portare il tuo aereo, è stato cancellato. Possibile ritardo o cambio di aereo.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Il volo risultava cancellato; i dati di volo lo riportano di nuovo. Se non lo prendi, eliminalo in Awaymate.";
 "Der Flug wurde umgeleitet." = "Il volo è stato dirottato.";
+"Der JSON-Export zum Teilen enthält Flugdaten ohne Notizen, Sitzplätze, Buchungscodes oder Freigabelinks. Er ist keine vollständige Sicherung." = "Il file JSON da condividere contiene i dati dei voli senza note, posti, codici di prenotazione o link di condivisione. Non è un backup completo.";
 "Der Jahresrückblick zum Durchtippen" = "Il riepilogo dell'anno, scheda dopo scheda";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Il servizio di IA ha rifiutato la richiesta (%@).";
+"Der Kalender konnte nicht vollständig aktualisiert werden. Prüfe deine Termine und die Kalenderfreigabe." = "Non è stato possibile aggiornare tutti gli eventi. Verifica gli eventi e le autorizzazioni del calendario.";
+"Der Kalenderimport hat %lld Flüge übernommen und %lld unvollständige Einträge übersprungen." = "Importati %lld voli dal calendario e saltate %lld voci incomplete.";
+"Der Link zeigt nur %lld von %lld Stationen. Maximal 60 Stationen und nur Flüge mit Abflugzeit sind möglich." = "Il link mostra solo %lld tappe su %lld. Include fino a 60 tappe e solo i voli con orario di partenza.";
 "Der Mailserver antwortet nicht." = "Il server di posta non risponde.";
 "Der Mailserver hat abgelehnt: %@" = "Il server di posta ha rifiutato: %@";
 "Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben." = "Il piano è vuoto. Chiedi al tuo assistente in chat di riscriverlo.";
 "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt." = "Il posto entra nel tuo viaggio e nelle statistiche. Il tragitto dall'ultimo posto è stimato con la mappa.";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "La chiave resta sul tuo iPhone. Dopo non devi cambiare altro.";
+"Der Schlüsselbund hat die Änderung nicht bestätigt. Prüfe den Eintrag und versuche es erneut." = "Il portachiavi non ha confermato la modifica. Controlla la voce e riprova.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "Il server dell’invito non risponde come previsto (errore %lld).";
 "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "Il server dell’invito si è trasferito. Conferma il nuovo indirizzo nell’app.";
 "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Il server non ha accettato la password del connettore. Salvane qui una nuova, da 10 a 200 caratteri.";
+"Der Server hat den Link noch nicht bestätigt. Er kann beim nächsten Abgleich aktiv werden. Prüfe die Verbindung und die Serverversion." = "Il server non ha ancora confermato il link. Potrebbe attivarsi alla prossima sincronizzazione. Verifica la connessione e la versione del server.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Il server non ha accettato l’impostazione (errore %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Il server non ha risposto (%@). Deve essere aggiornato.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "La posizione non è disponibile. Consentila nelle impostazioni dell'iPhone in Awaymate → Posizione.";
@@ -492,6 +501,7 @@
 "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "L’indirizzo da solo non serve a nessuno: quando lo si aggiunge si apre una pagina di accesso del tuo server in cui inserire la password del connettore.";
 "Die Anfrage wurde abgelehnt." = "La richiesta è stata rifiutata.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "L’app guarda le nuove e-mail all’apertura e ogni tanto in background e propone i voli trovati. Nulla viene segnato come letto né modificato.";
+"Die App speichert API-Schlüssel im Schlüsselbund. Bei eingerichtetem Push-Server erhält dieser auch die Flugdaten-Keys." = "L’app conserva le chiavi API nel portachiavi. Se configuri un server push, riceve anche le chiavi dei dati di volo.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "Per un viaggio all’estero l’app ti avvisa se il passaporto è valido per meno di 6 mesi.";
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "Il viaggio in campeggio termina con l'ultima notte registrata. La prossima notte che registri inizia un nuovo viaggio.";
 "Die Crew kennt bald deinen Namen." = "L'equipaggio presto saprà il tuo nome.";
@@ -530,6 +540,8 @@
 "Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen." = "Il riepilogo del viaggio è negli appunti: se manca nella chat, incollalo lì.";
 "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "I link condivisi sono ancora attivi: il server non ha ancora confermato la loro chiusura. L’app glielo comunica di nuovo appena lo raggiunge.";
 "Die innere Uhr führt darüber Buch." = "Il tuo orologio interno tiene il conto.";
+"Die neue Liste enthält %lld Flüge. Übersprungen wurden %lld Treffer. %lld bisherige Flüge samt Dokumenten und Freigaben werden gelöscht." = "Il nuovo elenco contiene %lld voli. Sono stati ignorati %lld risultati. Verranno eliminati %lld voli esistenti con i relativi documenti e link di condivisione.";
+"Die Änderung konnte nicht gespeichert werden. Prüfe den freien Speicher und versuche es erneut." = "Impossibile salvare la modifica. Verifica lo spazio disponibile e riprova.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Queste cose compaiono in ogni nuova lista bagagli. Inseriscile tu, oppure chiedi al tuo assistente in chat di ricavarle dalle tue risposte. Scorri a sinistra per rimuovere.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Questi link funzionano nel browser – non serve nessuna app:";
 "Diese Stunden schuldet dir das Jahr noch." = "L'anno ti deve ancora queste ore.";
@@ -547,7 +559,9 @@
 "Du bist diese Strecke noch nie geflogen." = "Non hai mai volato su questa tratta.";
 "Du bist noch am selben Platz wie letzte Nacht (%@). Der Aufenthalt wird um eine Nacht verlängert." = "Sei ancora nello stesso posto di ieri notte (%@). Il soggiorno viene prolungato di una notte.";
 "Du brauchst nicht alles. Schritt 1 reicht für den Anfang; jeder weitere Schritt schaltet etwas dazu. Jede Anleitung führt dich Tipp für Tipp durch und lässt dich den Schlüssel am Ende direkt einfügen." = "Non ti serve tutto. Il passo 1 basta per iniziare; ogni passo successivo aggiunge qualcosa. Ogni guida ti accompagna tocco per tocco e alla fine ti fa incollare direttamente la chiave.";
+"Du kannst fünf Reisen gleichzeitig teilen. Entferne zuerst einen anderen Reiselink." = "Puoi condividere fino a cinque viaggi alla volta. Prima rimuovi il link di un altro viaggio.";
 "Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt." = "Puoi lasciare vuota qualsiasi domanda. Le risposte restano sul tuo iPhone e vanno all’IA solo quando fai creare una lista bagagli o un piano di viaggio.";
+"Du kannst jede Frage leer lassen. Nur mit Profilabgleich gelangen deine Antworten auf deinen Server. Ein verbundener Assistent kann sie dort lesen, wenn „Persönliches mitgeben“ aktiv ist." = "Puoi saltare qualsiasi domanda. Le tue risposte arrivano sul tuo server solo se sincronizzi il profilo. Un assistente connesso può leggerle se autorizzi la condivisione dei dati personali.";
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "Atterri a %@, ma %@ parte da %@. Prevedi il trasferimento tra gli aeroporti.";
 "Duplikate entfernen (%lld)" = "Rimuovi duplicati (%lld)";
 "Durch Verspätung verloren" = "Perso per i ritardi";
@@ -636,6 +650,7 @@
 "Flugfunk mithören" = "Ascolta la radio aeronautica";
 "Flughafen" = "Aeroporto";
 "Flughäfen" = "Aeroporti";
+"Flugliste ersetzen?" = "Sostituire l’elenco dei voli?";
 "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch." = "Elenco voli → + → “Importa dalle e-mail” → “Accedi con Outlook e cerca”. Awaymate esamina l’intera casella di posta.";
 "Flugnummer, z.B. LX1612" = "Numero di volo, ad es. LX1612";
 "Flugstrecke" = "Tratta";
@@ -653,6 +668,7 @@
 "Flüge (%lld)" = "Voli (%lld)";
 "Flüge exportieren (JSON)" = "Esporta voli (JSON)";
 "Flüge importieren" = "Importa voli";
+"Flüge nach Prüfung ersetzen" = "Sostituisci i voli dopo la verifica";
 "Flüge per Flugnummer suchen, Status und Gates." = "Cercare voli per numero, stato e gate.";
 "Flüge pro Monat" = "Voli al mese";
 "Flüge über 4000 km" = "Voli oltre 4000 km";
@@ -786,6 +802,7 @@
 "Im Schnitt pro Flug" = "In media per volo";
 "Im Web suchen" = "Cerca sul web";
 "Import fehlgeschlagen: %@" = "Importazione non riuscita: %@";
+"Import nicht gespeichert. Bitte prüfe die Auswahl und versuche es erneut." = "Impossibile salvare l’importazione. Controlla la selezione e riprova.";
 "Importiere %lld/%lld: %@ …" = "Importazione %lld/%lld: %@ …";
 "In %@" = "A %@";
 "In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo." = "In ChatGPT: Impostazioni → Connettori → attiva la modalità sviluppatore → crea un connettore. Incolla l’indirizzo e scegli «Nessuna» come autenticazione. Non tutti gli abbonamenti hanno questa funzione.";
@@ -814,6 +831,7 @@
 "KI-Fehler" = "Errore IA";
 "KI-Vorschlag – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen." = "Suggerimento dell’IA – verifica sul posto orari di apertura, prezzi e situazione di sicurezza.";
 "Kalender" = "Calendario";
+"Kalender auswählen" = "Scegli un calendario";
 "Kalender nach Flügen durchsuchen" = "Cerca voli nel calendario";
 "Kalender wird durchsucht …" = "Ricerca nel calendario …";
 "Kalender: %@" = "Calendario: %@";
@@ -836,6 +854,7 @@
 "Keine Flüge erkannt." = "Nessun volo riconosciuto.";
 "Keine Flüge im Kalender gefunden." = "Nessun volo trovato nel calendario.";
 "Keine Flüge in diesem Zeitraum." = "Nessun volo in questo periodo.";
+"Keine Flüge übernommen. Deine bisherigen Flüge bleiben erhalten." = "Nessun volo importato. I tuoi voli esistenti restano invariati.";
 "Keine Outlook-Client-ID hinterlegt (Einstellungen)." = "Nessun ID client Outlook salvato (Impostazioni).";
 "Keine Verbindungen gefunden." = "Nessun collegamento trovato.";
 "Keine allgemeinen Verspätungen gemeldet" = "Nessun ritardo generale segnalato";
@@ -884,6 +903,7 @@
 "Letzter Flug" = "Ultimo volo";
 "Liebster Wochentag" = "Giorno preferito";
 "Link entfernen" = "Rimuovi link";
+"Link erneut prüfen" = "Ricontrolla il link";
 "Link zum Chat dieser Reise (optional)" = "Link alla chat di questo viaggio (facoltativo)";
 "Link zur Buchung" = "Link alla prenotazione";
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "A sinistra “Autorizzazioni API” → “Aggiungi un’autorizzazione” → Microsoft Graph → Autorizzazioni delegate → “Mail.Read” → Aggiungi.";
@@ -901,6 +921,7 @@
 "Live-Daten werden nur für Flüge der nächsten 3 Tage abgefragt, alle anderen kommen aus den Mail-Angaben." = "I dati live vengono richiesti solo per i voli dei prossimi 3 giorni, tutti gli altri provengono dai dati delle e-mail.";
 "Live-Link für die Reise erstellen" = "Crea link live per il viaggio";
 "Live-Link zur Reise teilen" = "Condividi il link live del viaggio";
+"Lokale Daten sind unlesbar. Die Datei bleibt geschützt und der Abgleich pausiert." = "Alcuni dati locali sono illeggibili. Il file resta protetto e la sincronizzazione è sospesa.";
 "Los geht's" = "Si parte";
 "Los spätestens um %@" = "Partenza al più tardi alle %@";
 "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)" = "Parti al più tardi alle %@ (in aeroporto %@ prima della partenza)";
@@ -1007,6 +1028,7 @@
 "Neuer Zugangshinweis – antippen und prüfen" = "Nuova nota di accesso – tocca per controllare";
 "Neues Gate %@ (vorher %@)." = "Nuovo gate %@ (prima %@).";
 "Nicht abgedeckt" = "Non coperto";
+"Nicht geteilte Stationen" = "Tappe non condivise";
 "Nicht prüfbar" = "Non verificabile";
 "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Nessun risultato. Prova con l'indirizzo o con il nome nella lingua locale.";
 "Noch geplant" = "Ancora in programma";
@@ -1032,6 +1054,7 @@
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Solo bagaglio a mano, valigia, zaino; da solo o con qualcuno";
 "Nur die Kopie löschen" = "Elimina solo la copia";
 "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Solo per te: come entrare. Durante il soggiorno basta scuotere l'iPhone e l'accesso appare in grande sullo schermo.";
+"Nur mit Profilabgleich gelangt dieser Text auf deinen Server. Mit „Persönliches mitgeben“ kann dein Assistent ihn lesen und mit Schreibzugriff ergänzen." = "Questo testo arriva sul tuo server solo se sincronizzi il profilo. Se condividi i dati personali, il tuo assistente può leggerlo e integrarlo con il permesso di scrittura.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Solo %lld min per la coincidenza con %@ a %@";
 "Nächte" = "Notti";
 "Nächte Schlaf" = "Notti di sonno";
@@ -1043,6 +1066,7 @@
 "Obsidian" = "Obsidian";
 "Obsidian-Vault verbinden" = "Collega vault di Obsidian";
 "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Die Mails werden nur auf deinem iPhone ausgewertet." = "Senza Azure: apri l’e-mail in Outlook → “…” → Stampa → Condividi → Awaymate. Oppure copia il testo → + → Importa dalle e-mail → Dagli appunti. Le e-mail vengono analizzate solo sul tuo iPhone.";
+"Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Mit KI-Key gehen Reise-Mails samt enthaltenen Codes an deinen KI-Anbieter." = "Senza Azure, apri l’email in Outlook → … → Stampa → Condividi → Awaymate. Oppure copia il testo → + → Importa dalle email → Dagli appunti. Con una chiave IA, le email di viaggio e i codici che contengono vengono inviati al tuo fornitore di IA.";
 "Ohne Nachspielzeit" = "Senza recupero";
 "Ohne Suche manuell eintragen" = "Inserisci manualmente senza ricerca";
 "Ohrstöpsel, Schlafmaske, Nackenkissen …" = "Tappi per le orecchie, mascherina, cuscino da viaggio …";
@@ -1377,6 +1401,8 @@
 "Weniger anzeigen" = "Mostra meno";
 "Wenn der Flughafen leer wird, fängt deine Reise an." = "Quando l'aeroporto si svuota, il tuo viaggio comincia.";
 "Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein." = "Se sei collegato ad Awaymate, leggi lì il viaggio e inserisci direttamente le modifiche.";
+"Wer den Kalender sieht, sieht auch Reisezeiten und Orte. Notizen und Buchungscodes bleiben privat. Prüfe ältere Einträge selbst, da sie noch solche Angaben enthalten können." = "Chi può vedere il calendario vede anche gli orari e i luoghi del viaggio. Note e codici di prenotazione restano privati. Controlla gli eventi meno recenti, che potrebbero ancora contenere questi dati.";
+"Wer den Link hat, sieht den Reisenamen, Flüge, Buchungen mit Namen und Orten sowie den Reiseverlauf. Die Kalenderdatei enthält Flüge und Unterkünfte." = "Chiunque abbia il link vede il nome del viaggio, i voli, i nomi e i luoghi delle prenotazioni e l’itinerario. Il file di calendario contiene voli e alloggi.";
 "Westlichster" = "Più a ovest";
 "Wetter bei Ankunft" = "Meteo all’arrivo";
 "Wetter beim Abflug" = "Meteo alla partenza";
@@ -1412,6 +1438,7 @@
 "Zeitverschiebung" = "Differenza di fuso";
 "Ziel" = "Destinazione";
 "Zieladresse kopiert" = "Indirizzo di destinazione copiato";
+"Zielkalender" = "Calendario di destinazione";
 "Zu Fuss" = "A piedi";
 "Zu viele Abfragen in kurzer Zeit – gleich nochmal versuchen." = "Troppe richieste in poco tempo – riprova tra un attimo.";
 "Zu viele Anfragen – kurz warten. (%@)" = "Troppe richieste – attendi un momento. (%@)";

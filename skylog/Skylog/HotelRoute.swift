@@ -89,8 +89,10 @@ enum HotelRoute {
     }
 
     /// The stay as far as its place depends on it: a changed name or address is looked up afresh.
-    private static func placeKey(_ b: TravelBooking) -> String {
-        [b.id.uuidString, b.name, b.address, b.city].joined(separator: "|")
+    static func placeKey(_ b: TravelBooking) -> String {
+        var parts = [b.id.uuidString, b.name, b.address, b.city]
+        if let lat = b.lat, let lon = b.lon { parts += [String(lat), String(lon)] }
+        return parts.joined(separator: "|")
     }
 
     private static func kept(_ b: TravelBooking, near: CLLocationCoordinate2D?, exactOnly: Bool) -> MKMapItem? {
@@ -162,7 +164,9 @@ enum HotelRoute {
 
     private static func exactFresh(_ b: TravelBooking, near: CLLocationCoordinate2D?) async -> MKMapItem? {
         if let lat = b.lat, let lon = b.lon {            // logged on the spot: the position itself
-            let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon)))
+            let position = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            guard CLLocationCoordinate2DIsValid(position) else { return nil }
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: position))
             item.name = b.name
             return item
         }

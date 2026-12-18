@@ -103,32 +103,28 @@ enum TripCheck {
                 let a = day(dep, f.departure.tz), b = day(arr, f.arrival.tz)
                 return b > a ? a..<b : nil
             }
-            let from = max(first, today)
-            var run: [Int] = []
-            func flush() {
-                guard let start = run.first else { return }
-                let text = run.count == 1
-                    ? String(localized: "Für die Nacht vom \(label(start)) auf den \(label(start + 1)) ist keine Unterkunft eingetragen.")
-                    : String(localized: "Für \(run.count) Nächte ab dem \(label(start)) ist keine Unterkunft eingetragen.")
-                // Named after where the gap ends, not where it starts: during the trip the first open night is
-                // "today" and moves on every day – a hint ticked off came back each morning, or on the day the gap began.
-                let end = (run.last ?? start) + 1
-                out.append(Issue(id: "night-\(end)", icon: "moon.zzz", text: text, since: start))
-                run = []
+            let overnight = bookings.compactMap { b -> Range<Int>? in
+                guard !b.cancelled, [.hotel, .train, .bus, .ferry].contains(b.kind) else { return nil }
+                let start = TravelBooking.dayIndex(b.start), end = TravelBooking.dayIndex(b.end)
+                return end > start ? start..<end : nil
             }
-            if last > from {
-                for d in from..<last {
-                    let inHotel = hotels.contains { TravelBooking.dayIndex($0.start) <= d && d < TravelBooking.dayIndex($0.end) }
-                    // a night train, bus or ferry is a place to sleep as well
-                    let onTheMove = bookings.contains { b in
-                        let kinds: [TravelBooking.Kind] = [.train, .bus, .ferry]
-                        return !b.cancelled && kinds.contains(b.kind) && TravelBooking.dayIndex(b.start) <= d && d < TravelBooking.dayIndex(b.end)
-                    }
-                    let covered = inHotel || onTheMove || inAir.contains { $0.contains(d) }
-                    if covered { flush() } else { run.append(d) }
-                }
-                flush()
+            // Walk the covered intervals, not every day of a possibly long or incorrectly dated trip.
+            var from = max(first, today)
+            func gap(until end: Int) {
+                guard end > from else { return }
+                let count = end - from
+                let text = count == 1
+                    ? String(localized: "Für die Nacht vom \(label(from)) auf den \(label(end)) ist keine Unterkunft eingetragen.")
+                    : String(localized: "Für \(count) Nächte ab dem \(label(from)) ist keine Unterkunft eingetragen.")
+                // The end stays the same as time passes, so an acknowledged gap stays acknowledged.
+                out.append(Issue(id: "night-\(end)", icon: "moon.zzz", text: text, since: from))
             }
+            for covered in (inAir + overnight).sorted(by: { $0.lowerBound < $1.lowerBound }) {
+                if from >= last || covered.lowerBound >= last { break }
+                gap(until: covered.lowerBound)
+                from = max(from, covered.upperBound)
+            }
+            gap(until: last)
         }
         return out
     }
@@ -138,12 +134,12 @@ enum TripCheck {
 
 enum Passport {
     static let key = "passportExpiry"
-    private static let format: DateFormatter = {
+    private static var format: DateFormatter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         return f
-    }()
+    }
 
     static var expiry: Date? {
         get { UserDefaults.standard.string(forKey: key).flatMap { format.date(from: $0) } }
@@ -195,6 +191,12 @@ extension CountryInfo {
         data[code.uppercased()] == nil ? nil : (tips[code.uppercased()] ?? .round)
     }
 
+    static func offset(minutes: Int) -> String {
+        if minutes == 0 { return String(localized: "keine") }
+        let hours = abs(Double(minutes)) / 60
+        return (minutes > 0 ? "+" : "−") + hours.formatted(.number.precision(.fractionLength(0...2))) + " h"
+    }
+
     static func name(_ code: String) -> String {
         Locale.current.localizedString(forRegionCode: code) ?? code
     }
@@ -234,7 +236,6 @@ extension Weather {
     }
 
     @MainActor private static var places: [String: CLLocationCoordinate2D] = [:]
-    @MainActor private static var stays: [String: Stay] = [:]
 
     /// Forecast for the days of a stay that are within reach (Open-Meteo, about two weeks ahead).
     @MainActor
@@ -248,9 +249,8 @@ extension Weather {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         let key = "\(query)|\(f.string(from: from))|\(f.string(from: to))"
-        if let cached = stays[key] { return cached }
         // a forecast of the last three hours is good enough; where a city lies does not change at all
-        if let kept: Stay = Kept.get("weather", key, maxAge: 3 * 3600) { stays[key] = kept; return kept }
+        if let kept: Stay = Kept.get("weather", key, maxAge: 3 * 3600) { return kept }
         var place = places[query]
         if place == nil, let known: [Double] = Kept.get("cities", query, maxAge: 365 * 86400), known.count == 2 {
             place = CLLocationCoordinate2D(latitude: known[0], longitude: known[1])
@@ -261,7 +261,7 @@ extension Weather {
             places[query] = place
             if let place { Kept.set("cities", query, [place.latitude, place.longitude]) }
         }
-        guard let place else { return nil }
+        guard let place, CLLocationCoordinate2DIsValid(place) else { return nil }
         var c = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
         c.queryItems = [
             URLQueryItem(name: "latitude", value: String(place.latitude)),
@@ -271,7 +271,8 @@ extension Weather {
             URLQueryItem(name: "start_date", value: f.string(from: from)),
             URLQueryItem(name: "end_date", value: f.string(from: to)),
         ]
-        guard let (data, _) = try? await URLSession.shared.data(from: c.url!),
+        guard let url = c.url, let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let daily = json["daily"] as? [String: Any] else { return nil }
         let highs = (daily["temperature_2m_max"] as? [Any] ?? []).compactMap { $0 as? Double }
@@ -291,13 +292,30 @@ extension Weather {
                                         symbol: Forecast(temperature: highs[i], precipitationChance: rains[i], code: codes[i]).symbol) }
             }
         }
-        stays[key] = result
         Kept.set("weather", key, result)
         return result
     }
 }
 
-// MARK: - Calendar file
+// MARK: - Files for sharing
+
+/// A second share must never replace the first one while the share sheet is still reading it.
+enum TripExport {
+    static func url(title: String, suffix: String) throws -> URL {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
+                                                attributes: [.protectionKey: FileProtectionType.complete])
+        let invalid = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/:\\"))
+        let clean = title.components(separatedBy: invalid).joined(separator: "-")
+            .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
+        var name = ""
+        for character in clean {
+            guard name.utf8.count + character.utf8.count <= 200 else { break }
+            name.append(character)
+        }
+        return folder.appendingPathComponent(name.isEmpty ? "Awaymate" : name).appendingPathExtension(suffix)
+    }
+}
 
 /// A trip as a calendar file (.ics) that every calendar app can open, also without Awaymate.
 struct TripCalendarFile: Transferable {
@@ -306,16 +324,16 @@ struct TripCalendarFile: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .calendarEvent) { file in
-            let safe = file.name.replacingOccurrences(of: "/", with: "-")
-            let url = URL.temporaryDirectory.appending(path: (safe.isEmpty ? "Awaymate" : safe) + ".ics")
-            try Data(file.text.utf8).write(to: url, options: .atomic)
+            let url = try TripExport.url(title: file.name, suffix: "ics")
+            try Data(file.text.utf8).write(to: url, options: [.atomic, .completeFileProtection])
             return SentTransferredFile(url)
         }
     }
 
     private static func escape(_ s: String) -> String {
         s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: ";", with: "\\;")
-            .replacingOccurrences(of: ",", with: "\\,").replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: ",", with: "\\,").replacingOccurrences(of: "\r\n", with: "\\n")
+            .replacingOccurrences(of: "\r", with: "\\n").replacingOccurrences(of: "\n", with: "\\n")
     }
 
     static func make(trip: Trip, flights: [Flight], bookings: [TravelBooking]) -> TripCalendarFile {
@@ -339,7 +357,7 @@ struct TripCalendarFile: Transferable {
                       "LOCATION:" + escape(f.departure.name ?? f.departure.code),
                       "DESCRIPTION:" + escape(note), "END:VEVENT"]
         }
-        for b in bookings where !b.cancelled {
+        for b in bookings where !b.cancelled && b.endDay >= b.startDay {
             // all-day events: the end date is exclusive, so a stay ends on the morning of the check-out day
             let end = b.kind == .hotel && b.endDay > b.startDay ? b.endDay
                 : (Calendar.current.date(byAdding: .day, value: 1, to: b.endDay) ?? b.endDay.addingTimeInterval(86400))

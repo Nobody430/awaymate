@@ -40,7 +40,7 @@ enum AircraftService {
         if let c = cached(reg) { return c }
         let r = reg.uppercased().addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? reg
         guard Settings.hasKey, let request = AeroDataBox.request(path: "/aircrafts/reg/\(r)") else { throw APIError.noKey }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         if code == 404 || code == 204 { throw APIError.notFound }
@@ -182,6 +182,12 @@ enum FamilyShare {
         return out
     }
 
+    static func whatsAppLink(_ message: String) -> URL? {
+        var link = URLComponents(string: "whatsapp://send")
+        link?.queryItems = [URLQueryItem(name: "text", value: message)]
+        return link?.url
+    }
+
     static func statusMessage(_ f: Flight) -> String {
         var s: String
         switch f.normalizedStatus {
@@ -197,7 +203,7 @@ enum FamilyShare {
             }
         }
         // own status link if there is one; the public tracking sites only for people without their own server
-        let own = PushClient.isConfigured ? f.shareToken.flatMap { PushClient.endpoint("/s/" + $0) } : trackingLinks(f).first?.1
+        let own = PushClient.isConfigured ? f.shareToken.flatMap { PushClient.flightLink($0) } : trackingLinks(f).first?.1
         if let link = own, !f.isPast { s += "\n" + String(localized: "Live verfolgen: \(link.absoluteString)") }
         return s
     }

@@ -75,7 +75,6 @@ enum FlightTextParser {
         // contains: no mail can make the app hang.
         let text = DocumentText.bounded(raw, 200_000).replacingOccurrences(of: "\u{00A0}", with: " ")
         let ns = text as NSString
-        let lower = text.lowercased() as NSString
         // in the order of the text, so the date closest to a flight number is found without going through all of them
         let dates = findDates(text, reference: reference).sorted { $0.location < $1.location }
         guard !dates.isEmpty else { return [] }
@@ -87,7 +86,7 @@ enum FlightTextParser {
             let code = ns.substring(with: m.range(at: 1))
             let digits = ns.substring(with: m.range(at: 2))
             let contextStart = max(0, m.range.location - 60)
-            let context = lower.substring(with: NSRange(location: contextStart, length: m.range.location - contextStart))
+            let context = ns.substring(with: NSRange(location: contextStart, length: m.range.location - contextStart)).lowercased()
             let known = airlines.contains(code)
             guard known || keywords.contains(where: { context.contains($0) }) else { continue }
 
@@ -144,6 +143,8 @@ enum FlightTextParser {
             guard var date = cal.date(from: DateComponents(year: year, month: m, day: d, hour: 12)) else { return }
             if y == nil, date < reference.addingTimeInterval(-60 * 86400),
                let next = cal.date(byAdding: .year, value: 1, to: date) { date = next }
+            // Calendar.date normalizes impossible dates such as 30 February to a day in March.
+            guard cal.component(.month, from: date) == m, cal.component(.day, from: date) == d else { return }
             found.append(FoundDate(date: date, location: loc))
         }
 
@@ -201,7 +202,11 @@ enum DocumentText {
     }
 
     /// Text from outside is cut to a size that every step here handles quickly, whatever it contains.
-    static func bounded(_ s: String, _ max: Int = 400_000) -> String { s.utf16.count > max ? String(s.prefix(max)) : s }
+    static func bounded(_ s: String, _ max: Int = 400_000) -> String {
+        guard max > 0 else { return "" }
+        guard s.utf16.count > max else { return s }
+        return String(decoding: s.utf16.prefix(max), as: UTF16.self)
+    }
 
     /// Removes <style>…</style> and <script>…</script> in one pass (a pattern would crawl on a mail made to slow it down).
     private static func withoutBlocks(_ s: String) -> String {

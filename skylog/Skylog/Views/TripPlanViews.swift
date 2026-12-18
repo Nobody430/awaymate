@@ -14,7 +14,7 @@ enum PlanPlaces {
     }
 
     private static func coordinate(_ stay: TravelBooking) async -> CLLocationCoordinate2D? {
-        if let lat = stay.lat, let lon = stay.lon { return CLLocationCoordinate2D(latitude: lat, longitude: lon) }
+        if let lat = stay.lat, let lon = stay.lon, abs(lat) <= 90, abs(lon) <= 180 { return CLLocationCoordinate2D(latitude: lat, longitude: lon) }
         let key = [stay.id.uuidString, stay.address, stay.city, stay.name].joined(separator: "|")
         if let known = stayCache[key] { return known }
         let found = await HotelRoute.locate(stay, near: nil)?.placemark.coordinate
@@ -88,6 +88,7 @@ enum PlanPlaces {
             for i in out.days[d].items.indices where out.days[d].items[i].isPlace && out.days[d].items[i].lat == nil
                 && out.days[d].items[i].missing != true {
                 guard asked < 8 else { return changed ? out : nil }
+                guard !Task.isCancelled else { return changed ? out : nil }
                 if !anchored { near = await anchor(for: out.days[d].date, trip: trip); anchored = true }
                 let item = out.days[d].items[i]
                 let query = [item.title, item.address ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
@@ -114,6 +115,31 @@ enum PlanPlaces {
     }
 }
 
+/// A sync can replace a plan while a swipe action, picker or the Now card is open.
+/// A title and time alone cannot distinguish two stops on the same day.
+struct PlanSpot: Identifiable, Hashable {
+    let day: Int
+    let item: Int
+    let date: String
+    let value: TripPlan.Item
+    var id: String { "\(day)-\(item)" }
+
+    init(plan: TripPlan, day: Int, item: Int) {
+        self.day = day
+        self.item = item
+        date = plan.days[day].date
+        value = plan.days[day].items[item]
+    }
+
+    func matches(_ plan: TripPlan, ticked: Bool = false) -> Bool {
+        guard plan.days.indices.contains(day), plan.days[day].date == date,
+              plan.days[day].items.indices.contains(item) else { return false }
+        var expected = value
+        if ticked { expected.done = true }
+        return plan.days[day].items[item] == expected
+    }
+}
+
 /// The day-by-day plan of a trip. An assistant writes it; here it is used: what is on today on top, with the distance
 /// from where you are and a ride or route there, ticked off when done, and moved between days as the trip goes.
 struct TripPlanView: View {
@@ -124,16 +150,9 @@ struct TripPlanView: View {
     @State private var adding = false
     @State private var addingTask = false
     @State private var taskText = ""
-    @State private var fixing: Spot?
-    @State private var moving: Spot?
+    @State private var fixing: PlanSpot?
+    @State private var moving: PlanSpot?
     let tripID: UUID
-
-    /// One item of the plan, by where it sits.
-    struct Spot: Identifiable, Hashable {
-        let day: Int
-        let item: Int
-        var id: String { "\(day)-\(item)" }
-    }
 
     private var today: String { TripPlan.dayKey() }
 
@@ -143,9 +162,10 @@ struct TripPlanView: View {
         store.upsert(trip, touch: touch)
     }
 
-    private func change(_ edit: (inout TripPlan) -> Void) {
+    private func change(_ spot: PlanSpot? = nil, _ edit: (inout TripPlan) -> Void) {
         guard let trip = store.trips.first(where: { $0.id == tripID }) else { return }
         var plan = trip.plan ?? .empty
+        if let spot, !spot.matches(plan) { return }
         edit(&plan)
         save(plan)
     }
@@ -160,7 +180,7 @@ struct TripPlanView: View {
                     if day.date != today {
                         Section {
                             ForEach(Array(day.items.enumerated()), id: \.offset) { i, item in
-                                row(item, Spot(day: index, item: i), isToday: false)
+                                row(item, PlanSpot(plan: plan, day: index, item: i), isToday: false)
                             }
                         } header: {
                             Text(day.title.isEmpty ? dayLabel(day.date) : "\(dayLabel(day.date)) · \(day.title)")
@@ -169,7 +189,7 @@ struct TripPlanView: View {
                 }
                 if !plan.tips.isEmpty {
                     Section("Tipps") {
-                        ForEach(plan.tips, id: \.self) { Label($0, systemImage: "lightbulb").font(.subheadline) }
+                        ForEach(Array(plan.tips.enumerated()), id: \.offset) { _, tip in Label(tip, systemImage: "lightbulb").font(.subheadline) }
                     }
                 }
                 if !plan.budget.isEmpty { Section("Budget") { Text(plan.budget) } }
@@ -184,7 +204,7 @@ struct TripPlanView: View {
             .navigationTitle("Reiseplan")
             .confirmationDialog("Reiseplan entfernen?", isPresented: $confirmRemove, titleVisibility: .visible) {
                 Button("Entfernen", role: .destructive) {
-                    var t = trip
+                    guard var t = store.trips.first(where: { $0.id == tripID }), t.plan == plan else { return }
                     t.plan = nil
                     store.upsert(t)
                 }
@@ -194,7 +214,7 @@ struct TripPlanView: View {
                 if let spot = moving {
                     ForEach(targets(plan, trip, except: spot), id: \.self) { key in
                         Button(key == today ? String(localized: "Heute") : dayLabel(key)) {
-                            change { $0.move(day: spot.day, item: spot.item, to: key) }
+                            change(spot) { $0.move(day: spot.day, item: spot.item, to: key) }
                         }
                     }
                 }
@@ -226,15 +246,15 @@ struct TripPlanView: View {
                 }
             }
             .sheet(item: $fixing) { spot in
-                if plan.days.indices.contains(spot.day), plan.days[spot.day].items.indices.contains(spot.item) {
-                    PlaceSearchView(title: String(localized: "Ort suchen"), query: plan.days[spot.day].items[spot.item].title, trip: trip,
-                                    day: plan.days[spot.day].date) { hit in
-                        change { plan in
-                            guard plan.days.indices.contains(spot.day), plan.days[spot.day].items.indices.contains(spot.item) else { return }
+                if spot.matches(plan) {
+                    PlaceSearchView(title: String(localized: "Ort suchen"), query: spot.value.title, trip: trip,
+                                    day: spot.date) { hit in
+                        change(spot) { plan in
                             plan.days[spot.day].items[spot.item].lat = hit.placemark.coordinate.latitude
                             plan.days[spot.day].items[spot.item].lon = hit.placemark.coordinate.longitude
                             plan.days[spot.day].items[spot.item].found = PlanPlaces.line(hit)
                             plan.days[spot.day].items[spot.item].picked = true
+                            plan.days[spot.day].items[spot.item].missing = nil
                         }
                     }
                 }
@@ -251,8 +271,8 @@ struct TripPlanView: View {
     }
 
     /// The days an item can be moved to: today, tomorrow, and every day of the plan and of the trip from today on.
-    private func targets(_ plan: TripPlan, _ trip: Trip, except spot: Spot) -> [String] {
-        var keys: Set<String> = [today, TripPlan.dayKey(Date().addingTimeInterval(86400))]
+    private func targets(_ plan: TripPlan, _ trip: Trip, except spot: PlanSpot) -> [String] {
+        var keys: Set<String> = [today, TripDay.key(TripDay.today + 1)]
         for d in plan.days where d.date >= today { keys.insert(d.date) }
         var day = max(trip.firstDay, TripDay.today)
         while day <= trip.lastDay, keys.count < 16 { keys.insert(TripDay.key(day)); day += 1 }
@@ -270,7 +290,7 @@ struct TripPlanView: View {
         // every entry that carries today's date: an assistant may have written the day as two ("morning", "evening"),
         // and the list below leaves out all of them
         let todays = plan.days.indices.filter { plan.days[$0].date == today }
-        let spots: [Spot] = todays.flatMap { d in plan.days[d].items.indices.map { Spot(day: d, item: $0) } }
+        let spots: [PlanSpot] = todays.flatMap { d in plan.days[d].items.indices.map { PlanSpot(plan: plan, day: d, item: $0) } }
         // what is still open first, the nearest on top; what is done at the end
         let ordered = spots.sorted { a, b in
             let x = plan.days[a.day].items[a.item], y = plan.days[b.day].items[b.item]
@@ -291,16 +311,17 @@ struct TripPlanView: View {
     }
 
     @ViewBuilder
-    private func row(_ item: TripPlan.Item, _ spot: Spot, isToday: Bool) -> some View {
+    private func row(_ item: TripPlan.Item, _ spot: PlanSpot, isToday: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 12) {
                 Button {
-                    change { $0.days[spot.day].items[spot.item].done = !item.isDone }
+                    change(spot) { $0.days[spot.day].items[spot.item].done = !item.isDone }
                 } label: {
                     Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle").font(.title3)
                         .foregroundStyle(item.isDone ? Color.green : Color.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text(item.isDone ? "Wieder offen" : "Erledigt"))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
                         Label(item.title, systemImage: icon(item.kind)).font(.subheadline.weight(.semibold))
@@ -333,7 +354,7 @@ struct TripPlanView: View {
         .padding(.vertical, 2)
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {
-                change { plan in
+                change(spot) { plan in
                     plan.days[spot.day].items.remove(at: spot.item)
                     plan.days.removeAll { $0.items.isEmpty && $0.title.isEmpty }
                 }
@@ -349,7 +370,7 @@ struct TripPlanView: View {
     }
 
     @ViewBuilder
-    private func actions(_ item: TripPlan.Item, spot: Spot, isToday: Bool, words: Bool) -> some View {
+    private func actions(_ item: TripPlan.Item, spot: PlanSpot, isToday: Bool, words: Bool) -> some View {
         HStack(spacing: 8) {
             if let c = item.coordinate {
                 RideMenu(uber: { Ride.uber(to: mapItem(item, c), address: item.found ?? item.title) },
@@ -365,7 +386,7 @@ struct TripPlanView: View {
             }
             Spacer(minLength: 0)
             if !isToday {
-                Button { change { $0.move(day: spot.day, item: spot.item, to: today) } } label: {
+                Button { change(spot) { $0.move(day: spot.day, item: spot.item, to: today) } } label: {
                     button("Heute", "arrow.up.to.line", words)
                 }
             }
@@ -425,6 +446,7 @@ struct PlaceSearchView: View {
     @State private var searching = false
     @State private var searched = false
     @State private var failed = false
+    @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -457,16 +479,28 @@ struct PlaceSearchView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } } }
             .task { if !query.isEmpty { run() } }
+            .onChange(of: query) { _, _ in
+                searchTask?.cancel()
+                hits = []
+                searching = false
+                searched = false
+                failed = false
+            }
+            .onDisappear { searchTask?.cancel() }
         }
     }
 
     private func run() {
         let text = query.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty, !searching else { return }
         searching = true
-        Task {
+        hits = []
+        searchTask = Task {
             let near = await PlanPlaces.anchor(for: day, trip: trip)
-            switch await PlanPlaces.search(text, near: near) {
+            guard !Task.isCancelled else { return }
+            let outcome = await PlanPlaces.search(text, near: near)
+            guard !Task.isCancelled else { return }
+            switch outcome {
             case .hits(let found):
                 hits = Array(found.prefix(12))
                 failed = false

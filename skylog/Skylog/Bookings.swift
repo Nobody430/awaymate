@@ -147,6 +147,14 @@ struct TravelBooking: Identifiable, Codable, Hashable {
             .filter { $0.count >= 5 && !common.contains($0) && !cityWords.contains($0) })
     }
 
+    /// Preserve only the original value under its original ID until the keychain has taken it.
+    /// A replacement typed during migration must never become a new plaintext file entry.
+    func forFile(legacy: [UUID: String]) -> TravelBooking {
+        var copy = self
+        copy.access = (access ?? "").isEmpty ? nil : legacy[id]
+        return copy
+    }
+
     /// Takes over what the other entry knows and this one does not (code, city, address, provider, link).
     mutating func fill(from other: TravelBooking) {
         if bookingReference.isEmpty { bookingReference = other.bookingReference }
@@ -163,7 +171,7 @@ struct TravelBooking: Identifiable, Codable, Hashable {
 final class BookingStore {
     static let shared = BookingStore()
     private(set) var bookings: [TravelBooking] = []
-    private let file = URL.documentsDirectory.appending(path: "bookings.json")
+    private let file: URL
     /// Stays removed in this run of the app (deleted, cancelled, merged, gone with a sync): only their door codes leave
     /// the keychain. A list that is empty because the file could not be read removes nothing there.
     @ObservationIgnored private var removedIDs: Set<UUID> = []
@@ -213,7 +221,10 @@ final class BookingStore {
         if others != Self.otherCodes { Self.otherCodes = others }
     }
 
-    init() { load() }
+    init(file: URL = URL.documentsDirectory.appending(path: "bookings.json")) {
+        self.file = file
+        load()
+    }
 
     private func load() {
         let d = JSONDecoder()
@@ -223,12 +234,13 @@ final class BookingStore {
         locked = loaded.locked
         bookings = loaded.value ?? []
         // a file written by an older build still holds door codes: move them over and write the file without them
-        legacyCodesInFile = loaded.value?.contains(where: { !($0.access ?? "").isEmpty }) == true
+        legacyCodes = Self.legacyValues(in: bookings)
         // The codes first: the file never holds them, and folding duplicates saves – a save must see the codes that
         // exist, or it would take "not in memory" for "removed".
         takeAccessFromVault()
-        mergeDuplicates()
-        if legacyCodesInFile { save() } else { keepAccessInVault() }
+        keepAccessInVault()
+        if !legacyCodes.isEmpty { _ = removeMigratedCodes() }
+        _ = mergeDuplicates()
     }
 
     /// The file is there but could not be read yet (phone not unlocked since it was switched on)
@@ -267,7 +279,8 @@ final class BookingStore {
     private func keepAccessInVault() {
         // a file that could not be read leaves the keychain alone entirely
         guard writable else { return }
-        var known = AccessVault.known, pendingDelete = deletePending
+        let previousDeletes = deletePending
+        var known = AccessVault.known, pendingDelete = previousDeletes
         var unsaved: Set<UUID> = []
         let remove = { (id: UUID) in
             if AccessVault.set(nil, for: id) { pendingDelete.remove(id.uuidString) } else { pendingDelete.insert(id.uuidString) }
@@ -310,49 +323,68 @@ final class BookingStore {
         removedIDs = removedIDs.filter { !here.contains($0) && pendingDelete.contains($0.uuidString) }
         AccessVault.known = known
         deletePending = pendingDelete
+        if !unsaved.isSubset(of: unsavedCodes) || !pendingDelete.isSubset(of: previousDeletes) {
+            PersistenceFailure.report(PersistenceFailure.keychainMessage)
+        }
         if unsaved != unsavedCodes { unsavedCodes = unsaved }
     }
 
     /// Before a sync and when the app comes to the front: look what the keychain brought from other devices.
     func refreshAccess() {
         // a code the keychain did not take yet (or a removal it refused) is tried again each time the app comes to the front
-        let waiting = !unsavedCodes.isEmpty || !deletePending.isEmpty
-        if takeAccessFromVault() || waiting { save() }
+        let waiting = !unsavedCodes.isEmpty || !deletePending.isEmpty || !legacyCodes.isEmpty
+        if takeAccessFromVault() || waiting {
+            keepAccessInVault()
+            if !legacyCodes.isEmpty { _ = removeMigratedCodes() }
+        }
     }
 
     /// Folds entries of the same booking into one (older versions imported a stay twice when two mails
     /// described it differently, or when the phone had changed time zone in between).
-    private func mergeDuplicates() {
+    private func mergeDuplicates() -> Bool {
         var kept: [TravelBooking] = []
         var removed: [UUID] = []
-        // the entry with a booking code first, then the most recently changed
+        // Keep the ID holding a door code: moving it would require a second keychain write.
         let ordered = bookings.sorted {
+            let first = !($0.access ?? "").isEmpty, second = !($1.access ?? "").isEmpty
+            if first != second { return first }
             if $0.bookingReference.isEmpty != $1.bookingReference.isEmpty { return !$0.bookingReference.isEmpty }
             return ($0.modified ?? .distantPast) > ($1.modified ?? .distantPast)
         }
         for b in ordered {
             if let i = kept.firstIndex(where: { $0.isSame(as: b) && $0.cancelled == b.cancelled }) {
+                // Never delete the only copy of a code or a pending suggestion. In particular, don't
+                // move a legacy code onto a different ID while the keychain cannot confirm it.
+                let (stored, sure) = AccessVault.read(b.id)
+                if !sure || (stored != nil && stored != b.access) {
+                    kept.append(b)
+                    continue
+                }
+                if let code = b.access, !code.isEmpty, AccessVault.get(kept[i].id) != code {
+                    kept.append(b)
+                    continue
+                }
+                if let sealed = b.accessSealed, kept[i].accessSealed != sealed {
+                    kept.append(b)
+                    continue
+                }
                 let before = kept[i]
                 kept[i].fill(from: b)
                 if kept[i] != before { kept[i].modified = Date() }
-                // the code of the entry that goes moves to the one that stays
-                if (kept[i].access ?? "") != (before.access ?? "") { changedCodes.insert(kept[i].id) }
-                removed.append(b.id)
+                if b.id != kept[i].id { removed.append(b.id) }
             } else {
                 kept.append(b)
             }
         }
-        guard !removed.isEmpty else { return }
-        removedIDs.formUnion(removed)
-        bookings = kept.sorted { $0.start < $1.start }
-        save()
+        guard kept.count < bookings.count else { return true }
+        guard save(kept.sorted { $0.start < $1.start }) else { return false }
         DeviceSync.noteDeleted(removed)
-        DeviceSync.scheduleSync()
+        return true
     }
 
     @ObservationIgnored private var writable = true
     /// The bookings file on disk still holds door codes from an older build (see save)
-    @ObservationIgnored private var legacyCodesInFile = false
+    @ObservationIgnored private var legacyCodes: [UUID: String] = [:]
 
     /// Stays the traveller is in today – the one checked into today first.
     var staysNow: [TravelBooking] {
@@ -363,35 +395,53 @@ final class BookingStore {
         }.sorted { $0.start > $1.start }
     }
 
-    private func save() {
-        guard writable else { return }
+    private static func legacyValues(in records: [TravelBooking]) -> [UUID: String] {
+        var legacy: [UUID: String] = [:]
+        for record in records {
+            if let code = record.access, !code.isEmpty { legacy[record.id] = code }
+        }
+        return legacy
+    }
+
+    private func write(_ records: [TravelBooking]) -> Bool {
+        guard writable else { PersistenceFailure.report(); return false }
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
-        // Door codes go into the keychain first; the file on the phone then holds every booking without its code
-        // (the file is part of phone backups, the keychain entry is protected separately). A code stays in the file
-        // only in the rare case that the keychain did not take it, so it can never get lost.
-        // Only codes changed on this device are written or removed there (see changedCodes); what another of the
-        // owner's devices stored meanwhile is read when the app comes to the front and before each sync – not here,
-        // that would be one keychain query per booking on every save.
-        keepAccessInVault()
-        // The file never takes a door code. The one exception: a file an older build wrote still holds codes, and they
-        // stay in it until the keychain has confirmed them – otherwise an update could lose them.
-        var allKept = true
-        let plain = bookings.map { booking -> TravelBooking in
-            guard let text = booking.access, !text.isEmpty else { return booking }
-            let kept = AccessVault.get(booking.id) == text
-            if !kept { allKept = false }
-            // never into the file – except a code an older build wrote there, until the keychain has confirmed it
-            if !kept && legacyCodesInFile { return booking }
-            var b = booking
-            b.access = nil
-            return b
+        do {
+            try e.encode(records).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            legacyCodes = Self.legacyValues(in: records)
+            return true
+        } catch {
+            PersistenceFailure.report()
+            return false
         }
-        if allKept { legacyCodesInFile = false }
-        // the file is kept locked while the phone is locked; it only holds a door code when the keychain refused one
-        try? e.encode(plain).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        if !allKept { DiagLog.add("schluesselbund", "Ein Zugangshinweis wartet auf den Schlüsselbund – wird wiederholt (nur im Speicher, nicht in der Datei)") }
+    }
+
+    /// Retry on foreground while any legacy codes remain. A blocked keychain never authorises adding
+    /// a new value to the file. A failed cleanup leaves the original map intact for the next attempt.
+    private func removeMigratedCodes() -> Bool {
+        var pending = legacyCodes
+        for b in bookings where pending[b.id] != nil {
+            if (b.access ?? "").isEmpty || AccessVault.get(b.id) == b.access { pending[b.id] = nil }
+        }
+        guard pending != legacyCodes else { return true }
+        return write(bookings.map { $0.forFile(legacy: pending) })
+    }
+
+    /// Persist the proposed snapshot before changing UI state, removing codes or scheduling any work.
+    private func save(_ next: [TravelBooking]) -> Bool {
+        guard write(next.map({ $0.forFile(legacy: legacyCodes) })) else { return false }
+        let before = Dictionary(bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
+        removedIDs.formUnion(Set(before.keys).subtracting(next.map(\.id)))
+        for b in next where (b.access ?? "") != (before[b.id] ?? "") { changedCodes.insert(b.id) }
+        bookings = next
+        keepAccessInVault()
+        if !legacyCodes.isEmpty { _ = removeMigratedCodes() }
+        if !unsavedCodes.isEmpty {
+            DiagLog.add("schluesselbund", "Zugangshinweis noch nicht im Schlüsselbund bestätigt – wird wiederholt")
+        }
         HotelRoute.replan()
+        return true
     }
 
     /// What a mail says about the way in never counts by itself: it waits on the stay, locked, as a proposal until
@@ -410,13 +460,17 @@ final class BookingStore {
             }
         }
         guard let sealed = AccessSeal.sealFromMail(offered) else {
+            PersistenceFailure.report(PersistenceFailure.keychainMessage)
             DiagLog.add("mail", "Zugangshinweis aus einer Mail nicht vorgemerkt: der Schlüsselbund ist gerade nicht verfügbar")
             return
         }
-        // The older word of a mail that this one replaces is done with: should a newer copy of the stay still
-        // carry it (the server's, changed meanwhile elsewhere), it does not come back in place of this one.
-        if let old = stay.accessSealed { AccessSeal.handled(old) }
         stay.accessSealed = sealed
+    }
+
+    /// Only a proposal that reached disk can supersede its predecessor or trigger a notification.
+    private func announceOffer(_ stay: TravelBooking, replacing old: String?) {
+        guard let sealed = stay.accessSealed, sealed != old else { return }
+        if let old { AccessSeal.handled(old) }
         AccessSeal.unsent(sealed)
         if AccessSeal.announce(sealed) {
             Notifier.post(id: "access-\(stay.id.uuidString)", title: String(localized: "Zugangshinweis prüfen"),
@@ -453,6 +507,7 @@ final class BookingStore {
     /// `moved`: a mail called these dates a change of the booking, and when it was received (see `movedEntry`).
     @discardableResult
     func upsert(_ b: TravelBooking, moved: Date? = nil) -> Bool {
+        var bookings = self.bookings
         let code = b.bookingReference.trimmingCharacters(in: .whitespaces).uppercased()
         if b.cancelled {
             let before = bookings.count
@@ -461,7 +516,13 @@ final class BookingStore {
             let hit: (TravelBooking) -> Bool = { $0.isSame(as: b) && code.count >= 4 && $0.bookingReference.trimmingCharacters(in: .whitespaces).uppercased() == code }
             // A stay that carries a door code is never deleted by a mail: it is marked as cancelled and keeps its
             // code, so a forged cancellation can at worst grey out a stay, never lose the way in.
-            let keep: (TravelBooking) -> Bool = { hit($0) && !($0.access ?? "").isEmpty }
+            let protected = Set(bookings.filter { stay in
+                guard hit(stay) else { return false }
+                if !(stay.access ?? "").isEmpty || stay.accessSealed != nil { return true }
+                let (code, sure) = AccessVault.read(stay.id)
+                return !sure || code != nil
+            }.map(\.id))
+            let keep: (TravelBooking) -> Bool = { hit($0) && protected.contains($0.id) }
             // Booked anew before the old booking was cancelled (a better rate, another portal): the new confirmation
             // named the same nights under another code and was noted. The cancellation then ends the old booking,
             // not the stay – it lives on under the new code.
@@ -475,10 +536,6 @@ final class BookingStore {
                 others[key] = nil
                 rebooked = true
             }
-            if rebooked {
-                Self.otherCodes = others
-                DiagLog.add("mail", "Storno für den alten Buchungscode: Aufenthalt läuft unter dem neuen Code weiter")
-            }
             var marked = false
             for i in bookings.indices where keep(bookings[i]) && !bookings[i].cancelled {
                 bookings[i].cancelled = true
@@ -486,12 +543,15 @@ final class BookingStore {
                 marked = true
             }
             let gone = bookings.filter { hit($0) && !keep($0) }
-            DeviceSync.noteDeleted(gone.map(\.id))
-            removedIDs.formUnion(gone.map(\.id))
             bookings.removeAll { hit($0) && !keep($0) }
-            save()
+            guard bookings.count != before || marked || rebooked, save(bookings) else { return false }
+            if rebooked {
+                Self.otherCodes = others
+                DiagLog.add("mail", "Storno für den alten Buchungscode: Aufenthalt läuft unter dem neuen Code weiter")
+            }
+            DeviceSync.noteDeleted(gone.map(\.id))
             if marked || rebooked { DeviceSync.scheduleSync() }
-            return bookings.count != before || marked || rebooked
+            return true
         }
         var match = bookings.firstIndex(where: { $0.isSame(as: b) && !$0.cancelled }) ?? bookings.firstIndex(where: { $0.isSame(as: b) })
         // A stay that was cancelled and is booked again comes under a new code: that is a booking of its own, not a
@@ -502,6 +562,10 @@ final class BookingStore {
         }
         // moved to other dates by a later mail: the old dates must not stay behind as a stay of their own
         if match == nil, let moved { match = movedEntry(for: b, at: moved) }
+        let stay: TravelBooking
+        var otherCode: String?
+        var heardAt: Date?
+        let oldOffer = match.flatMap { bookings[$0].accessSealed }
         if let i = match {
             // Only a mail that names the stay's own booking code may change what is stored (new dates, another
             // address). Any other mail about "the same" stay – same name and day is all it takes, and anyone can
@@ -527,7 +591,7 @@ final class BookingStore {
                 updated.fill(from: b)
                 // Another code for the very same nights (isSame lets nothing else through): the hotel's own number
                 // next to the portal's – or the stay booked anew. Nothing is replaced, the code is noted.
-                if code.count >= 4, !stored.isEmpty { noteOtherCode(code, for: bookings[i].id) }
+                if code.count >= 4, !stored.isEmpty, code != stored { otherCode = code }
             }
             // A mail never enters or replaces the way in: what is stored was typed or accepted by the owner, and a
             // mail can come from anyone. What it says waits as a proposal (see `offer`).
@@ -536,11 +600,15 @@ final class BookingStore {
             offer(b.access, to: &updated, isNew: false)
             updated.modified = bookings[i].modified
             // (a change notice naming the dates the stay stands on changes nothing – that it spoke is kept all the same)
-            if trusted, let moved { noteHeard(moved, for: bookings[i].id) }
-            if updated == bookings[i] { return false }     // nothing new – no second notification
+            if trusted { heardAt = moved }
+            if updated == bookings[i] {
+                if let heardAt { noteHeard(heardAt, for: updated.id) }
+                if let otherCode { noteOtherCode(otherCode, for: updated.id) }
+                return false
+            }
             updated.modified = Date()
-            if (updated.access ?? "") != (bookings[i].access ?? "") { changedCodes.insert(updated.id) }
             bookings[i] = updated
+            stay = updated
         } else {
             var new = b
             new.modified = Date()
@@ -548,48 +616,55 @@ final class BookingStore {
             new.accessSealed = nil
             offer(b.access, to: &new, isNew: true)
             bookings.append(new)
+            stay = new
         }
-        bookings.sort { $0.start < $1.start }
-        save()
+        guard save(bookings.sorted { $0.start < $1.start }) else { return false }
+        if let heardAt { noteHeard(heardAt, for: stay.id) }
+        if let otherCode { noteOtherCode(otherCode, for: stay.id) }
+        announceOffer(stay, replacing: oldOffer)
         DeviceSync.scheduleSync()
         return true
     }
 
     /// Saves a booking that was entered or edited by hand (matched by its id, not by name or code).
-    func store(_ booking: TravelBooking) {
+    @discardableResult
+    func store(_ booking: TravelBooking) -> Bool {
         var b = booking
         b.modified = Date()
-        if (bookings.first(where: { $0.id == b.id })?.access ?? "") != (b.access ?? "") { changedCodes.insert(b.id) }
-        if let i = bookings.firstIndex(where: { $0.id == b.id }) { bookings[i] = b } else { bookings.append(b) }
-        bookings.sort { $0.start < $1.start }
-        save()
+        var next = bookings
+        let previous = next.first(where: { $0.id == b.id })
+        // An accepted proposal must still be available after a restart if the keychain is
+        // unavailable. Only remove its encrypted copy once the new code is confirmed.
+        let needsConfirmation = previous?.accessSealed != nil && b.accessSealed == nil
+            && (previous?.access != b.access || unsavedCodes.contains(b.id) || deletePending.contains(b.id.uuidString))
+        if needsConfirmation { b.accessSealed = previous?.accessSealed }
+        if let i = next.firstIndex(where: { $0.id == b.id }) { next[i] = b } else { next.append(b) }
+        guard save(next.sorted { $0.start < $1.start }) else { return false }
+        if needsConfirmation {
+            guard !unsavedCodes.contains(b.id), !deletePending.contains(b.id.uuidString) else { return false }
+            next = bookings
+            if let i = next.firstIndex(where: { $0.id == b.id }) { next[i].accessSealed = nil }
+            guard save(next) else { return false }
+        }
         DeviceSync.scheduleSync()
+        return true
     }
 
-    func delete(_ ids: [UUID]) {
-        removedIDs.formUnion(ids)
-        bookings.removeAll { ids.contains($0.id) }
-        save()
+    @discardableResult
+    func delete(_ ids: [UUID]) -> Bool {
+        guard save(bookings.filter { !ids.contains($0.id) }) else { return false }
         DeviceSync.noteDeleted(ids)
+        return true
     }
 
-    func deleteAll() {
-        DeviceSync.noteDeleted(bookings.map(\.id))
-        removedIDs.formUnion(bookings.map(\.id))
-        bookings = []
-        save()
-    }
+    func deleteAll() { delete(bookings.map(\.id)) }
 
     /// Result of a sync with the other devices.
-    func replaceAll(_ merged: [TravelBooking]) {
+    @discardableResult
+    func replaceAll(_ merged: [TravelBooking]) -> Bool {
         let sorted = merged.sorted { $0.start < $1.start }
-        guard sorted != bookings else { return }
-        removedIDs.formUnion(Set(bookings.map(\.id)).subtracting(sorted.map(\.id)))
-        let before = Dictionary(bookings.map { ($0.id, $0.access ?? "") }, uniquingKeysWith: { a, _ in a })
-        for b in sorted where (b.access ?? "") != (before[b.id] ?? "") { changedCodes.insert(b.id) }
-        bookings = sorted
-        save()
-        mergeDuplicates()       // another device may still hold both copies
+        guard sorted != bookings else { return true }
+        return save(sorted) && mergeDuplicates()
     }
 
     /// The bookings of a trip: those whose days touch the trip's days (both are calendar days, counted alike).

@@ -5,6 +5,11 @@ struct DestinationCard: View {
     @State private var weather: Weather.Forecast?
     @State private var rate: Double?
 
+    private struct Lookup: Equatable {
+        let arrival: FlightEndpoint
+        let homeCurrency: String
+    }
+
     private var info: CountryInfo.Info? { CountryInfo.info(flight.arrival.countryCode) }
     /// The user's own country: the one of the home airport, otherwise the iPhone's region.
     static var homeCountry: String? {
@@ -41,11 +46,15 @@ struct DestinationCard: View {
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .task(id: flight.id) {
+        .task(id: Lookup(arrival: flight.arrival, homeCurrency: FX.home)) {
+            weather = nil
+            rate = nil
             if let lat = flight.arrival.lat, let lon = flight.arrival.lon, let arr = flight.arrival.best {
-                weather = try? await Weather.forecast(lat: lat, lon: lon, at: arr)
+                let forecast = try? await Weather.forecast(lat: lat, lon: lon, at: arr)
+                guard !Task.isCancelled else { return }
+                weather = forecast
             }
-            if let c = info?.currency, c != FX.home { rate = try? await FX.perHome(c) }
+            if let c = info?.currency, c != FX.home, let value = try? await FX.perHome(c), !Task.isCancelled { rate = value }
         }
     }
 
@@ -57,9 +66,7 @@ struct DestinationCard: View {
         // at arrival time, not today (daylight-saving changes)
         let at = flight.arrival.best ?? Date()
         let diff = (flight.arrival.tz.secondsFromGMT(for: at) - TimeZone.current.secondsFromGMT(for: at)) / 60
-        if diff == 0 { return String(localized: "keine") }
-        let h = Double(diff) / 60
-        return (diff > 0 ? "+" : "−") + abs(h).formatted(.number.precision(.fractionLength(0...1))) + " h"
+        return CountryInfo.offset(minutes: diff)
     }
 }
 

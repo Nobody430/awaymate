@@ -23,7 +23,9 @@ enum AccessVault {
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &out)
-        if status == errSecSuccess, let data = out as? Data { return (String(data: data, encoding: .utf8), true) }
+        if status == errSecSuccess, let data = out as? Data, let text = String(data: data, encoding: .utf8) {
+            return (text, true)
+        }
         return (nil, status == errSecItemNotFound)
     }
 

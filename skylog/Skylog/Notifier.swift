@@ -9,7 +9,7 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static func registerCategories() {
         let add = UNNotificationAction(identifier: addAction, title: String(localized: "Hinzufügen"), options: [.authenticationRequired])
-        let ignore = UNNotificationAction(identifier: ignoreAction, title: String(localized: "Ignorieren"), options: [.destructive])
+        let ignore = UNNotificationAction(identifier: ignoreAction, title: String(localized: "Ignorieren"), options: [.destructive, .authenticationRequired])
         let category = UNNotificationCategory(identifier: newFlightCategory, actions: [add, ignore], intentIdentifiers: [])
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
@@ -154,10 +154,13 @@ enum Notifier {
     static func sweep() {
         // nothing is known while the flights could not be read yet – every reminder would look like a leftover
         guard !StoreLock.waiting else { return }
-        let alive = Set(FlightStore.shared.flights.filter { !$0.isPast && $0.normalizedStatus != .canceled }.map { $0.id.uuidString })
         let center = UNUserNotificationCenter.current()
         Task {
-            let stale = await center.pendingNotificationRequests().map(\.identifier).filter { id in
+            let pending = await center.pendingNotificationRequests()
+            guard !StoreLock.waiting else { return }
+            // Read current flights after suspension, so a just-added flight cannot lose its reminders.
+            let alive = Set(FlightStore.shared.flights.filter { !$0.isPast && $0.normalizedStatus != .canceled }.map { $0.id.uuidString })
+            let stale = pending.map(\.identifier).filter { id in
                 guard id.count > 36, UUID(uuidString: String(id.prefix(36))) != nil else { return false }
                 return !alive.contains(String(id.prefix(36)).uppercased())
             }

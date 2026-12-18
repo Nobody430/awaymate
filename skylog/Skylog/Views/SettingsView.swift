@@ -40,6 +40,7 @@ struct SettingsView: View {
     @AppStorage(AppMode.key) private var nerd = false
     @AppStorage(CodeLock.key) private var accessLock = true
     @State private var syncStatus: String?
+    @AppStorage("deviceSyncStatus") private var deviceSyncStatus: String?
     @State private var askClearServer = false
     @State private var diagFile: SharedFile?
     @State private var exportFile: URL?
@@ -230,23 +231,26 @@ struct SettingsView: View {
                     case "waiting": Text("Mitteilungen über das Relay: Der Ausweis für dieses iPhone ist unterwegs. Lass die App kurz offen; ohne ihn kommen keine Mitteilungen an.").font(.caption).foregroundStyle(.orange)
                     default: EmptyView()
                     }
-                    Toggle("Geräte abgleichen (iPhone, iPad)", isOn: $deviceSync)
-                        .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
-                        .onChange(of: deviceSync) { _, on in
-                            if on { Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus } }
-                        }
+                    Toggle("Geräte abgleichen (iPhone, iPad)", isOn: Binding(get: { deviceSync }, set: { on in
+                        deviceSync = on
+                        syncStatus = nil
+                        if on { Task { await DeviceSync.sync(.enabled) } }
+                    }))
+                    .disabled(pushServerURL.isEmpty || pushServerToken.isEmpty)
                     if deviceSync {
-                        Toggle("Persönliches Profil mit abgleichen", isOn: $profileSync)
-                            .onChange(of: profileSync) { _, on in
-                                if !on { DeviceSync.Profile.removePending = true }
-                                Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus }
-                            }
-                        Text("Aus: Dein Profil mit Gesundheitsangaben bleibt nur auf diesem Gerät und wird vom Server entfernt. Ein: Es liegt lesbar auf deinem Server, damit deine anderen Geräte und ein Assistent es nutzen können.")
+                        Toggle("Persönliches Profil mit abgleichen", isOn: Binding(get: { profileSync }, set: { on in
+                            profileSync = on
+                            DeviceSync.Profile.removePending = !on
+                            syncStatus = nil
+                            Task { await DeviceSync.sync(.profileChanged) }
+                        }))
+                        Text("Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal.")
                             .font(.caption).foregroundStyle(.secondary)
                         Button("Jetzt abgleichen") {
-                            Task { await DeviceSync.sync(restart: true); syncStatus = DeviceSync.lastStatus }
+                            syncStatus = nil
+                            Task { await DeviceSync.sync(.manual) }
                         }
-                        if let s = syncStatus ?? DeviceSync.lastStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                        if let s = syncStatus ?? deviceSyncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
                     }
                     if !pushServerURL.isEmpty && !pushServerToken.isEmpty {
                         Button("Kopie auf dem Server löschen", role: .destructive) { askClearServer = true }
@@ -281,7 +285,7 @@ struct SettingsView: View {
                             } message: {
                                 Text("Alle Reise- und Flug-Links, die du geteilt hast, zeigen danach nichts mehr – auch wenn ein anderes Gerät sie noch kennt. Neue Links kannst du jederzeit wieder teilen.")
                             }
-                        if !deviceSync, let s = syncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
+                        if !deviceSync, let s = syncStatus ?? deviceSyncStatus { Text(s).font(.caption).foregroundStyle(.secondary) }
                     }
                     NavigationLink { KeyGuideView(guide: .pushServer) } label: {
                         Label("So richtest du den Server ein", systemImage: "questionmark.circle")
@@ -324,6 +328,7 @@ struct SettingsView: View {
                                 }
                             }
                         }
+                    if calendarSync { CalendarDestinationPicker() }
                     Toggle("Erinnerungen (Check-in, Boarding, Landung)", isOn: $reminders)
                         .onChange(of: reminders) { _, _ in
                             store.flights.forEach { Notifier.scheduleReminders(for: $0) }
@@ -344,6 +349,8 @@ struct SettingsView: View {
                             Label("Flüge exportieren (JSON)", systemImage: "square.and.arrow.up")
                         }
                     }
+                    Text("Der JSON-Export zum Teilen enthält Flugdaten ohne Notizen, Sitzplätze, Buchungscodes oder Freigabelinks. Er ist keine vollständige Sicherung.")
+                        .font(.caption).foregroundStyle(.secondary)
                     Button { importing = true } label: {
                         Label("Flüge importieren", systemImage: "square.and.arrow.down")
                     }

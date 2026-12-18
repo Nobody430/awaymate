@@ -238,7 +238,7 @@ struct BookingEditor: View {
                             Button { showingAccess = true } label: { Label("Zugang gross anzeigen", systemImage: "key") }
                         }
                         }
-                        if !isNew, BookingStore.shared.unsavedCodes.contains(booking.id) {
+                        if BookingStore.shared.unsavedCodes.contains(booking.id) {
                             Label("Noch nicht sicher gespeichert – der Schlüsselbund nimmt den Code gerade nicht an. Lass die App offen, sie versucht es wieder.", systemImage: "exclamationmark.triangle")
                                 .font(.footnote).foregroundStyle(.orange)
                         }
@@ -265,8 +265,7 @@ struct BookingEditor: View {
                 if !isNew {
                     Section {
                         Button("Buchung löschen", role: .destructive) {
-                            BookingStore.shared.delete([booking.id])
-                            dismiss()
+                            if BookingStore.shared.delete([booking.id]) { dismiss() }
                         }
                     }
                 }
@@ -307,12 +306,15 @@ struct BookingEditor: View {
                             if booking.provider != original.provider { merged.provider = booking.provider }
                             if booking.manageURL != original.manageURL { merged.manageURL = booking.manageURL }
                             if booking.access != original.access { merged.access = booking.access }
-                            if booking.accessSealed != original.accessSealed { merged.accessSealed = booking.accessSealed }
+                            if booking.accessSealed != original.accessSealed, now.accessSealed == original.accessSealed {
+                                merged.accessSealed = booking.accessSealed
+                            }
                             if booking.camp != original.camp { merged.camp = booking.camp }
                             if booking.note != original.note { merged.note = booking.note }
                             kept = merged
                         }
-                        BookingStore.shared.store(kept)
+                        if kept.end < kept.start { kept.end = kept.start }
+                        guard BookingStore.shared.store(kept) else { return }
                         // an assistant's proposal only counts as dealt with once what was decided is really kept;
                         // otherwise it shows up again instead of getting lost
                         let text = kept.access ?? ""

@@ -10,10 +10,12 @@ struct FlightDetailView: View {
     @State private var confirmDelete = false
     @State private var seatDraft = ""
     @State private var notesDraft = ""
+    @State private var referenceDraft = ""
     @State private var draftsLoaded = false
     /// What the store held when a draft was last taken from it. Only a field typed on this page is written back.
     @State private var loadedSeat = ""
     @State private var loadedNotes = ""
+    @State private var loadedReference = ""
     @State private var sharedPDF: SharedFile?
     @State private var showMore = false
 
@@ -125,8 +127,7 @@ struct FlightDetailView: View {
                         Button {
                             var back = f
                             back.status = "Expected"
-                            store.update(back)
-                            Task { await refresh() }
+                            if store.update(back) { Task { await refresh() } }
                         } label: {
                             Label("Doch nicht annulliert", systemImage: "arrow.uturn.backward")
                         }
@@ -141,8 +142,7 @@ struct FlightDetailView: View {
         }
         .confirmationDialog("Flug löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Löschen", role: .destructive) {
-                dismiss()
-                store.delete([flightID])
+                if store.delete([flightID]) { dismiss() }
             }
         }
         .refreshable { await refresh() }
@@ -346,7 +346,13 @@ struct FlightDetailView: View {
                 .onSubmit { commitPersonal() }
                 .padding(12)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
-            TextField("Notizen (Buchungscode, Lounge …)", text: $notesDraft, axis: .vertical)
+            TextField("Buchungscode", text: $referenceDraft)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+                .onSubmit { commitPersonal() }
+                .padding(12)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            TextField("Notizen", text: $notesDraft, axis: .vertical)
                 .lineLimit(2...6)
                 .padding(12)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
@@ -354,15 +360,16 @@ struct FlightDetailView: View {
         .onAppear { loadDrafts() }
         .onChange(of: store.flight(flightID)?.seat) { _, _ in loadDrafts() }
         .onChange(of: store.flight(flightID)?.notes) { _, _ in loadDrafts() }
+        .onChange(of: store.flight(flightID)?.bookingReference) { _, _ in loadDrafts() }
         .onDisappear { commitPersonal() }
         // save shortly after typing stops instead of on every keystroke
-        .task(id: seatDraft + "\u{1}" + notesDraft) {
+        .task(id: [seatDraft, referenceDraft, notesDraft]) {
             try? await Task.sleep(for: .seconds(1))
             if !Task.isCancelled { commitPersonal() }
         }
     }
 
-    /// Takes seat and notes from the store – each only while it is untouched on this page. A seat or note another
+    /// Takes personal fields from the store – each only while it is untouched on this page. A seat or note another
     /// device or an assistant stored while the page was open shows up here.
     private func loadDrafts() {
         guard let f = store.flight(flightID) else { return }
@@ -374,6 +381,10 @@ struct FlightDetailView: View {
             notesDraft = f.notes
             loadedNotes = f.notes
         }
+        if !draftsLoaded || referenceDraft == loadedReference {
+            referenceDraft = f.bookingReference ?? ""
+            loadedReference = referenceDraft
+        }
         draftsLoaded = true
     }
 
@@ -383,12 +394,19 @@ struct FlightDetailView: View {
         guard draftsLoaded, var f = store.flight(flightID) else { return }
         let seatTyped = seatDraft != loadedSeat
         let notesTyped = notesDraft != loadedNotes
-        guard seatTyped || notesTyped else { return }
+        let referenceTyped = referenceDraft != loadedReference
+        guard seatTyped || notesTyped || referenceTyped else { return }
+        if referenceTyped {
+            let code = referenceDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+            f.bookingReference = code.isEmpty ? nil : code.uppercased()
+        }
         if seatTyped { f.seat = seatDraft }
         if notesTyped { f.notes = notesDraft }
+        guard store.update(f) else { return }
         loadedSeat = seatDraft
         loadedNotes = notesDraft
-        store.update(f)
+        loadedReference = referenceDraft
+        DeviceSync.scheduleSync()
     }
 
 }

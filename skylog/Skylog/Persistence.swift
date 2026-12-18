@@ -1,30 +1,71 @@
 import Foundation
+import Combine
 
-/// Loads a JSON file without ever risking the data: if the file exists but can't be read,
-/// a copy is kept and saving is blocked (otherwise the next save would overwrite everything with an empty list).
+/// Writes can fail before the root view is created or while another screen is open.
+/// The counter changes synchronously, while publishing the warning waits for the main queue.
+final class PersistenceFailure: ObservableObject {
+    static let shared = PersistenceFailure()
+    @Published var warning: String?
+    private static let lock = NSLock()
+    private static var failures = 0
+
+    static var count: Int {
+        lock.lock(); defer { lock.unlock() }
+        return failures
+    }
+
+    static var keychainMessage: String {
+        String(localized: "Der Schlüsselbund hat die Änderung nicht bestätigt. Prüfe den Eintrag und versuche es erneut.")
+    }
+
+    static var saveMessage: String {
+        String(localized: "Die Änderung konnte nicht gespeichert werden. Prüfe den freien Speicher und versuche es erneut.")
+    }
+
+    static func report() { report(saveMessage) }
+
+    static func report(_ message: String) {
+        lock.lock()
+        failures &+= 1
+        lock.unlock()
+        warn(message)
+    }
+
+    static func warn(_ message: String) {
+        DispatchQueue.main.async { shared.warning = message }
+    }
+}
+
+/// An unreadable file must never look like a writable, empty collection, even if a backup succeeded.
 enum SafeFile {
     struct Loaded<T> {
         var value: T?
         /// false = file is damaged/unreadable; don't overwrite it
         var writable: Bool
-        /// true = the file is there but cannot be read right now: the phone has not been unlocked since it was
-        /// switched on. Nothing is known yet – the store reads the file again as soon as it can (see StoreLock).
+        /// While unreadable or damaged, retry on unlock and suppress sync (see StoreLock).
         var locked = false
     }
 
     static func load<T: Decodable>(_ type: T.Type, from url: URL, decoder: JSONDecoder) -> Loaded<T> {
-        guard FileManager.default.fileExists(atPath: url.path) else { return Loaded(value: nil, writable: true) }
         let data: Data
-        do { data = try Data(contentsOf: url) } catch {
-            // "no permission" for a file of our own means: locked until the phone is unlocked for the first time
-            return Loaded(value: nil, writable: false, locked: (error as? CocoaError)?.code == .fileReadNoPermission)
+        do {
+            data = try Data(contentsOf: url)
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return Loaded(value: nil, writable: true)
+        } catch {
+            if (error as? CocoaError)?.code != .fileReadNoPermission { reportUnreadable() }
+            return Loaded(value: nil, writable: false, locked: true)
         }
         if let v = try? decoder.decode(T.self, from: data) { return Loaded(value: v, writable: true) }
-        let stamp = Int(Date().timeIntervalSince1970)
-        let backup = url.deletingPathExtension().appendingPathExtension("defekt-\(stamp).json")
-        let saved = (try? data.write(to: backup, options: .atomic)) != nil
-        // with a safe copy on disk we may continue with an empty list
-        return Loaded(value: nil, writable: saved)
+        // Keep the original in place and make at most one extra copy across retries.
+        let backup = url.deletingPathExtension().appendingPathExtension("defekt.json")
+        try? data.write(to: backup, options: .withoutOverwriting)
+        reportUnreadable()
+        return Loaded(value: nil, writable: false, locked: true)
+    }
+
+    private static func reportUnreadable() {
+        PersistenceFailure.report(String(localized: "Lokale Daten sind unlesbar. Die Datei bleibt geschützt und der Abgleich pausiert."))
     }
 }
 

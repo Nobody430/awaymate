@@ -262,6 +262,7 @@
 "Ankunftszeit unbekannt" = "Ankunftszeit unbekannt";
 "Anmeldung" = "Anmeldung";
 "Anmeldung abgebrochen." = "Anmeldung abgebrochen.";
+"Anmeldung fehlgeschlagen." = "Anmeldung fehlgeschlagen.";
 "Anmeldung fehlgeschlagen: %@" = "Anmeldung fehlgeschlagen: %@";
 "Anmeldung …" = "Anmeldung …";
 "Annehmen" = "Annehmen";
@@ -416,6 +417,7 @@
 "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter." = "Das Passwort bleibt im Schlüsselbund deines iPhones und geht nur verschlüsselt an deinen Mailanbieter.";
 "Das Passwort darf höchstens 200 Zeichen lang sein." = "Das Passwort darf höchstens 200 Zeichen lang sein.";
 "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen." = "Das Postfach von selbst nach neuen Flügen und Hotels durchsuchen.";
+"Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal." = "Das Profil mit Gesundheitsangaben und persönlichen Packvorgaben liegt bei Zustimmung lesbar auf deinem Server. Beim Ausschalten wird es beim nächsten Abgleich entfernt. Andere Geräte mit aktiver Freigabe können es erneut hochladen. Persönliche Häkchen und Notizen auf Packlisten bleiben lokal.";
 "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast." = "Das ist kein Einladungscode. Füge die ganze Einladung ein, so wie du sie bekommen hast.";
 "Das ist kein Link zu einem Chat bei %@." = "Das ist kein Link zu einem Chat bei %@.";
 "Das wird sehr knapp – früh bei der Crew melden." = "Das wird sehr knapp – früh bei der Crew melden.";
@@ -461,6 +463,7 @@
 "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst." = "Deine Flüge werden dann an den Server %@ geschickt, damit er sie für dich nachschlägt. Nimm nur Einladungen von Leuten an, die du kennst.";
 "Deine Heimat-Haltestelle (z.B. Frauenfeld)" = "Deine Heimat-Haltestelle (z.B. Frauenfeld)";
 "Deine Strecken" = "Deine Strecken";
+"Deine bisherigen Flüge bleiben erhalten." = "Deine bisherigen Flüge bleiben erhalten.";
 "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters." = "Den Link findest du in der Bestätigungsmail („Buchung verwalten“). Ohne Link öffnet die App die Buchungsseite des Anbieters.";
 "Den Weg zum Gate findest du auch ohne Schilder." = "Den Weg zum Gate findest du auch ohne Schilder.";
 "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu." = "Der Assistent arbeitet mit dem Stand des letzten Geräte-Abgleichs. Die Menüs von Claude und ChatGPT ändern sich öfter und können anders heissen. Wer den Connector mit der früheren Geheimadresse verbunden hatte, fügt ihn mit dieser Adresse neu hinzu.";
@@ -471,16 +474,22 @@
 "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel." = "Der Flug %@, der dein Flugzeug bringen sollte, ist annulliert. Mögliche Verspätung oder Flugzeugwechsel.";
 "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate." = "Der Flug galt als annulliert, die Flugdaten führen ihn wieder. Fliegst du nicht mit, lösche ihn in Awaymate.";
 "Der Flug wurde umgeleitet." = "Der Flug wurde umgeleitet.";
+"Der JSON-Export zum Teilen enthält Flugdaten ohne Notizen, Sitzplätze, Buchungscodes oder Freigabelinks. Er ist keine vollständige Sicherung." = "Der JSON-Export zum Teilen enthält Flugdaten ohne Notizen, Sitzplätze, Buchungscodes oder Freigabelinks. Er ist keine vollständige Sicherung.";
 "Der Jahresrückblick zum Durchtippen" = "Der Jahresrückblick zum Durchtippen";
 "Der KI-Dienst hat die Anfrage abgelehnt (%@)." = "Der KI-Dienst hat die Anfrage abgelehnt (%@).";
+"Der Kalender konnte nicht vollständig aktualisiert werden. Prüfe deine Termine und die Kalenderfreigabe." = "Der Kalender konnte nicht vollständig aktualisiert werden. Prüfe deine Termine und die Kalenderfreigabe.";
+"Der Kalenderimport hat %lld Flüge übernommen und %lld unvollständige Einträge übersprungen." = "Der Kalenderimport hat %lld Flüge übernommen und %lld unvollständige Einträge übersprungen.";
+"Der Link zeigt nur %lld von %lld Stationen. Maximal 60 Stationen und nur Flüge mit Abflugzeit sind möglich." = "Der Link zeigt nur %lld von %lld Stationen. Maximal 60 Stationen und nur Flüge mit Abflugzeit sind möglich.";
 "Der Mailserver antwortet nicht." = "Der Mailserver antwortet nicht.";
 "Der Mailserver hat abgelehnt: %@" = "Der Mailserver hat abgelehnt: %@";
 "Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben." = "Der Plan hat keinen Inhalt. Bitte deinen Assistenten im Chat, ihn neu zu schreiben.";
 "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt." = "Der Platz kommt in deine Reise und in die Statistik. Die Fahrstrecke vom letzten Platz wird über die Karte geschätzt.";
 "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen." = "Der Schlüssel bleibt auf deinem iPhone. Du musst danach nichts weiter umstellen.";
+"Der Schlüsselbund hat die Änderung nicht bestätigt. Prüfe den Eintrag und versuche es erneut." = "Der Schlüsselbund hat die Änderung nicht bestätigt. Prüfe den Eintrag und versuche es erneut.";
 "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld)." = "Der Server der Einladung antwortet nicht wie erwartet (Fehler %lld).";
 "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App." = "Der Server der Einladung ist umgezogen. Bestätige die neue Adresse in der App.";
 "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen." = "Der Server hat das Connector-Passwort nicht angenommen. Speichere hier ein neues mit 10 bis 200 Zeichen.";
+"Der Server hat den Link noch nicht bestätigt. Er kann beim nächsten Abgleich aktiv werden. Prüfe die Verbindung und die Serverversion." = "Der Server hat den Link noch nicht bestätigt. Er kann beim nächsten Abgleich aktiv werden. Prüfe die Verbindung und die Serverversion.";
 "Der Server hat die Einstellung nicht angenommen (Fehler %lld)." = "Der Server hat die Einstellung nicht angenommen (Fehler %lld).";
 "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein." = "Der Server hat nicht geantwortet (%@). Er muss auf dem neuesten Stand sein.";
 "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort." = "Der Standort ist nicht verfügbar. Erlaube ihn in den iPhone-Einstellungen unter Awaymate → Standort.";
@@ -492,6 +501,7 @@
 "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird." = "Die Adresse allein nützt niemandem: Beim Hinzufügen öffnet sich eine Anmeldeseite deines Servers, auf der das Connector-Passwort eingegeben wird.";
 "Die Anfrage wurde abgelehnt." = "Die Anfrage wurde abgelehnt.";
 "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert." = "Die App schaut beim Öffnen und ab und zu im Hintergrund in neue Mails und schlägt gefundene Flüge vor. Es wird nichts als gelesen markiert und nichts verändert.";
+"Die App speichert API-Schlüssel im Schlüsselbund. Bei eingerichtetem Push-Server erhält dieser auch die Flugdaten-Keys." = "Die App speichert API-Schlüssel im Schlüsselbund. Bei eingerichtetem Push-Server erhält dieser auch die Flugdaten-Keys.";
 "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist." = "Die App warnt bei einer Reise ins Ausland, wenn der Pass dann weniger als 6 Monate gültig ist.";
 "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise." = "Die Camping-Reise endet mit der letzten eingetragenen Nacht. Die nächste Nacht, die du einträgst, beginnt eine neue Reise.";
 "Die Crew kennt bald deinen Namen." = "Die Crew kennt bald deinen Namen.";
@@ -530,6 +540,8 @@
 "Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen." = "Die Zusammenfassung der Reise liegt in der Zwischenablage: Falls sie im Chat fehlt, dort einfügen.";
 "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht." = "Die geteilten Links laufen noch: Der Server hat das Beenden noch nicht bestätigt. Die App meldet es ihm erneut, sobald sie ihn erreicht.";
 "Die innere Uhr führt darüber Buch." = "Die innere Uhr führt darüber Buch.";
+"Die neue Liste enthält %lld Flüge. Übersprungen wurden %lld Treffer. %lld bisherige Flüge samt Dokumenten und Freigaben werden gelöscht." = "Die neue Liste enthält %lld Flüge. Übersprungen wurden %lld Treffer. %lld bisherige Flüge samt Dokumenten und Freigaben werden gelöscht.";
+"Die Änderung konnte nicht gespeichert werden. Prüfe den freien Speicher und versuche es erneut." = "Die Änderung konnte nicht gespeichert werden. Prüfe den freien Speicher und versuche es erneut.";
 "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen." = "Diese Dinge stehen auf jeder neuen Packliste. Trag sie selbst ein, oder bitte deinen Assistenten im Chat, sie aus deinen Antworten abzuleiten. Zum Entfernen nach links wischen.";
 "Diese Links funktionieren im Browser – niemand braucht dafür eine App:" = "Diese Links funktionieren im Browser – niemand braucht dafür eine App:";
 "Diese Stunden schuldet dir das Jahr noch." = "Diese Stunden schuldet dir das Jahr noch.";
@@ -547,7 +559,9 @@
 "Du bist diese Strecke noch nie geflogen." = "Du bist diese Strecke noch nie geflogen.";
 "Du bist noch am selben Platz wie letzte Nacht (%@). Der Aufenthalt wird um eine Nacht verlängert." = "Du bist noch am selben Platz wie letzte Nacht (%@). Der Aufenthalt wird um eine Nacht verlängert.";
 "Du brauchst nicht alles. Schritt 1 reicht für den Anfang; jeder weitere Schritt schaltet etwas dazu. Jede Anleitung führt dich Tipp für Tipp durch und lässt dich den Schlüssel am Ende direkt einfügen." = "Du brauchst nicht alles. Schritt 1 reicht für den Anfang; jeder weitere Schritt schaltet etwas dazu. Jede Anleitung führt dich Tipp für Tipp durch und lässt dich den Schlüssel am Ende direkt einfügen.";
+"Du kannst fünf Reisen gleichzeitig teilen. Entferne zuerst einen anderen Reiselink." = "Du kannst fünf Reisen gleichzeitig teilen. Entferne zuerst einen anderen Reiselink.";
 "Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt." = "Du kannst jede Frage leer lassen. Die Antworten bleiben auf deinem iPhone und gehen nur an die KI, wenn du eine Packliste oder einen Reiseplan erstellen lässt.";
+"Du kannst jede Frage leer lassen. Nur mit Profilabgleich gelangen deine Antworten auf deinen Server. Ein verbundener Assistent kann sie dort lesen, wenn „Persönliches mitgeben“ aktiv ist." = "Du kannst jede Frage leer lassen. Nur mit Profilabgleich gelangen deine Antworten auf deinen Server. Ein verbundener Assistent kann sie dort lesen, wenn „Persönliches mitgeben“ aktiv ist.";
 "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein." = "Du landest in %@, %@ startet aber in %@. Plane den Weg zwischen den Flughäfen ein.";
 "Duplikate entfernen (%lld)" = "Duplikate entfernen (%lld)";
 "Durch Verspätung verloren" = "Durch Verspätung verloren";
@@ -636,6 +650,7 @@
 "Flugfunk mithören" = "Flugfunk mithören";
 "Flughafen" = "Flughafen";
 "Flughäfen" = "Flughäfen";
+"Flugliste ersetzen?" = "Flugliste ersetzen?";
 "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch." = "Flugliste → + → „Aus E-Mails importieren“ → „Mit Outlook anmelden & durchsuchen“. Awaymate geht das ganze Postfach durch.";
 "Flugnummer, z.B. LX1612" = "Flugnummer, z.B. LX1612";
 "Flugstrecke" = "Flugstrecke";
@@ -653,6 +668,7 @@
 "Flüge (%lld)" = "Flüge (%lld)";
 "Flüge exportieren (JSON)" = "Flüge exportieren (JSON)";
 "Flüge importieren" = "Flüge importieren";
+"Flüge nach Prüfung ersetzen" = "Flüge nach Prüfung ersetzen";
 "Flüge per Flugnummer suchen, Status und Gates." = "Flüge per Flugnummer suchen, Status und Gates.";
 "Flüge pro Monat" = "Flüge pro Monat";
 "Flüge über 4000 km" = "Flüge über 4000 km";
@@ -786,6 +802,7 @@
 "Im Schnitt pro Flug" = "Im Schnitt pro Flug";
 "Im Web suchen" = "Im Web suchen";
 "Import fehlgeschlagen: %@" = "Import fehlgeschlagen: %@";
+"Import nicht gespeichert. Bitte prüfe die Auswahl und versuche es erneut." = "Import nicht gespeichert. Bitte prüfe die Auswahl und versuche es erneut.";
 "Importiere %lld/%lld: %@ …" = "Importiere %lld/%lld: %@ …";
 "In %@" = "In %@";
 "In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo." = "In ChatGPT: Einstellungen → Connectors → Entwicklermodus einschalten → Connector erstellen. Adresse einfügen und als Anmeldung „Keine“ wählen. Die Funktion gibt es nicht in jedem Abo.";
@@ -814,6 +831,7 @@
 "KI-Fehler" = "KI-Fehler";
 "KI-Vorschlag – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen." = "KI-Vorschlag – Öffnungszeiten, Preise und Sicherheitslage vor Ort prüfen.";
 "Kalender" = "Kalender";
+"Kalender auswählen" = "Kalender auswählen";
 "Kalender nach Flügen durchsuchen" = "Kalender nach Flügen durchsuchen";
 "Kalender wird durchsucht …" = "Kalender wird durchsucht …";
 "Kalender: %@" = "Kalender: %@";
@@ -836,6 +854,7 @@
 "Keine Flüge erkannt." = "Keine Flüge erkannt.";
 "Keine Flüge im Kalender gefunden." = "Keine Flüge im Kalender gefunden.";
 "Keine Flüge in diesem Zeitraum." = "Keine Flüge in diesem Zeitraum.";
+"Keine Flüge übernommen. Deine bisherigen Flüge bleiben erhalten." = "Keine Flüge übernommen. Deine bisherigen Flüge bleiben erhalten.";
 "Keine Outlook-Client-ID hinterlegt (Einstellungen)." = "Keine Outlook-Client-ID hinterlegt (Einstellungen).";
 "Keine Verbindungen gefunden." = "Keine Verbindungen gefunden.";
 "Keine allgemeinen Verspätungen gemeldet" = "Keine allgemeinen Verspätungen gemeldet";
@@ -884,6 +903,7 @@
 "Letzter Flug" = "Letzter Flug";
 "Liebster Wochentag" = "Liebster Wochentag";
 "Link entfernen" = "Link entfernen";
+"Link erneut prüfen" = "Link erneut prüfen";
 "Link zum Chat dieser Reise (optional)" = "Link zum Chat dieser Reise (optional)";
 "Link zur Buchung" = "Link zur Buchung";
 "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen." = "Links „API-Berechtigungen“ → „Berechtigung hinzufügen“ → Microsoft Graph → Delegiert → „Mail.Read“ → Hinzufügen.";
@@ -901,6 +921,7 @@
 "Live-Daten werden nur für Flüge der nächsten 3 Tage abgefragt, alle anderen kommen aus den Mail-Angaben." = "Live-Daten werden nur für Flüge der nächsten 3 Tage abgefragt, alle anderen kommen aus den Mail-Angaben.";
 "Live-Link für die Reise erstellen" = "Live-Link für die Reise erstellen";
 "Live-Link zur Reise teilen" = "Live-Link zur Reise teilen";
+"Lokale Daten sind unlesbar. Die Datei bleibt geschützt und der Abgleich pausiert." = "Lokale Daten sind unlesbar. Die Datei bleibt geschützt und der Abgleich pausiert.";
 "Los geht's" = "Los geht's";
 "Los spätestens um %@" = "Los spätestens um %@";
 "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)" = "Losgehen spätestens %@ (%@ vor Abflug am Flughafen)";
@@ -1007,6 +1028,7 @@
 "Neuer Zugangshinweis – antippen und prüfen" = "Neuer Zugangshinweis – antippen und prüfen";
 "Neues Gate %@ (vorher %@)." = "Neues Gate %@ (vorher %@).";
 "Nicht abgedeckt" = "Nicht abgedeckt";
+"Nicht geteilte Stationen" = "Nicht geteilte Stationen";
 "Nicht prüfbar" = "Nicht prüfbar";
 "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache.";
 "Noch geplant" = "Noch geplant";
@@ -1032,6 +1054,7 @@
 "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem" = "Nur Handgepäck, Koffer, Rucksack; allein oder mit jemandem";
 "Nur die Kopie löschen" = "Nur die Kopie löschen";
 "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm." = "Nur für dich, wie du hineinkommst. Während des Aufenthalts genügt es, das iPhone zu schütteln: Dann erscheint der Zugang gross auf dem Bildschirm.";
+"Nur mit Profilabgleich gelangt dieser Text auf deinen Server. Mit „Persönliches mitgeben“ kann dein Assistent ihn lesen und mit Schreibzugriff ergänzen." = "Nur mit Profilabgleich gelangt dieser Text auf deinen Server. Mit „Persönliches mitgeben“ kann dein Assistent ihn lesen und mit Schreibzugriff ergänzen.";
 "Nur noch %lld Min. zum Umsteigen auf %@ in %@" = "Nur noch %lld Min. zum Umsteigen auf %@ in %@";
 "Nächte" = "Nächte";
 "Nächte Schlaf" = "Nächte Schlaf";
@@ -1043,6 +1066,7 @@
 "Obsidian" = "Obsidian";
 "Obsidian-Vault verbinden" = "Obsidian-Vault verbinden";
 "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Die Mails werden nur auf deinem iPhone ausgewertet." = "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Die Mails werden nur auf deinem iPhone ausgewertet.";
+"Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Mit KI-Key gehen Reise-Mails samt enthaltenen Codes an deinen KI-Anbieter." = "Ohne Azure: Mail in Outlook öffnen → „…“ → Drucken → Teilen → Awaymate. Oder Text kopieren → + → Aus E-Mails importieren → Aus Zwischenablage. Mit KI-Key gehen Reise-Mails samt enthaltenen Codes an deinen KI-Anbieter.";
 "Ohne Nachspielzeit" = "Ohne Nachspielzeit";
 "Ohne Suche manuell eintragen" = "Ohne Suche manuell eintragen";
 "Ohrstöpsel, Schlafmaske, Nackenkissen …" = "Ohrstöpsel, Schlafmaske, Nackenkissen …";
@@ -1377,6 +1401,8 @@
 "Weniger anzeigen" = "Weniger anzeigen";
 "Wenn der Flughafen leer wird, fängt deine Reise an." = "Wenn der Flughafen leer wird, fängt deine Reise an.";
 "Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein." = "Wenn du mit Awaymate verbunden bist, lies die Reise dort nach und trage Änderungen direkt ein.";
+"Wer den Kalender sieht, sieht auch Reisezeiten und Orte. Notizen und Buchungscodes bleiben privat. Prüfe ältere Einträge selbst, da sie noch solche Angaben enthalten können." = "Wer den Kalender sieht, sieht auch Reisezeiten und Orte. Notizen und Buchungscodes bleiben privat. Prüfe ältere Einträge selbst, da sie noch solche Angaben enthalten können.";
+"Wer den Link hat, sieht den Reisenamen, Flüge, Buchungen mit Namen und Orten sowie den Reiseverlauf. Die Kalenderdatei enthält Flüge und Unterkünfte." = "Wer den Link hat, sieht den Reisenamen, Flüge, Buchungen mit Namen und Orten sowie den Reiseverlauf. Die Kalenderdatei enthält Flüge und Unterkünfte.";
 "Westlichster" = "Westlichster";
 "Wetter bei Ankunft" = "Wetter bei Ankunft";
 "Wetter beim Abflug" = "Wetter beim Abflug";
@@ -1412,6 +1438,7 @@
 "Zeitverschiebung" = "Zeitverschiebung";
 "Ziel" = "Ziel";
 "Zieladresse kopiert" = "Zieladresse kopiert";
+"Zielkalender" = "Zielkalender";
 "Zu Fuss" = "Zu Fuss";
 "Zu viele Abfragen in kurzer Zeit – gleich nochmal versuchen." = "Zu viele Abfragen in kurzer Zeit – gleich nochmal versuchen.";
 "Zu viele Anfragen – kurz warten. (%@)" = "Zu viele Anfragen – kurz warten. (%@)";

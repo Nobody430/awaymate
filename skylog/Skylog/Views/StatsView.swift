@@ -13,7 +13,7 @@ struct FlightStats {
         }
     }
     var airports: Set<String> { Set(flights.flatMap { [$0.departure.code, $0.arrival.code] }.filter { $0 != "???" }) }
-    var countries: Set<String> { Set(flights.flatMap { [$0.departure.countryCode, $0.arrival.countryCode] }.compactMap { $0?.uppercased() }) }
+    var countries: Set<String> { Set(flights.flatMap { [$0.departure.countryCode, $0.arrival.countryCode] }.compactMap(Countries.code)) }
     var longest: Flight? { flights.max { ($0.computedDistanceKm ?? 0) < ($1.computedDistanceKm ?? 0) } }
 
     func top(_ key: (Flight) -> [String?], limit: Int = 5) -> [(String, Int)] {
@@ -23,10 +23,11 @@ struct FlightStats {
     }
 
     var monthly: [(month: Date, count: Int)] {
-        let cal = Calendar.current
+        let cal = YearReview.calendar
         var counts: [Date: Int] = [:]
         for f in flights {
-            if let m = cal.date(from: cal.dateComponents([.year, .month], from: f.sortDate)) { counts[m, default: 0] += 1 }
+            guard let day = localDeparture(f), let year = day.year, let month = day.month else { continue }
+            if let m = cal.date(from: DateComponents(year: year, month: month)) { counts[m, default: 0] += 1 }
         }
         return counts.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }

@@ -280,8 +280,8 @@ struct DepartureConditionsCard: View {
 
     private func load() async {
         guard relevant, let dep else { return }
-        if weather == nil, let lat = flight.departure.lat, let lon = flight.departure.lon {
-            weather = try? await Weather.forecast(lat: lat, lon: lon, at: max(dep, Date()))
+        if weather == nil, let coordinate = flight.departure.coordinate {
+            weather = try? await Weather.forecast(lat: coordinate.latitude, lon: coordinate.longitude, at: max(dep, Date()))
         }
         // paid query: only close to departure
         if FlightAware.hasKey, FlightProvider.current != .aerodatabox, dep.timeIntervalSinceNow < 3 * 3600,
@@ -406,8 +406,7 @@ struct AttachDocumentView: View {
                 Section {
                     ForEach(store.upcoming.prefix(12)) { f in
                         Button {
-                            FlightDocs.add(url, to: f.id)
-                            dismiss()
+                            if FlightDocs.add(url, to: f.id) { dismiss() }
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(f.number) · \(f.departure.code) → \(f.arrival.code)").font(.headline)

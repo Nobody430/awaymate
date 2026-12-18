@@ -45,7 +45,9 @@ enum Transit {
             URLQueryItem(name: "isArrivalTime", value: arriveBy ? "1" : "0"),
             URLQueryItem(name: "limit", value: "4"),
         ]
-        let (data, _) = try await URLSession.shared.data(from: c.url!)
+        guard let url = c.url else { throw URLError(.badURL) }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let list = json["connections"] as? [[String: Any]] else { return [] }
 

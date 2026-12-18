@@ -4,7 +4,7 @@ import AVFoundation
 import Observation
 
 /// What the traveller told the app about themselves in the short interview (settings → travel profile).
-/// Everything stays on the device; it is only sent to the AI for the packing list and the trip plan.
+/// The optional profile sync makes these details available on the owner's server.
 enum TravelProfile {
     struct Question: Identifiable {
         let id: String
@@ -49,16 +49,21 @@ enum TravelProfile {
         return text.isEmpty ? nil : try? JSONDecoder().decode(type, from: Data(text.utf8))
     }
 
-    private static func store<T: Encodable>(_ value: T, _ key: String) {
-        Secrets.set((try? JSONEncoder().encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? "", for: key)
+    /// A failed keychain write must not advance the profile timestamp. A retry can then
+    /// take over the complete profile again instead of uploading a partial local copy.
+    private static func store<T: Encodable>(_ value: T, _ key: String) -> Bool {
+        guard let data = try? JSONEncoder().encode(value) else { PersistenceFailure.report(); return false }
+        return Secrets.set(String(decoding: data, as: UTF8.self), for: key)
     }
+
+    static func storeAnswers(_ answers: [String: String]) -> Bool { store(answers, "travelQuiz") }
+    static func storeEssentials(_ items: [Essential]) -> Bool { store(items, "personalPacking") }
 
     static var answers: [String: String] {
         get { json("travelQuiz", [String: String].self) ?? [:] }
         set {
             let clean = newValue.filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            guard clean != answers else { return }
-            store(clean, "travelQuiz")
+            guard clean != answers, storeAnswers(clean) else { return }
             DeviceSync.Profile.touch()
         }
     }
@@ -67,8 +72,7 @@ enum TravelProfile {
     static var essentials: [Essential] {
         get { json("personalPacking", [Essential].self) ?? [] }
         set {
-            guard newValue != essentials else { return }
-            store(newValue, "personalPacking")
+            guard newValue != essentials, storeEssentials(newValue) else { return }
             DeviceSync.Profile.touch()
         }
     }
@@ -141,7 +145,8 @@ final class Dictation {
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
             // without a usable microphone the audio engine would raise an exception instead of an error
-            guard engine.inputNode.outputFormat(forBus: 0).sampleRate > 0 else {
+            let format = engine.inputNode.outputFormat(forBus: 0)
+            guard format.sampleRate > 0, format.channelCount > 0 else {
                 error = String(localized: "Die Spracherkennung ist gerade nicht verfügbar. Du kannst auch das Mikrofon der Tastatur nutzen.")
                 stop()
                 return

@@ -13,10 +13,11 @@ struct PackingListView: View {
     @AppStorage(AppMode.key) private var nerd = false
     @State private var sharedPDF: SharedFile?
 
-    private func change(_ edit: (inout Trip) -> Void) {
-        guard var t = store.trips.first(where: { $0.id == tripID }) else { return }
+    @discardableResult
+    private func change(_ edit: (inout Trip) -> Void) -> Bool {
+        guard var t = store.trips.first(where: { $0.id == tripID }) else { return false }
         edit(&t)
-        store.upsert(t)
+        return store.upsert(t)
     }
 
     var body: some View {
@@ -139,7 +140,6 @@ struct PackingListView: View {
     private func addItem() {
         let name = newItem.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { return }
-        change { $0.packing.append(PackItem(name: name, category: newCategory.rawValue)) }
-        newItem = ""
+        if change({ $0.packing.append(PackItem(name: name, category: newCategory.rawValue)) }) { newItem = "" }
     }
 }

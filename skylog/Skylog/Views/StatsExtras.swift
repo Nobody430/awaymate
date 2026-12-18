@@ -15,8 +15,8 @@ struct ReviewShare: View {
                 let renderer = ImageRenderer(content: ReviewPoster(stats: stats, title: title).frame(width: 360))
                 renderer.scale = 3
                 guard let img = renderer.uiImage, let data = img.pngData() else { return }
-                let url = FileManager.default.temporaryDirectory.appending(path: "Awaymate-Rueckblick.png")
-                if (try? data.write(to: url)) != nil { shared = SharedFile(url: url) }
+                guard let url = try? TripExport.url(title: "Awaymate-Rueckblick", suffix: "png") else { return }
+                if (try? data.write(to: url, options: [.atomic, .completeFileProtection])) != nil { shared = SharedFile(url: url) }
             } label: {
                 Label(String(localized: "Als Bild teilen"), systemImage: "square.and.arrow.up")
                     .font(Board.mono(13, .semibold)).textCase(.uppercase)

@@ -245,9 +245,9 @@ extension FlightStats {
     /// Local time of departure at the departure airport. A flight without times still has its day – the day at
     /// the departure airport, as it is written in the flight – so it counts for months and weekdays; only its hour
     /// stays unknown.
-    private func localDeparture(_ f: Flight) -> DateComponents? {
+    func localDeparture(_ f: Flight) -> DateComponents? {
         var cal = Calendar(identifier: .gregorian)
-        guard let dep = f.departure.best ?? f.departure.scheduled else {
+        guard let dep = f.departure.scheduled ?? f.departure.best else {
             cal.timeZone = TimeZone(identifier: "UTC") ?? .current
             let parts = f.date.split(separator: "-").compactMap { Int($0) }
             guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]),
@@ -282,7 +282,7 @@ extension FlightStats {
     var arrivalDelays: [(flight: Flight, minutes: Int)] {
         flights.compactMap { f -> (flight: Flight, minutes: Int)? in
             guard f.isPast, let planned = f.arrival.scheduled, let real = f.arrival.runway ?? f.arrival.revised else { return nil }
-            return (f, Int(real.timeIntervalSince(planned) / 60))
+            return (f, Safe.int(real.timeIntervalSince(planned) / 60))
         }
     }
 
@@ -327,9 +327,50 @@ struct StayStats {
     /// Day index of today when planned nights do not count; nil counts everything.
     let cutoff: Int?
 
+    private let yearRange: Range<Int>?
+
+    /// Use the same selection in the board and the review, keeping the original bookings for editing.
+    @MainActor
+    static func inTrips(year: Int?, cutoff: Int?) -> StayStats {
+        let trips = TripStore.shared.trips
+        let bookings = BookingStore.shared.bookings.filter { b in
+            let start = TravelBooking.dayIndex(b.start), end = TravelBooking.dayIndex(b.end)
+            return trips.contains { start <= $0.lastDay && end >= $0.firstDay }
+        }
+        return StayStats(bookings: bookings, trips: trips, year: year, cutoff: cutoff)
+    }
+
+    init(bookings: [TravelBooking], trips: [Trip], year: Int?, cutoff: Int?) {
+        let range = year.map { YearReview.days(in: $0) }
+        self.yearRange = range
+        self.cutoff = cutoff
+        var seen: Set<UUID> = []
+        let counted = bookings.filter { booking in
+            let start = TravelBooking.dayIndex(booking.start)
+            guard !booking.cancelled, start <= (cutoff ?? .max), seen.insert(booking.id).inserted else { return false }
+            guard let range else { return true }
+            guard range.lowerBound <= (cutoff ?? .max) else { return false }
+            if booking.kind == .hotel || booking.kind == .car {
+                return start < range.upperBound && max(start + 1, TravelBooking.dayIndex(booking.end)) > range.lowerBound
+            }
+            return range.contains(start)
+        }
+        stays = counted.filter { $0.kind == .hotel }
+        rides = counted.filter { $0.kind != .hotel && $0.kind != .activity && $0.kind != .other }
+        self.trips = trips.filter { trip in
+            guard trip.firstDay <= (cutoff ?? .max) else { return false }
+            guard let range else { return true }
+            return range.lowerBound <= (cutoff ?? .max) && trip.firstDay < range.upperBound && trip.lastDay >= range.lowerBound
+        }
+    }
+
+    private func firstNight(_ b: TravelBooking) -> Int {
+        max(TravelBooking.dayIndex(b.start), yearRange?.lowerBound ?? .min)
+    }
+
     func nights(_ b: TravelBooking) -> Int {
-        let end = cutoff.map { min(TravelBooking.dayIndex(b.end), $0) } ?? TravelBooking.dayIndex(b.end)
-        return max(0, end - TravelBooking.dayIndex(b.start))
+        let end = min(TravelBooking.dayIndex(b.end), cutoff ?? .max, yearRange?.upperBound ?? .max)
+        return max(0, end - firstNight(b))
     }
 
     var totalNights: Int { stays.reduce(0) { $0 + nights($1) } }
@@ -352,7 +393,7 @@ struct StayStats {
 
     var campNights: [TravelBooking] { stays.filter { $0.camp != nil } }
     func nights(of kind: CampKind) -> Int { campNights.filter { $0.camp == kind.rawValue }.reduce(0) { $0 + nights($1) } }
-    var campCountries: Set<String> { Set(campNights.compactMap { $0.country?.uppercased() }) }
+    var campCountries: Set<String> { Set(campNights.compactMap { Countries.code($0.country) }) }
     var drives: [Double] { campNights.compactMap { $0.driveKm }.filter { $0 > 0 } }
     var cities: [(String, Int)] { ranked { $0.city } }
 
@@ -362,7 +403,7 @@ struct StayStats {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC") ?? .current
         for b in stays {
-            let first = TravelBooking.dayIndex(b.start)
+            let first = firstNight(b)
             for night in 0..<nights(b) {
                 let date = Date(timeIntervalSince1970: Double(first + night) * 86400)
                 counts[utc.component(.month, from: date) - 1] += 1
@@ -374,7 +415,11 @@ struct StayStats {
     func count(_ kind: TravelBooking.Kind) -> Int { rides.filter { $0.kind == kind }.count }
     var carDays: Int { rides.filter { $0.kind == .car }.reduce(0) { $0 + max(1, nights($1)) } }
 
-    func days(_ t: Trip) -> Int { t.days }
+    func days(_ t: Trip) -> Int {
+        let first = max(t.firstDay, yearRange?.lowerBound ?? .min)
+        let last = min(t.lastDay, cutoff ?? .max, yearRange.map { $0.upperBound - 1 } ?? .max)
+        return max(0, last - first + 1)
+    }
     var longestTrip: Trip? { trips.max { days($0) < days($1) } }
 }
 
@@ -390,15 +435,16 @@ struct StatsView: View {
     @State private var reviewing: YearReviewData?
 
     private var calendar: Calendar { YearReview.calendar }
-    private var today: Int {
-        let now = Date()
-        return Int(floor((now.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for: now))) / 86400))
-    }
+    private var today: Int { TripDay.today }
 
     private var years: [Int] {
-        let flights = store.flights.map { YearReview.year(of: $0) }
-        let stays = BookingStore.shared.bookings.map { calendar.component(.year, from: $0.startDay) }
-        return Set(flights + stays).filter { $0 > 1970 }.sorted(by: >)
+        var years = Set(store.flights.filter { $0.normalizedStatus != .canceled }.map { YearReview.year(of: $0) })
+        for trip in TripStore.shared.trips {
+            let first = calendar.component(.year, from: trip.startDay)
+            let last = calendar.component(.year, from: trip.endDay)
+            if first <= last { years.formUnion(first...last) }
+        }
+        return years.filter { $0 > 1970 }.sorted(by: >)
     }
 
     private var stats: FlightStats {
@@ -414,22 +460,8 @@ struct StatsView: View {
         return data.hasContent ? data : nil
     }
 
-    /// Bookings that lie within one of the trips. Mails also bring bookings of other people or ones never taken;
-    /// what counts is what belongs to a trip, where it can be seen and corrected.
-    private var inTrips: [TravelBooking] {
-        var seen: Set<UUID> = []
-        return TripStore.shared.trips.flatMap { BookingStore.shared.bookings(for: $0) }.filter { !$0.cancelled && seen.insert($0.id).inserted }
-    }
-
     private var stayStats: StayStats {
-        var all = inTrips
-        if !includeUpcoming { all = all.filter { TravelBooking.dayIndex($0.start) <= today } }
-        if let year { all = all.filter { calendar.component(.year, from: $0.startDay) == year } }
-        var trips = TripStore.shared.trips
-        if !includeUpcoming { trips = trips.filter { $0.firstDay <= today } }
-        if let year { trips = trips.filter { calendar.component(.year, from: $0.startDay) == year } }
-        return StayStats(stays: all.filter { $0.kind == .hotel }, rides: all.filter { $0.kind != .hotel && $0.kind != .activity && $0.kind != .other },
-                         trips: trips, cutoff: includeUpcoming ? nil : today)
+        StayStats.inTrips(year: year, cutoff: includeUpcoming ? nil : today)
     }
 
     var body: some View {
@@ -537,7 +569,9 @@ struct StatsView: View {
                 FlapNumber(text: String(s.count))
                 Text(verbatim: String(localized: "Flüge")).font(Board.mono(11)).tracking(3).textCase(.uppercase).foregroundStyle(Board.dim)
             }
-            ScratchMap(flights: s.flights)
+        }
+        ScratchMap(flights: s.flights, stays: stayStats.campNights)
+        if s.count > 0 {
             distance(s)
             records(s)
             countries(s)
@@ -680,10 +714,9 @@ struct StatsView: View {
 
     /// Share of the chosen year spent away – of the days gone by so far in the running year.
     private func shareOfYear(_ nights: Int) -> String? {
-        guard let year, let start = calendar.date(from: DateComponents(year: year, month: 1, day: 1)),
-              let end = calendar.date(from: DateComponents(year: year + 1, month: 1, day: 1)) else { return nil }
-        let until = includeUpcoming ? end : min(end, Date())
-        let days = Int(until.timeIntervalSince(start) / 86400)
+        guard let year else { return nil }
+        let range = YearReview.days(in: year)
+        let days = includeUpcoming ? range.count : min(range.upperBound, today) - range.lowerBound
         return days > 0 ? "\(min(100, nights * 100 / days)) %" : nil
     }
 

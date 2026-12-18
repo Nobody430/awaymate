@@ -70,8 +70,7 @@ struct AddFlightView: View {
                     Section("Gefunden – zum Hinzufügen antippen") {
                         ForEach(results) { flight in
                             Button {
-                                store.add(flight)
-                                dismiss()
+                                if store.add(flight) { dismiss() }
                             } label: {
                                 FlightCard(flight: flight)
                             }

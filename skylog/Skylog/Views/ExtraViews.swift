@@ -83,28 +83,23 @@ struct FamilyCard: View {
     let flight: Flight
     @Environment(FlightStore.self) private var store
 
-    /// Public status page on the user's own server (only with a push server).
-    private var statusLink: URL? {
-        guard let token = flight.shareToken else { return nil }
-        return PushClient.endpoint("/s/" + token)
-    }
+    @State private var publishing = false
 
     private func createLink() {
         guard var f = store.flight(flight.id), f.shareToken == nil else { return }
-        // 32 random characters – the link can't be guessed
-        let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
-        f.shareToken = String((0..<32).map { _ in alphabet[Int.random(in: 0..<alphabet.count)] })
-        store.update(f)
-        PushClient.scheduleSync()
+        f.shareToken = PushClient.newShareToken()
+        guard store.update(f) else { return }
+        publishing = true
+        Task {
+            await PushClient.sync()
+            publishing = false
+        }
     }
 
     private func removeLink() {
-        guard var f = store.flight(flight.id) else { return }
-        // ends for good, also where another device still has it
-        PushClient.revokeShare(f.shareToken)
+        guard var f = store.flight(flight.id), let token = f.shareToken else { return }
         f.shareToken = nil
-        store.update(f)
-        PushClient.scheduleSync()
+        if store.update(f) { PushClient.revokeShare(token) }
     }
 
     var body: some View {
@@ -125,7 +120,7 @@ struct FamilyCard: View {
             }
             if PushClient.isConfigured && !flight.isPast {
                 Divider()
-                if let link = statusLink {
+                if let token = flight.shareToken, let link = PushClient.flightLink(token) {
                     Text("Dein Status-Link zeigt Zeiten, Gate und Verspätung immer aktuell – ohne App, in der Sprache des Empfängers.")
                         .font(.caption).foregroundStyle(.secondary)
                     HStack {
@@ -136,6 +131,12 @@ struct FamilyCard: View {
                         Button(role: .destructive) { removeLink() } label: { Image(systemName: "xmark.circle") }
                             .buttonStyle(.bordered)
                     }
+                } else if flight.shareToken != nil {
+                    PendingShare(publishing: $publishing)
+                    Button("Link entfernen", role: .destructive) { removeLink() }
+                } else if PushClient.deviceToken == nil {
+                    Text("Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen.")
+                        .font(.caption).foregroundStyle(.secondary)
                 } else {
                     Button { createLink() } label: {
                         Label("Status-Link erstellen", systemImage: "link.badge.plus").frame(maxWidth: .infinity)
@@ -148,7 +149,7 @@ struct FamilyCard: View {
             }
             let message = FamilyShare.statusMessage(flight)
             HStack {
-                if let wa = URL(string: "whatsapp://send?text=" + (message.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")) {
+                if let wa = FamilyShare.whatsAppLink(message) {
                     Link(destination: wa) {
                         Label("Status per WhatsApp", systemImage: "message.fill").frame(maxWidth: .infinity)
                     }

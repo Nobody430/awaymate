@@ -71,14 +71,26 @@ enum FlightData {
     private static var enrichTimes: [String: Date] = [:]
     private static var legsFound: [UUID: [InboundFlight]] = [:]
 
-    private static var lastEnrich: [String: Date] {
-        get { cacheLock.lock(); defer { cacheLock.unlock() }; return enrichTimes }
-        set { cacheLock.lock(); enrichTimes = newValue; cacheLock.unlock() }
+    /// Check and reserve together, otherwise concurrent refreshes can both spend the same lookup.
+    private static func reserveEnrichment(_ key: String, interval: TimeInterval) -> Bool {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        let now = Date()
+        guard now.timeIntervalSince(enrichTimes[key] ?? .distantPast) > interval else { return false }
+        enrichTimes[key] = now
+        return true
     }
-    /// Previous legs of the aircraft found by the last inbound lookup (picked up by the store)
-    static var lastLegs: [UUID: [InboundFlight]] {
-        get { cacheLock.lock(); defer { cacheLock.unlock() }; return legsFound }
-        set { cacheLock.lock(); legsFound = newValue; cacheLock.unlock() }
+
+    static func lastLegs(for id: UUID) -> [InboundFlight]? {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        return legsFound[id]
+    }
+
+    private static func remember(_ legs: [InboundFlight], for id: UUID) {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        legsFound[id] = legs
     }
 
     /// FlightAware for the next ~2 days (best live data), AeroDataBox for flights further ahead.
@@ -137,8 +149,7 @@ enum FlightData {
         // Around boarding the airport feed is asked every 6 min (boarding / gate closed), otherwise every 30 min at most.
         let boarding = isBoardingWindow(known)
         guard boarding || needsEnrichment(known),
-              Date().timeIntervalSince(lastEnrich[key] ?? .distantPast) > (boarding ? 6 * 60 : 30 * 60) else { return results }
-        lastEnrich[key] = Date()
+              reserveEnrichment(key, interval: boarding ? 6 * 60 : 30 * 60) else { return results }
         DiagLog.add("quelle", "\(number): FlightAware + Ergänzung durch AeroDataBox (Gate/Terminal/Position)")
         if let extra = try? await adb(number: number, date: date) {
             results = results.map { f in
@@ -238,7 +249,7 @@ enum FlightData {
             if let reg = f.aircraftReg, !reg.isEmpty, let dep = f.departure.scheduled ?? f.departure.best,
                let legs = try? await FlightAware.planeLegs(registration: reg, before: dep),
                let i = legs.first(where: { $0.toCode == f.departure.code && ($0.scheduledArrival ?? .distantPast) > dep.addingTimeInterval(-18 * 3600) }) {
-                lastLegs[f.id] = Array(legs.prefix(4))
+                remember(Array(legs.prefix(4)), for: f.id)
                 return i
             }
             if let id = f.inboundFAID, let i = try? await FlightAware.inbound(id) { return i }
@@ -284,20 +295,24 @@ enum FlightAware {
 
     private static func get(_ path: String, query: [URLQueryItem] = []) async throws -> Data {
         guard hasKey else { throw APIError.noKey }
+        guard path.utf8.count <= 256, path.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "/-_".contains($0)) }) else {
+            throw APIError.notFound
+        }
         var request: URLRequest
         if apiKey.isEmpty {
             // a guest: the server that invited them asks FlightAware
             guard let r = Invite.request("fa", path: path, query: query) else { throw APIError.noKey }
             request = r
         } else {
-            var c = URLComponents(string: base + path)!
+            guard var c = URLComponents(string: base + path) else { throw APIError.notFound }
             if !query.isEmpty { c.queryItems = query }
-            request = URLRequest(url: c.url!)
+            guard let url = c.url else { throw APIError.notFound }
+            request = URLRequest(url: url)
             request.timeoutInterval = 20
             request.setValue(apiKey, forHTTPHeaderField: "x-apikey")
         }
         let began = Date()
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.shared.data(for: request, delegate: NoRedirects.shared)
         Usage.increment()
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         DiagLog.detail("netz", "FlightAware \(path) → \(code), \(data.count) Bytes, \(Int(Date().timeIntervalSince(began) * 1000)) ms")
@@ -523,14 +538,21 @@ enum FlightAware {
     // asked from several pages at once and off the main thread: read and written under a lock (see FlightData)
     private static let delayLock = NSLock()
     private static var delayAnswers: [String: (at: Date, value: AirportDelay?)] = [:]
-    private static var delayCache: [String: (at: Date, value: AirportDelay?)] {
-        get { delayLock.lock(); defer { delayLock.unlock() }; return delayAnswers }
-        set { delayLock.lock(); delayAnswers = newValue; delayLock.unlock() }
+    private static func cachedDelay(_ code: String) -> (at: Date, value: AirportDelay?)? {
+        delayLock.lock()
+        defer { delayLock.unlock() }
+        return delayAnswers[code]
+    }
+
+    private static func cacheDelay(_ value: AirportDelay?, for code: String) {
+        delayLock.lock()
+        defer { delayLock.unlock() }
+        delayAnswers[code] = (Date(), value)
     }
 
     /// Current general delay at an airport (nil = none reported). One query per airport every 30 min at most.
     static func airportDelay(_ code: String) async -> AirportDelay? {
-        if let c = delayCache[code], Date().timeIntervalSince(c.at) < 30 * 60 { return c.value }
+        if let c = cachedDelay(code), Date().timeIntervalSince(c.at) < 30 * 60 { return c.value }
         var value: AirportDelay? = nil
         if let data = try? await get("/airports/\(code)/delays"),
            let r = try? JSONDecoder().decode(DelayResponse.self, from: data) {
@@ -541,7 +563,7 @@ enum FlightAware {
                 value = AirportDelay(severe: color == "red", reasons: Array(Set(reasons)).sorted())
             }
         }
-        delayCache[code] = (Date(), value)
+        cacheDelay(value, for: code)
         return value
     }
 
