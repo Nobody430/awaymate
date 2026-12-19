@@ -5,6 +5,7 @@ struct FlightDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let flightID: UUID
 
+    @State private var showingInbound = false
     @State private var refreshing = false
     @State private var error: String?
     @State private var confirmDelete = false
@@ -285,6 +286,7 @@ struct FlightDetailView: View {
                 Text("Dein Flugzeug").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Text("vor \(Fmt.countdown(Date().timeIntervalSince(i.updated)))").font(.caption2).foregroundStyle(.secondary)
+                Image(systemName: "map").font(.caption).foregroundStyle(Theme.accent)
             }
             Text(i.headline).font(.headline).foregroundStyle(color)
             Text(i.detail(tz: f.departure.tz)).font(.subheadline)
@@ -296,6 +298,9 @@ struct FlightDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { showingInbound = true }
+        .sheet(isPresented: $showingInbound) { InboundMapView(flight: f, inbound: i) }
     }
 
     private func live(_ p: LivePosition) -> some View {

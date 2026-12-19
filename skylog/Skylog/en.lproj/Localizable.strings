@@ -1032,6 +1032,7 @@
 "Nicht geteilte Stationen" = "Stops not shared";
 "Nicht prüfbar" = "Cannot be checked";
 "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Nothing found. Try the address, or the name in the local language.";
+"Noch %@ bis %@" = "%@ to go to %@";
 "Noch geplant" = "Still to come";
 "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen." = "No push token yet – allow notifications and reopen the app.";
 "Noch keine Flüge" = "No flights yet";
@@ -1128,6 +1129,7 @@
 "Planzeit" = "Scheduled time";
 "Polizei %@ · Ambulanz %@" = "Police %@ · Ambulance %@";
 "Port %lld" = "Port %lld";
+"Position gerade nicht bekannt. Über dem Meer und in abgelegenen Gegenden gibt es oft keinen Empfang." = "Position not known right now. Over the sea and in remote areas there is often no coverage.";
 "Post umleiten oder lagern lassen" = "Have mail forwarded or held";
 "Postfach" = "Mailbox";
 "Postfach nach Flügen durchsuchen" = "Search mailbox for flights";

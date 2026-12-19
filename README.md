@@ -96,7 +96,7 @@ Details on the page:
   departure; a note appears when the sources disagree.
 - **"Times in detail":** left the gate, taxi, take-off, landing, at the gate, flight time.
 - **"Where is my plane?":** the inbound flight and the flights before it, with an estimate of whether there is
-  enough time for the turnaround.
+  enough time for the turnaround. A tap on the card shows that aircraft live on a map, with the distance still to fly to your airport (free position networks, refreshed every 20 seconds).
 - **Connection card** with the transfer time and a warning when it gets tight.
 - **Live position.** Implausible positions (far off the route, or the 0°/0° placeholder) are not drawn; the plane is
   then shown at its estimated place while altitude and speed stay visible.

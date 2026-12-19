@@ -96,7 +96,7 @@ Détails de la page :
   le départ ; une remarque apparaît quand les sources ne sont pas d'accord.
 - **« Horaires détaillés » :** départ de la porte, roulage, décollage, atterrissage, arrivée à la porte, durée du vol.
 - **« Où est mon avion ? » :** le vol d'arrivée de l'avion et les vols précédents, avec une estimation pour savoir s'il reste
-  assez de temps pour la rotation.
+  assez de temps pour la rotation. Un appui sur la carte montre cet avion en direct sur une carte géographique, avec la distance qu'il lui reste jusqu'à ton aéroport (réseaux de position gratuits, actualisé toutes les 20 secondes).
 - **Carte de correspondance** avec le temps de transfert et un avertissement quand ça devient serré.
 - **Position en direct.** Les positions invraisemblables (loin de la route, ou la valeur de remplacement 0°/0°) ne sont pas dessinées ; l'avion est
   alors affiché à sa position estimée, tandis que l'altitude et la vitesse restent visibles.

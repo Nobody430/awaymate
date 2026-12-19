@@ -96,7 +96,7 @@ Detalles de la página:
   la salida; aparece un aviso cuando las fuentes no coinciden.
 - **"Horas en detalle":** salida de la puerta, rodaje, despegue, aterrizaje, llegada a la puerta, tiempo de vuelo.
 - **"¿Dónde está mi avión?":** el vuelo anterior del avión y los vuelos previos a ese, con una estimación de si hay
-  tiempo suficiente para la rotación.
+  tiempo suficiente para la rotación. Un toque en la tarjeta muestra ese avión en directo en un mapa, con la distancia que le queda hasta tu aeropuerto (redes de posición gratuitas, actualizado cada 20 segundos).
 - **Tarjeta de conexión** con el tiempo de escala y una advertencia cuando va justo.
 - **Posición en directo.** Las posiciones inverosímiles (muy lejos de la ruta, o el marcador 0°/0°) no se dibujan; el avión se
   muestra entonces en su lugar estimado, mientras la altitud y la velocidad siguen visibles.

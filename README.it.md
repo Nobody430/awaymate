@@ -96,7 +96,7 @@ Dettagli della pagina:
   della partenza; se le fonti non concordano compare un avviso.
 - **"Orari in dettaglio":** uscita dal gate, rullaggio, decollo, atterraggio, arrivo al gate, durata del volo.
 - **"Dov’è il mio aereo?":** il volo in arrivo e quelli che lo precedono, con una stima se il tempo basta
-  per la rotazione.
+  per la rotazione. Un tocco sulla scheda mostra quell'aereo in tempo reale su una mappa, con la distanza che gli resta fino al tuo aeroporto (reti di posizione gratuite, aggiornamento ogni 20 secondi).
 - **Scheda della coincidenza** con il tempo di cambio e un avviso quando i tempi si fanno stretti.
 - **Posizione in tempo reale.** Le posizioni non plausibili (molto fuori rotta, o il segnaposto 0°/0°) non vengono
   disegnate; l'aereo viene allora mostrato nel punto stimato, mentre altitudine e velocità restano visibili.

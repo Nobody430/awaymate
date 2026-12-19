@@ -97,7 +97,7 @@ Details auf der Seite:
   abgeglichen; ein Hinweis erscheint, wenn sich die Quellen widersprechen.
 - **„Zeiten im Detail“:** Gate verlassen, Rollen, Start, Landung, am Gate, Flugzeit.
 - **„Wo ist mein Flugzeug?“:** der Zubringerflug und die Flüge davor, mit einer Einschätzung, ob die Zeit
-  für die Abfertigung am Boden reicht.
+  für die Abfertigung am Boden reicht. Ein Tipp auf die Karte zeigt dieses Flugzeug live auf einer Landkarte, mit der Strecke, die es bis zu deinem Flughafen noch fliegt (kostenlose Positionsdienste, alle 20 Sekunden neu).
 - **Anschlusskarte** mit der Umsteigezeit und einer Warnung, wenn es knapp wird.
 - **Live-Position.** Unglaubwürdige Positionen (weit neben der Strecke oder der Platzhalter 0°/0°) werden nicht gezeichnet; das Flugzeug
   wird dann an seinem geschätzten Ort gezeigt, Höhe und Geschwindigkeit bleiben sichtbar.

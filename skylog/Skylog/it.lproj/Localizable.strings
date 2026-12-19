@@ -1032,6 +1032,7 @@
 "Nicht geteilte Stationen" = "Tappe non condivise";
 "Nicht prüfbar" = "Non verificabile";
 "Nichts gefunden. Versuch es mit der Adresse oder dem Namen in der Landessprache." = "Nessun risultato. Prova con l'indirizzo o con il nome nella lingua locale.";
+"Noch %@ bis %@" = "Ancora %@ fino a %@";
 "Noch geplant" = "Ancora in programma";
 "Noch kein Push-Token – Mitteilungen erlauben und App neu öffnen." = "Ancora nessun token push – consenti le notifiche e riapri l’app.";
 "Noch keine Flüge" = "Ancora nessun volo";
@@ -1128,6 +1129,7 @@
 "Planzeit" = "Orario programmato";
 "Polizei %@ · Ambulanz %@" = "Polizia %@ · Ambulanza %@";
 "Port %lld" = "Porta %lld";
+"Position gerade nicht bekannt. Über dem Meer und in abgelegenen Gegenden gibt es oft keinen Empfang." = "Posizione al momento sconosciuta. Sopra il mare e nelle zone isolate spesso non c’è copertura.";
 "Post umleiten oder lagern lassen" = "Far inoltrare o trattenere la posta";
 "Postfach" = "Casella";
 "Postfach nach Flügen durchsuchen" = "Cerca voli nella casella di posta";
