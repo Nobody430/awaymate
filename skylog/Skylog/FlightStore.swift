@@ -578,7 +578,8 @@ final class FlightStore {
             // four tries without network the next one came 40 minutes later – a quarter of an hour after landing.
             let offline = error is URLError
             attempts[id] = (Date(), offline ? 0 : (attempts[id]?.fails ?? 0) + 1)
-            let note = offline ? "ohne Netz" : "Versuch \(attempts[id]?.fails ?? 1)"
+            let cancelled = (error as? URLError)?.code == .cancelled
+            let note = cancelled ? "abgebrochen" : offline ? "ohne Netz" : "Versuch \(attempts[id]?.fails ?? 1)"
             DiagLog.add("refresh", "\(before.number) FEHLER \(error.localizedDescription) (\(note))")
             throw error
         }
@@ -908,6 +909,20 @@ final class FlightStore {
         }
         if let pos { DiagLog.add("position", "\(now.number) \(pos.source) " + String(format: "%.3f/%.3f", pos.lat, pos.lon) + " alt=\(pos.altitudeM.map { String(format: "%.0f", $0) } ?? "–")m plausibel=\(now.isPlausible(pos))") }
         guard let pos, var current = flight(id), current.isPlausible(pos) || Flight.hasNoCoordinates(pos) else { return }
+        // The free networks often lose an aircraft on its last metres, and the flight sources report a landing minutes
+        // late. OpenSky then has it standing at the destination already: that is a landing like one seen above.
+        if pos.onGround, current.isPlausible(pos) {
+            var landed = current
+            let notes = LiveADSB.apply(LiveADSB.Fix(position: pos, onGround: true), to: &landed)
+            if !notes.isEmpty {
+                for n in notes { landed.log(n.takeoff ? String(localized: "Gestartet (Live-Position)") : String(localized: "Gelandet (Live-Position)")) }
+                guard update(landed) else { return }
+                if Settings.notifyChanges && !PushClient.isConfigured {
+                    for n in notes { Notifier.post(id: "\(id)-\(n.title)", title: n.title, body: n.body) }
+                }
+                return
+            }
+        }
         if let old = current.lastPosition, old.timestamp >= pos.timestamp { return }
         current.lastPosition = pos
         update(current)
