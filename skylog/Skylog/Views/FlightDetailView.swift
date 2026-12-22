@@ -170,6 +170,9 @@ struct FlightDetailView: View {
             await store.updateLive(flightID)
             error = nil
         } catch {
+            // A request iOS broke off (the page was left, the pull was let go) says nothing about the flight: the
+            // word "Abgebrochen" under a flight read like a cancelled flight.
+            if (error as? URLError)?.code == .cancelled || error is CancellationError { return }
             self.error = error.localizedDescription
         }
     }

@@ -785,7 +785,8 @@ final class FlightStore {
             let now = Date()
             for f in flights.filter({ isDue($0, force: force, now: now) }) {
                 do { try await refresh(f.id, notify: notify) } catch {
-                    lastError = error.localizedDescription
+                    let brokenOff = (error as? URLError)?.code == .cancelled || error is CancellationError
+                    if !brokenOff { lastError = error.localizedDescription }
                     DiagLog.add("refresh", "\(f.number) übersprungen: \(error.localizedDescription)")
                     if case APIError.rateLimited = error {
                         ratePausedUntil = Date().addingTimeInterval(120)   // per-minute limit: short pause
