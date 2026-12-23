@@ -122,6 +122,15 @@ struct InboundFlight: Codable, Hashable {
     var normalizedStatus: FlightStatus { FlightStatus(raw: status) }
     var isCanceled: Bool { normalizedStatus == .canceled }
 
+    /// Can this leg bring the aircraft for a departure from `code` at `dep`? A leg to another airport, or one that is
+    /// planned to land only after we leave, is a different rotation of the same aircraft (tomorrow's plane just taking
+    /// off at home was announced as "your aircraft is on its way").
+    func brings(to code: String, before dep: Date?) -> Bool {
+        if let to = toCode, to != code { return false }
+        guard let dep, let arr = scheduledArrival ?? arrival else { return true }
+        return arr < dep
+    }
+
     /// Minimum ground time between arrival and next departure.
     static let turnaround: TimeInterval = 35 * 60
 

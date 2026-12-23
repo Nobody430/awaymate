@@ -252,7 +252,8 @@ enum FlightData {
                 remember(Array(legs.prefix(4)), for: f.id)
                 return i
             }
-            if let id = f.inboundFAID, let i = try? await FlightAware.inbound(id) { return i }
+            if let id = f.inboundFAID, let i = try? await FlightAware.inbound(id),
+               i.brings(to: f.departure.code, before: f.departure.scheduled ?? f.departure.best) { return i }
         }
         guard FlightProvider.current != .flightaware, adbAvailable, let reg = f.aircraftReg, !reg.isEmpty,
               let ourDep = f.departure.scheduled ?? f.departure.best else { return nil }

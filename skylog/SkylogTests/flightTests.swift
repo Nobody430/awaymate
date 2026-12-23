@@ -141,6 +141,18 @@ final class FlightTests: XCTestCase {
         XCTAssertEqual(ImportView.match(candidate, in: [other, expected]), expected)
     }
 
+    func testInboundMustLandAtOurAirportBeforeWeLeave() {
+        let dep = Date(timeIntervalSince1970: 1_800_000_000)
+        func leg(to: String?, landsAfter: TimeInterval) -> InboundFlight {
+            InboundFlight(number: "LX 92", fromCode: "ZRH", fromCity: nil, status: nil, departure: nil, departed: true,
+                          arrival: nil, scheduledArrival: dep.addingTimeInterval(landsAfter), landed: false, updated: dep, toCode: to)
+        }
+        XCTAssertTrue(leg(to: "GRU", landsAfter: -2 * 3600).brings(to: "GRU", before: dep))
+        XCTAssertTrue(leg(to: nil, landsAfter: -2 * 3600).brings(to: "GRU", before: dep))
+        XCTAssertFalse(leg(to: "GRU", landsAfter: 11 * 3600).brings(to: "GRU", before: dep))   // tomorrow's rotation
+        XCTAssertFalse(leg(to: "EZE", landsAfter: -2 * 3600).brings(to: "GRU", before: dep))
+    }
+
     func testImpossibleDatesAndCoordinatesAreRejected() {
         XCTAssertTrue(FlightTextParser.parse("LX92 2026-02-30 ZRH GRU", source: "test").isEmpty)
         XCTAssertFalse(FlightTextParser.parse("LX92 2028-02-29 ZRH GRU", source: "test").isEmpty)

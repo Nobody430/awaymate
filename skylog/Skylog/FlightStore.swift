@@ -830,6 +830,12 @@ final class FlightStore {
         guard let f = flight(id) else { return }
         guard let new = try? await FlightData.inbound(for: f) else {
             DiagLog.add("inbound", "\(f.number) nichts gefunden (reg=\(f.aircraftReg ?? "–"), inboundID=\(f.inboundFAID == nil ? "nein" : "ja"))")
+            // a leg kept from before that cannot be the one bringing our aircraft goes
+            if var kept = flight(id), let old = kept.inbound,
+               !old.brings(to: kept.departure.code, before: kept.departure.scheduled ?? kept.departure.best) {
+                kept.inbound = nil
+                update(kept)
+            }
             return
         }
         DiagLog.add("inbound", "\(f.number) ← \(new.number) aus \(new.fromCode) gestartet=\(new.departed) gelandet=\(new.landed) an=\(new.arrival.map { ISO8601DateFormatter().string(from: $0) } ?? "–") verspätung=\(new.expectedDelay(ourDeparture: f.departure.best))")
