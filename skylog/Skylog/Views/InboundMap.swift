@@ -12,10 +12,20 @@ struct InboundMapView: View {
     @State private var camera: MapCameraPosition = .automatic
     @Environment(\.dismiss) private var dismiss
 
+    /// Is this aircraft on the inbound leg's way to our departure airport? The same flight number flies every day and
+    /// the aircraft assigned earlier may have been swapped: yesterday's plane, by now on another continent, was shown
+    /// as "ours" with 9700 km to go. A fix far off the line from where the inbound starts to where we board is not it.
+    private func fits(_ p: LivePosition) -> Bool {
+        guard let to = flight.departure.coordinate, let info = AirportLookup.knownInfo(inbound.fromCode),
+              let lat = info.lat, let lon = info.lon else { return true }
+        let from = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        return Geo.distanceKm(from, p.coordinate) + Geo.distanceKm(p.coordinate, to) <= Geo.distanceKm(from, to) * 1.3 + 300
+    }
+
     private func find() async -> LivePosition? {
-        if let hex = flight.icao24, let fix = await LiveADSB.lookup(hex: hex) { return fix.position }
-        if let reg = flight.aircraftReg, let fix = await LiveADSB.lookup(registration: reg) { return fix.position }
-        if let cs = LiveADSB.callsign(for: inbound.number), let fix = await LiveADSB.lookup(callsign: cs) { return fix.position }
+        if let hex = flight.icao24, let fix = await LiveADSB.lookup(hex: hex), fits(fix.position) { return fix.position }
+        if let reg = flight.aircraftReg, let fix = await LiveADSB.lookup(registration: reg), fits(fix.position) { return fix.position }
+        if let cs = LiveADSB.callsign(for: inbound.number), let fix = await LiveADSB.lookup(callsign: cs), fits(fix.position) { return fix.position }
         return nil
     }
 
