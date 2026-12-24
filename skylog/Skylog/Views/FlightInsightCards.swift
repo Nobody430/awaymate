@@ -80,8 +80,23 @@ struct TimetableCard: View {
 struct PlaneHistoryCard: View {
     let flight: Flight
 
+    /// Only the legs that lead to our departure airport without a gap, newest first. Legs of another aircraft under the
+    /// same registration entry (a swap) do not connect and were shown as if our plane had come from there.
+    private var chain: [InboundFlight] {
+        var next = flight.departure.code
+        var out: [InboundFlight] = []
+        for leg in (flight.planeLegs ?? []).prefix(4) {
+            guard let to = leg.toCode, to == next else { break }
+            out.append(leg)
+            next = leg.fromCode
+        }
+        return out
+    }
+
     var body: some View {
-        if let legs = flight.planeLegs, !legs.isEmpty, !flight.isPast {
+        // The card answers "will my plane be here in time?" – once we have left it only showed a frozen, outdated state.
+        let legs = chain
+        if !legs.isEmpty, !flight.isPast, flight.departure.runway == nil, !flight.normalizedStatus.isAirborne {
             VStack(alignment: .leading, spacing: 10) {
                 Label("Wo ist mein Flugzeug?", systemImage: "airplane.circle").font(.headline)
                 if let model = flight.aircraftModel ?? flight.aircraftReg {
@@ -98,7 +113,7 @@ struct PlaneHistoryCard: View {
                 row(title: String(localized: "Dein Flug · \(flight.departure.code) → \(flight.arrival.code)"),
                     detail: String(localized: "Abflug \(Fmt.time(flight.departure.best, flight.departure.tz))"),
                     delay: flight.departure.delayMinutes, icon: "circle")
-                ForEach(Array(legs.prefix(4).enumerated()), id: \.offset) { _, leg in
+                ForEach(Array(legs.enumerated()), id: \.offset) { _, leg in
                     row(title: "\(leg.fromCode) → \(leg.toCode ?? "?") · \(leg.number)",
                         detail: leg.landed ? String(localized: "Gelandet \(Fmt.time(leg.arrival, flight.departure.tz))")
                             : leg.departed ? String(localized: "In der Luft · Landung \(Fmt.time(leg.arrival, flight.departure.tz))")
